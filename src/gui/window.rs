@@ -1,36 +1,42 @@
-use crate::live::{self, Update};
+use crate::{
+    correct,
+    live::{self, Update},
+};
 use iced::{
-    Alignment, Element, Length, Subscription, Task, Theme,
-    widget::{button, column, container, row, scrollable, text},
+    Alignment, Element, Length, Size, Task, Theme,
+    futures::stream,
+    widget::{
+        Space, button, column, container, operation, pane_grid,
+        pane_grid::{Axis, Configuration, PaneGrid},
+        responsive, row,
+        scrollable::{self, Anchor, Scrollbar},
+        text, toggler,
+    },
 };
 use serde::Deserialize;
-use std::time::Duration;
+use std::sync::Arc;
 use tokio::sync::{mpsc, oneshot};
 
 const FIXTURE: &str =
     include_str!("../../data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml");
 
+/// Shared by every column so one operation scrolls them all.
+const COLUMNS_ID: &str = "columns";
+const SPLITTER_WIDTH: f32 = 6.0;
+/// Narrower columns scroll sideways instead of wrapping lines further.
+const MIN_LINE_WIDTH: f32 = 420.0;
+
 pub fn run() -> iced::Result {
     iced::application(Window::new, Window::update, Window::view)
         .title("Comment Smash")
         .theme(Theme::Dark)
-        .subscription(Window::subscription)
         .window_size((1500.0, 900.0))
         .run()
 }
 
 #[derive(Deserialize)]
 struct Fixture {
-    #[serde(rename = "match")]
-    details: Match,
     teams: Teams,
-}
-
-#[derive(Deserialize)]
-struct Match {
-    season: String,
-    competition: String,
-    kickoff_kst: String,
 }
 
 #[derive(Deserialize)]
@@ -42,26 +48,76 @@ struct Teams {
 #[derive(Deserialize)]
 struct Team {
     name: String,
+    spoken_names: Vec<String>,
+    manager: String,
+    starting_xi: Vec<String>,
+    substitutes: Vec<String>,
+}
+
+impl Fixture {
+    fn names(&self) -> Arc<[String]> {
+        [&self.teams.home, &self.teams.away]
+            .into_iter()
+            .flat_map(|team| {
+                [&team.name, &team.manager]
+                    .into_iter()
+                    .chain(&team.spoken_names)
+                    .chain(&team.starting_xi)
+                    .chain(&team.substitutes)
+            })
+            .cloned()
+            .collect()
+    }
 }
 
 struct Window {
     fixture: Fixture,
     session: Option<Session>,
     status: String,
-    captions: String,
+    captions: Vec<Caption>,
+    columns: pane_grid::State<Column>,
+    correct: bool,
+    correction_error: Option<String>,
+    /// Identifies the captions a pending correction belongs to.
+    session_number: u64,
+}
+
+#[derive(Clone, Copy)]
+enum Column {
+    Transcript,
+    Corrected,
+    Empty,
+}
+
+struct Caption {
+    original: String,
+    corrected: Option<String>,
+    /// Carries on the previous caption's sentence.
+    joins: bool,
 }
 
 struct Session {
     stop: Option<oneshot::Sender<()>>,
-    updates: mpsc::UnboundedReceiver<Update>,
 }
 
 #[derive(Debug, Clone)]
 enum Message {
     Start,
     Stop,
-    Poll,
-    Finished(Result<Option<String>, String>),
+    Received(Update),
+    Correct(bool),
+    Resize(pane_grid::ResizeEvent),
+    Corrected {
+        session_number: u64,
+        index: usize,
+        result: Result<String, String>,
+    },
+}
+
+impl Caption {
+    fn text(&self) -> &str {
+        self.corrected.as_deref().unwrap_or(&self.original)
+    }
 }
 
 impl Window {
@@ -70,7 +126,21 @@ impl Window {
             fixture: serde_yaml::from_str(FIXTURE).expect("valid bundled fixture YAML"),
             session: None,
             status: "Ready · macOS default audio input".into(),
-            captions: String::new(),
+            captions: Vec::new(),
+            columns: pane_grid::State::with_configuration(Configuration::Split {
+                axis: Axis::Vertical,
+                ratio: 1.0 / 3.0,
+                a: Box::new(Configuration::Pane(Column::Transcript)),
+                b: Box::new(Configuration::Split {
+                    axis: Axis::Vertical,
+                    ratio: 0.5,
+                    a: Box::new(Configuration::Pane(Column::Corrected)),
+                    b: Box::new(Configuration::Pane(Column::Empty)),
+                }),
+            }),
+            correct: false,
+            correction_error: None,
+            session_number: 0,
         }
     }
 
@@ -79,13 +149,33 @@ impl Window {
             Message::Start if self.session.is_none() => {
                 let (stop, stop_rx) = oneshot::channel();
                 let (updates_tx, updates) = mpsc::unbounded_channel();
-                self.session = Some(Session {
-                    stop: Some(stop),
-                    updates,
-                });
+                let names = self.fixture.names();
+                self.session = Some(Session { stop: Some(stop) });
                 self.captions.clear();
+                self.correction_error = None;
+                self.session_number += 1;
                 self.status = "Connecting to oMLX…".into();
-                return Task::perform(live::run(stop_rx, updates_tx), Message::Finished);
+                // Offsets count from the anchored end, so zero resumes following new text.
+                let follow = operation::snap_to(
+                    COLUMNS_ID,
+                    scrollable::RelativeOffset {
+                        x: None,
+                        y: Some(0.0),
+                    },
+                );
+                let run = async move {
+                    let result = live::run(names, stop_rx, updates_tx.clone()).await;
+                    let _ = updates_tx.send(Update::Finished(result));
+                };
+                // The window redraws on every message, so wait for updates instead of polling.
+                let updates = stream::unfold(updates, |mut updates| async {
+                    updates.recv().await.map(|update| (update, updates))
+                });
+                return Task::batch([
+                    follow,
+                    Task::future(run).discard(),
+                    Task::run(updates, Message::Received),
+                ]);
             }
             Message::Stop => {
                 if let Some(session) = &mut self.session
@@ -95,54 +185,104 @@ impl Window {
                     self.status = "Stopping and finalizing captions…".into();
                 }
             }
-            Message::Poll => self.receive_captions(),
-            Message::Finished(result) => {
-                self.receive_captions();
-                self.session = None;
-                self.status = match result {
-                    Ok(Some(text)) => {
-                        self.captions = text;
-                        "Stopped".into()
-                    }
-                    Ok(None) => "Stopped".into(),
-                    Err(error) => error,
-                };
+            Message::Received(update) => return self.receive(update),
+            Message::Correct(on) => {
+                self.correct = on;
+                self.correction_error = None;
             }
+            Message::Corrected {
+                session_number,
+                index,
+                result,
+            } if session_number == self.session_number => match result {
+                Ok(text) => {
+                    if let Some(caption) = self.captions.get_mut(index) {
+                        caption.corrected = Some(text);
+                    }
+                    self.correction_error = None;
+                }
+                Err(error) => {
+                    // Keep the second column complete when a correction fails.
+                    if let Some(caption) = self.captions.get_mut(index) {
+                        caption.corrected = Some(caption.original.clone());
+                    }
+                    self.correction_error = Some(error);
+                }
+            },
+            Message::Corrected { .. } => {}
+            Message::Resize(event) => self.columns.resize(event.split, event.ratio),
             Message::Start => {}
         }
         Task::none()
     }
 
-    fn receive_captions(&mut self) {
-        if let Some(session) = &mut self.session {
-            while let Ok(update) = session.updates.try_recv() {
-                match update {
-                    Update::Listening if session.stop.is_some() => {
-                        self.status = "Listening · macOS default audio input".into();
-                    }
-                    Update::Caption(delta) => self.captions.push_str(&delta),
-                    Update::Listening => {}
+    fn receive(&mut self, update: Update) -> Task<Message> {
+        match update {
+            Update::Listening => {
+                if self.session.as_ref().is_some_and(|s| s.stop.is_some()) {
+                    self.status = "Listening · macOS default audio input".into();
                 }
             }
+            Update::Caption { text, joins } => {
+                let previous = self.captions.last();
+                let previous = previous.map_or("", Caption::text).to_owned();
+                let index = self.captions.len();
+                self.captions.push(Caption {
+                    original: text.clone(),
+                    corrected: None,
+                    joins,
+                });
+                if self.correct {
+                    let session_number = self.session_number;
+                    return Task::perform(
+                        correct::run(self.fixture.names(), previous, text),
+                        move |result| Message::Corrected {
+                            session_number,
+                            index,
+                            result,
+                        },
+                    );
+                }
+            }
+            Update::Finished(result) => {
+                self.session = None;
+                self.status = match result {
+                    Ok(()) => "Stopped".into(),
+                    Err(error) => error,
+                };
+            }
         }
+        Task::none()
     }
 
-    fn subscription(&self) -> Subscription<Message> {
-        if self.session.is_some() {
-            iced::time::every(Duration::from_millis(80)).map(|_| Message::Poll)
-        } else {
-            Subscription::none()
+    fn lines(&self, column: Column) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::new();
+        let mut previous_shown = false;
+        for caption in &self.captions {
+            let text = match column {
+                Column::Transcript => Some(caption.original.as_str()),
+                Column::Corrected if self.correct => caption.corrected.as_deref(),
+                Column::Corrected | Column::Empty => None,
+            };
+            if let Some(text) = text.map(str::trim) {
+                match lines.last_mut() {
+                    Some(line) if caption.joins && previous_shown => {
+                        line.truncate(line.trim_end_matches(['.', '?', '!', '…']).len());
+                        line.push(' ');
+                        line.push_str(&match_first_capital(text, &caption.original));
+                    }
+                    _ => lines.push(text.to_owned()),
+                }
+            }
+            previous_shown = text.is_some();
         }
+        lines
     }
 
     fn view(&self) -> Element<'_, Message> {
-        let fixture = &self.fixture;
-        let date = fixture.details.kickoff_kst.get(..10).unwrap_or_default();
-        let time = fixture.details.kickoff_kst.get(11..16).unwrap_or_default();
-        let caption = if self.captions.is_empty() {
-            "Captions will appear here."
-        } else {
-            &self.captions
+        let correction_label = match &self.correction_error {
+            Some(error) => format!("Correct transcription · unavailable: {error}"),
+            None => "Correct transcription".into(),
         };
         let controls = row![
             button("Start").on_press_maybe(self.session.is_none().then_some(Message::Start)),
@@ -157,30 +297,155 @@ impl Window {
         .spacing(12)
         .align_y(Alignment::Center);
 
+        let columns = PaneGrid::new(&self.columns, |_, &column, _| {
+            responsive(move |size| scrolling_lines(self.lines(column), size)).into()
+        })
+        .spacing(SPLITTER_WIDTH)
+        .min_size(120)
+        .on_resize(4, Message::Resize);
+
         column![
-            text(format!(
-                "{} vs {}",
-                fixture.teams.home.name, fixture.teams.away.name
-            ))
-            .size(29),
-            text(format!(
-                "{} {} · {date} at {time} KST",
-                fixture.details.competition, fixture.details.season
-            ))
-            .size(16),
-            container(
-                scrollable(text(caption).size(26).width(Length::Fill))
-                    .height(Length::Fill)
-                    .anchor_bottom()
-            )
-            .padding(16)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .style(container::rounded_box),
+            toggler(self.correct)
+                .label(correction_label)
+                .on_toggle(Message::Correct),
+            // The background shows between the columns as the splitters.
+            container(columns)
+                .height(Length::Fill)
+                .style(|theme: &Theme| theme.extended_palette().primary.weak.color.into()),
             controls,
         ]
         .spacing(16)
         .padding(24)
         .into()
+    }
+}
+
+/// Undoes a capital that correction gave the unchanged first word of a continued sentence.
+fn match_first_capital(text: &str, original: &str) -> String {
+    let first = |text: &str| text.split_whitespace().next().unwrap_or("").to_owned();
+    let (word, wanted) = (first(text), first(original));
+    if wanted.starts_with(char::is_lowercase) && correct::fold(&word) == correct::fold(&wanted) {
+        word.to_lowercase() + &text[word.len()..]
+    } else {
+        text.to_owned()
+    }
+}
+
+fn scrolling_lines(lines: Vec<String>, size: Size) -> Element<'static, Message> {
+    let lines = lines
+        .into_iter()
+        .map(|line| text(line).size(22).width(Length::Fill).into());
+    // Iced hides a scrollbar when the content fits, so keep the content one pixel larger.
+    let content = row![
+        column(lines).spacing(10).padding(16),
+        Space::new().height(size.height + 1.0),
+    ]
+    .width((size.width + 1.0).max(MIN_LINE_WIDTH));
+    let bar = Scrollbar::new;
+    container(
+        scrollable::Scrollable::with_direction(
+            content,
+            scrollable::Direction::Both {
+                vertical: bar().anchor(Anchor::End),
+                horizontal: bar(),
+            },
+        )
+        .id(COLUMNS_ID)
+        .width(Length::Fill)
+        .height(Length::Fill),
+    )
+    .style(|theme: &Theme| theme.extended_palette().background.weakest.color.into())
+    .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn second_column_shows_corrections_only_while_switched_on() {
+        let mut window = Window::new();
+        assert!(!window.correct);
+        assert!(
+            window
+                .fixture
+                .names()
+                .iter()
+                .any(|name| name == "Matz Sels")
+        );
+        window.captions.push(Caption {
+            original: "Matt Sells saves.".into(),
+            corrected: None,
+            joins: false,
+        });
+        let corrected = |session_number, result| Message::Corrected {
+            session_number,
+            index: 0,
+            result,
+        };
+        let _ = window.update(Message::Correct(true));
+        assert!(window.lines(Column::Corrected).is_empty());
+        let _ = window.update(corrected(0, Err("offline".into())));
+        assert_eq!(window.lines(Column::Corrected), ["Matt Sells saves."]);
+        assert!(window.correction_error.is_some());
+        let _ = window.update(corrected(0, Ok("Matz Sels saves.".into())));
+        let _ = window.update(corrected(7, Ok("Stale.".into())));
+        assert_eq!(window.lines(Column::Corrected), ["Matz Sels saves."]);
+        assert_eq!(window.lines(Column::Transcript), ["Matt Sells saves."]);
+        assert!(window.lines(Column::Empty).is_empty());
+        let _ = window.update(Message::Correct(false));
+        assert!(window.lines(Column::Corrected).is_empty());
+    }
+
+    #[test]
+    fn a_continued_sentence_stays_on_one_line() {
+        let caption = |original: &str, corrected: Option<&str>, joins| Caption {
+            original: original.into(),
+            corrected: corrected.map(Into::into),
+            joins,
+        };
+        let mut window = Window::new();
+        window.correct = true;
+        window.captions = vec![
+            caption(
+                "towards the byline where he.",
+                Some("The byline where he…"),
+                false,
+            ),
+            caption(
+                "cuts it back for Bümo.",
+                Some("Cuts it back for Mbeumo."),
+                true,
+            ),
+            caption("A goal.", Some("A goal!"), false),
+        ];
+        assert_eq!(
+            window.lines(Column::Transcript),
+            [
+                "towards the byline where he cuts it back for Bümo.",
+                "A goal."
+            ]
+        );
+        assert_eq!(
+            window.lines(Column::Corrected),
+            ["The byline where he cuts it back for Mbeumo.", "A goal!"]
+        );
+        // A correction that is still pending does not attach text to an unrelated line.
+        window.captions[0].corrected = None;
+        assert_eq!(
+            window.lines(Column::Corrected),
+            ["Cuts it back for Mbeumo.", "A goal!"]
+        );
+    }
+
+    #[tokio::test]
+    #[ignore = "needs the local oMLX server and its API key"]
+    async fn corrects_a_caption_through_omlx() {
+        let roster = Window::new().fixture.names();
+        let caption = " Brian Mbuemo shoots, but Matt Sells makes the save.";
+        assert_eq!(
+            correct::run(roster, String::new(), caption.into()).await,
+            Ok("Bryan Mbeumo shoots, but Matz Sels makes the save.".into())
+        );
     }
 }

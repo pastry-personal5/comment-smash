@@ -12,7 +12,11 @@ cargo run --locked --features gui --bin comment-smash-gui
 
 Choose the microphone or an existing virtual audio input under **System Settings → Sound → Input** before pressing **Start**. If macOS requests Microphone access, allow it. Speak a sentence and pause to let the model commit a caption. **Stop** releases the input and finalizes the captions. Captions are held in memory for the current session.
 
-The prototype displays the [Manchester United vs Nottingham Forest fixture](data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [prototype plan](docs/archive/milestone-05-live-gui-prototype-overview.md).
+The first column shows the transcription. The speech model receives the names on the match sheet as hints with every phrase. It can still mishear a name or insert one that was not spoken. [How it works](docs/phase-1/milestone-07-live-name-hints-architecture.md)
+
+Turn on **Correct transcription** to have `Qwen4-35B-A3B-oQ6e-mtp` on the same oMLX server fix misheard words, names, grammar, and punctuation, and show the result in the second column. The switch is off at launch and affects text received while it is on. A correction can still be wrong, so compare it with the first column. The third column is empty. Drag the bars between the columns to resize them. [How it works](docs/phase-1/milestone-06-live-correction-architecture.md)
+
+Name hints and corrections use the [Manchester United vs Nottingham Forest match sheet](data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [prototype plan](docs/archive/milestone-05-live-gui-prototype-overview.md).
 
 ## File transcription CLI
 

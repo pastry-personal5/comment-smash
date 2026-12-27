@@ -1,10 +1,14 @@
 #[cfg(target_os = "macos")]
 mod capture;
 #[cfg(target_os = "macos")]
+mod correct;
+#[cfg(target_os = "macos")]
 #[path = "../credentials.rs"]
 mod credentials;
 #[cfg(target_os = "macos")]
 mod live;
+#[cfg(target_os = "macos")]
+mod phrase;
 #[cfg(target_os = "macos")]
 mod window;
 
