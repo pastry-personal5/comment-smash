@@ -9,7 +9,7 @@ use alt_ai::{
     OmlxConfig, Profile,
 };
 use clap::{Parser, Subcommand, ValueEnum};
-use config::{CREDENTIAL_ID, KeyResolver, RunConfig};
+use config::{CREDENTIAL_ID, ContextPrompt, KeyResolver, RunConfig};
 use report::{
     Connector, Host, Input, Metadata, Performance, Report, SentOptions, TimedText, Transcript,
 };
@@ -52,6 +52,12 @@ struct TranscriptionArgs {
     /// Choose whole-chunk uploads or a continuous live audio session
     #[arg(long, value_enum, default_value_t = Api::File)]
     api: Api,
+    /// Match YAML containing transcription prompt variants
+    #[arg(long, value_name = "MATCH.yaml")]
+    match_context: Option<PathBuf>,
+    /// Prompt from the match YAML (defaults to roster)
+    #[arg(long, value_enum, requires = "match_context")]
+    context_prompt: Option<ContextPrompt>,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -114,7 +120,14 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
     let input_path = args.input.ok_or("missing input WAV")?;
     let config_path = args.config.ok_or("missing run config")?;
     let output_path = args.output.ok_or("missing output path")?;
-    let run_config = RunConfig::load(&config_path)?;
+    let mut run_config = RunConfig::load(&config_path)?;
+    if let Some(path) = args.match_context {
+        run_config
+            .load_match_context(&path, args.context_prompt.unwrap_or(ContextPrompt::Roster))?;
+    }
+    if matches!(args.api, Api::Streaming) && run_config.prompt().is_some() {
+        return Err("transcription prompts require --api file".into());
+    }
     let mut wav = Wav::open(&input_path).map_err(|e| format!("cannot read input WAV: {e}"))?;
     let limits = Limits {
         startup: Duration::from_secs(15),
@@ -124,8 +137,10 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
     let file_chunk_frames = match args.api {
         Api::File => {
             // Leave room for multipart fields, boundaries, and request values.
-            let reserve =
-                4096 + run_config.model.len() + run_config.language.as_ref().map_or(0, String::len);
+            let reserve = 4096
+                + run_config.model.len()
+                + run_config.language.as_ref().map_or(0, String::len)
+                + run_config.prompt().map_or(0, str::len);
             Some(
                 wav.chunk_frames(
                     run_config.chunk_seconds,
@@ -221,6 +236,7 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
                 sent_options: SentOptions {
                     model: &run_config.model,
                     language: run_config.language.as_deref(),
+                    prompt: run_config.prompt(),
                 },
             },
             performance: Performance::new(elapsed, &wav),
@@ -242,6 +258,7 @@ async fn transcribe_file(
     let mut options = FileTranscriptionOptions::default();
     options.model = Some(run_config.model.clone());
     options.language = run_config.language.clone();
+    options.prompt = run_config.prompt().map(str::to_owned);
     let total_chunks = wav.frames.div_ceil(chunk_frames);
     let mut chunks = Vec::new();
     let mut started = None;

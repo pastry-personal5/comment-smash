@@ -1,0 +1,230 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0002.wav
+    bytes: 115511340
+    sample_frames: 57755648
+    duration_ms: 1203242
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: file
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+      prompt: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  performance:
+    elapsed_ms: 38276
+    real_time_factor: 0.03181071669444346
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Full court license to just let the game take them where they can be most effective and get in those good positions. It's actually Kamara and Ross Barkley trying to engineer a situation for them. That's a good time. Oh no, he's giving it away. Long shot, just too high for David Lewin. Back he comes again from Bard. It's a much more sure touch from the man at the heart of the bird defence.
+    There's a couple of early illustrations of yeah, there's slightly reluctance and potentially the Villans have to deal with this intense Leeds brass. Great, just want to make sure that ball gets there. We're going against the wind as well a little bit in this first period. Quite gusty out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there.
+    Outside a quick pass from the long staff, Justin Powell set up above the mid central right. Space for that. It's crucial for Aston Villa to try and stop that delivery in the box. That's good.
+    I'm making a move. It's so difficult to handle even up against Tamata. It means you've got to try and prevent this from looking like a scampering after that. Barkley, moving the drive to the whole end of that off. And it's something else with Kamara. Here comes Manzambi. Three in the middle, including Jackson, who sweeps in. New balance for the move. He's Manzambi.
+    That's a brilliant goal. And the right wing starts. Harry Wilson actually crosses it in the box, and Ross Barkley manages to take a bit of care. Eventually, comes the camera. That lovely switch out to Villa's left hand side. There's Harry Wilson getting into that deep ball run, knocking it back. Ross Barkley under a little bit of pressure, and then watch it from here. Beautiful switch.
+    Immediately turns the Leeds United teammate. Now, Manchester United's about tightening that one, waiting for the opportune moment. It's right there. That's a beautiful goal. That's a great goal. That really is. That's excellent play from Manzambi. Waiting for his partner to make the move and then giving it to him just at the right time with the right weight. And so he's gone and finished that off. It's a great goal.
+    They're jumping for joy. Fine move from Osinbark Blue, acts towards front in the blink of an eye.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Toes in the air, turning it forward. Large extension, looking up forward.
+    It's a very good job again when you see them all getting that body and arms just a little late for that one. Straight away, across the pitch, another shot. Again, he takes the ball and bites that challenge from Harry Wilson.
+    As soon as he gives him a bit of a nudge, he's down. He's clawing the free kick. It's clever. Trying to get all straight from here.
+    Emery is off the wrong track and he didn't go into the double knot. Made the right decision. Caparo is advancing at the far post. Just one. Tomer Mins is there as well. Just one. Another.
+    Since that first ten minutes, though, Leeds have actually started the game very well. Gradually, pressing the soul up. You've been leading at the moment, and looking difficult.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    I played around the inside left channel, but I remember working in a little congested central area instead. He's had a fine season, hasn't missed a minute yet. The Bosnian is losing his mind. They've got their build-up attack from far, and the Liverpool's patience is tested once too often.
+    I think as soon as Bar lost control, the ball there, John McGinn, the other side of it. He was always going to get a little too tight, which he did. A bit of contact, down goes McGinn, and the yellow card for Barter's got to be very careful. First ball from his injury. He's a lot in this.
+    Let's have that excellent 10 minutes. Five minutes.
+    Emery and Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Just trying to break that rhythm up. Once they do that, then they can start thinking about getting it wide and using Dominic Calvert-Lewin. Back of the extreme self-edit. Cash is done well. Who's here? Wait, who is? That's how we can only put it.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    That's what his first goal in 10 games. Collins, four assists from my side. He's created some opportunities for teammates. I can see him shining in the Manchester shirt so far. Eight assists this season, four goals, leading the way. Four Jacks.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Bruyne completely loses the geography and passes the ball into his own net. He cracked. The centre comes inside with the goal. Watch, he drives it out and he controls the ball at the back. By the time he arrives at Bruyne, he's in a position. Now all of a sudden he's scrambled back and he's getting there.
+    Doesn't bring his head up until I'm afraid it's all too late. No, it isn't. Then. Well, it doesn't matter how many impressive you get on December this one, you'll always take another one on Boxing Day. I've played two of the league's players immediately. They're to surround their
+    Frustrating, frustrating teammate. Obviously they've got to pick him up and say, come on, let's get on with it, but he'll be really disappointed in that. But that looks says it all. He's doing nothing about that. It's something he can't control. It's just a just a poor bit of play on the break. I'm not sure if James cutler stayed a little too long wide of the goal as well. I think he might have been.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    A little bit too tight. I think we can get there, but I'm too down feeling a few knocks at the minute. Waterman gets back on the seat. He hasn't seen any real action so far this season, and I think he will be desperate. Just set up.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    Nicolas Jackson, really good play from him. Too close to Soupy, who whips it back in with quick hands to the very edge of the penalty area. Right idea from Harwood to hit that first time. In a good position, anticipating that. Nice little catch and reframing.
+    An error flick, turning it from a ball into a strike. The way that he stands back with the ball from the very edge of the penalty area is what started. It's missing even after today. It's a record. Has been very impressive second-placed teams this season. They've won two.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: 'Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 30000
+    end_ms: 60000
+    text: Full court license to just let the game take them where they can be most effective and get in those good positions. It's actually Kamara and Ross Barkley trying to engineer a situation for them. That's a good time. Oh no, he's giving it away. Long shot, just too high for David Lewin. Back he comes again from Bard. It's a much more sure touch from the man at the heart of the bird defence.
+  - start_ms: 60000
+    end_ms: 90000
+    text: There's a couple of early illustrations of yeah, there's slightly reluctance and potentially the Villans have to deal with this intense Leeds brass. Great, just want to make sure that ball gets there. We're going against the wind as well a little bit in this first period. Quite gusty out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there.
+  - start_ms: 90000
+    end_ms: 120000
+    text: Outside a quick pass from the long staff, Justin Powell set up above the mid central right. Space for that. It's crucial for Aston Villa to try and stop that delivery in the box. That's good.
+  - start_ms: 120000
+    end_ms: 150000
+    text: I'm making a move. It's so difficult to handle even up against Tamata. It means you've got to try and prevent this from looking like a scampering after that. Barkley, moving the drive to the whole end of that off. And it's something else with Kamara. Here comes Manzambi. Three in the middle, including Jackson, who sweeps in. New balance for the move. He's Manzambi.
+  - start_ms: 150000
+    end_ms: 180000
+    text: That's a brilliant goal. And the right wing starts. Harry Wilson actually crosses it in the box, and Ross Barkley manages to take a bit of care. Eventually, comes the camera. That lovely switch out to Villa's left hand side. There's Harry Wilson getting into that deep ball run, knocking it back. Ross Barkley under a little bit of pressure, and then watch it from here. Beautiful switch.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Immediately turns the Leeds United teammate. Now, Manchester United's about tightening that one, waiting for the opportune moment. It's right there. That's a beautiful goal. That's a great goal. That really is. That's excellent play from Manzambi. Waiting for his partner to make the move and then giving it to him just at the right time with the right weight. And so he's gone and finished that off. It's a great goal.
+  - start_ms: 210000
+    end_ms: 240000
+    text: They're jumping for joy. Fine move from Osinbark Blue, acts towards front in the blink of an eye.
+  - start_ms: 240000
+    end_ms: 270000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 270000
+    end_ms: 300000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 300000
+    end_ms: 330000
+    text: Toes in the air, turning it forward. Large extension, looking up forward.
+  - start_ms: 330000
+    end_ms: 360000
+    text: It's a very good job again when you see them all getting that body and arms just a little late for that one. Straight away, across the pitch, another shot. Again, he takes the ball and bites that challenge from Harry Wilson.
+  - start_ms: 360000
+    end_ms: 390000
+    text: As soon as he gives him a bit of a nudge, he's down. He's clawing the free kick. It's clever. Trying to get all straight from here.
+  - start_ms: 390000
+    end_ms: 420000
+    text: Emery is off the wrong track and he didn't go into the double knot. Made the right decision. Caparo is advancing at the far post. Just one. Tomer Mins is there as well. Just one. Another.
+  - start_ms: 420000
+    end_ms: 450000
+    text: Since that first ten minutes, though, Leeds have actually started the game very well. Gradually, pressing the soul up. You've been leading at the moment, and looking difficult.
+  - start_ms: 450000
+    end_ms: 480000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 480000
+    end_ms: 510000
+    text: 'Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 510000
+    end_ms: 540000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 540000
+    end_ms: 570000
+    text: I played around the inside left channel, but I remember working in a little congested central area instead. He's had a fine season, hasn't missed a minute yet. The Bosnian is losing his mind. They've got their build-up attack from far, and the Liverpool's patience is tested once too often.
+  - start_ms: 570000
+    end_ms: 600000
+    text: I think as soon as Bar lost control, the ball there, John McGinn, the other side of it. He was always going to get a little too tight, which he did. A bit of contact, down goes McGinn, and the yellow card for Barter's got to be very careful. First ball from his injury. He's a lot in this.
+  - start_ms: 600000
+    end_ms: 630000
+    text: Let's have that excellent 10 minutes. Five minutes.
+  - start_ms: 630000
+    end_ms: 660000
+    text: 'Emery and Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 660000
+    end_ms: 690000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 690000
+    end_ms: 720000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 720000
+    end_ms: 750000
+    text: Just trying to break that rhythm up. Once they do that, then they can start thinking about getting it wide and using Dominic Calvert-Lewin. Back of the extreme self-edit. Cash is done well. Who's here? Wait, who is? That's how we can only put it.
+  - start_ms: 750000
+    end_ms: 780000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 780000
+    end_ms: 810000
+    text: That's what his first goal in 10 games. Collins, four assists from my side. He's created some opportunities for teammates. I can see him shining in the Manchester shirt so far. Eight assists this season, four goals, leading the way. Four Jacks.
+  - start_ms: 810000
+    end_ms: 840000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 840000
+    end_ms: 870000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 870000
+    end_ms: 900000
+    text: Bruyne completely loses the geography and passes the ball into his own net. He cracked. The centre comes inside with the goal. Watch, he drives it out and he controls the ball at the back. By the time he arrives at Bruyne, he's in a position. Now all of a sudden he's scrambled back and he's getting there.
+  - start_ms: 900000
+    end_ms: 930000
+    text: Doesn't bring his head up until I'm afraid it's all too late. No, it isn't. Then. Well, it doesn't matter how many impressive you get on December this one, you'll always take another one on Boxing Day. I've played two of the league's players immediately. They're to surround their
+  - start_ms: 930000
+    end_ms: 960000
+    text: Frustrating, frustrating teammate. Obviously they've got to pick him up and say, come on, let's get on with it, but he'll be really disappointed in that. But that looks says it all. He's doing nothing about that. It's something he can't control. It's just a just a poor bit of play on the break. I'm not sure if James cutler stayed a little too long wide of the goal as well. I think he might have been.
+  - start_ms: 960000
+    end_ms: 990000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 990000
+    end_ms: 1020000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 1020000
+    end_ms: 1050000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 1050000
+    end_ms: 1080000
+    text: 'Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 1080000
+    end_ms: 1110000
+    text: A little bit too tight. I think we can get there, but I'm too down feeling a few knocks at the minute. Waterman gets back on the seat. He hasn't seen any real action so far this season, and I think he will be desperate. Just set up.
+  - start_ms: 1110000
+    end_ms: 1140000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 1140000
+    end_ms: 1170000
+    text: Nicolas Jackson, really good play from him. Too close to Soupy, who whips it back in with quick hands to the very edge of the penalty area. Right idea from Harwood to hit that first time. In a good position, anticipating that. Nice little catch and reframing.
+  - start_ms: 1170000
+    end_ms: 1200000
+    text: An error flick, turning it from a ball into a strike. The way that he stands back with the ball from the very edge of the penalty area is what started. It's missing even after today. It's a record. Has been very impressive second-placed teams this season. They've won two.
+  - start_ms: 1200000
+    end_ms: 1203242
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+evaluation:
+  validation:
+    duration_ms: 1203242
+    covered_ms: 1203242
+    coverage_ratio: 1.0
+    spans: 41
+    spans_with_text: 41
+    span_text_ratio: 1.0
+    transcript_words: 2096
+  agreement:
+    baseline_file: epl-0002--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 8808
+    candidate_words: 2096
+    matches: 619
+    substitutions: 1409
+    deletions: 6780
+    insertions: 68
+    word_edits: 8257
+    word_agreement_ratio: 0.0702770208900999

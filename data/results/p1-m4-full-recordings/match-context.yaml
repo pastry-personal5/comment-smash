@@ -1,0 +1,88 @@
+schema_version: 1
+match:
+  premier_league_match_id: 2645355
+  competition: Premier League
+  season: "2026/27"
+  matchweek: 17
+  kickoff_utc: "2026-12-26T12:30:00Z"
+  venue: Villa Park
+  city: Birmingham
+  status: full_time
+  referee: Robert Jones
+
+teams:
+  home:
+    name: Aston Villa
+    spoken_names: [Villa, the Villans]
+    manager: Unai Emery
+    captain: John McGinn
+    starting_xi:
+      - Zion Suzuki
+      - Matty Cash
+      - Taylor Harwood-Bellis
+      - Tyrone Mings
+      - Ian Maatsen
+      - Boubacar Kamara
+      - Ross Barkley
+      - John McGinn
+      - Emiliano Buendía
+      - Johan Manzambi
+      - Nicolas Jackson
+    substitutes:
+      - Matteo Ruggeri
+      - Pau Torres
+      - Ibrahim Mbaye
+      - Lamare Bogarde
+      - Aaron Wan-Bissaka
+      - Brian Madjo
+      - Marco Bizot
+      - Modou Kéba Cissé
+      - George Hemmings
+  away:
+    name: Leeds United
+    spoken_names: [Leeds, the Whites]
+    manager: Daniel Farke
+    captain: Dominic Calvert-Lewin
+    starting_xi:
+      - James Trafford
+      - James Justin
+      - Nico Elvedi
+      - Tarik Muharemović
+      - Jayden Bogle
+      - Ilia Gruev
+      - Ao Tanaka
+      - Melvin Bard
+      - Sean Longstaff
+      - Harry Wilson
+      - Dominic Calvert-Lewin
+    substitutes:
+      - Michael Zetterer
+      - Joe Rodon
+      - Daniel James
+      - Lukas Nmecha
+      - Jaka Bijol
+      - Noah Okafor
+      - Jean-Mattéo Bahoya
+      - Alfie Cresswell
+      - Callum Mills
+
+transcription_context:
+  language: en
+  teams_only_prompt: >-
+    English Premier League commentary. Aston Villa (Villa, the Villans)
+    vs Leeds United (Leeds, the Whites).
+  compact_roster_prompt: >-
+    English Premier League commentary. Aston Villa (Villa, the Villans)
+    vs Leeds United (Leeds, the Whites).
+    Managers: Unai Emery and Daniel Farke.
+    Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara,
+    John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson.
+    Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev,
+    Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+
+sources:
+  premier_league_lineups: https://www.premierleague.com/en/match/2645355/aston-villa-vs-leeds-united/lineups
+  aston_villa_match_report: https://www.avfc.co.uk/news/2026/december/26/report-villa-v-leeds/
+  leeds_united_match_report: https://www.leedsunited.com/en/news/full-time-report-as-leeds-united-lose-festive-fixture-at-aston-villa
+  leeds_united_lineup: https://www.leedsunited.com/en/news/daniel-farke-makes-two-changes-at-villa-due-to-injury-and-suspension
+  fotmob_match_lineups: https://www.fotmob.com/en/matches/leeds-united-vs-aston-villa/2w9xjd

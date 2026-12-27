@@ -1,0 +1,90 @@
+schema_version: 1
+match:
+  premier_league_match_id: 2645363
+  competition: Premier League
+  season: "2026/27"
+  matchweek: 17
+  kickoff_utc: "2026-12-26T20:00:00Z"
+  venue: St. James' Park
+  city: Newcastle upon Tyne
+  status: full_time
+  referee: Stuart Attwell
+  score:
+    home: 1
+    away: 2
+
+teams:
+  home:
+    name: Newcastle United
+    spoken_names: [Newcastle, the Magpies]
+    manager: Matthias Jaissle
+    captain: Dan Burn
+    starting_xi:
+      - Lukáš Horníček
+      - Lewis Miley
+      - Malick Thiaw
+      - Dan Burn
+      - Lewis Hall
+      - Nico González
+      - Jacob Ramsey
+      - Jacob Murphy
+      - Joelinton
+      - Harvey Barnes
+      - Matias Fernandez-Pardo
+    substitutes:
+      - Nick Pope
+      - Sven Botman
+      - Fabian Schär
+      - Aladji Bamba
+      - William Osula
+      - Bazoumana Touré
+      - Anthony Elanga
+      - Joe Willock
+      - Amar Dedić
+  away:
+    name: Manchester City
+    spoken_names: [Man City, City, the Sky Blues]
+    manager: Enzo Maresca
+    captain: Rúben Dias
+    starting_xi:
+      - Gianluigi Donnarumma
+      - Abdukodir Khusanov
+      - Rúben Dias
+      - Marc Guéhi
+      - Joško Gvardiol
+      - Ayyoub Bouaddi
+      - Elliot Anderson
+      - Enzo Fernández
+      - Antoine Semenyo
+      - Jérémy Doku
+      - Erling Haaland
+    substitutes:
+      - Gerónimo Rulli
+      - Vitor Reis
+      - Matheus Nunes
+      - Allan
+      - Phil Foden
+      - Rico Lewis
+      - Nico O’Reilly
+      - Iliman Ndiaye
+      - Rayan Cherki
+
+transcription_context:
+  language: en
+  teams_only_prompt: >-
+    English Premier League commentary. Newcastle United (Newcastle, the Magpies)
+    vs Manchester City (Man City, City, the Sky Blues).
+  compact_roster_prompt: >-
+    English Premier League commentary. Newcastle United (Newcastle, the Magpies)
+    vs Manchester City (Man City, City, the Sky Blues).
+    Managers: Matthias Jaissle and Enzo Maresca.
+    Newcastle United names: Lukáš Horníček, Malick Thiaw, Dan Burn, Nico González,
+    Joelinton, Jacob Murphy, Matias Fernandez-Pardo.
+    Manchester City names: Gianluigi Donnarumma, Abdukodir Khusanov, Marc Guéhi,
+    Joško Gvardiol, Ayyoub Bouaddi, Jérémy Doku, Erling Haaland.
+
+sources:
+  premier_league_match_report: https://www.premierleague.com/en/match/2645363/newcastle-united-manchester-city
+  newcastle_united_lineup: https://www.newcastleunited.com/en/news/man-city-h-team-news-26-27
+  newcastle_united_match_officials: https://www.newcastleunited.com/en/news/match-officials-revealed-for-boxing-day-clash
+  manchester_city_match_report: https://live.mancity.com/news/mens/newcastle-v-city-boxing-day-2026-match-report-63933909

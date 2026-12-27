@@ -1,0 +1,161 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: streaming
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+  performance:
+    elapsed_ms: 11911
+    real_time_factor: 0.023306914281025062
+    model_load_state: unknown
+    elapsed_scope: sum_of_realtime_sessions
+  timing_source: consecutive_realtime_session_boundaries
+  audio_preprocessing:
+    sample_rate_hz: 16000
+    channels: 1
+    linear_gain: 8
+    clipping: saturate_to_pcm_s16
+transcription:
+  text: |-
+    He just threw it away to. Luke Ashton could be in for a strong finish to his first touch. In classic, it must have just had so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The body all still high and wide. So, his weak right ear. He'd have come across and covered. He just.
+    Well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See, that was definitely the intent from Newcastle to catch up Roddy when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+    Six goals for somebody this season. Fell into space in the back post from him. This is going to work. They've got no centre back anywhere near Fernando. We could expect to do a lot. Hole. You've got Fernandes back, Kukushkin covering. Just a little bit short of defence in the moment.
+    They're always interested in the opposition. This is probably a set-up position. This is all for this moment. Just for the violence. Back into the margin. Newcastle will be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+    Absolutely, it was that missed pass. One of the baddest in the midfield, and a beautiful finish from Harland. But sick on it. Newcastle, plenty of opportunities. They showed good resolve because they haven't let the goal affect their mentality in this game.
+    Twelve minutes ago, assistant pitches to the plate. Branson. Two outs. He goes to double.
+    Beat my Danbury. She's dangerous. To play the game, she must lose. So Fernanday showed her class.
+    To pick up Simeone, out into the back post. At top, Simeone looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that's a beautiful pass from Enda Fernandez, and what he does is one-on-one situation. Paul's expecting to go down the outside. He goes inside the numbers, and he just can't connect with that left-footed shot, Simeone.
+    Just going to score against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And there's more than one situation against the pullback. Is Burn Barnes back for Dan Burn? Slipper past that Bua, aware of the danger, got there first. It's going to be a corner. Corner.
+    Just see the little flick pass there, Dan Burn. He does catch Boali, just with the follow through. He's trying to flick that ball in. There's the contact. It's ridiculous. A corner. If that had been the other way around, defender or attacker, you'd be screaming for a penalty. Hall takes a short to Ramsey.
+    This is Nico Gonzalez. Open for ball. The lighty underneath it. This is my Newcastle. Really feeling. Really feeling it. Ciao. Nearly. The flag has been raised on the far side. Newcastle offside.
+    Looking at home again on Wednesday against Forest to be the visitors. Then they've got three away games in a row. They go to Chelsea, Manchester United, also both in the Premier League. Then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton, then it's Spurs at home before an away game at Leeds. Hull shut down by Anderson.
+    He's recovered a little soul. A little drive. Pushing off, and so Doku is sweet. Small Lewis has got that beautiful enthusiasm. He needs it to stay alert and stay close to the very speedy Jeremy Doku. But not only that, Connor has also got that communication with Malchow, just to do that rotation.
+    Allens, Ramsey, Vincent Tanzi from Ye and Charlton. Just a card like this, rule of law, centres around. So we've got those Victor Kusnir, Hall, Forcella, to Semenyo, helped out by Fernando's pile. City get it back.
+    James again there, and he's working hard in the back to give an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Valeri have done all of those jobs for the team when they've had possession. But not only that, just what you've mentioned, they're kind of coming back into the defensive duties. We can show.
+    Who have won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. This is Wolfie. One. This is Michelle.
+    It's Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this before halftime. Joe. Turning turn. Lewis Hall. Just one extra pass in the line.
+    Come out of the.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    session_elapsed_ms: 837
+    text: He just threw it away to. Luke Ashton could be in for a strong finish to his first touch. In classic, it must have just had so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The body all still high and wide. So, his weak right ear. He'd have come across and covered. He just.
+  - start_ms: 30000
+    end_ms: 60000
+    session_elapsed_ms: 775
+    text: Well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See, that was definitely the intent from Newcastle to catch up Roddy when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+  - start_ms: 60000
+    end_ms: 90000
+    session_elapsed_ms: 740
+    text: Six goals for somebody this season. Fell into space in the back post from him. This is going to work. They've got no centre back anywhere near Fernando. We could expect to do a lot. Hole. You've got Fernandes back, Kukushkin covering. Just a little bit short of defence in the moment.
+  - start_ms: 90000
+    end_ms: 120000
+    session_elapsed_ms: 651
+    text: They're always interested in the opposition. This is probably a set-up position. This is all for this moment. Just for the violence. Back into the margin. Newcastle will be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+  - start_ms: 120000
+    end_ms: 150000
+    session_elapsed_ms: 630
+    text: Absolutely, it was that missed pass. One of the baddest in the midfield, and a beautiful finish from Harland. But sick on it. Newcastle, plenty of opportunities. They showed good resolve because they haven't let the goal affect their mentality in this game.
+  - start_ms: 150000
+    end_ms: 180000
+    session_elapsed_ms: 381
+    text: Twelve minutes ago, assistant pitches to the plate. Branson. Two outs. He goes to double.
+  - start_ms: 180000
+    end_ms: 210000
+    session_elapsed_ms: 418
+    text: Beat my Danbury. She's dangerous. To play the game, she must lose. So Fernanday showed her class.
+  - start_ms: 210000
+    end_ms: 240000
+    session_elapsed_ms: 1038
+    text: To pick up Simeone, out into the back post. At top, Simeone looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that's a beautiful pass from Enda Fernandez, and what he does is one-on-one situation. Paul's expecting to go down the outside. He goes inside the numbers, and he just can't connect with that left-footed shot, Simeone.
+  - start_ms: 240000
+    end_ms: 270000
+    session_elapsed_ms: 768
+    text: Just going to score against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And there's more than one situation against the pullback. Is Burn Barnes back for Dan Burn? Slipper past that Bua, aware of the danger, got there first. It's going to be a corner. Corner.
+  - start_ms: 270000
+    end_ms: 300000
+    session_elapsed_ms: 769
+    text: Just see the little flick pass there, Dan Burn. He does catch Boali, just with the follow through. He's trying to flick that ball in. There's the contact. It's ridiculous. A corner. If that had been the other way around, defender or attacker, you'd be screaming for a penalty. Hall takes a short to Ramsey.
+  - start_ms: 300000
+    end_ms: 330000
+    session_elapsed_ms: 572
+    text: This is Nico Gonzalez. Open for ball. The lighty underneath it. This is my Newcastle. Really feeling. Really feeling it. Ciao. Nearly. The flag has been raised on the far side. Newcastle offside.
+  - start_ms: 330000
+    end_ms: 360000
+    session_elapsed_ms: 933
+    text: Looking at home again on Wednesday against Forest to be the visitors. Then they've got three away games in a row. They go to Chelsea, Manchester United, also both in the Premier League. Then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton, then it's Spurs at home before an away game at Leeds. Hull shut down by Anderson.
+  - start_ms: 360000
+    end_ms: 390000
+    session_elapsed_ms: 751
+    text: He's recovered a little soul. A little drive. Pushing off, and so Doku is sweet. Small Lewis has got that beautiful enthusiasm. He needs it to stay alert and stay close to the very speedy Jeremy Doku. But not only that, Connor has also got that communication with Malchow, just to do that rotation.
+  - start_ms: 390000
+    end_ms: 420000
+    session_elapsed_ms: 676
+    text: Allens, Ramsey, Vincent Tanzi from Ye and Charlton. Just a card like this, rule of law, centres around. So we've got those Victor Kusnir, Hall, Forcella, to Semenyo, helped out by Fernando's pile. City get it back.
+  - start_ms: 420000
+    end_ms: 450000
+    session_elapsed_ms: 800
+    text: James again there, and he's working hard in the back to give an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Valeri have done all of those jobs for the team when they've had possession. But not only that, just what you've mentioned, they're kind of coming back into the defensive duties. We can show.
+  - start_ms: 450000
+    end_ms: 480000
+    session_elapsed_ms: 519
+    text: Who have won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. This is Wolfie. One. This is Michelle.
+  - start_ms: 480000
+    end_ms: 510000
+    session_elapsed_ms: 530
+    text: It's Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this before halftime. Joe. Turning turn. Lewis Hall. Just one extra pass in the line.
+  - start_ms: 510000
+    end_ms: 511050
+    session_elapsed_ms: 123
+    text: Come out of the.
+evaluation:
+  validation:
+    duration_ms: 511050
+    covered_ms: 511050
+    coverage_ratio: 1.0
+    spans: 18
+    spans_with_text: 18
+    span_text_ratio: 1.0
+    transcript_words: 849
+  agreement:
+    baseline_file: epl-0003--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 876
+    candidate_words: 849
+    matches: 696
+    substitutions: 125
+    deletions: 55
+    insertions: 28
+    word_edits: 208
+    word_agreement_ratio: 0.7945205479452054

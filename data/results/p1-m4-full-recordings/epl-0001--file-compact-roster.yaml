@@ -1,0 +1,174 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0001.wav
+    bytes: 76156972
+    sample_frames: 38078464
+    duration_ms: 793301
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: file
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+      prompt: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  performance:
+    elapsed_ms: 21295
+    real_time_factor: 0.026843949325687087
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    10% of the season crammed into 10 days. Festive fixtures so often defy what's begun. A merry Christmas and a happy New Year and frequent springboard to success. This the first of four quickfire matches for Villa and Leeds that will set up the second half of their respective seasons. So John.
+    In position in the developing European race. It's seven years since been the last time the box day caught in front of their own fans, which they and they're up in the top five for the first time this season, temporarily at least. And Leeds taking the lead to them in these very early stages with a corner inside first 25 seconds. Yeah, smart move actually, James Trafford knocking it into that wide area. Kamara wins the flick on, Bogle wins his team, the corner.
+    After just a few seconds, now the ball amongst the target is plenty moving inside that penalty area. Start playing back. Just caught there by Manzambi.
+    A long ball through four, trying to get it over the head of Tyrone Mings, and already demonstration of the kind of movement that James Pogba will provide. Here he is putting the pressure on Ross Barkley from his right wing back position. He'll frequently find himself amongst the passes of those Leeds lads. Yep, they're a really hard running, aggressive, working team. This needs to be Daniel Farke. Very impressive what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going.
+    But they're in a really good moment, a strong moment as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the sideline. Again, any ball laid into Manzambi Buendia and Co, there will be a yellow shirt. Rest assured, very, very close trying to pinch that ball.
+    Aston Villa haven't lost the league since 2020. The home probability expects that run to continue today. Villa have twice as much chance of victory as the visitors. It's a good place themselves. Another free kick.
+    Barely a couple of months ago, but they find that seventh on Monday. That is position of the season so far. The season through the pitch, but find him again. They'll want to play through the league to try and get that first place. I think the one's Jackson.
+    Sparkling restart. Hapley is on loan at the beginning of his career. He goes down. He wanted to take three quickly, and to stop that happening. Yeah, I think he actually wanted Manu Castiu as well to put his head down and sprint. He was going to try and knock that over the top. You can already see how how Leeds are setting up. They're not going to wait at all. They're not going to allow Villa.
+    The room to build their play through the lines and get those balls involved. They were going to squeeze every chance and they started really well. 25 years now since Leeds have qualified for Europe. They haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen the play continental football, but there is real optimism that that runs only months away from coming to an end.
+    Today, a couple of points inside the top five, they will fall out of the leading quintet if they lose it. Side playing with a real confidence after turn around in their form and started. She's done it for over a year now.
+    Beautiful idea by Suzuki. Going forward in support of him. Starting for Ross Barkley. Another direct step into the middle. The almost failed Gomez either. Barkley, starting the first four games of the season, hasn't started in one since until today.
+    Just being hard in the air.
+    Two successive games they're going to have got against teams who are bubbling in the table with Liverpool coming here on Wednesday. That was sloppy. Working wife of Calvin Lewis coming forward again. It was the Manzambi that went within every step of the way. Yeah, actually as well. Yeah, important that that Manzambi did that.
+    Just coming out of play. Jackson can take it on. Leeds throw up near the edge of the penalty area again. Keep going, making their way forward for the long throw attack.
+    Never away from Tyrone, he seems fantastic coming off the bench at Chelsea on Monday. 25 minutes to make his part in one of the best wins of the season so far against the Tammany. Playing for the Tammany, surely saying really thrived in that situation they found himself. As an experienced man now, Tyrone around the club now for some time. Doesn't always start, of course. Moutor is used.
+    Usually in that role, but when he does, he's expected to make sure that his levels are really good. Put the header. My power, but look, he just cash on his way through. It's Bar, the Frenchman, making only his second Premier League start today. Battle between him and Cash on this near touchline of the.
+    First half. Travel past Harwood-Bellis. Recycled well by Ian Maatsen. Too much on that from Tanaka.
+    Today rather than Ethan Ampadu, and Leeds fans feel as though the absence of Ampadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator as he in the middle of the park. So wanted to make his best. Again, is a really useful guy, Al Tanaka, and just off of.
+    And then behind Calvert-Lewin, running across the entire width of the field, when he gets the ball.
+    So he kicks in. His run forward. His run, Marcelinho, force deeper and deeper. He's got space to come in and intervene for him. Well, in possession, you know that you're going to be under pressure.
+    Very quickly tonight, you're a Villa player. The line leads off. As we get right in front of the Manzambi on that left hand side of the penalty area, Noah Jackson just didn't quite have the legs to get there. Then he got in the way. His first real meaningful attack. Buendía helping you out. Passionate game in the deepest of the Villa players.
+    It's a long, good one to defend that. It's not so easy to be against. They lift and touch on this one. Comes back in, but yeah, just gets a little flick on this, and then Jackson and Anticash coming alive, they just quite can't quite get there. But better for the home team. Ten minutes in, those first are a real threat. I know.
+    Jackson going down. He had his ankle split as he to make his way forward. Yeah, I think the pass from Manzambi actually was always going to be a little heavy for Chris Jackson to get on the end of.
+    Trying to sweep this ball first time. Nicolas Jackson again. Manzambi made a good run. Just beat him over the line, did it. It's the decision goal here. Once more, the pass for Nicolas Jackson to stay a little heavy. Manzambi always.
+    It's a good call actually because the linesman is on the other side of the field. No chance to see it, no chance to see it now at all. With the goal, all the two players are obscuring his view. I think it was better placed actually, but he had a look out to his assistant on the far side. He's not a goalkeeper.
+    English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.
+    It's coming into this game with a depleted midfield, but still having experienced players.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: 10% of the season crammed into 10 days. Festive fixtures so often defy what's begun. A merry Christmas and a happy New Year and frequent springboard to success. This the first of four quickfire matches for Villa and Leeds that will set up the second half of their respective seasons. So John.
+  - start_ms: 30000
+    end_ms: 60000
+    text: In position in the developing European race. It's seven years since been the last time the box day caught in front of their own fans, which they and they're up in the top five for the first time this season, temporarily at least. And Leeds taking the lead to them in these very early stages with a corner inside first 25 seconds. Yeah, smart move actually, James Trafford knocking it into that wide area. Kamara wins the flick on, Bogle wins his team, the corner.
+  - start_ms: 60000
+    end_ms: 90000
+    text: After just a few seconds, now the ball amongst the target is plenty moving inside that penalty area. Start playing back. Just caught there by Manzambi.
+  - start_ms: 90000
+    end_ms: 120000
+    text: A long ball through four, trying to get it over the head of Tyrone Mings, and already demonstration of the kind of movement that James Pogba will provide. Here he is putting the pressure on Ross Barkley from his right wing back position. He'll frequently find himself amongst the passes of those Leeds lads. Yep, they're a really hard running, aggressive, working team. This needs to be Daniel Farke. Very impressive what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going.
+  - start_ms: 120000
+    end_ms: 150000
+    text: But they're in a really good moment, a strong moment as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the sideline. Again, any ball laid into Manzambi Buendia and Co, there will be a yellow shirt. Rest assured, very, very close trying to pinch that ball.
+  - start_ms: 150000
+    end_ms: 180000
+    text: Aston Villa haven't lost the league since 2020. The home probability expects that run to continue today. Villa have twice as much chance of victory as the visitors. It's a good place themselves. Another free kick.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Barely a couple of months ago, but they find that seventh on Monday. That is position of the season so far. The season through the pitch, but find him again. They'll want to play through the league to try and get that first place. I think the one's Jackson.
+  - start_ms: 210000
+    end_ms: 240000
+    text: Sparkling restart. Hapley is on loan at the beginning of his career. He goes down. He wanted to take three quickly, and to stop that happening. Yeah, I think he actually wanted Manu Castiu as well to put his head down and sprint. He was going to try and knock that over the top. You can already see how how Leeds are setting up. They're not going to wait at all. They're not going to allow Villa.
+  - start_ms: 240000
+    end_ms: 270000
+    text: The room to build their play through the lines and get those balls involved. They were going to squeeze every chance and they started really well. 25 years now since Leeds have qualified for Europe. They haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen the play continental football, but there is real optimism that that runs only months away from coming to an end.
+  - start_ms: 270000
+    end_ms: 300000
+    text: Today, a couple of points inside the top five, they will fall out of the leading quintet if they lose it. Side playing with a real confidence after turn around in their form and started. She's done it for over a year now.
+  - start_ms: 300000
+    end_ms: 330000
+    text: Beautiful idea by Suzuki. Going forward in support of him. Starting for Ross Barkley. Another direct step into the middle. The almost failed Gomez either. Barkley, starting the first four games of the season, hasn't started in one since until today.
+  - start_ms: 330000
+    end_ms: 360000
+    text: Just being hard in the air.
+  - start_ms: 360000
+    end_ms: 390000
+    text: Two successive games they're going to have got against teams who are bubbling in the table with Liverpool coming here on Wednesday. That was sloppy. Working wife of Calvin Lewis coming forward again. It was the Manzambi that went within every step of the way. Yeah, actually as well. Yeah, important that that Manzambi did that.
+  - start_ms: 390000
+    end_ms: 420000
+    text: Just coming out of play. Jackson can take it on. Leeds throw up near the edge of the penalty area again. Keep going, making their way forward for the long throw attack.
+  - start_ms: 420000
+    end_ms: 450000
+    text: Never away from Tyrone, he seems fantastic coming off the bench at Chelsea on Monday. 25 minutes to make his part in one of the best wins of the season so far against the Tammany. Playing for the Tammany, surely saying really thrived in that situation they found himself. As an experienced man now, Tyrone around the club now for some time. Doesn't always start, of course. Moutor is used.
+  - start_ms: 450000
+    end_ms: 480000
+    text: Usually in that role, but when he does, he's expected to make sure that his levels are really good. Put the header. My power, but look, he just cash on his way through. It's Bar, the Frenchman, making only his second Premier League start today. Battle between him and Cash on this near touchline of the.
+  - start_ms: 480000
+    end_ms: 510000
+    text: First half. Travel past Harwood-Bellis. Recycled well by Ian Maatsen. Too much on that from Tanaka.
+  - start_ms: 510000
+    end_ms: 540000
+    text: Today rather than Ethan Ampadu, and Leeds fans feel as though the absence of Ampadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator as he in the middle of the park. So wanted to make his best. Again, is a really useful guy, Al Tanaka, and just off of.
+  - start_ms: 540000
+    end_ms: 570000
+    text: And then behind Calvert-Lewin, running across the entire width of the field, when he gets the ball.
+  - start_ms: 570000
+    end_ms: 600000
+    text: So he kicks in. His run forward. His run, Marcelinho, force deeper and deeper. He's got space to come in and intervene for him. Well, in possession, you know that you're going to be under pressure.
+  - start_ms: 600000
+    end_ms: 630000
+    text: Very quickly tonight, you're a Villa player. The line leads off. As we get right in front of the Manzambi on that left hand side of the penalty area, Noah Jackson just didn't quite have the legs to get there. Then he got in the way. His first real meaningful attack. Buendía helping you out. Passionate game in the deepest of the Villa players.
+  - start_ms: 630000
+    end_ms: 660000
+    text: It's a long, good one to defend that. It's not so easy to be against. They lift and touch on this one. Comes back in, but yeah, just gets a little flick on this, and then Jackson and Anticash coming alive, they just quite can't quite get there. But better for the home team. Ten minutes in, those first are a real threat. I know.
+  - start_ms: 660000
+    end_ms: 690000
+    text: Jackson going down. He had his ankle split as he to make his way forward. Yeah, I think the pass from Manzambi actually was always going to be a little heavy for Chris Jackson to get on the end of.
+  - start_ms: 690000
+    end_ms: 720000
+    text: Trying to sweep this ball first time. Nicolas Jackson again. Manzambi made a good run. Just beat him over the line, did it. It's the decision goal here. Once more, the pass for Nicolas Jackson to stay a little heavy. Manzambi always.
+  - start_ms: 720000
+    end_ms: 750000
+    text: It's a good call actually because the linesman is on the other side of the field. No chance to see it, no chance to see it now at all. With the goal, all the two players are obscuring his view. I think it was better placed actually, but he had a look out to his assistant on the far side. He's not a goalkeeper.
+  - start_ms: 750000
+    end_ms: 780000
+    text: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs Leeds United (Leeds, the Whites). Managers: Unai Emery and Daniel Farke. Aston Villa names: Taylor Harwood-Bellis, Ian Maatsen, Boubacar Kamara, John McGinn, Emiliano Buendía, Johan Manzambi, Nicolas Jackson. Leeds United names: James Trafford, Tarik Muharemović, Ilia Gruev, Ao Tanaka, Dominic Calvert-Lewin, Noah Okafor, Lukas Nmecha.'
+  - start_ms: 780000
+    end_ms: 793301
+    text: It's coming into this game with a depleted midfield, but still having experienced players.
+evaluation:
+  agreement:
+    baseline_file: epl-0001--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 1384
+    candidate_words: 1385
+    matches: 1195
+    substitutions: 156
+    deletions: 33
+    insertions: 34
+    word_edits: 223
+    word_agreement_ratio: 0.8628158844765343
+  validation:
+    duration_ms: 793301
+    covered_ms: 793301
+    coverage_ratio: 1.0
+    spans: 27
+    spans_with_text: 27
+    span_text_ratio: 1.0
+    transcript_words: 1385

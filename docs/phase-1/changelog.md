@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-27 — The CLI gained opt-in file transcription prompts from run YAML or match YAML. The Aston Villa–Leeds experiment pairs file runs on the same recording and keeps a separate realtime control. [M4 experiment](milestone-04-match-context-overview.md#aston-villa-vs-leeds-united)
+- 2026-12-27 — The owner requested P1-M4 preparation for match context in the CLI, starting with research on supplying teams and player names to the backend. [Milestone plan](milestone-04-match-context-overview.md)
 - 2026-12-27 — P1-M3 added result validation, word comparisons, and live WAV replay. At the owner's direction, the existing Qwen results use the paired Whisper results as the agreement baseline. [Verification](../archive/milestone-03-transcription-evaluation-overview.md#verification)
 - 2026-12-27 — M2 completed the Rust CLI and verified a full commentary WAV and a same-passage two-model run on the reference Mac. [Verification](../archive/milestone-02-file-transcription-cli-overview.md#verification)
 - 2026-12-27 — The owner chose a YAML run config and kept stock alt-ai and oMLX for P1-M2. The CLI rejects unsupported decoder overrides and records the options it sent. [Run config contract](milestone-02-file-transcription-cli-architecture.md#run-config)

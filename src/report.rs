@@ -121,6 +121,8 @@ pub struct SentOptions<'a> {
     pub model: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<&'a str>,
 }
 
 pub fn alt_ai_version() -> &'static str {

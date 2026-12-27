@@ -1,8 +1,28 @@
 use alt_ai::{CredentialError, CredentialRef, CredentialResolver, Secret};
+use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 use std::{fs, future::Future, path::Path, pin::Pin};
 
 pub const CREDENTIAL_ID: &str = "omlx-inference";
+pub const PROMPT_MODEL: &str = "Qwen3-ASR-1.7B-bf16";
+
+#[derive(Clone, Copy, ValueEnum)]
+pub enum ContextPrompt {
+    Teams,
+    Roster,
+}
+
+#[derive(Deserialize)]
+struct MatchContext {
+    schema_version: u32,
+    transcription_context: TranscriptionContext,
+}
+
+#[derive(Deserialize)]
+struct TranscriptionContext {
+    teams_only_prompt: String,
+    compact_roster_prompt: String,
+}
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -56,9 +76,9 @@ impl RunConfig {
         if config.chunk_seconds == 0 {
             return Err("run config chunk_seconds must be positive".into());
         }
+        config.validate_prompt()?;
         for (name, set) in [
             ("temperature", config.decoder.temperature.is_some()),
-            ("prompt", config.decoder.prompt.is_some()),
             ("max_tokens", config.decoder.max_tokens.is_some()),
         ] {
             if set {
@@ -68,6 +88,45 @@ impl RunConfig {
             }
         }
         Ok(config)
+    }
+
+    pub fn prompt(&self) -> Option<&str> {
+        self.decoder.prompt.as_deref()
+    }
+
+    pub fn load_match_context(
+        &mut self,
+        path: &Path,
+        variant: ContextPrompt,
+    ) -> Result<(), String> {
+        if self.prompt().is_some() {
+            return Err("choose either decoder.prompt or --match-context".into());
+        }
+        let source = fs::read(path).map_err(|e| format!("cannot read match context: {e}"))?;
+        let context: MatchContext = serde_yaml::from_slice(&source)
+            .map_err(|e| format!("invalid match context YAML: {e}"))?;
+        if context.schema_version != 1 {
+            return Err("match context schema_version must be 1".into());
+        }
+        self.decoder.prompt = Some(match variant {
+            ContextPrompt::Teams => context.transcription_context.teams_only_prompt,
+            ContextPrompt::Roster => context.transcription_context.compact_roster_prompt,
+        });
+        self.validate_prompt()
+    }
+
+    fn validate_prompt(&self) -> Result<(), String> {
+        if let Some(prompt) = self.prompt() {
+            if prompt.trim().is_empty() {
+                return Err("transcription prompt must contain text".into());
+            }
+            if self.model != PROMPT_MODEL {
+                return Err(format!(
+                    "transcription prompts require model {PROMPT_MODEL}"
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -151,5 +210,15 @@ mod tests {
             let source = format!("schema_version: 1\nmodel: example\n{extra}");
             assert!(RunConfig::parse(source.as_bytes()).is_err(), "{extra}");
         }
+    }
+
+    #[test]
+    fn accepts_nonblank_prompt_for_the_qualified_model() {
+        let source = format!(
+            "schema_version: 1\nmodel: {PROMPT_MODEL}\ndecoder: {{prompt: '  Emi Buendía  '}}\n"
+        );
+        let config = RunConfig::parse(source.as_bytes()).unwrap();
+        assert_eq!(config.prompt(), Some("  Emi Buendía  "));
+        assert!(RunConfig::parse(source.replace("Emi Buendía", "").as_bytes()).is_err());
     }
 }

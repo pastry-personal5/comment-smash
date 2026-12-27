@@ -4,7 +4,7 @@ A macOS app that listens to audio and displays a streaming transcription, using 
 
 ## File transcription CLI
 
-Use the Rust CLI to compare installed oMLX models on a local WAV. It requires Cargo, a local alt-ai 6.4.0 or later checkout at the path in [Cargo.toml](Cargo.toml), and oMLX listening on `127.0.0.1:8196`. From the project root, keep the API key at `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`.
+Use the Rust CLI to compare installed oMLX models on a local WAV. It requires Cargo, a local alt-ai checkout containing commit `53c401b` at the path in [Cargo.toml](Cargo.toml), and oMLX listening on `127.0.0.1:8196`. From the project root, keep the API key at `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`.
 
 Copy the [example run config](examples/transcription-config.yaml) and select a model installed in oMLX. Run from the project root:
 
@@ -18,6 +18,19 @@ The YAML result records model settings, elapsed time, and approximate audio chun
 ### API modes
 
 The `transcribe` subcommand defaults to `--api file`, which uploads WAV chunks to alt-ai's file API and receives streamed text responses. Add `--api streaming` to replay the WAV through alt-ai's live API in one continuous session. The live path converts to 16 kHz mono PCM16 with macOS `afconvert` when needed and stores one approximate session interval. `chunk_seconds` applies to file mode. Existing commands that start with the WAV path also work.
+
+### Match context
+
+Use `--match-context MATCH.yaml` in file mode to load a match's compact roster prompt, or add `--context-prompt teams` for a team names comparison. You can also set `decoder.prompt` in the run config as the sole prompt source. Each file chunk receives the same prompt, and the result records it under `metadata.connector.sent_options.prompt`.
+
+```sh
+cargo run --locked -- transcribe data/epl-2026-12-26/epl-0001.wav \
+  --config examples/transcription-config.yaml \
+  --match-context data/epl-2026-12-26/aston-villa-vs-leeds-united.yaml \
+  --output roster-result.yaml
+```
+
+Prompts require `Qwen3-ASR-1.7B-bf16` and oMLX 0.8.9 or a compatible later 0.x release. The current realtime API rejects context, so use `--api streaming` for an unprompted control.
 
 ### Validate and compare results
 

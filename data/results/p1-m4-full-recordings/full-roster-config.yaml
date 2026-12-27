@@ -1,0 +1,19 @@
+---
+schema_version: 1
+model: Qwen3-ASR-1.7B-bf16
+language: en
+chunk_seconds: 30
+decoder:
+  temperature: null
+  prompt: 'English Premier League commentary. Aston Villa (Villa, the Villans) vs
+    Leeds United (Leeds, the Whites). Aston Villa manager: Unai Emery. Aston Villa
+    starters: Zion Suzuki, Matty Cash, Taylor Harwood-Bellis, Tyrone Mings, Ian Maatsen,
+    Boubacar Kamara, Ross Barkley, John McGinn, Emiliano Buendía, Johan Manzambi,
+    Nicolas Jackson. Aston Villa substitutes: Matteo Ruggeri, Pau Torres, Ibrahim
+    Mbaye, Lamare Bogarde, Aaron Wan-Bissaka, Brian Madjo, Marco Bizot, Modou Kéba
+    Cissé, George Hemmings. Leeds United manager: Daniel Farke. Leeds United starters:
+    James Trafford, James Justin, Nico Elvedi, Tarik Muharemović, Jayden Bogle, Ilia
+    Gruev, Ao Tanaka, Melvin Bard, Sean Longstaff, Harry Wilson, Dominic Calvert-Lewin.
+    Leeds United substitutes: Michael Zetterer, Joe Rodon, Daniel James, Lukas Nmecha,
+    Jaka Bijol, Noah Okafor, Jean-Mattéo Bahoya, Alfie Cresswell, Callum Mills.'
+  max_tokens: null

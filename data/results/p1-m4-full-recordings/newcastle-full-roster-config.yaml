@@ -1,0 +1,20 @@
+---
+schema_version: 1
+model: Qwen3-ASR-1.7B-bf16
+language: en
+chunk_seconds: 30
+decoder:
+  temperature: null
+  prompt: 'English Premier League commentary. Newcastle United (Newcastle, the Magpies)
+    vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager:
+    Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick
+    Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton,
+    Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope,
+    Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony
+    Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester
+    City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi,
+    Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo,
+    Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor
+    Reis, Matheus Nunes, Allan, Phil Foden, Rico Lewis, Nico O’Reilly, Iliman Ndiaye,
+    Rayan Cherki.'
+  max_tokens: null

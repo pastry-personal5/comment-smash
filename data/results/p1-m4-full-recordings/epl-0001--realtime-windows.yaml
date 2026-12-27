@@ -1,0 +1,174 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0001.wav
+    bytes: 76156972
+    sample_frames: 38078464
+    duration_ms: 793301
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: streaming
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+  performance:
+    elapsed_ms: 1175
+    real_time_factor: 0.0014811521809283063
+    model_load_state: unknown
+    elapsed_scope: sum_of_realtime_sessions
+  timing_source: consecutive_realtime_session_boundaries
+transcription:
+  text: ''
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    session_elapsed_ms: 41
+    text: ''
+  - start_ms: 30000
+    end_ms: 60000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 60000
+    end_ms: 90000
+    session_elapsed_ms: 42
+    text: ''
+  - start_ms: 90000
+    end_ms: 120000
+    session_elapsed_ms: 48
+    text: ''
+  - start_ms: 120000
+    end_ms: 150000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 150000
+    end_ms: 180000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 180000
+    end_ms: 210000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 210000
+    end_ms: 240000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 240000
+    end_ms: 270000
+    session_elapsed_ms: 47
+    text: ''
+  - start_ms: 270000
+    end_ms: 300000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 300000
+    end_ms: 330000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 330000
+    end_ms: 360000
+    session_elapsed_ms: 38
+    text: ''
+  - start_ms: 360000
+    end_ms: 390000
+    session_elapsed_ms: 46
+    text: ''
+  - start_ms: 390000
+    end_ms: 420000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 420000
+    end_ms: 450000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 450000
+    end_ms: 480000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 480000
+    end_ms: 510000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 510000
+    end_ms: 540000
+    session_elapsed_ms: 47
+    text: ''
+  - start_ms: 540000
+    end_ms: 570000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 570000
+    end_ms: 600000
+    session_elapsed_ms: 46
+    text: ''
+  - start_ms: 600000
+    end_ms: 630000
+    session_elapsed_ms: 46
+    text: ''
+  - start_ms: 630000
+    end_ms: 660000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 660000
+    end_ms: 690000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 690000
+    end_ms: 720000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 720000
+    end_ms: 750000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 750000
+    end_ms: 780000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 780000
+    end_ms: 793301
+    session_elapsed_ms: 27
+    text: ''
+evaluation:
+  agreement:
+    baseline_file: epl-0001--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 1384
+    candidate_words: 0
+    matches: 0
+    substitutions: 0
+    deletions: 1384
+    insertions: 0
+    word_edits: 1384
+    word_agreement_ratio: 0.0
+  validation:
+    duration_ms: 793301
+    covered_ms: 793301
+    coverage_ratio: 1.0
+    spans: 27
+    spans_with_text: 0
+    span_text_ratio: 0.0
+    transcript_words: 0

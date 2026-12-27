@@ -17,6 +17,9 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M2 File transcription CLI architecture](phase-1/milestone-02-file-transcription-cli-architecture.md) | Command, YAML run config, alt-ai integration, and timed YAML results. |
 | [P1-M3 Transcription evaluation](archive/milestone-03-transcription-evaluation-overview.md) | Archived scope and acceptance evidence for scoring and live replay. |
 | [P1-M3 Transcription evaluation architecture](phase-1/milestone-03-transcription-evaluation-architecture.md) | Validation, comparison, and streaming interfaces. |
+| [P1-M4 Match context for file transcription](phase-1/milestone-04-match-context-overview.md) | Scope and acceptance criteria for evaluating match prompts. |
+| [P1-M4 Match context architecture](phase-1/milestone-04-match-context-architecture.md) | Roster sources, prompt handling, controlled comparison, and proposed CLI integration. |
+| [P1-M4 Full-recording experiments](../data/results/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
 | [Phase 1 changelog](phase-1/changelog.md) | Planning decisions. |
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, commit message style, and pull request conventions. |

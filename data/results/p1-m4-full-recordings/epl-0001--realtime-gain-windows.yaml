@@ -1,0 +1,206 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0001.wav
+    bytes: 76156972
+    sample_frames: 38078464
+    duration_ms: 793301
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: streaming
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+  performance:
+    elapsed_ms: 18404
+    real_time_factor: 0.023199255096003873
+    model_load_state: unknown
+    elapsed_scope: sum_of_realtime_sessions
+  timing_source: consecutive_realtime_session_boundaries
+  audio_preprocessing:
+    sample_rate_hz: 16000
+    channels: 1
+    linear_gain: 8
+    clipping: saturate_to_pcm_s16
+transcription:
+  text: |-
+    10% of the season crammed into 10 days. Festive fixtures so often defy what's to come. A merry Christmas and a happy New Year, and frequent springboard to success. This the first of four quickfire matches for Millar and Leeds that will set up the second half of their respective seasons. So, John.
+    In the developing European race, this seven years since been the last of the Boxing Day front of the run fans, which they and are up in the top five for the first time this season, temporarily at least. And Lee's taking the lead to them in these very early stages with a corner inside first 25 seconds. Yes, smart move actually, James Trafford knocking it into that wide area. Alou wins the flick on. Bobo wins his team. The corner.
+    After just a few seconds, now the ball amongst the targets when you move inside that penalty area. Start playing back. This caught there by Manzambi. There we have some traps and.
+    A long ball, blue four, trying to get it over the head of Tyrone. Things are already an illustration of the kind of movement that James Bogle will provide. Here he is putting the pressure on Ross Barkley from his right wing back position. He'll frequently find himself amongst the passes of those leads. Right. Yep. They're a really hard running, aggressive, working team. This needs. Turn out the Daniel Parker. Very impressive what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going.
+    But they're in a really good moment, a strong moment, as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the sideline. Again, any ball laid into Manzambi, Wendira, and Co. There will be a yellow shirt. Rest assured, very, very close, trying to pinch that ball.
+    Borussia haven't lost the lead since 2020. The home probability expects that run to continue today. They've given twice as much chance of victory as the visitors. It's a good place themselves. They're going to get a free kick.
+    Barely a couple of months ago, but they find that seventh on Monday. That is position of the season so far. Position through the pitch, but find him again. They'll love to play through the league. Surprise, something that first baseman in the once Jackson.
+    He's sparkling. Priestley's on loan at the beginning of his career. He goes down. He wanted to take three quickly, and to stop that happening. Yeah, I think he actually wanted Matthew Cashman as well to put his head down and sprint. Thought he was going to try and knock that over the top. You can already see how our leads are setting up. They're not going to wait at all. They're not going to allow Philip.
+    The room to build their play through the lines and get those balls in, while they are going to squeeze every chance. And they started really well. 25 years now since Leeds have qualified for Europe, and haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen the play continental football, but there is real optimism that that runs only months away from coming to an end.
+    A couple of points inside the top five. They will fall out of the leading quintet if they lose him. Side playing with real confidence after turn around in their form and started. She's done it for over a year now.
+    Wonderful idea by Suzuki. Going forward in support of him. That's out for Ross Barkley. Under the right set of conditions, neither the utmost for Al Gomez either. Barkley, starting the first four games of the season, hasn't started in one since until today.
+    Just being hard in the air.
+    There's two successive games they're going to have got against teams who are above them in the table. With Liverpool coming here on Wednesday, that was sloppy. A working wife of Calvin Lewis coming forward again. It was the Manzambi that went within every step of the way. Yeah, actually as well. Yeah, important that that Manzambi did.
+    Just coming out of play. Jackson can take it on. A deep throw up near the edge of the penalty area again. Keep going, making their way forward for the long throw from target.
+    Never away from Tyrone, seems fantastic coming off the bench at Chelsea on Monday. 25 minutes to make his part in one of those best wins of the season so far against the Tammany. Playing for the Tammany, Chula saying really thrived in that situation. He found himself as an experienced man now. Tyrone around the club now for some time. Doesn't always start, of course. Maltor is used.
+    Usually in that role, but when he does, he's expected to make sure that his levels are really good. I'm going to put the head up. My captain Louis just Cash on his way through. It's Bar, the Frenchman, making only his second Premier League start today. Battle between him and Cash on this near touchline of the.
+    First half. It's travelled past Harwood Bellis. Recycled well by Albert Lewis. Harwood. Too much on that from Tanaka.
+    Rather than Ethan Ambadu, and these fans feel as though the absence of Ambadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator as he's in the middle of the park. So Al Tanaka is best. Again, is a really useful guy, Al Tanaka, and just off of.
+    And then behind Kalbauduin, running across the entire width of the field, when he gets the ball.
+    Santini, his run forward. His run, Marcelo, force deeper and deeper. Osvaldo, the cover, and it's a deep ball. Well, in possession, you know that you're going to be under pressure.
+    Very quickly tonight, you're a Villa player. One leads off. Let's forget. Right in front of the Man City. On that left-hand side of the penalty area, it was Jackson. Just didn't quite have the legs to get there. Then he got in the way. His first real meaningful attack. Guardiola helping you out. And passionate game in the deepest of the Villa players.
+    It's a little bit difficult to defend that. It's not only one day against Ireland and touch on this when he comes back in, but yeah, just gets a little flick on this and then Jackson and Anticash coming alive, they just quite can't quite get there. But better for the home team. Ten minutes in, those first are a real threat, aren't they?
+    Jackson going down. He had his ankle split as he to make his way forward. Yeah, I think the pass from Manzambiacho was always going to be a little heavy for Chris Jackson to get on the end of.
+    Trying to sweep this ball first time. Nicholas Jackson again. Mzambi made a good run. Just beat him over the line. Did it. It's the decision goal here. Once more, the pass for Nicholas Jackson. Just a little heavy. Mzambi always.
+    No chance of seeing. No chance of seeing that at all. With the goal, all the two players are obscuring his view. I think it was better placed actually. But he had a different look out. His assistant on the far side.
+    That's Manchester let back a red card, and they said Samuel pulled the other leg, which gives him a watching ring second red card of the season. Yeah, I like many didn't think that one was a was a red too. But such is the rules, that's the way it is. He's sent out again.
+    It's coming into this game with a depleted midfield, still having experience.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    session_elapsed_ms: 755
+    text: 10% of the season crammed into 10 days. Festive fixtures so often defy what's to come. A merry Christmas and a happy New Year, and frequent springboard to success. This the first of four quickfire matches for Millar and Leeds that will set up the second half of their respective seasons. So, John.
+  - start_ms: 30000
+    end_ms: 60000
+    session_elapsed_ms: 948
+    text: In the developing European race, this seven years since been the last of the Boxing Day front of the run fans, which they and are up in the top five for the first time this season, temporarily at least. And Lee's taking the lead to them in these very early stages with a corner inside first 25 seconds. Yes, smart move actually, James Trafford knocking it into that wide area. Alou wins the flick on. Bobo wins his team. The corner.
+  - start_ms: 60000
+    end_ms: 90000
+    session_elapsed_ms: 472
+    text: After just a few seconds, now the ball amongst the targets when you move inside that penalty area. Start playing back. This caught there by Manzambi. There we have some traps and.
+  - start_ms: 90000
+    end_ms: 120000
+    session_elapsed_ms: 1142
+    text: A long ball, blue four, trying to get it over the head of Tyrone. Things are already an illustration of the kind of movement that James Bogle will provide. Here he is putting the pressure on Ross Barkley from his right wing back position. He'll frequently find himself amongst the passes of those leads. Right. Yep. They're a really hard running, aggressive, working team. This needs. Turn out the Daniel Parker. Very impressive what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going.
+  - start_ms: 120000
+    end_ms: 150000
+    session_elapsed_ms: 800
+    text: But they're in a really good moment, a strong moment, as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the sideline. Again, any ball laid into Manzambi, Wendira, and Co. There will be a yellow shirt. Rest assured, very, very close, trying to pinch that ball.
+  - start_ms: 150000
+    end_ms: 180000
+    session_elapsed_ms: 619
+    text: Borussia haven't lost the lead since 2020. The home probability expects that run to continue today. They've given twice as much chance of victory as the visitors. It's a good place themselves. They're going to get a free kick.
+  - start_ms: 180000
+    end_ms: 210000
+    session_elapsed_ms: 671
+    text: Barely a couple of months ago, but they find that seventh on Monday. That is position of the season so far. Position through the pitch, but find him again. They'll love to play through the league. Surprise, something that first baseman in the once Jackson.
+  - start_ms: 210000
+    end_ms: 240000
+    session_elapsed_ms: 934
+    text: He's sparkling. Priestley's on loan at the beginning of his career. He goes down. He wanted to take three quickly, and to stop that happening. Yeah, I think he actually wanted Matthew Cashman as well to put his head down and sprint. Thought he was going to try and knock that over the top. You can already see how our leads are setting up. They're not going to wait at all. They're not going to allow Philip.
+  - start_ms: 240000
+    end_ms: 270000
+    session_elapsed_ms: 925
+    text: The room to build their play through the lines and get those balls in, while they are going to squeeze every chance. And they started really well. 25 years now since Leeds have qualified for Europe, and haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen the play continental football, but there is real optimism that that runs only months away from coming to an end.
+  - start_ms: 270000
+    end_ms: 300000
+    session_elapsed_ms: 571
+    text: A couple of points inside the top five. They will fall out of the leading quintet if they lose him. Side playing with real confidence after turn around in their form and started. She's done it for over a year now.
+  - start_ms: 300000
+    end_ms: 330000
+    session_elapsed_ms: 640
+    text: Wonderful idea by Suzuki. Going forward in support of him. That's out for Ross Barkley. Under the right set of conditions, neither the utmost for Al Gomez either. Barkley, starting the first four games of the season, hasn't started in one since until today.
+  - start_ms: 330000
+    end_ms: 360000
+    session_elapsed_ms: 273
+    text: Just being hard in the air.
+  - start_ms: 360000
+    end_ms: 390000
+    session_elapsed_ms: 738
+    text: There's two successive games they're going to have got against teams who are above them in the table. With Liverpool coming here on Wednesday, that was sloppy. A working wife of Calvin Lewis coming forward again. It was the Manzambi that went within every step of the way. Yeah, actually as well. Yeah, important that that Manzambi did.
+  - start_ms: 390000
+    end_ms: 420000
+    session_elapsed_ms: 519
+    text: Just coming out of play. Jackson can take it on. A deep throw up near the edge of the penalty area again. Keep going, making their way forward for the long throw from target.
+  - start_ms: 420000
+    end_ms: 450000
+    session_elapsed_ms: 897
+    text: Never away from Tyrone, seems fantastic coming off the bench at Chelsea on Monday. 25 minutes to make his part in one of those best wins of the season so far against the Tammany. Playing for the Tammany, Chula saying really thrived in that situation. He found himself as an experienced man now. Tyrone around the club now for some time. Doesn't always start, of course. Maltor is used.
+  - start_ms: 450000
+    end_ms: 480000
+    session_elapsed_ms: 763
+    text: Usually in that role, but when he does, he's expected to make sure that his levels are really good. I'm going to put the head up. My captain Louis just Cash on his way through. It's Bar, the Frenchman, making only his second Premier League start today. Battle between him and Cash on this near touchline of the.
+  - start_ms: 480000
+    end_ms: 510000
+    session_elapsed_ms: 431
+    text: First half. It's travelled past Harwood Bellis. Recycled well by Albert Lewis. Harwood. Too much on that from Tanaka.
+  - start_ms: 510000
+    end_ms: 540000
+    session_elapsed_ms: 892
+    text: Rather than Ethan Ambadu, and these fans feel as though the absence of Ambadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator as he's in the middle of the park. So Al Tanaka is best. Again, is a really useful guy, Al Tanaka, and just off of.
+  - start_ms: 540000
+    end_ms: 570000
+    session_elapsed_ms: 382
+    text: And then behind Kalbauduin, running across the entire width of the field, when he gets the ball.
+  - start_ms: 570000
+    end_ms: 600000
+    session_elapsed_ms: 591
+    text: Santini, his run forward. His run, Marcelo, force deeper and deeper. Osvaldo, the cover, and it's a deep ball. Well, in possession, you know that you're going to be under pressure.
+  - start_ms: 600000
+    end_ms: 630000
+    session_elapsed_ms: 835
+    text: Very quickly tonight, you're a Villa player. One leads off. Let's forget. Right in front of the Man City. On that left-hand side of the penalty area, it was Jackson. Just didn't quite have the legs to get there. Then he got in the way. His first real meaningful attack. Guardiola helping you out. And passionate game in the deepest of the Villa players.
+  - start_ms: 630000
+    end_ms: 660000
+    session_elapsed_ms: 820
+    text: It's a little bit difficult to defend that. It's not only one day against Ireland and touch on this when he comes back in, but yeah, just gets a little flick on this and then Jackson and Anticash coming alive, they just quite can't quite get there. But better for the home team. Ten minutes in, those first are a real threat, aren't they?
+  - start_ms: 660000
+    end_ms: 690000
+    session_elapsed_ms: 560
+    text: Jackson going down. He had his ankle split as he to make his way forward. Yeah, I think the pass from Manzambiacho was always going to be a little heavy for Chris Jackson to get on the end of.
+  - start_ms: 690000
+    end_ms: 720000
+    session_elapsed_ms: 641
+    text: Trying to sweep this ball first time. Nicholas Jackson again. Mzambi made a good run. Just beat him over the line. Did it. It's the decision goal here. Once more, the pass for Nicholas Jackson. Just a little heavy. Mzambi always.
+  - start_ms: 720000
+    end_ms: 750000
+    session_elapsed_ms: 602
+    text: No chance of seeing. No chance of seeing that at all. With the goal, all the two players are obscuring his view. I think it was better placed actually. But he had a different look out. His assistant on the far side.
+  - start_ms: 750000
+    end_ms: 780000
+    session_elapsed_ms: 719
+    text: That's Manchester let back a red card, and they said Samuel pulled the other leg, which gives him a watching ring second red card of the season. Yeah, I like many didn't think that one was a was a red too. But such is the rules, that's the way it is. He's sent out again.
+  - start_ms: 780000
+    end_ms: 793301
+    session_elapsed_ms: 264
+    text: It's coming into this game with a depleted midfield, still having experience.
+evaluation:
+  validation:
+    duration_ms: 793301
+    covered_ms: 793301
+    coverage_ratio: 1.0
+    spans: 27
+    spans_with_text: 27
+    span_text_ratio: 1.0
+    transcript_words: 1373
+  agreement:
+    baseline_file: epl-0001--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 1384
+    candidate_words: 1373
+    matches: 1250
+    substitutions: 86
+    deletions: 48
+    insertions: 37
+    word_edits: 171
+    word_agreement_ratio: 0.903179190751445

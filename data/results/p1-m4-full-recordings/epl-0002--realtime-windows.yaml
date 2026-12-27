@@ -1,0 +1,247 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0002.wav
+    bytes: 115511340
+    sample_frames: 57755648
+    duration_ms: 1203242
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: streaming
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+  performance:
+    elapsed_ms: 10457
+    real_time_factor: 0.008690682511258466
+    model_load_state: unknown
+    elapsed_scope: sum_of_realtime_sessions
+  timing_source: consecutive_realtime_session_boundaries
+transcription:
+  text: |-
+    That was a great start. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits.
+    So about a while, and then you've got the pace of match to try and utilize, and that's just a anchor box.
+    But since that, just ten minutes, brother, things actually started again very well. Gradually, pressure was solved. You can see the lead at the moment. It looks difficult.
+    Who's already played longer in this game? And he has to go. Mr. Ceballos. Justin Wilson. Hazard.
+    You need to absolutely understand. They're the goalkeeper of the year. Who's going to claim it? I don't know much. If you pocket it, you'll be in this time. You've lost that.
+    Cavalouin will get there. Max Dawson a little bit wide there, and then goes away. He's not doing very well. They did it in the end. Covering Cavalouin, just see how Dawson arrived in the box. Just control, ready down.
+    Too much in in terms of possession of the ball.
+    We've got to come back from the other side. We need to drive with possession back. Things for five minutes. We just go to like, and whenever we start again tonight, we're going to have possession. They've enjoyed.
+    Two things there. When you're in that position, you either put your head down and just head as high as you can, keep it low. I think he's trying to do. I actually think he's trying to whip that one across to the other side. There, go and just come off his toe. Force him to press the button. Good position there. Let's try and find it.
+    They've got to be in the lead now. It's in places together. More regular. Partnership of formers. So let's go to the English.
+    Brewer completely loses the geography and passes the ball into his own net. He cracked. Jameson is inside with the goal. Watch, he drives it out and he controls the ball into the net. By the time he arrives at Brewer, now all of a sudden he's scrambled back into the net.
+    Doesn't bring his head up until I'm afraid it's all too late. No, it isn't. It doesn't matter how many you've got on the seventh one. You'll always take another one on Boxing Day. I've played two of the league's players immediately. They're to surround there.
+    Frustrating, struggling teammate. Obviously they've got to pick him up and say, "Come on, let's get on with it." But he'll be really disappointed in that. That looks as if he's doing nothing about that. It's just a just a poor bit of play. I'm afraid. I'm not sure if Jack has stayed a little too long wide of the goal as well. I think he might have been.
+    By the way, look at it. Some really good for her. Actually, sprinting through the middle, get on the end of the through ball.
+    Mason, Mason, Mason.
+    He's found, and he's got a good challenge there from Cash and Harry Wilson.
+    A little bit too tight. I think we can get there, but I'm too down feeling a few knocks at the minute. Waterman's back on the scene. He hasn't seen any reaction so far this season, and England will be desperate.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 30000
+    end_ms: 60000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 60000
+    end_ms: 90000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 90000
+    end_ms: 120000
+    session_elapsed_ms: 47
+    text: ''
+  - start_ms: 120000
+    end_ms: 150000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 150000
+    end_ms: 180000
+    session_elapsed_ms: 47
+    text: ''
+  - start_ms: 180000
+    end_ms: 210000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 210000
+    end_ms: 240000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 240000
+    end_ms: 270000
+    session_elapsed_ms: 815
+    text: That was a great start. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits. Running down the right wing, running down the right wing, running down the right wing. And he's beyond his limits.
+  - start_ms: 270000
+    end_ms: 300000
+    session_elapsed_ms: 404
+    text: So about a while, and then you've got the pace of match to try and utilize, and that's just a anchor box.
+  - start_ms: 300000
+    end_ms: 330000
+    session_elapsed_ms: 42
+    text: ''
+  - start_ms: 330000
+    end_ms: 360000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 360000
+    end_ms: 390000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 390000
+    end_ms: 420000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 420000
+    end_ms: 450000
+    session_elapsed_ms: 480
+    text: But since that, just ten minutes, brother, things actually started again very well. Gradually, pressure was solved. You can see the lead at the moment. It looks difficult.
+  - start_ms: 450000
+    end_ms: 480000
+    session_elapsed_ms: 421
+    text: Who's already played longer in this game? And he has to go. Mr. Ceballos. Justin Wilson. Hazard.
+  - start_ms: 480000
+    end_ms: 510000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 510000
+    end_ms: 540000
+    session_elapsed_ms: 531
+    text: You need to absolutely understand. They're the goalkeeper of the year. Who's going to claim it? I don't know much. If you pocket it, you'll be in this time. You've lost that.
+  - start_ms: 540000
+    end_ms: 570000
+    session_elapsed_ms: 46
+    text: ''
+  - start_ms: 570000
+    end_ms: 600000
+    session_elapsed_ms: 41
+    text: ''
+  - start_ms: 600000
+    end_ms: 630000
+    session_elapsed_ms: 46
+    text: ''
+  - start_ms: 630000
+    end_ms: 660000
+    session_elapsed_ms: 640
+    text: Cavalouin will get there. Max Dawson a little bit wide there, and then goes away. He's not doing very well. They did it in the end. Covering Cavalouin, just see how Dawson arrived in the box. Just control, ready down.
+  - start_ms: 660000
+    end_ms: 690000
+    session_elapsed_ms: 300
+    text: Too much in in terms of possession of the ball.
+  - start_ms: 690000
+    end_ms: 720000
+    session_elapsed_ms: 567
+    text: We've got to come back from the other side. We need to drive with possession back. Things for five minutes. We just go to like, and whenever we start again tonight, we're going to have possession. They've enjoyed.
+  - start_ms: 720000
+    end_ms: 750000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 750000
+    end_ms: 780000
+    session_elapsed_ms: 840
+    text: Two things there. When you're in that position, you either put your head down and just head as high as you can, keep it low. I think he's trying to do. I actually think he's trying to whip that one across to the other side. There, go and just come off his toe. Force him to press the button. Good position there. Let's try and find it.
+  - start_ms: 780000
+    end_ms: 810000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 810000
+    end_ms: 840000
+    session_elapsed_ms: 464
+    text: They've got to be in the lead now. It's in places together. More regular. Partnership of formers. So let's go to the English.
+  - start_ms: 840000
+    end_ms: 870000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 870000
+    end_ms: 900000
+    session_elapsed_ms: 706
+    text: Brewer completely loses the geography and passes the ball into his own net. He cracked. Jameson is inside with the goal. Watch, he drives it out and he controls the ball into the net. By the time he arrives at Brewer, now all of a sudden he's scrambled back into the net.
+  - start_ms: 900000
+    end_ms: 930000
+    session_elapsed_ms: 692
+    text: Doesn't bring his head up until I'm afraid it's all too late. No, it isn't. It doesn't matter how many you've got on the seventh one. You'll always take another one on Boxing Day. I've played two of the league's players immediately. They're to surround there.
+  - start_ms: 930000
+    end_ms: 960000
+    session_elapsed_ms: 918
+    text: Frustrating, struggling teammate. Obviously they've got to pick him up and say, "Come on, let's get on with it." But he'll be really disappointed in that. That looks as if he's doing nothing about that. It's just a just a poor bit of play. I'm afraid. I'm not sure if Jack has stayed a little too long wide of the goal as well. I think he might have been.
+  - start_ms: 960000
+    end_ms: 990000
+    session_elapsed_ms: 431
+    text: By the way, look at it. Some really good for her. Actually, sprinting through the middle, get on the end of the through ball.
+  - start_ms: 990000
+    end_ms: 1020000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 1020000
+    end_ms: 1050000
+    session_elapsed_ms: 263
+    text: Mason, Mason, Mason.
+  - start_ms: 1050000
+    end_ms: 1080000
+    session_elapsed_ms: 330
+    text: He's found, and he's got a good challenge there from Cash and Harry Wilson.
+  - start_ms: 1080000
+    end_ms: 1110000
+    session_elapsed_ms: 614
+    text: A little bit too tight. I think we can get there, but I'm too down feeling a few knocks at the minute. Waterman's back on the scene. He hasn't seen any reaction so far this season, and England will be desperate.
+  - start_ms: 1110000
+    end_ms: 1140000
+    session_elapsed_ms: 45
+    text: ''
+  - start_ms: 1140000
+    end_ms: 1170000
+    session_elapsed_ms: 43
+    text: ''
+  - start_ms: 1170000
+    end_ms: 1200000
+    session_elapsed_ms: 44
+    text: ''
+  - start_ms: 1200000
+    end_ms: 1203242
+    session_elapsed_ms: 18
+    text: ''
+evaluation:
+  validation:
+    duration_ms: 1203242
+    covered_ms: 1203242
+    coverage_ratio: 1.0
+    spans: 41
+    spans_with_text: 17
+    span_text_ratio: 0.4146341463414634
+    transcript_words: 636
+  agreement:
+    baseline_file: epl-0002--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 8808
+    candidate_words: 636
+    matches: 454
+    substitutions: 175
+    deletions: 8179
+    insertions: 7
+    word_edits: 8361
+    word_agreement_ratio: 0.05154405086285195

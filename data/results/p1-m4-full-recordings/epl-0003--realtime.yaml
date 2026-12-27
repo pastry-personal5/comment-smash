@@ -1,0 +1,68 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: streaming
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+  performance:
+    elapsed_ms: 2793
+    real_time_factor: 0.005465541842096927
+    model_load_state: unknown
+  timing_source: approximate_session_boundaries
+transcription:
+  text: He kept it going in front of him, so just putting it away too. Lukasen could be in for a strong finish to his first ever. In classic, because they're just having so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The ball is still high and wide, so. He's waiting for Gehy to come across and cover, and he does so well there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. You see, that was definitely the intent from Newcastle to catch up Broadie when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle mainly exploit his attacking talents for this subdues? Just as if we have conceded six fewer goals to six pieces already this season. Fernandez Pardo is trying to sneak into space in the back post from ever scored a lot. They've got no centre back anywhere near Fernandez Pardo. If we can expect to do it all. Hall. He's been on his own. Kushev covering. Just a little bit short in defence at the moment. The Rangers are looking to sit in the other. This is Perry in a certain position anyway. This is Hall. He's playing. Just trying to get into the position.
+  chunks:
+  - start_ms: 0
+    end_ms: 511050
+    text: He kept it going in front of him, so just putting it away too. Lukasen could be in for a strong finish to his first ever. In classic, because they're just having so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The ball is still high and wide, so. He's waiting for Gehy to come across and cover, and he does so well there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. You see, that was definitely the intent from Newcastle to catch up Broadie when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle mainly exploit his attacking talents for this subdues? Just as if we have conceded six fewer goals to six pieces already this season. Fernandez Pardo is trying to sneak into space in the back post from ever scored a lot. They've got no centre back anywhere near Fernandez Pardo. If we can expect to do it all. Hall. He's been on his own. Kushev covering. Just a little bit short in defence at the moment. The Rangers are looking to sit in the other. This is Perry in a certain position anyway. This is Hall. He's playing. Just trying to get into the position.
+evaluation:
+  validation:
+    duration_ms: 511050
+    covered_ms: 511050
+    coverage_ratio: 1.0
+    spans: 1
+    spans_with_text: 1
+    span_text_ratio: 1.0
+    transcript_words: 228
+  agreement:
+    baseline_file: epl-0003--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 876
+    candidate_words: 228
+    matches: 149
+    substitutions: 62
+    deletions: 665
+    insertions: 17
+    word_edits: 744
+    word_agreement_ratio: 0.17009132420091325

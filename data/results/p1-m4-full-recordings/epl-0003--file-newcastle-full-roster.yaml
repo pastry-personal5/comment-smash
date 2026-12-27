@@ -1,0 +1,138 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: 'English Premier League commentary. Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico Lewis, Nico O’Reilly, Iliman Ndiaye, Rayan Cherki.'
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: file
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: 53c401bd63aaf265cabd522276bbe4431a3e7475
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-bf16
+      language: en
+      prompt: 'English Premier League commentary. Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico Lewis, Nico O’Reilly, Iliman Ndiaye, Rayan Cherki.'
+  performance:
+    elapsed_ms: 19375
+    real_time_factor: 0.0379133768817414
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico
+    Oh well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See that was definitely the intent from Newcastle to catch up Rodri when he goes high. So Dan Burn is showing what he can do defensively there. Now could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+    Six goals for somebody this season. And this part, he is trying to sneak into the space of the back post from it. This is going to work. They're not mostly there anywhere near Fernandez-Pardo. We can expect to do a lot. Hole. You've got this one right. Cushion off coverage. Just a little bit of control of defence in the moment.
+    They're always going to be sitting here. This is probably the same position. This is all for this moment. Just for a few minutes. Back into the engine. I'm not sure that he's particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+    Absolutely, it was that missed pass. One of the baddest in the midfield, and a beautiful finish from Haaland, but not cynical. It's one of the opportunities. They showed a good result because they haven't let the form affect their mentality in this game.
+    Twelve minutes ago, Newcastle finishes to the break. Ramsey. Just a matter of time to double up.
+    Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico
+    To pick up Semenyo, out into the back post. At top, Semenyo looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that is a beautiful pass from Fernández. And what he does is one on one situation. Hall's expecting to go down the outside. He goes inside the numbers and he just can't connect with that left-footed shot, Semenyo.
+    Just trying to score against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And there's more and more and more situations against the pullback. His burn. Barnes back for Dan Burn. Clever pass that Bouali. Aware of the danger, got there first. It's going to be a corner. Corner.
+    Just see the little flick pass there, Dan Burn. He does catch Bouali, just with the follow through. He's trying to flick that ball in. There's the contact. It's been given as a corner. If that had been the other way around, defender or attacker, he'd be screaming for a penalty. Hall takes a short to Ramsey.
+    This is Nico González. Open for ball. The lighty underneath it. This is Malick. Just not really feeling. Just way up the field. Ciao, nearly. The flag has been raised on the far side. Newcastle offside.
+    Looking to home again on Wednesday, again a farcical visit to Spurs. Then they've got three away games in a row. Go to Chelsea, Manchester United, also both in the Premier League. And then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton and then Spurs at home before an away game at Leeds. Hole shut down by Anderson.
+    But can they do it? I'm waiting to see. Who's off? Enzo. He's got that beautiful enthusiasm. He needs to stay alert and stay close to the very speedy Jeremy Doku. But not only that, Connor, he's also got that communication with Malchow. Just to do that rotation.
+    James, Jamesy, Everton, Jolinton. Jamesy just on cards like this, one of those that is around. So we've got this Victor Kusunov, Hall, Forceful into Semenyo, helped out by Fernandez-Pardo. City get it back.
+    Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico
+    They've won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. One, two, three, four.
+    Nico González to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this for more after. Yeah. Joined to Lewis Hall. Just one extra pass in the box.
+    Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: 'Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico'
+  - start_ms: 30000
+    end_ms: 60000
+    text: Oh well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See that was definitely the intent from Newcastle to catch up Rodri when he goes high. So Dan Burn is showing what he can do defensively there. Now could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+  - start_ms: 60000
+    end_ms: 90000
+    text: Six goals for somebody this season. And this part, he is trying to sneak into the space of the back post from it. This is going to work. They're not mostly there anywhere near Fernandez-Pardo. We can expect to do a lot. Hole. You've got this one right. Cushion off coverage. Just a little bit of control of defence in the moment.
+  - start_ms: 90000
+    end_ms: 120000
+    text: They're always going to be sitting here. This is probably the same position. This is all for this moment. Just for a few minutes. Back into the engine. I'm not sure that he's particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+  - start_ms: 120000
+    end_ms: 150000
+    text: Absolutely, it was that missed pass. One of the baddest in the midfield, and a beautiful finish from Haaland, but not cynical. It's one of the opportunities. They showed a good result because they haven't let the form affect their mentality in this game.
+  - start_ms: 150000
+    end_ms: 180000
+    text: Twelve minutes ago, Newcastle finishes to the break. Ramsey. Just a matter of time to double up.
+  - start_ms: 180000
+    end_ms: 210000
+    text: 'Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico'
+  - start_ms: 210000
+    end_ms: 240000
+    text: To pick up Semenyo, out into the back post. At top, Semenyo looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that is a beautiful pass from Fernández. And what he does is one on one situation. Hall's expecting to go down the outside. He goes inside the numbers and he just can't connect with that left-footed shot, Semenyo.
+  - start_ms: 240000
+    end_ms: 270000
+    text: Just trying to score against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And there's more and more and more situations against the pullback. His burn. Barnes back for Dan Burn. Clever pass that Bouali. Aware of the danger, got there first. It's going to be a corner. Corner.
+  - start_ms: 270000
+    end_ms: 300000
+    text: Just see the little flick pass there, Dan Burn. He does catch Bouali, just with the follow through. He's trying to flick that ball in. There's the contact. It's been given as a corner. If that had been the other way around, defender or attacker, he'd be screaming for a penalty. Hall takes a short to Ramsey.
+  - start_ms: 300000
+    end_ms: 330000
+    text: This is Nico González. Open for ball. The lighty underneath it. This is Malick. Just not really feeling. Just way up the field. Ciao, nearly. The flag has been raised on the far side. Newcastle offside.
+  - start_ms: 330000
+    end_ms: 360000
+    text: Looking to home again on Wednesday, again a farcical visit to Spurs. Then they've got three away games in a row. Go to Chelsea, Manchester United, also both in the Premier League. And then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton and then Spurs at home before an away game at Leeds. Hole shut down by Anderson.
+  - start_ms: 360000
+    end_ms: 390000
+    text: But can they do it? I'm waiting to see. Who's off? Enzo. He's got that beautiful enthusiasm. He needs to stay alert and stay close to the very speedy Jeremy Doku. But not only that, Connor, he's also got that communication with Malchow. Just to do that rotation.
+  - start_ms: 390000
+    end_ms: 420000
+    text: James, Jamesy, Everton, Jolinton. Jamesy just on cards like this, one of those that is around. So we've got this Victor Kusunov, Hall, Forceful into Semenyo, helped out by Fernandez-Pardo. City get it back.
+  - start_ms: 420000
+    end_ms: 450000
+    text: 'Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico'
+  - start_ms: 450000
+    end_ms: 480000
+    text: They've won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. One, two, three, four.
+  - start_ms: 480000
+    end_ms: 510000
+    text: Nico González to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this for more after. Yeah. Joined to Lewis Hall. Just one extra pass in the box.
+  - start_ms: 510000
+    end_ms: 511050
+    text: 'Newcastle United (Newcastle, the Magpies) vs Manchester City (Man City, City, the Sky Blues). Newcastle United manager: Matthias Jaissle. Newcastle United starters: Lukáš Horníček, Lewis Miley, Malick Thiaw, Dan Burn, Lewis Hall, Nico González, Jacob Ramsey, Jacob Murphy, Joelinton, Harvey Barnes, Matias Fernandez-Pardo. Newcastle United substitutes: Nick Pope, Sven Botman, Fabian Schär, Aladji Bamba, William Osula, Bazoumana Touré, Anthony Elanga, Joe Willock, Amar Dedić. Manchester City manager: Enzo Maresca. Manchester City starters: Gianluigi Donnarumma, Abdukodir Khusanov, Rúben Dias, Marc Guéhi, Joško Gvardiol, Ayyoub Bouaddi, Elliot Anderson, Enzo Fernández, Antoine Semenyo, Jérémy Doku, Erling Haaland. Manchester City substitutes: Gerónimo Rulli, Vitor Reis, Matheus Nunes, Allan, Phil Foden, Rico'
+evaluation:
+  validation:
+    duration_ms: 511050
+    covered_ms: 511050
+    coverage_ratio: 1.0
+    spans: 18
+    spans_with_text: 18
+    span_text_ratio: 1.0
+    transcript_words: 1142
+  agreement:
+    baseline_file: epl-0003--file-unprompted.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 876
+    candidate_words: 1142
+    matches: 552
+    substitutions: 318
+    deletions: 6
+    insertions: 272
+    word_edits: 596
+    word_agreement_ratio: 0.48336252189141854
