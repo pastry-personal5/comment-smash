@@ -20,6 +20,18 @@ pub struct WavChunk {
     pub end_frame: u64,
 }
 
+impl WavChunk {
+    pub fn into_pcm16(self) -> Vec<i16> {
+        self.bytes[HEADER_BYTES..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .copied()
+            .map(i16::from_le_bytes)
+            .collect()
+    }
+}
+
 impl Wav {
     pub fn open(path: &Path) -> io::Result<Self> {
         let metadata = path.metadata()?;

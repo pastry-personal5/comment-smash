@@ -150,3 +150,12 @@ transcription:
   - start_ms: 780000
     end_ms: 793301
     text: ' This game is coming into this game with a multi-quid in the field. They''re still having this experience.'
+evaluation:
+  validation:
+    duration_ms: 793301
+    covered_ms: 793301
+    coverage_ratio: 1.0
+    spans: 27
+    spans_with_text: 27
+    span_text_ratio: 1.0
+    transcript_words: 1216

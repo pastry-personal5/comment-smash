@@ -114,3 +114,12 @@ transcription:
   - start_ms: 510000
     end_ms: 511050
     text: ' Thank you.'
+evaluation:
+  validation:
+    duration_ms: 511050
+    covered_ms: 511050
+    coverage_ratio: 1.0
+    spans: 18
+    spans_with_text: 18
+    span_text_ratio: 1.0
+    transcript_words: 956

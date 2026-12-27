@@ -206,3 +206,12 @@ transcription:
   - start_ms: 1200000
     end_ms: 1203242
     text: ' This time last year.'
+evaluation:
+  validation:
+    duration_ms: 1203242
+    covered_ms: 1203242
+    coverage_ratio: 1.0
+    spans: 41
+    spans_with_text: 41
+    span_text_ratio: 1.0
+    transcript_words: 1367

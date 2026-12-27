@@ -150,3 +150,23 @@ transcription:
   - start_ms: 780000
     end_ms: 793301
     text: It's coming into this game with a depleted midfield, but still having experience.
+evaluation:
+  validation:
+    duration_ms: 793301
+    covered_ms: 793301
+    coverage_ratio: 1.0
+    spans: 27
+    spans_with_text: 27
+    span_text_ratio: 1.0
+    transcript_words: 1384
+  agreement:
+    baseline_file: epl-0001--whisper-large-v3-turbo-asr-fp16.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 1216
+    candidate_words: 1384
+    matches: 690
+    substitutions: 456
+    deletions: 70
+    insertions: 238
+    word_edits: 764
+    word_agreement_ratio: 0.4985549132947977

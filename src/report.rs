@@ -1,5 +1,5 @@
 use crate::{config::RunConfig, wav::Wav};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{io, path::Path, process::Command, time::Duration};
 use tempfile::NamedTempFile;
 
@@ -108,6 +108,7 @@ fn property(data: &str, key: &str) -> Option<String> {
 #[derive(Serialize)]
 pub struct Connector<'a> {
     pub backend: &'static str,
+    pub api: &'static str,
     pub omlx_version: Option<String>,
     pub alt_ai_version: &'static str,
     pub alt_ai_revision: Option<&'static str>,
@@ -158,7 +159,7 @@ pub struct Transcript {
     pub chunks: Vec<TimedText>,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 pub struct TimedText {
     pub start_ms: u64,
     pub end_ms: u64,

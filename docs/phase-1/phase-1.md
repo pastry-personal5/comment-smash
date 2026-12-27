@@ -10,6 +10,7 @@ Prepare Comment Smash for implementation through research, file transcription mo
 |---|---|---|
 | P1-M1 | Research | Active |
 | P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview.md) | Done |
+| P1-M3 | [Transcription Evaluation](../archive/milestone-03-transcription-evaluation-overview.md) | Done |
 | P1-M17 | Software Architecture | Planned |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Scaffolding | Planned |

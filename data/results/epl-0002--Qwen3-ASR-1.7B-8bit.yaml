@@ -206,3 +206,23 @@ transcription:
   - start_ms: 1200000
     end_ms: 1203242
     text: This time last year.
+evaluation:
+  validation:
+    duration_ms: 1203242
+    covered_ms: 1203242
+    coverage_ratio: 1.0
+    spans: 41
+    spans_with_text: 41
+    span_text_ratio: 1.0
+    transcript_words: 8841
+  agreement:
+    baseline_file: epl-0002--whisper-large-v3-turbo-asr-fp16.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 1367
+    candidate_words: 8841
+    matches: 587
+    substitutions: 680
+    deletions: 100
+    insertions: 7574
+    word_edits: 8354
+    word_agreement_ratio: 0.06639520416242506

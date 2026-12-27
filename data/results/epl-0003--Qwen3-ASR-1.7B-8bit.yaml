@@ -114,3 +114,23 @@ transcription:
   - start_ms: 510000
     end_ms: 511050
     text: They've gone out of the.
+evaluation:
+  validation:
+    duration_ms: 511050
+    covered_ms: 511050
+    coverage_ratio: 1.0
+    spans: 18
+    spans_with_text: 18
+    span_text_ratio: 1.0
+    transcript_words: 859
+  agreement:
+    baseline_file: epl-0003--whisper-large-v3-turbo-asr-fp16.yaml
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 956
+    candidate_words: 859
+    matches: 473
+    substitutions: 246
+    deletions: 237
+    insertions: 140
+    word_edits: 623
+    word_agreement_ratio: 0.49476987447698745

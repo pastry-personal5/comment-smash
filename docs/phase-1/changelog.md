@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-27 — P1-M3 added result validation, word comparisons, and live WAV replay. At the owner's direction, the existing Qwen results use the paired Whisper results as the agreement baseline. [Verification](../archive/milestone-03-transcription-evaluation-overview.md#verification)
 - 2026-12-27 — M2 completed the Rust CLI and verified a full commentary WAV and a same-passage two-model run on the reference Mac. [Verification](../archive/milestone-02-file-transcription-cli-overview.md#verification)
 - 2026-12-27 — The owner chose a YAML run config and kept stock alt-ai and oMLX for P1-M2. The CLI rejects unsupported decoder overrides and records the options it sent. [Run config contract](milestone-02-file-transcription-cli-architecture.md#run-config)
 - 2026-12-27 — The owner added P1-M2 for a Rust file transcription CLI to evaluate oMLX models through alt-ai and approved Cargo, clap, Cargo formatting/lint/test checks, one WAV and model per run, and approximate chunk timing via the file API in alt-ai 6.4.0 or later. [Milestone plan](../archive/milestone-02-file-transcription-cli-overview.md)

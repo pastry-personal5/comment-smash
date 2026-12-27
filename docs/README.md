@@ -15,6 +15,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
 | [P1-M2 File transcription CLI](archive/milestone-02-file-transcription-cli-overview.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
 | [P1-M2 File transcription CLI architecture](phase-1/milestone-02-file-transcription-cli-architecture.md) | Command, YAML run config, alt-ai integration, and timed YAML results. |
+| [P1-M3 Transcription evaluation](archive/milestone-03-transcription-evaluation-overview.md) | Archived scope and acceptance evidence for scoring and live replay. |
+| [P1-M3 Transcription evaluation architecture](phase-1/milestone-03-transcription-evaluation-architecture.md) | Validation, comparison, and streaming interfaces. |
 | [Phase 1 changelog](phase-1/changelog.md) | Planning decisions. |
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, commit message style, and pull request conventions. |

@@ -9,3 +9,6 @@ xcuserdata/
 
 config/
 !config/global_config.example.yaml
+
+# Local source recordings
+/data/**/*.[Ww][Aa][Vv]
