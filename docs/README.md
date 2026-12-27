@@ -12,6 +12,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Audio input and live captions](research/audio-and-captions.md) | Capture sources, partial results and latency. |
 | [Live transcription correction](research/live-correction.md) | Published work and local measurements for correcting captions with a text model. |
 | [Live name hints](research/live-name-hints.md) | alt-ai and oMLX support, name recognition, and copied-list measurements. |
+| [Noisy commentary](research/noisy-commentary.md) | Loudness, speech detection, and runaway-reply measurements. |
 | [Recognizing football names](research/football-names.md) | Vocabulary support, roster data and accuracy comparisons. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
@@ -28,6 +29,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M6 Live transcription correction architecture](phase-1/milestone-06-live-correction-architecture.md) | Request flow, rules for accepting a change, and column layout. |
 | [P1-M7 Name hints for live transcription](archive/milestone-07-live-name-hints-overview.md) | Archived scope and acceptance evidence for giving names to the transcribing model. |
 | [P1-M7 Name hints architecture](phase-1/milestone-07-live-name-hints-architecture.md) | Phrase splitting, uploads, and handling of copied names. |
+| [P1-M8 Noisy live commentary](archive/milestone-08-noisy-commentary-overview.md) | Archived causes, scope, and acceptance evidence for faint and noisy audio. |
 | [Phase 1 changelog](phase-1/changelog.md) | Planning decisions. |
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, commit message style, and pull request conventions. |

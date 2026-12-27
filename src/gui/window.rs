@@ -1,6 +1,7 @@
 use crate::{
     correct,
     live::{self, Update},
+    phrase::{DEFAULT_SENSITIVITY, SENSITIVITY},
 };
 use iced::{
     Alignment, Element, Length, Size, Task, Theme,
@@ -10,11 +11,14 @@ use iced::{
         pane_grid::{Axis, Configuration, PaneGrid},
         responsive, row,
         scrollable::{self, Anchor, Scrollbar},
-        text, toggler,
+        slider, text, toggler,
     },
 };
 use serde::Deserialize;
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicU8, Ordering},
+};
 use tokio::sync::{mpsc, oneshot};
 
 const FIXTURE: &str =
@@ -77,6 +81,8 @@ struct Window {
     captions: Vec<Caption>,
     columns: pane_grid::State<Column>,
     correct: bool,
+    /// Shared with the running session, so changes apply at once.
+    sensitivity: Arc<AtomicU8>,
     correction_error: Option<String>,
     /// Identifies the captions a pending correction belongs to.
     session_number: u64,
@@ -106,6 +112,7 @@ enum Message {
     Stop,
     Received(Update),
     Correct(bool),
+    Sensitivity(u8),
     Resize(pane_grid::ResizeEvent),
     Corrected {
         session_number: u64,
@@ -139,6 +146,7 @@ impl Window {
                 }),
             }),
             correct: false,
+            sensitivity: Arc::new(AtomicU8::new(DEFAULT_SENSITIVITY)),
             correction_error: None,
             session_number: 0,
         }
@@ -150,6 +158,7 @@ impl Window {
                 let (stop, stop_rx) = oneshot::channel();
                 let (updates_tx, updates) = mpsc::unbounded_channel();
                 let names = self.fixture.names();
+                let sensitivity = self.sensitivity.clone();
                 self.session = Some(Session { stop: Some(stop) });
                 self.captions.clear();
                 self.correction_error = None;
@@ -164,7 +173,7 @@ impl Window {
                     },
                 );
                 let run = async move {
-                    let result = live::run(names, stop_rx, updates_tx.clone()).await;
+                    let result = live::run(names, sensitivity, stop_rx, updates_tx.clone()).await;
                     let _ = updates_tx.send(Update::Finished(result));
                 };
                 // The window redraws on every message, so wait for updates instead of polling.
@@ -190,6 +199,7 @@ impl Window {
                 self.correct = on;
                 self.correction_error = None;
             }
+            Message::Sensitivity(value) => self.sensitivity.store(value, Ordering::Relaxed),
             Message::Corrected {
                 session_number,
                 index,
@@ -280,10 +290,11 @@ impl Window {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        let correction_label = match &self.correction_error {
-            Some(error) => format!("Correct transcription · unavailable: {error}"),
-            None => "Correct transcription".into(),
+        let status = match &self.correction_error {
+            Some(error) => format!("{} · Correction unavailable: {error}", self.status),
+            None => self.status.clone(),
         };
+        let sensitivity = self.sensitivity.load(Ordering::Relaxed);
         let controls = row![
             button("Start").on_press_maybe(self.session.is_none().then_some(Message::Start)),
             button("Stop").on_press_maybe(
@@ -292,9 +303,17 @@ impl Window {
                     .is_some_and(|session| session.stop.is_some())
                     .then_some(Message::Stop),
             ),
-            text(&self.status).size(15).width(Length::Fill),
+            toggler(self.correct)
+                .label("Correct transcription")
+                .on_toggle(Message::Correct),
+            text("Sensitivity"),
+            slider(SENSITIVITY, sensitivity, Message::Sensitivity)
+                .default(DEFAULT_SENSITIVITY)
+                .width(140),
+            text(sensitivity).width(20),
+            text(status).size(15).width(Length::Fill),
         ]
-        .spacing(12)
+        .spacing(16)
         .align_y(Alignment::Center);
 
         let columns = PaneGrid::new(&self.columns, |_, &column, _| {
@@ -305,14 +324,11 @@ impl Window {
         .on_resize(4, Message::Resize);
 
         column![
-            toggler(self.correct)
-                .label(correction_label)
-                .on_toggle(Message::Correct),
+            controls,
             // The background shows between the columns as the splitters.
             container(columns)
                 .height(Length::Fill)
                 .style(|theme: &Theme| theme.extended_palette().primary.weak.color.into()),
-            controls,
         ]
         .spacing(16)
         .padding(24)

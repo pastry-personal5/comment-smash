@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-28 — The owner reported that noisy live commentary did not work. P1-M8 detects speech relative to the background and stops runaway replies. [Milestone plan](../archive/milestone-08-noisy-commentary-overview.md)
 - 2026-12-28 — Live tests with long sentences led P1-M7 to join sentences cut in nonstop speech, and to stop polling for captions because the redraws froze the window. [Findings](../research/live-name-hints.md#long-sentences)
 - 2026-12-28 — The owner asked to give footballer names to the transcribing model if possible. P1-M7 replaces the P1-M5 realtime session with phrase uploads because the live route accepts no names. [Milestone plan](../archive/milestone-07-live-name-hints-overview.md)
 - 2026-12-28 — The owner requested opt-in correction of live transcription by a second model, covering whole chunks as well as names. The owner also replaced the single caption area and fixture heading with three resizable columns without headers. [Milestone plan](../archive/milestone-06-live-correction-overview.md)

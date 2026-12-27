@@ -8,10 +8,12 @@ This document defines the current interface and records owner-approved GUI behav
 
 The window opens at 1500 × 900 by default.
 
-- The top row holds the **Correct transcription** switch, which is off at launch. If a correction fails, the row shows the reason.
-- Three columns without headers fill the middle. The first shows each transcribed chunk. The second shows the corrected chunks while the switch is on and is empty otherwise. The third is empty.
+- One top row holds **Start**, **Stop**, the **Correct transcription** switch, the **Sensitivity** slider, and the status.
+- The switch is off at launch. If a correction fails, the status shows the reason.
+- **Sensitivity** runs from 1 to 10 and starts at 8. Higher settings caption fainter speech and more crowd noise. Changes apply while listening and reset at launch.
+- Three columns without headers fill the rest of the window. The first shows each transcribed chunk. The second shows the corrected chunks while the switch is on and is empty otherwise. The third is empty.
 - Two vertical splitters resize the columns. Every column always shows a vertical and a horizontal scrollbar.
 - Columns scroll to the newest line as text arrives. Scrolling up stops this for that column until it is scrolled back to the bottom or a new session starts.
 - **Start** opens an oMLX session for the default macOS audio input and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any input or backend error.
 
-See the [correction plan](archive/milestone-06-live-correction-overview.md) and the [prototype plan](archive/milestone-05-live-gui-prototype-overview.md).
+See the [noise plan](archive/milestone-08-noisy-commentary-overview.md), the [correction plan](archive/milestone-06-live-correction-overview.md), and the [prototype plan](archive/milestone-05-live-gui-prototype-overview.md).

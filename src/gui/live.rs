@@ -5,12 +5,20 @@ use crate::{
     phrase::{self, Phrases},
 };
 use alt_ai::{
-    Client, ConnectorConfig, CredentialRef, FileTranscriptionOptions, FinalStatus, Limits,
+    Client, ConnectorConfig, CredentialRef, Event, FileTranscriptionOptions, FinalStatus, Limits,
     OmlxConfig, Profile,
 };
-use std::{sync::Arc, time::Duration};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicU8, Ordering},
+    },
+    time::Duration,
+};
 use tokio::sync::{mpsc, oneshot};
 
+/// Fast speech stays well below this. Longer replies are the model repeating itself.
+const MAX_BYTES_PER_SECOND: usize = 40;
 /// Audio on each side of a cut that shows whether the sentence carries on across it.
 const SEAM_SAMPLES: usize = 2 * phrase::SAMPLE_RATE;
 /// Most words a cut can swallow.
@@ -33,6 +41,7 @@ pub enum Update {
 /// Transcribes the default input phrase by phrase, hinting the expected names.
 pub async fn run(
     names: Arc<[String]>,
+    sensitivity: Arc<AtomicU8>,
     mut stop: oneshot::Receiver<()>,
     updates: mpsc::UnboundedSender<Update>,
 ) -> Result<(), String> {
@@ -55,7 +64,7 @@ pub async fn run(
     let collect = async move {
         let mut pending = Phrases::default();
         while let Some(chunk) = samples.recv().await {
-            for phrase in pending.push(&chunk) {
+            for phrase in pending.push(&chunk, sensitivity.load(Ordering::Relaxed)) {
                 let _ = phrases_tx.send(phrase);
             }
         }
@@ -74,7 +83,7 @@ pub async fn run(
                 let mut seam = before[before.len().saturating_sub(SEAM_SAMPLES)..].to_vec();
                 seam.extend(&after[..after.len().min(SEAM_SAMPLES)]);
                 // Without this reply the captions stay separate, as they are after a pause.
-                if let Ok(seam) = transcriber.request(&seam, true).await
+                if let Ok(Some(seam)) = transcriber.request(&seam, true).await
                     && let Some(joined) = join(&previous.1, &text, &seam)
                 {
                     text = joined;
@@ -134,26 +143,24 @@ impl Transcriber {
 
     async fn transcribe(&self, phrase: &[i16]) -> Result<String, String> {
         let hinted = self.request(phrase, true).await;
-        if let Ok(text) = &hinted
-            && !copies_names(text, &self.names)
+        if let Ok(Some(text)) = &hinted
             && !only_names(text, &self.names)
         {
-            return hinted;
+            return Ok(text.clone());
         }
-        let plain = self.request(phrase, false).await?;
+        let plain = self.request(phrase, false).await?.unwrap_or_default();
         Ok(match hinted {
             // A lone name is common in commentary. Keep it if the audio alone sounds like it.
-            Ok(text)
-                if !copies_names(&text, &self.names)
-                    && similarity(&plain, &text) >= MIN_SIMILARITY =>
-            {
-                text
-            }
+            Ok(Some(text)) if similarity(&plain, &text) >= MIN_SIMILARITY => text,
+            // Crowd noise makes the model copy the names, then answer with a word like "Oh."
+            Ok(None) if words(&plain).len() <= 1 => String::new(),
             _ => plain,
         })
     }
 
-    async fn request(&self, samples: &[i16], hint_names: bool) -> Result<String, String> {
+    /// Returns no text when the model copied the names or ran away. Both can take many seconds
+    /// and block later phrases, so they are stopped while the reply streams.
+    async fn request(&self, samples: &[i16], hint_names: bool) -> Result<Option<String>, String> {
         let mut options = FileTranscriptionOptions::default();
         options.language = Some("en".into());
         options.prompt = hint_names.then(|| self.names.join(", "));
@@ -162,6 +169,20 @@ impl Transcriber {
             .transcribe_file(self.profile.clone(), phrase::wav(samples), options)
             .await
             .map_err(|e| format!("Cannot reach oMLX: {e}"))?;
+        let max_bytes = 60 + MAX_BYTES_PER_SECOND * samples.len() / phrase::SAMPLE_RATE;
+        let unusable =
+            |text: &str| text.len() > max_bytes || hint_names && copies_names(text, &self.names);
+        let mut events = operation.events().map_err(|e| e.to_string())?;
+        let mut text = String::new();
+        while let Some(event) = events.recv().await {
+            if let Event::Text(delta) = event {
+                text.push_str(&delta);
+                if unusable(&text) {
+                    operation.cancel().await;
+                    return Ok(None);
+                }
+            }
+        }
         let outcome = operation.result().await;
         if outcome.status != FinalStatus::Completed {
             return Err(format!(
@@ -169,7 +190,8 @@ impl Transcriber {
                 outcome.status, outcome.diagnostics
             ));
         }
-        Ok(outcome.text.trim().to_owned())
+        let text = outcome.text.trim();
+        Ok((!unusable(text)).then(|| text.to_owned()))
     }
 }
 
@@ -320,5 +342,45 @@ mod tests {
         for name in ["Tielemans", "Mazraoui", "Zirkzee"] {
             assert!(text.contains(name), "{text}");
         }
+    }
+
+    #[tokio::test]
+    #[ignore = "needs the local oMLX server and the untracked match recordings"]
+    async fn captions_a_faint_noisy_recording() {
+        // Crowd noise 73 seconds in makes the model repeat "Oh" until it is stopped.
+        const BYTES_PER_SECOND: usize = 48_000 * 2;
+        let bytes = std::fs::read("data/epl-2026-12-26/epl-0001.wav").unwrap();
+        let clip = &bytes[44 + 480 * BYTES_PER_SECOND..][..90 * BYTES_PER_SECOND];
+        let samples: Vec<_> = clip
+            .as_chunks::<6>()
+            .0
+            .iter()
+            .map(|three| {
+                let sample = |i| i32::from(i16::from_le_bytes([three[i], three[i + 1]]));
+                ((sample(0) + sample(2) + sample(4)) / 3) as i16
+            })
+            .collect();
+        let heard = ["Emiliano Buendía", "Ao Tanaka", "Aaron Wan-Bissaka"].map(String::from);
+        let transcriber =
+            Transcriber::new(heard.into_iter().chain(names().iter().cloned()).collect());
+        let transcriber = transcriber.unwrap();
+        let started = std::time::Instant::now();
+        let runaway = &samples[73 * phrase::SAMPLE_RATE..81 * phrase::SAMPLE_RATE];
+        assert_eq!(transcriber.request(runaway, false).await, Ok(None));
+        println!("runaway stopped after {:.1?}", started.elapsed());
+
+        let mut phrases = Phrases::default();
+        let mut done = phrases.push(&samples, phrase::DEFAULT_SENSITIVITY);
+        done.extend(phrases.finish());
+        let mut text = String::new();
+        for phrase in done {
+            let started = std::time::Instant::now();
+            let caption = transcriber.transcribe(&phrase.audio).await.unwrap();
+            println!("{:.1?} {caption}", started.elapsed());
+            assert!(started.elapsed() < Duration::from_secs(5), "{caption}");
+            text = text + " " + &caption;
+        }
+        assert!(words(&text).len() > 80, "{text}");
+        assert!(text.contains("Tanaka"), "{text}");
     }
 }
