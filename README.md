@@ -7,7 +7,7 @@ A macOS app that listens to audio and displays a streaming transcription, using 
 Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and an installed `Qwen3-ASR-1.7B-bf16` model. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
 
 ```sh
-cargo run --locked --features gui --bin comment-smash-gui
+make run-gui
 ```
 
 Choose the microphone or an existing virtual audio input under **System Settings → Sound → Input** before pressing **Start**. If macOS requests Microphone access, allow it. Speak a sentence and pause to let the model commit a caption. **Stop** releases the input and finalizes the captions. Captions are held in memory for the current session.

@@ -46,7 +46,7 @@ Which build tools and validation commands should the GUI app use after P1-M5?
 
 - macOS 27.2.1 on the reference system, an Apple M5 Max with 128 GB of unified memory.
 - Xcode with the macOS SDK and command-line tools.
-- The CLI and P1-M5 prototype use Cargo. Later GUI app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
+- The CLI and P1-M5 prototype use Cargo. The [Makefile](Makefile) wraps the common commands; `make check` runs the P1-M5 automated gate. Later GUI app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
 
 ## Code conventions
 
