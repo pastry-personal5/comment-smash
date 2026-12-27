@@ -1,0 +1,156 @@
+schema_version: 1
+match:
+  premier_league_match_id: 2645362
+  competition: Premier League
+  season: "2026/27"
+  matchweek: 17
+  kickoff_utc: "2026-12-27T16:30:00Z"
+  kickoff_kst: "2026-12-28T01:30:00+09:00"
+  venue: Old Trafford
+  city: Manchester
+  referee: Andy Madley
+  lineup_status: published
+
+teams:
+  home:
+    name: Manchester United
+    spoken_names: [Man United, Man Utd, the Red Devils]
+    manager: Mauricio Pochettino
+    captain: Bruno Fernandes
+    formation: 4-2-3-1
+    starting_xi:
+      - Senne Lammens
+      - Noussair Mazraoui
+      - Harry Maguire
+      - Luke Shaw
+      - Patrick Dorgu
+      - Kobbie Mainoo
+      - Youri Tielemans
+      - Mason Mount
+      - Bruno Fernandes
+      - Marcus Rashford
+      - Bryan Mbeumo
+    substitutes:
+      - Karl Darlow
+      - Diogo Dalot
+      - Ayden Heaven
+      - Reece Munro
+      - Tyler Fletcher
+      - Andrey Santos
+      - Amad Diallo
+      - Shea Lacey
+      - Joshua Zirkzee
+    published_first_team_squad:
+      - Senne Lammens
+      - Karl Darlow
+      - Tom Heaton
+      - Dermot Mee
+      - Diogo Dalot
+      - Noussair Mazraoui
+      - Matthijs de Ligt
+      - Harry Maguire
+      - Lisandro Martínez
+      - Patrick Dorgu
+      - Leny Yoro
+      - Luke Shaw
+      - Ayden Heaven
+      - Harry Amass
+      - Jaydan Kamason
+      - Daniel Armer
+      - Reece Munro
+      - Mason Mount
+      - Bruno Fernandes
+      - Andrey Santos
+      - Youri Tielemans
+      - Carlos Baleba
+      - Manuel Ugarte
+      - Kobbie Mainoo
+      - Jack Fletcher
+      - Tyler Fletcher
+      - Jim Thwaites
+      - Marcus Rashford
+      - Matheus Cunha
+      - Joshua Zirkzee
+      - Amad Diallo
+      - Bryan Mbeumo
+      - Tynan Thompson
+      - Benjamin Šeško
+      - Shea Lacey
+  away:
+    name: Nottingham Forest
+    spoken_names: [Forest, the Tricky Trees]
+    manager: Oliver Glasner
+    captain: Morgan Gibbs-White
+    formation: 3-4-2-1
+    starting_xi:
+      - Matz Sels
+      - Jair Cunha
+      - Ousmane Diomande
+      - Murillo
+      - Daniel Muñoz
+      - Ibrahim Sangaré
+      - Xaver Schlager
+      - Luca Netz
+      - Dan Ndoye
+      - Morgan Gibbs-White
+      - Liam Delap
+    substitutes:
+      - John Victor
+      - Neco Williams
+      - Callum Hudson-Odoi
+      - Igor Jesus
+      - Arnaud Kalimuendo
+      - Ryan Yates
+      - James McAtee
+      - Nikola Milenković
+      - Ola Aina
+    published_first_team_squad:
+      - John Victor
+      - Matz Sels
+      - Steven Benda
+      - Ousmane Diomande
+      - Neco Williams
+      - Murillo
+      - Jair Cunha
+      - Luca Netz
+      - Daniel Muñoz
+      - Nikola Milenković
+      - Ola Aina
+      - Nicolò Savona
+      - Ibrahim Sangaré
+      - Nicolás Domínguez
+      - Morgan Gibbs-White
+      - Xaver Schlager
+      - Ryan Yates
+      - James McAtee
+      - Callum Hudson-Odoi
+      - Chris Wood
+      - Igor Jesus
+      - Dan Ndoye
+      - Arnaud Kalimuendo
+      - Liam Delap
+
+transcription_context:
+  language: en
+  teams_only_prompt: >-
+    English Premier League commentary. Manchester United (Man United, Man Utd,
+    the Red Devils) vs Nottingham Forest (Forest, the Tricky Trees).
+  compact_roster_prompt: >-
+    English Premier League commentary. Manchester United vs Nottingham Forest.
+    Managers: Mauricio Pochettino and Oliver Glasner.
+    Manchester United names: Senne Lammens, Noussair Mazraoui, Patrick Dorgu,
+    Kobbie Mainoo, Youri Tielemans, Bruno Fernandes, Bryan Mbeumo, Shea Lacey.
+    Nottingham Forest names: Matz Sels, Jair Cunha, Ousmane Diomande, Murillo,
+    Daniel Muñoz, Ibrahim Sangaré, Xaver Schlager, Dan Ndoye, Morgan Gibbs-White,
+    Liam Delap, Nikola Milenković.
+
+sources:
+  premier_league_match_centre: https://www.premierleague.com/en/match/2645362/manchester-united-vs-nottingham-forest/lineups
+  manchester_united_kickoff: https://www.manutd.com/en/news/tickets-for-united-against-forest-sunderland-dec-2026
+  nottingham_forest_preview: https://www.premierleague.com/en/news/4804088/forest-preview-man-utd-await-after-christmas
+  matchday_lineups_and_benches: https://en.as.com/resultados/futbol/inglaterra/2026_2027/directo/regular_a_17_6a38cde94572711/alineaciones/
+  manchester_united_matchday_announcement: https://www.manutd.com/en/matches/mens-team/manchester-united-v-nottingham-forest-premier-league-20261227?tab=live
+  manchester_united_lineup_cross_check: https://www.reddit.com/r/reddevils/comments/1yuupg3/manchester_united_team_vs_nottingham_forest/
+  nottingham_forest_lineup_cross_check: https://www.reddit.com/r/reddevils/comments/1yuuv9r/nottingham_forest_team_vs_united_starting_xi_sels/
+  manchester_united_first_team_squad: https://www.premierleague.com/en/clubs/1/manchester-united/squad?se=-1
+  nottingham_forest_first_team_squad: https://www.nottinghamforest.co.uk/teams/

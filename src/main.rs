@@ -1,4 +1,5 @@
 mod config;
+mod credentials;
 mod evaluate;
 mod report;
 mod streaming;
@@ -9,7 +10,8 @@ use alt_ai::{
     OmlxConfig, Profile,
 };
 use clap::{Parser, Subcommand, ValueEnum};
-use config::{CREDENTIAL_ID, ContextPrompt, KeyResolver, RunConfig};
+use config::{ContextPrompt, RunConfig};
+use credentials::{CREDENTIAL_ID, KeyResolver};
 use report::{
     Connector, Host, Input, Metadata, Performance, Report, SentOptions, TimedText, Transcript,
 };

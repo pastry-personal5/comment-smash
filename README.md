@@ -2,9 +2,21 @@
 
 A macOS app that listens to audio and displays a streaming transcription, using a predefined vocabulary of football player and manager names to improve recognition.
 
+## Live captions prototype
+
+Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and an installed `Qwen3-ASR-1.7B-bf16` model. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
+
+```sh
+cargo run --locked --features gui --bin comment-smash-gui
+```
+
+Choose the microphone or an existing virtual audio input under **System Settings → Sound → Input** before pressing **Start**. If macOS requests Microphone access, allow it. Speak a sentence and pause to let the model commit a caption. **Stop** releases the input and finalizes the captions. Captions are held in memory for the current session.
+
+The prototype displays the [Manchester United vs Nottingham Forest fixture](data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [prototype plan](docs/archive/milestone-05-live-gui-prototype-overview.md).
+
 ## File transcription CLI
 
-Use the Rust CLI to compare installed oMLX models on a local WAV. It requires Cargo, a local alt-ai checkout containing commit `53c401b` at the path in [Cargo.toml](Cargo.toml), and oMLX listening on `127.0.0.1:8196`. From the project root, keep the API key at `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`.
+Use the Rust CLI to compare installed oMLX models on a local WAV. It requires Cargo, the local alt-ai checkout at the path in [Cargo.toml](Cargo.toml) with the version recorded in [Cargo.lock](Cargo.lock), and oMLX listening on `127.0.0.1:8196`. From the project root, keep the API key at `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`.
 
 Copy the [example run config](examples/transcription-config.yaml) and select a model installed in oMLX. Run from the project root:
 

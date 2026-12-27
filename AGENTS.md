@@ -27,6 +27,7 @@ See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/
 - **Validation:** [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate.
 - **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
 
+- **P1-M5 GUI prototype:** Use Cargo, Iced with Tokio, CPAL default input, and alt-ai realtime with oMLX Qwen3-ASR. Follow the [prototype validation plan](docs/phase-1/milestone-05-live-gui-prototype-architecture.md#validation).
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
 - **Product scope:** [product-behavior.md](docs/product-behavior.md).
 - **Interaction model:** [ux-gui.md](docs/ux-gui.md). Component vocabulary is in [ux-terms.md](docs/ux-terms.md) and the layout containment model in [ux-information-architecture.md](docs/ux-information-architecture.md).
@@ -35,15 +36,15 @@ See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/
 
 ## Undecided — ask before inventing
 
-How should Comment Smash use alt-ai for live speech transcription? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
+How should Comment Smash use alt-ai for live speech transcription beyond P1-M5? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
 
-Which build tools and validation commands should the GUI app use?
+Which build tools and validation commands should the GUI app use after P1-M5?
 
 ## Environment
 
 - macOS 27.2.1 on the reference system, an Apple M5 Max with 128 GB of unified memory.
 - Xcode with the macOS SDK and command-line tools.
-- The CLI uses Cargo. GUI app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
+- The CLI and P1-M5 prototype use Cargo. Later GUI app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
 
 ## Code conventions
 

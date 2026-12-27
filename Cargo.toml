@@ -2,8 +2,21 @@
 name = "comment-smash-transcribe"
 version = "0.1.0"
 edition = "2024"
+default-run = "comment-smash-transcribe"
 license = "Apache-2.0"
 description = "Evaluate local oMLX transcription models on WAV files"
+
+[features]
+gui = ["dep:cpal", "dep:iced", "tokio/sync"]
+
+[[bin]]
+name = "comment-smash-gui"
+path = "src/gui/main.rs"
+required-features = ["gui"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cpal = { version = "0.17", optional = true }
+iced = { version = "0.14", default-features = false, features = ["tiny-skia", "tokio"], optional = true }
 
 [dependencies]
 alt-ai = { version = ">=6.4.0", path = "/Users/user1/work/alt-ai" }

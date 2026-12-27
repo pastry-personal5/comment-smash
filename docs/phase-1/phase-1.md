@@ -12,11 +12,14 @@ Prepare Comment Smash for implementation through research, file transcription mo
 | P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview.md) | Done |
 | P1-M3 | [Transcription Evaluation](../archive/milestone-03-transcription-evaluation-overview.md) | Done |
 | P1-M4 | [Match Context for File Transcription](milestone-04-match-context-overview.md) | Active |
+| P1-M5 | [Live GUI Prototype](../archive/milestone-05-live-gui-prototype-overview.md) | Done |
 | P1-M17 | Software Architecture | Planned |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Scaffolding | Planned |
 
 P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M19) requires the standard gate.
+
+P1-M5 was completed while P1-M4 match-name annotation and scoring remain open.
 
 ## P1-M1 completion checklist
 
