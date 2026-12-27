@@ -1,7 +1,11 @@
 .DS_Store
 .build/
 build/
+target/
 DerivedData/
 CommentSmash.xcodeproj/
 xcuserdata/
 *.xcuserstate
+
+config/
+!config/global_config.example.yaml

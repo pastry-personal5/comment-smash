@@ -8,7 +8,7 @@ Instructions for contributors and AI coding agents. This is the single source of
 
 Project slug is `comment-smash`.
 
-Stack: Swift and SwiftUI with XcodeGen.
+Stack: Rust with Iced and Tokio.
 
 See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/product-behavior.md) for product scope. Setup and contribution rules are in [docs/contribution-guide.md](docs/contribution-guide.md); other docs are indexed at [docs/README.md](docs/README.md).
 
@@ -16,45 +16,38 @@ See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/
 
 - Work only on a clear task in the active milestone. Read its plans, relevant design docs, and applicable "Undecided" items first.
 - Before implementation, add a verifiable completion checklist to the milestone overview. Check items only when evidence exists.
-- Keep implementation, tests, and affected docs together. A milestone is done only when its checklist is complete and the gate passes: `swift-format lint --strict --recursive .`, `swiftlint lint --strict`, and `xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' test`. If a command cannot run, leave its item unchecked and report the blocker.
+- Keep implementation, tests, and affected docs together. A milestone is done only when its checklist is complete and the [validation gate](docs/contribution-guide.md#required-validation) passes where required. If a command cannot run, leave its item unchecked and report the blocker.
 - Ask before building on an undecided item, changing dependencies or build tools, deleting user data, or broadly restructuring the repository. Other work within the approved task and milestone may proceed.
 - Follow the active phase and milestone order in `docs/roadmap.md` unless the phase plan says otherwise. Create the roadmap when planning the first phase.
 
 ## Decided — ask before changing
 
-- **Technical stack:** Swift and SwiftUI with XcodeGen.
+- **AI connector:** Use `~/work/alt-ai` with oMLX as the primary backend on this Mac. Resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Keep credentials out of logs and version control.
+
+- **Validation:** [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate.
+- **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
+
+- **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
 - **Product scope:** [product-behavior.md](docs/product-behavior.md).
 - **Interaction model:** [ux-gui.md](docs/ux-gui.md). Component vocabulary is in [ux-terms.md](docs/ux-terms.md) and the layout containment model in [ux-information-architecture.md](docs/ux-information-architecture.md).
 - **License:** Apache-2.0 for all project code.
-- **Process:** numbered phases contain numbered milestones; milestone numbering restarts per phase. IDs use `P1-M2`. See [docs/development-process.md](docs/development-process.md).
+- **Process:** numbered phases contain numbered milestones; milestone numbering restarts per phase. IDs use `P1-M17`. See [docs/development-process.md](docs/development-process.md).
 
 ## Undecided — ask before inventing
 
-Nothing yet. Add open product and architecture questions here.
+How should Comment Smash use alt-ai for live speech transcription? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
+
+Which build tools and validation commands should the GUI app use?
 
 ## Environment
 
 - macOS 27.2.1 on the reference system, an Apple M5 Max with 128 GB of unified memory.
 - Xcode with the macOS SDK and command-line tools.
-- XcodeGen, swift-format, and SwiftLint.
-- The Xcode build and test commands require the project specification and app and test targets to be added first. Generate the project before running them.
-
-## Commands
-
-```sh
-xcodegen generate                                                                                            # generate CommentSmash.xcodeproj from project.yml
-xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' build  # build the macOS app
-xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' test   # run the XCTest suite
-swift-format format --in-place --recursive .                                                                 # format Swift sources
-swift-format lint --strict --recursive .                                                                     # check Swift formatting
-swiftlint lint --strict                                                                                      # lint Swift sources and fail on warnings
-```
+- The CLI uses Cargo. GUI app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
 
 ## Code conventions
 
-- Keep the XcodeGen project specification in version control and regenerate the Xcode project from it.
-- Keep audio capture and transcription outside SwiftUI views, and update visible captions on the main actor.
-- Run swift-format and fix SwiftLint warnings before submitting changes.
+- Keep audio capture and transcription outside the UI and update visible captions on the UI thread.
 
 ## Dependencies
 
@@ -71,7 +64,7 @@ Approved dependencies must have licenses compatible with Apache-2.0.
 
 ## Token efficiency
 
-- Skip build/dependency output (`.build/`, `build/`, `DerivedData/`, `CommentSmash.xcodeproj/`), lockfiles, `LICENSE`, and `docs/archive/` unless needed. Search with `git grep` or `rg`.
+- Skip build/dependency output (`target/`, `build/`), lockfiles, `LICENSE`, and `docs/archive/` unless needed. Search with `git grep` or `rg`.
 - Start at `docs/README.md` and read only relevant docs or sections.
 - Keep logs short with quiet flags or filtering. Run affected tests while iterating and the full gate once at the end.
 - Consult only the needed dependency source/module for API details.

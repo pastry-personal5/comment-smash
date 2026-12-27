@@ -1,0 +1,29 @@
+# Phase 1: Foundations
+
+Status: Active
+
+Prepare Comment Smash for implementation through research, file transcription model evaluation, software architecture, UX design, and scaffolding.
+
+## Milestones
+
+| ID | Theme | Status |
+|---|---|---|
+| P1-M1 | Research | Active |
+| P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview.md) | Done |
+| P1-M17 | Software Architecture | Planned |
+| P1-M18 | UX Design | Planned |
+| P1-M19 | Scaffolding | Planned |
+
+P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M19) requires the standard gate.
+
+## P1-M1 completion checklist
+
+- [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.
+- [x] Identify [vocabulary sources and a way to measure name recognition](../research/football-names.md).
+- [x] Reconcile the [exported conversation](../research/match-feasibility.md) with project decisions and document corrections.
+- [x] Trace player-name context and live audio through [oMLX](../research/omlx-and-models.md) and its pinned runtime.
+- [x] Prioritize unresolved questions in the [comparison plan](../research/match-feasibility.md#further-research-in-decision-order).
+
+## Exit criteria
+
+All milestones are complete, the file transcription CLI has been exercised on the reference Mac, and scaffolding passes the standard gate.

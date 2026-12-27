@@ -1,0 +1,14 @@
+# Phase 1 changelog
+
+Status: Active
+
+This log records Phase 1 planning decisions.
+
+- 2026-12-27 — M2 completed the Rust CLI and verified a full commentary WAV and a same-passage two-model run on the reference Mac. [Verification](../archive/milestone-02-file-transcription-cli-overview.md#verification)
+- 2026-12-27 — The owner chose a YAML run config and kept stock alt-ai and oMLX for P1-M2. The CLI rejects unsupported decoder overrides and records the options it sent. [Run config contract](milestone-02-file-transcription-cli-architecture.md#run-config)
+- 2026-12-27 — The owner added P1-M2 for a Rust file transcription CLI to evaluate oMLX models through alt-ai and approved Cargo, clap, Cargo formatting/lint/test checks, one WAV and model per run, and approximate chunk timing via the file API in alt-ai 6.4.0 or later. [Milestone plan](../archive/milestone-02-file-transcription-cli-overview.md)
+- 2026-12-27 — The owner moved Software Architecture to P1-M17, UX Design to P1-M18, and Scaffolding to P1-M19.
+- 2026-12-26 — The owner selected the local alt-ai checkout and oMLX as the primary backend. [Connector findings](../research/omlx-and-models.md#local-connector)
+- 2026-12-26 — The owner chose Iced for the GUI and Tokio for async work.
+- 2026-12-26 — The owner chose Rust for Comment Smash.
+- 2026-12-26 — The project owner exempted the three planning milestones from automated validation.

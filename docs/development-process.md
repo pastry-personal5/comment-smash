@@ -8,16 +8,18 @@ Work is organized into numbered phases and milestones. General documentation rul
 
 - A **phase** is a product increment with a goal and exit criteria. Status: `Planned`, `Active`, or `Done`.
 - A **milestone** is a small, verifiable step that fits one reviewable change or short series. Numbering restarts per phase. Status: `Planned`, `Active`, `Done`, or `Dropped`.
-- IDs use `P<phase>-M<milestone>` (for example, `P1-M2`).
+- IDs use `P<phase>-M<milestone>` (for example, `P1-M17`).
 - Keep one active phase and follow its milestones in order unless its plan says otherwise.
 - Phase and milestone numbers may change. Update IDs, filenames, and links together. Mark a dropped milestone `Dropped` with a one-line reason.
 
 ## Definition of done
 
+[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from step 2.
+
 A milestone is done when:
 
 1. Its completion checklist is checked with acceptance evidence.
-2. The gate passes: `swift-format lint --strict --recursive .`, `swiftlint lint --strict`, and `xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' test`.
+2. The [validation gate](contribution-guide.md#required-validation) passes.
 3. Affected docs and its phase-doc status are updated in the same change.
 
 A phase is done when every milestone is `Done` or `Dropped` and its exit criteria hold.

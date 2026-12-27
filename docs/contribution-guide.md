@@ -6,29 +6,13 @@ How to set up `Comment Smash`, validate a change, write commit messages, and ope
 
 ## Setup and development
 
-- macOS 27.2.1 on the reference system, an Apple M5 Max with 128 GB of unified memory.
-- Xcode with the macOS SDK and command-line tools.
-- XcodeGen, swift-format, and SwiftLint.
-- The Xcode build and test commands require the project specification and app and test targets to be added first. Generate the project before running them.
+Comment Smash targets macOS and uses Rust with Iced and Tokio. The P1-M2 CLI uses Cargo. GUI build tooling is [undecided](../AGENTS.md#undecided--ask-before-inventing).
 
-```sh
-xcodegen generate                                                                                            # generate CommentSmash.xcodeproj from project.yml
-xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' build  # build the macOS app
-xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' test   # run the XCTest suite
-swift-format format --in-place --recursive .                                                                 # format Swift sources
-swift-format lint --strict --recursive .                                                                     # check Swift formatting
-swiftlint lint --strict                                                                                      # lint Swift sources and fail on warnings
-```
+For the CLI on the reference Mac, [Cargo.toml](../Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Use the repository root as the CLI working directory so it can locate the ignored credential config.
 
 ## Required validation
 
-Before opening a pull request, run the full checks from the repository root:
-
-```sh
-swift-format lint --strict --recursive .
-swiftlint lint --strict
-xcodebuild -project CommentSmash.xcodeproj -scheme CommentSmash -destination 'platform=macOS' test
-```
+[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from automated validation. The [P1-M2 CLI plan](phase-1/milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Confirm the app-wide validation gate before scaffolding begins in P1-M19.
 
 ## Commit messages
 
