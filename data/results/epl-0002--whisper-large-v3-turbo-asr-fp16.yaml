@@ -1,0 +1,208 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: whisper-large-v3-turbo-asr-fp16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0002.wav
+    bytes: 115511340
+    sample_frames: 57755648
+    duration_ms: 1203242
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: dc45f44369c756eb6b95342b1735af5e0d47e442
+    effective_model: null
+    sent_options:
+      model: whisper-large-v3-turbo-asr-fp16
+      language: en
+  performance:
+    elapsed_ms: 24827
+    real_time_factor: 0.020634039046986366
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Pressure on point here. Turn to aень greater close to Louisiana. Week in coming out of the right hand side. He he healthy got a few times off. I think that's really good. back hold, Carolina. We're going to line up, we're getting more of a tape, we'll play centrally and, as you say, off the right.
+    a bit. I've got a license to just let the game take them where they can be most effective and get in those good positions. It's up to Kamara and Bos Barker to come and try and engineer a situation for him. That's a good time. And that is giving it away. Long stance just to hide the Cavaloo. Backer comes again from Bard. It's a much more short touch from the heart of the third defense.
+    A couple of early illustrations of the average slight reluctance and potentially the players have to deal with this intense lead for us. Great. Just got to make sure that ball gets there. We're going against the wing as well a little bit in this first period. Quite mustery out there today. Just take the place off the ball a little bit. Got to make sure he gets there.
+    Taraul
+    I'm going to make the other ladies so capable of the hand. We don't have to get stuck. You've got to try and prevent this from looking at him. What's the scampering after that? Bartley. You look right for the whole end of Man Off. That is some last out of Kamara. Here comes Van Zandt. Three in the middle for the blue ejection. He swings it in. Beautiful answer. He's got something.
+    That's a brilliant goal. Harry Wilson actually crosses it in the box. Ross Barkley manages to take a bit of care. Eventually comes to Cameron. A lovely switch out to Villa's left-hand side. Here's Harry Wilson getting into that dead ball run. Knocking it back. Ross Barkley under a little bit of pressure. Then watch it from here. Beautiful switch. You're welcome. I'm going to go for a moment. I'm going to go for a moment. Thanks, guys. Thanks, guys. Thanks, guys. Good to see you. Thanks, guys. Thanks, guys.
+    immediately turns the lead united team now watch the chris jackson's about timing that one waiting for the opportunity moment and it's right there it's a beautiful goal that's a great goal that really is excellent play from that exactly waiting for his partner to make the move and then giving it to him just at the right time with the right weight and saying go and done finish that off it's a great goal
+    2nd-1 stage full.
+    I thought it was at a right stop.
+    Hiya. Thank you. Hiya- Hiya, Miss Okay. Hiya- Hiya, Miss Jahanjei. The ult maximum used for the boot challenge, the first quarter of 1, five minutes a bit engagement. Let's see how strong we are following and making our acoustic story progress, like, uncle Danaka can't make it that IU.
+    Thank you.
+    It's very good to all that you can see as the ball getting that body in part just a little bit too late with that one. I'm going to just straight away. Probably across from Cash. Another shot. Again, it protects the ball. It invites that challenge from Harry Lawson.
+    As soon as he pulls into a bit of a nudge, he's down, Joel. He's pouring the free kick. That's clever. Joel, get all straight from here.
+    He's done. He's done. He's done. He's done. He didn't know whether they doubled off. He made the right decisions. Kamara was the back seat at the bar post. I'm just wondering. Tom O'Benz is there as well. Yeah.
+    It's not quite Pf viable. It's not quite practical. Almost ten minutes. Our new boss's dinner is seven. 10 minutes r publum is going to be very well And my best friend of mine is sitting in a room like a two. I suggest time to plan out we need to move back.
+    THE ETHIE THE ETHIE That was the pleasant So
+    The passer is the winner. Thank you.
+    You need to be absolutely on the same way. You have a computer in the air. You don't have to complain it. You have to pop it at the beginning of the start. Boxer. You have to.
+    Thank you.
+    I think it seems like lost control of the ball there. And John's looking at the other side of it. He's always going to get out looking too tight, which he did. A little bit of contact down both the corners. The yellow car department is not to be very careful. First portion of his in is brilliant. I need to use on both of them.
+    It is the space. Just make it clear, also make the weights that feel like you were prepared. At least for suppose to be forced sent back to the cellor, you won't be able to do this, we will make a lot of them because we will use another tool
+    Great big effort. I'm glad you tried to touch the flight of it. You're going to get yourself no time for the long staff. Cavaloon will get there. That's a little bit wider. They did away. They didn't get it very well. They did away in the end. Come on, Cavaloon. Just saw how the person arriving in the box. It's already down.
+    I'll see you next time.
+    Thank you.
+    up with
+    I'm going to build a site. Two things there. When you're in that position, you either put your head down and just hit it as hard as you can. Keep it low. I think he's trying to do it. I actually think he's trying to whip that one across to the other side. I'm going to just come up his toe. What's his two breasts? A good position there. Next one, maybe. There you go.
+    Thank you.
+    Yes, I am a professional.
+    Thank you.
+    The Res Weird
+    I can't get there. He doesn't really pick his head up. Until I'm afraid it's all too late. You know he is an end. Well, it doesn't matter how many in Cicca, he'll always take another one and watch him play. I've got a two of these players immediately and they're surrounded.
+    and Pete Do
+    we
+    I'm going to take my hand off the camera. I'm stopping. Go that time. I'm going to take my hand off the floor. The superiority that I have is a big change. I'm going to take my hand off the way to the future. I'm going to take my hand off the way to the outside. I'm going to take my hand off the floor.
+    Thank you.
+    I'm going to do that in court. I'm going to do pretty well. Have a look. And then Wilson is found. And then he's got a car.
+    a little bit too tight back
+    the hole so Thank you.
+    This is Jackson, good play from him. He's not getting far forward, but that's too close to Suzuki, who whips it back here with quick hands from the very edge of the middle. We are close to the position. Right idea from Barrett, he hit that first time. He's in a good position, anticipating that. I just will catch a reframing.
+    an air and pitch and turning from a ball into a strike the way that he took his hands back with the ball from the very edge of the penalty area. There's Ross Barker. He's missing even after the day. And the fans of Red Bull have been very impressive. Second clean sheets this season.
+    This time last year.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: ' Pressure on point here. Turn to aень greater close to Louisiana. Week in coming out of the right hand side. He he healthy got a few times off. I think that''s really good. back hold, Carolina. We''re going to line up, we''re getting more of a tape, we''ll play centrally and, as you say, off the right.'
+  - start_ms: 30000
+    end_ms: 60000
+    text: ' a bit. I''ve got a license to just let the game take them where they can be most effective and get in those good positions. It''s up to Kamara and Bos Barker to come and try and engineer a situation for him. That''s a good time. And that is giving it away. Long stance just to hide the Cavaloo. Backer comes again from Bard. It''s a much more short touch from the heart of the third defense.'
+  - start_ms: 60000
+    end_ms: 90000
+    text: ' A couple of early illustrations of the average slight reluctance and potentially the players have to deal with this intense lead for us. Great. Just got to make sure that ball gets there. We''re going against the wing as well a little bit in this first period. Quite mustery out there today. Just take the place off the ball a little bit. Got to make sure he gets there.'
+  - start_ms: 90000
+    end_ms: 120000
+    text: ' Taraul'
+  - start_ms: 120000
+    end_ms: 150000
+    text: ' I''m going to make the other ladies so capable of the hand. We don''t have to get stuck. You''ve got to try and prevent this from looking at him. What''s the scampering after that? Bartley. You look right for the whole end of Man Off. That is some last out of Kamara. Here comes Van Zandt. Three in the middle for the blue ejection. He swings it in. Beautiful answer. He''s got something.'
+  - start_ms: 150000
+    end_ms: 180000
+    text: ' That''s a brilliant goal. Harry Wilson actually crosses it in the box. Ross Barkley manages to take a bit of care. Eventually comes to Cameron. A lovely switch out to Villa''s left-hand side. Here''s Harry Wilson getting into that dead ball run. Knocking it back. Ross Barkley under a little bit of pressure. Then watch it from here. Beautiful switch. You''re welcome. I''m going to go for a moment. I''m going to go for a moment. Thanks, guys. Thanks, guys. Thanks, guys. Good to see you. Thanks, guys. Thanks, guys.'
+  - start_ms: 180000
+    end_ms: 210000
+    text: ' immediately turns the lead united team now watch the chris jackson''s about timing that one waiting for the opportunity moment and it''s right there it''s a beautiful goal that''s a great goal that really is excellent play from that exactly waiting for his partner to make the move and then giving it to him just at the right time with the right weight and saying go and done finish that off it''s a great goal'
+  - start_ms: 210000
+    end_ms: 240000
+    text: ' 2nd-1 stage full.'
+  - start_ms: 240000
+    end_ms: 270000
+    text: ' I thought it was at a right stop.'
+  - start_ms: 270000
+    end_ms: 300000
+    text: ' Hiya. Thank you. Hiya- Hiya, Miss Okay. Hiya- Hiya, Miss Jahanjei. The ult maximum used for the boot challenge, the first quarter of 1, five minutes a bit engagement. Let''s see how strong we are following and making our acoustic story progress, like, uncle Danaka can''t make it that IU.'
+  - start_ms: 300000
+    end_ms: 330000
+    text: ' Thank you.'
+  - start_ms: 330000
+    end_ms: 360000
+    text: ' It''s very good to all that you can see as the ball getting that body in part just a little bit too late with that one. I''m going to just straight away. Probably across from Cash. Another shot. Again, it protects the ball. It invites that challenge from Harry Lawson.'
+  - start_ms: 360000
+    end_ms: 390000
+    text: ' As soon as he pulls into a bit of a nudge, he''s down, Joel. He''s pouring the free kick. That''s clever. Joel, get all straight from here.'
+  - start_ms: 390000
+    end_ms: 420000
+    text: ' He''s done. He''s done. He''s done. He''s done. He didn''t know whether they doubled off. He made the right decisions. Kamara was the back seat at the bar post. I''m just wondering. Tom O''Benz is there as well. Yeah.'
+  - start_ms: 420000
+    end_ms: 450000
+    text: ' It''s not quite Pf viable. It''s not quite practical. Almost ten minutes. Our new boss''s dinner is seven. 10 minutes r publum is going to be very well And my best friend of mine is sitting in a room like a two. I suggest time to plan out we need to move back.'
+  - start_ms: 450000
+    end_ms: 480000
+    text: ' THE ETHIE THE ETHIE That was the pleasant So'
+  - start_ms: 480000
+    end_ms: 510000
+    text: ' The passer is the winner. Thank you.'
+  - start_ms: 510000
+    end_ms: 540000
+    text: ' You need to be absolutely on the same way. You have a computer in the air. You don''t have to complain it. You have to pop it at the beginning of the start. Boxer. You have to.'
+  - start_ms: 540000
+    end_ms: 570000
+    text: ' Thank you.'
+  - start_ms: 570000
+    end_ms: 600000
+    text: ' I think it seems like lost control of the ball there. And John''s looking at the other side of it. He''s always going to get out looking too tight, which he did. A little bit of contact down both the corners. The yellow car department is not to be very careful. First portion of his in is brilliant. I need to use on both of them.'
+  - start_ms: 600000
+    end_ms: 630000
+    text: ' It is the space. Just make it clear, also make the weights that feel like you were prepared. At least for suppose to be forced sent back to the cellor, you won''t be able to do this, we will make a lot of them because we will use another tool'
+  - start_ms: 630000
+    end_ms: 660000
+    text: ' Great big effort. I''m glad you tried to touch the flight of it. You''re going to get yourself no time for the long staff. Cavaloon will get there. That''s a little bit wider. They did away. They didn''t get it very well. They did away in the end. Come on, Cavaloon. Just saw how the person arriving in the box. It''s already down.'
+  - start_ms: 660000
+    end_ms: 690000
+    text: ' I''ll see you next time.'
+  - start_ms: 690000
+    end_ms: 720000
+    text: ' Thank you.'
+  - start_ms: 720000
+    end_ms: 750000
+    text: ' up with'
+  - start_ms: 750000
+    end_ms: 780000
+    text: ' I''m going to build a site. Two things there. When you''re in that position, you either put your head down and just hit it as hard as you can. Keep it low. I think he''s trying to do it. I actually think he''s trying to whip that one across to the other side. I''m going to just come up his toe. What''s his two breasts? A good position there. Next one, maybe. There you go.'
+  - start_ms: 780000
+    end_ms: 810000
+    text: ' Thank you.'
+  - start_ms: 810000
+    end_ms: 840000
+    text: ' Yes, I am a professional.'
+  - start_ms: 840000
+    end_ms: 870000
+    text: ' Thank you.'
+  - start_ms: 870000
+    end_ms: 900000
+    text: ' The Res Weird'
+  - start_ms: 900000
+    end_ms: 930000
+    text: ' I can''t get there. He doesn''t really pick his head up. Until I''m afraid it''s all too late. You know he is an end. Well, it doesn''t matter how many in Cicca, he''ll always take another one and watch him play. I''ve got a two of these players immediately and they''re surrounded.'
+  - start_ms: 930000
+    end_ms: 960000
+    text: ' and Pete Do'
+  - start_ms: 960000
+    end_ms: 990000
+    text: ' we'
+  - start_ms: 990000
+    end_ms: 1020000
+    text: ' I''m going to take my hand off the camera. I''m stopping. Go that time. I''m going to take my hand off the floor. The superiority that I have is a big change. I''m going to take my hand off the way to the future. I''m going to take my hand off the way to the outside. I''m going to take my hand off the floor.'
+  - start_ms: 1020000
+    end_ms: 1050000
+    text: ' Thank you.'
+  - start_ms: 1050000
+    end_ms: 1080000
+    text: ' I''m going to do that in court. I''m going to do pretty well. Have a look. And then Wilson is found. And then he''s got a car.'
+  - start_ms: 1080000
+    end_ms: 1110000
+    text: ' a little bit too tight back'
+  - start_ms: 1110000
+    end_ms: 1140000
+    text: ' the hole so Thank you.'
+  - start_ms: 1140000
+    end_ms: 1170000
+    text: ' This is Jackson, good play from him. He''s not getting far forward, but that''s too close to Suzuki, who whips it back here with quick hands from the very edge of the middle. We are close to the position. Right idea from Barrett, he hit that first time. He''s in a good position, anticipating that. I just will catch a reframing.'
+  - start_ms: 1170000
+    end_ms: 1200000
+    text: ' an air and pitch and turning from a ball into a strike the way that he took his hands back with the ball from the very edge of the penalty area. There''s Ross Barker. He''s missing even after the day. And the fans of Red Bull have been very impressive. Second clean sheets this season.'
+  - start_ms: 1200000
+    end_ms: 1203242
+    text: ' This time last year.'

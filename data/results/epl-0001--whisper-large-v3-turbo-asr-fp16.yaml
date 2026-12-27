@@ -1,0 +1,152 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: whisper-large-v3-turbo-asr-fp16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0001.wav
+    bytes: 76156972
+    sample_frames: 38078464
+    duration_ms: 793301
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: dc45f44369c756eb6b95342b1735af5e0d47e442
+    effective_model: null
+    sent_options:
+      model: whisper-large-v3-turbo-asr-fp16
+      language: en
+  performance:
+    elapsed_ms: 19274
+    real_time_factor: 0.02429633858172431
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    10% of the season crammed into 10 days. Festive fixtures so often define what's to come. A Merry Christmas and a Happy New Year and frequent springboard to success. This the verse of four quickfire matches for Villa and Leeds that will set up the second half of their respective seasons as they join us.
+    in the developing European race. The last seven years since the last three of the Montedegh point in front of their own fans. They win today and they're up in the top five for the first time this season. Temporarily at least. Leeds saving the game two in these very early stages with a corner inside the first 25 seconds. Yeah, smart move actually. James Stratford knocking it into that wide area. Carvalho wins the flick on. Bogle wins his team.
+    after just a few seconds
+    A long ball, boom, four, trying to get it over the head of Tyrone Mings, and already an illustration of the kind of movement that Jayden Vogel will provide. Here he is putting the pressure on Ross Barkley. From his right wing-back position, he'll frequently find himself as close to the past that those leagues land. Yep, they're a really hard-running, aggressive working team, this leads to the man of Daniel Parker. Very impressive watch. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going.
+    They're in a really good moment, a strong moment as they've been in for some time. They went on for a moment but Anzambi down, caught on the side of the ankle. Again, any ball they did to Anzambi, Buendia and Co, there will be a yellow shirt, rest assured, very very close trying to pitch that ball. Just let off the control closed. This will show the light on an Sakshaid J stamp deeper Bel других pictures, close the strip. Aimzungнее cikantine details will be available. It will look very bright if i can play the coloriga text up. Group ring on the screen. For this moment it's a lot grows rapidly when using the Axiian Toonay.
+    west
+    I'm going to try it a couple of months ago, but they tried that to set up on Monday. Nice position in the season so far. I know this is going to go through the pitch, but finally again. It's going to be a lot of flow through the first face. It was Jackson.
+    I think he actually wanted Matthew Passed
+    the room to build their play through the lines and get those boards involved they're able to squeeze every chance and they started really well 25 years now since leagues have qualified for europe they haven't played a champions league tie since the semi-final back in 2001 a whole new generation of leagues fans that haven't seen them play continental football but there is real optimism that that runs only months away from coming to an end
+    A couple of points inside the top five. They will fall out of the lead in Quintet if they lose him. Side play with real confidence after the turnaround in their form. She's done a football over a year ago.
+    Essentially, we'll try a werde from right after that. so you
+    Movie intro To be continued...
+    Gutум 반� minor, lets finish again together with a goal and put it. Thank you.
+    Jackson can take it on. The lead's throw up near the edge of the penalty area. They're making their way forward for the Montefriant attack. It's not fair to us. Malecall participant. The ort laserader breve for the plate. founders of the garage have used kelp and possibly아. The electric guitar hacker who reaches his tear liter. He's printed from thepunk, head to the ground Liebe只是 user присаствуют. People say he's it's a very convenient tip to some kind ofisiations.
+    He's never away from Tyrone Mink, he was fantastic coming on the bench at Chelsea on Monday. About 25 minutes to play his part in. One of the best wins in the season so far. Against the 10 men, he played in four of the 10 men, should I say? He really thrived in that situation he found himself in. He's an experienced man now, Tyrone. He's been out of the club now for some time. That's a four-way start.
+    but when he does, he's expected to make sure his levels are really good.
+    first half, travel past Harwood-Bellis, recycle well by Calvert-Lewin. Horrible. .
+    side here today rather than Ethan Ambedou and these fans feel as though the absence of Ambedou through suspension today could be potentially pivotal, it's not just him that is missing but what he brings to those around him as well. Yeah, he's become a very consistent operator as he is in the middle of the park. So Altenecker's best, and again he's a really useful guy, Altenecker, and just off of the...
+    And in behind, Calma Duin, roaming across the entire width of the field. It's a good thing when he gets the ball.
+    4. Christy with FC Washington is going to need 6. He's going to give us the chance to do this. He is the only good ещё and yeah, the little 참 could, No, you're going to be under pressure.
+    very quickly tonight.
+    It's a good one to get there. It's not as any point here, I guess they let them touch on this one. Watch, and he comes back in. But yeah, just gets a little flick on this, and then Jackson and Matty Cash coming alive, they just can't quite get there, but it's a little better for the home team. Ten minutes in, that's the first real threat on them.
+    Oh, oh, oh. Now, Jackson going down. He has his ankles split as he wants to make his way forward. Yeah, I think the pass for Manzabi actually was always going to be a little heavy for Nicholas Jackson to get on the end of.
+    combat most behind six home and once more the parts of the nucleus jack is actually a stand for heavy and that's always
+    He's running again, that's a good call actually, because the linesman is on the other side of the field. Yeah, no chance of seeing it, no chance of seeing it now at all. All the two players are up steering his field. Yeah, I think it was a better place actually, but he had a little look out to his assistant on the far side. He's had a good kick he is.
+    I'm going to go to the other line. I'm going to go to the other line. I like me. I didn't think that was a red. I'm going to go to the other line. That's the way it is. Can you finish the same?
+    This game is coming into this game with a multi-quid in the field. They're still having this experience.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: ' 10% of the season crammed into 10 days. Festive fixtures so often define what''s to come. A Merry Christmas and a Happy New Year and frequent springboard to success. This the verse of four quickfire matches for Villa and Leeds that will set up the second half of their respective seasons as they join us.'
+  - start_ms: 30000
+    end_ms: 60000
+    text: ' in the developing European race. The last seven years since the last three of the Montedegh point in front of their own fans. They win today and they''re up in the top five for the first time this season. Temporarily at least. Leeds saving the game two in these very early stages with a corner inside the first 25 seconds. Yeah, smart move actually. James Stratford knocking it into that wide area. Carvalho wins the flick on. Bogle wins his team.'
+  - start_ms: 60000
+    end_ms: 90000
+    text: ' after just a few seconds'
+  - start_ms: 90000
+    end_ms: 120000
+    text: ' A long ball, boom, four, trying to get it over the head of Tyrone Mings, and already an illustration of the kind of movement that Jayden Vogel will provide. Here he is putting the pressure on Ross Barkley. From his right wing-back position, he''ll frequently find himself as close to the past that those leagues land. Yep, they''re a really hard-running, aggressive working team, this leads to the man of Daniel Parker. Very impressive watch. I didn''t expect them to be as strong as they have been up to now. They''ve got to try and keep it going.'
+  - start_ms: 120000
+    end_ms: 150000
+    text: ' They''re in a really good moment, a strong moment as they''ve been in for some time. They went on for a moment but Anzambi down, caught on the side of the ankle. Again, any ball they did to Anzambi, Buendia and Co, there will be a yellow shirt, rest assured, very very close trying to pitch that ball. Just let off the control closed. This will show the light on an Sakshaid J stamp deeper Bel других pictures, close the strip. Aimzungнее cikantine details will be available. It will look very bright if i can play the coloriga text up. Group ring on the screen. For this moment it''s a lot grows rapidly when using the Axiian Toonay.'
+  - start_ms: 150000
+    end_ms: 180000
+    text: ' west'
+  - start_ms: 180000
+    end_ms: 210000
+    text: ' I''m going to try it a couple of months ago, but they tried that to set up on Monday. Nice position in the season so far. I know this is going to go through the pitch, but finally again. It''s going to be a lot of flow through the first face. It was Jackson.'
+  - start_ms: 210000
+    end_ms: 240000
+    text: ' I think he actually wanted Matthew Passed'
+  - start_ms: 240000
+    end_ms: 270000
+    text: ' the room to build their play through the lines and get those boards involved they''re able to squeeze every chance and they started really well 25 years now since leagues have qualified for europe they haven''t played a champions league tie since the semi-final back in 2001 a whole new generation of leagues fans that haven''t seen them play continental football but there is real optimism that that runs only months away from coming to an end'
+  - start_ms: 270000
+    end_ms: 300000
+    text: ' A couple of points inside the top five. They will fall out of the lead in Quintet if they lose him. Side play with real confidence after the turnaround in their form. She''s done a football over a year ago.'
+  - start_ms: 300000
+    end_ms: 330000
+    text: ' Essentially, we''ll try a werde from right after that. so you'
+  - start_ms: 330000
+    end_ms: 360000
+    text: ' Movie intro To be continued...'
+  - start_ms: 360000
+    end_ms: 390000
+    text: ' Gutум 반� minor, lets finish again together with a goal and put it. Thank you.'
+  - start_ms: 390000
+    end_ms: 420000
+    text: ' Jackson can take it on. The lead''s throw up near the edge of the penalty area. They''re making their way forward for the Montefriant attack. It''s not fair to us. Malecall participant. The ort laserader breve for the plate. founders of the garage have used kelp and possibly아. The electric guitar hacker who reaches his tear liter. He''s printed from thepunk, head to the ground Liebe只是 user присаствуют. People say he''s it''s a very convenient tip to some kind ofisiations.'
+  - start_ms: 420000
+    end_ms: 450000
+    text: ' He''s never away from Tyrone Mink, he was fantastic coming on the bench at Chelsea on Monday. About 25 minutes to play his part in. One of the best wins in the season so far. Against the 10 men, he played in four of the 10 men, should I say? He really thrived in that situation he found himself in. He''s an experienced man now, Tyrone. He''s been out of the club now for some time. That''s a four-way start.'
+  - start_ms: 450000
+    end_ms: 480000
+    text: ' but when he does, he''s expected to make sure his levels are really good.'
+  - start_ms: 480000
+    end_ms: 510000
+    text: ' first half, travel past Harwood-Bellis, recycle well by Calvert-Lewin. Horrible. .'
+  - start_ms: 510000
+    end_ms: 540000
+    text: ' side here today rather than Ethan Ambedou and these fans feel as though the absence of Ambedou through suspension today could be potentially pivotal, it''s not just him that is missing but what he brings to those around him as well. Yeah, he''s become a very consistent operator as he is in the middle of the park. So Altenecker''s best, and again he''s a really useful guy, Altenecker, and just off of the...'
+  - start_ms: 540000
+    end_ms: 570000
+    text: ' And in behind, Calma Duin, roaming across the entire width of the field. It''s a good thing when he gets the ball.'
+  - start_ms: 570000
+    end_ms: 600000
+    text: ' 4. Christy with FC Washington is going to need 6. He''s going to give us the chance to do this. He is the only good ещё and yeah, the little 참 could, No, you''re going to be under pressure.'
+  - start_ms: 600000
+    end_ms: 630000
+    text: ' very quickly tonight.'
+  - start_ms: 630000
+    end_ms: 660000
+    text: ' It''s a good one to get there. It''s not as any point here, I guess they let them touch on this one. Watch, and he comes back in. But yeah, just gets a little flick on this, and then Jackson and Matty Cash coming alive, they just can''t quite get there, but it''s a little better for the home team. Ten minutes in, that''s the first real threat on them.'
+  - start_ms: 660000
+    end_ms: 690000
+    text: ' Oh, oh, oh. Now, Jackson going down. He has his ankles split as he wants to make his way forward. Yeah, I think the pass for Manzabi actually was always going to be a little heavy for Nicholas Jackson to get on the end of.'
+  - start_ms: 690000
+    end_ms: 720000
+    text: ' combat most behind six home and once more the parts of the nucleus jack is actually a stand for heavy and that''s always'
+  - start_ms: 720000
+    end_ms: 750000
+    text: ' He''s running again, that''s a good call actually, because the linesman is on the other side of the field. Yeah, no chance of seeing it, no chance of seeing it now at all. All the two players are up steering his field. Yeah, I think it was a better place actually, but he had a little look out to his assistant on the far side. He''s had a good kick he is.'
+  - start_ms: 750000
+    end_ms: 780000
+    text: ' I''m going to go to the other line. I''m going to go to the other line. I like me. I didn''t think that was a red. I''m going to go to the other line. That''s the way it is. Can you finish the same?'
+  - start_ms: 780000
+    end_ms: 793301
+    text: ' This game is coming into this game with a multi-quid in the field. They''re still having this experience.'

@@ -1,0 +1,8 @@
+schema_version: 1
+model: Qwen3-ASR-1.7B-8bit
+language: en
+chunk_seconds: 30
+decoder:
+  temperature: null
+  prompt: null
+  max_tokens: null

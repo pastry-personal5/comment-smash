@@ -1,0 +1,116 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: Qwen3-ASR-1.7B-8bit
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    omlx_version: 0.8.9
+    alt_ai_version: 6.4.0
+    alt_ai_revision: dc45f44369c756eb6b95342b1735af5e0d47e442
+    effective_model: null
+    sent_options:
+      model: Qwen3-ASR-1.7B-8bit
+      language: en
+  performance:
+    elapsed_ms: 9926
+    real_time_factor: 0.0194227762177409
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    He just put it right in. Lukasen could be in for a strong finish to his first ever. In classic, in classic, I just had so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The body all still high and wide. So, his weak right ear. He'd have come across and covered. He just.
+    Well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See, that was definitely the intent from Newcastle to catch up Rodri when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+    Six goals for somebody this season. Found his partner. He's trying to sneak into the space of the back post. From here, this is going to work. They're not mostly there anywhere near Fernandez Baro. We can expect to do a lot. Hole. Fernandez Baro, Cushaw covering. Just a little bit of control of defence in the moment.
+    The Algerians are sitting here. This is Paul, he's in possession. This is all for this moment. Just for a few minutes, back into the Algerians. I'm particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+    Absolutely, because that missed pass, one of the baddest in the midfield, and a beautiful finish from Harland. But not cynical. Newcastle. Plenty of opportunities. They showed a good result because they haven't let the bone affect their mentality in this game.
+    Twelve minutes ago, Arsenal pushes to the break. Ramsey. Chelsea two goals to double.
+    Beat my damn bird. She's dead. To play the game, see what's next. See if I'm very sort of a class.
+    To big up Simeone, Hull into the back post. At top Simeone looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that's a beautiful pass from Enda Fernandez, and what he does is one-on-one situation. Hull's expecting to go down the outside. He goes inside the numbers and he just can't connect with that left-footed shot, Simeone.
+    Champions League school against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And then more and more and more situations against the pullback. His burn. Barnes back for Dan Burn. Clever pass that Bua. Aware of the danger, got there first. It's going to be important.
+    Just see the little flick pass there, Dan Burn. He does catch Borelli, just with the follow through. He's trying to flick that ball in. There's the contact. It's been given as a corner. If that had been the other way around, defender to attacker, he'd be screaming for a penalty. Hall takes a shot to Ramsey.
+    This is Nico Gonzalez. Open for ball. The lighty underneath it. This is my. Newcastle on the field. Just way up the field. Ciao, nearly. The flag has been raised on the far side. Newcastle offside.
+    Looking at home again on Wednesday, again a farcical visit to Spurs. Then they've got three away games in a row. Go to Chelsea, Manchester United, also both in the Premier League. Then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton, then Spurs at home before an away game at Leeds. Hole shut down by Anderson.
+    Kovac is very solid. He's very dominant. Kovacic, Enzo, is just a great player. This man is he's got that youthful enthusiasm. He needs to stay alert, to stay close to the very speedy Jeremy Doku. But not only that, Kovac is also got that communication with Malciao. Just to do that rotation.
+    Allens, Lindsay, Lindsay from Wa and Charlton. Just a crowd like this, World War supporters around. So we've got those Victor Kuznetsov, Paul, Forcella, and Savinio. Helped out by Fernandez, Pyle, City get it back.
+    James again there, and he's helping cover the back, giving an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Borràs have done all of those jobs for the team when they've had possession. Not only that, just what you've mentioned, they're kind of coming back into the defensive duties. We can show.
+    Who have won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. This is moving. One. Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten.
+    This is Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this for more after. Yeah. Joining to Lewis Hall. Just one extra pass in the bar.
+    They've gone out of the.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: He just put it right in. Lukasen could be in for a strong finish to his first ever. In classic, in classic, I just had so much joy down that right-hand side with Murphy. Just see, it's a lovely interceptor from Dan Burn. The body all still high and wide. So, his weak right ear. He'd have come across and covered. He just.
+  - start_ms: 30000
+    end_ms: 60000
+    text: Well, there to cover for the fullback. Beautiful outside of the boot pass from Dan Burn. See, that was definitely the intent from Newcastle to catch up Rodri when he goes high. Dan Burn is showing what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents with his boots? Just to see if we can see.
+  - start_ms: 60000
+    end_ms: 90000
+    text: Six goals for somebody this season. Found his partner. He's trying to sneak into the space of the back post. From here, this is going to work. They're not mostly there anywhere near Fernandez Baro. We can expect to do a lot. Hole. Fernandez Baro, Cushaw covering. Just a little bit of control of defence in the moment.
+  - start_ms: 90000
+    end_ms: 120000
+    text: The Algerians are sitting here. This is Paul, he's in possession. This is all for this moment. Just for a few minutes, back into the Algerians. I'm particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+  - start_ms: 120000
+    end_ms: 150000
+    text: Absolutely, because that missed pass, one of the baddest in the midfield, and a beautiful finish from Harland. But not cynical. Newcastle. Plenty of opportunities. They showed a good result because they haven't let the bone affect their mentality in this game.
+  - start_ms: 150000
+    end_ms: 180000
+    text: Twelve minutes ago, Arsenal pushes to the break. Ramsey. Chelsea two goals to double.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Beat my damn bird. She's dead. To play the game, see what's next. See if I'm very sort of a class.
+  - start_ms: 210000
+    end_ms: 240000
+    text: To big up Simeone, Hull into the back post. At top Simeone looking for an angle himself, maybe. Did not get into shooting position with it. Couldn't apply the power. But he's done everything right apart from the finish because that's a beautiful pass from Enda Fernandez, and what he does is one-on-one situation. Hull's expecting to go down the outside. He goes inside the numbers and he just can't connect with that left-footed shot, Simeone.
+  - start_ms: 240000
+    end_ms: 270000
+    text: Champions League school against Bradford in the EFL Cup recently. Maybe as a winner, that's what you want. And then more and more and more situations against the pullback. His burn. Barnes back for Dan Burn. Clever pass that Bua. Aware of the danger, got there first. It's going to be important.
+  - start_ms: 270000
+    end_ms: 300000
+    text: Just see the little flick pass there, Dan Burn. He does catch Borelli, just with the follow through. He's trying to flick that ball in. There's the contact. It's been given as a corner. If that had been the other way around, defender to attacker, he'd be screaming for a penalty. Hall takes a shot to Ramsey.
+  - start_ms: 300000
+    end_ms: 330000
+    text: This is Nico Gonzalez. Open for ball. The lighty underneath it. This is my. Newcastle on the field. Just way up the field. Ciao, nearly. The flag has been raised on the far side. Newcastle offside.
+  - start_ms: 330000
+    end_ms: 360000
+    text: Looking at home again on Wednesday, again a farcical visit to Spurs. Then they've got three away games in a row. Go to Chelsea, Manchester United, also both in the Premier League. Then it's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. Visit to Everton, then Spurs at home before an away game at Leeds. Hole shut down by Anderson.
+  - start_ms: 360000
+    end_ms: 390000
+    text: Kovac is very solid. He's very dominant. Kovacic, Enzo, is just a great player. This man is he's got that youthful enthusiasm. He needs to stay alert, to stay close to the very speedy Jeremy Doku. But not only that, Kovac is also got that communication with Malciao. Just to do that rotation.
+  - start_ms: 390000
+    end_ms: 420000
+    text: Allens, Lindsay, Lindsay from Wa and Charlton. Just a crowd like this, World War supporters around. So we've got those Victor Kuznetsov, Paul, Forcella, and Savinio. Helped out by Fernandez, Pyle, City get it back.
+  - start_ms: 420000
+    end_ms: 450000
+    text: James again there, and he's helping cover the back, giving an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Borràs have done all of those jobs for the team when they've had possession. Not only that, just what you've mentioned, they're kind of coming back into the defensive duties. We can show.
+  - start_ms: 450000
+    end_ms: 480000
+    text: Who have won four of their last five Premier League games and took the lead, and there are a few more chances in this game tonight. This is moving. One. Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten.
+  - start_ms: 480000
+    end_ms: 510000
+    text: This is Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle will be back in this for more after. Yeah. Joining to Lewis Hall. Just one extra pass in the bar.
+  - start_ms: 510000
+    end_ms: 511050
+    text: They've gone out of the.
