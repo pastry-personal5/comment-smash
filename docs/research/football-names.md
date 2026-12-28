@@ -2,7 +2,7 @@
 
 Status: Draft
 
-P1-M1 investigates whether a predefined vocabulary improves live recognition of players and managers. The following comparison is proposed work. No accuracy measurements are available yet.
+The [reopened P1-M1 review](model-review.md) updates the initial proposals below with match results and recommended settings.
 
 ## How much context helps?
 

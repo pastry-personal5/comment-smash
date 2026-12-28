@@ -32,6 +32,11 @@ P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring
 - [x] Trace player-name context and live audio through [oMLX](../research/omlx-and-models.md) and its pinned runtime.
 - [x] Prioritize unresolved questions in the [comparison plan](../research/match-feasibility.md#further-research-in-decision-order).
 
+### [Reopened review](../research/model-review.md)
+
+- [x] Compare saved WER and live failures with published contextual ASR work.
+- [x] Rank models and specify roster controls, settings and evaluation criteria.
+
 ## Exit criteria
 
 All milestones are complete, the file transcription CLI has been exercised on the reference Mac, and scaffolding passes the standard gate.

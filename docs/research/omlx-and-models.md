@@ -2,7 +2,7 @@
 
 Status: Draft
 
-The strongest first comparison is Qwen3-ASR with and without match context against Voxtral Realtime for delay. This is a source review for P1-M1. Model loading and match performance remain unmeasured.
+The [reopened P1-M1 review](model-review.md) updates the initial proposals below with match results and recommended settings.
 
 ## Local connector
 
