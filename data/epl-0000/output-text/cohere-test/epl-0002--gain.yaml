@@ -1,0 +1,210 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: cohere-transcribe-2.0-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0002.wav
+    bytes: 115511340
+    sample_frames: 57755648
+    duration_ms: 1203242
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  preprocess: gain
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: file
+    omlx_version: 0.8.9
+    alt_ai_version: 6.5.0
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: cohere-transcribe-2.0-bf16
+      language: en
+  performance:
+    elapsed_ms: 22415
+    real_time_factor: 0.01862964283596991
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Putting the pressure on Buendia. Fair bit of flexibility and McGee coming out of the right hand side. Buendia, Herman Zambe here, but what's he thinking about? Two roles left and center. Yeah, I think that's pretty fluid that forward bit of line. I think John McGee and Buendia will rotate, will play centrally and as you say off the right.
+    Up a bit. Football license to just let the game take them where they can be most effective and get in those good positions. It's up to Kamara and Ross Barkley to try and engineer a situation for them. That's a bit tight. Albert is giving it away. Long snap just too high for Gavin Lewin. Back it comes again from Bard. That's a much more sure touch from the man at the heart of the Villa defense.
+    A couple of early, uh, illustrations of Yammer's slight reluctance and, uh, potential inability to deal with this intense league's price. Agreed. Just got to make sure that ball gets there. We're going against the wind as well a little bit in this first period. It's quite blustery out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there.
+    Outside a quicker pass. Played from Longstaff. Justin coming forward. Full center half of the Leeds United right. Space for Tanaka. It's crucial for us to play the two-thirds. They've got to try and stop that delivery in the box. That's where.
+    Dominic Calvalloon is so difficult to handle, even up against Tara Tara Mins. You've got to try and prevent these from whipping it in. Wilson scampering after that. Barkley needed the drive from the whole end of Madon. That is some pass out from Kamara. Here comes Manzambi. Three in the middle forward, including Jackson, who sweeps it in. Beautiful Aston Villa move. It's Manzambi for.
+    Jackson again and Villa lead again. It's a brilliant goal. And you're right when it starts. Harry Wilson actually crosses it in the box and Ross Barkley manages to take a bit of care. Eventually comes to Cameron. That lovely switch out to Villa's left hand side. Here's Harry Wilson getting into that dead ball line, knocking it back. Ross Barkley under a little bit of pressure and then watch it from here. Beautiful switch.
+    Immediately turns the Leeds United team around. Now watch Nicholas Jackson. It's about timing that run, waiting for the opportune moment, and it's right there. It's a beautiful goal. That's a great goal. That really is. That's excellent play from that Zambe, waiting for his partner to make the move, and then giving it to him just at the right time with the right weight, and saying, "Go on, go and finish that off." It's a great goal.
+    Bit of jumping for joy. Fine move promoting Barrett and Bloom back to front in the blink of an eye.
+    The power's had a great start. Envy of the match. Stanley again making the run ahead of him. He's looking double-digit at the moment. Outbeats the young Swiss. He's got a great deal of assists this season. He's the super head of the field. The 21-year-old carries the ball really well. And I like that, the way that he knew that Jackson was going to make that move. He just had a little look.
+    Just provided that pass beautifully. It's not a bad ball either when you've got the pace of Manson to try and utilize against Justin and the Barkley.
+    Right on the toes of the wing, certainly turning it forward. Oh, just catch it, and it'll get off the board.
+    It's very good John McGinn when he receives the ball getting that body in just a little late with that one. Foundation straight away. Cross from Cash. Another shot. Yeah. Again. He protects the ball. Invites that challenge from Harry Wilson.
+    As soon as he feels a little bit of a nudge, he's down, John. He's drawing the free kick. It's clever. So, what can John Williams orchestrate from here?
+    Tim by McGinnis, it walked along the track and he didn't know whether to come or not. And then made the right decision as Capara was advancing at the far post. Yeah, I just wonder, Taro Mins is there as well. I just wonder whether Taro Mins thought he might be able to throw that back one out of just.
+    not quite a fraction too big but since that first 10 minutes when I thought Leeds actually started the game very well Liverpool have gradually wrestled control and with a bit of lead at the moment are looking good for it. Lots of time left. Longstar working wide here for Bar.
+    He was playing in the start game when he defeated Manchester City. Justin Bag. Who's already played longer in this game than he has in the Premier League in the rest of the season combined. Justin for Wilson. Back to Bozal.
+    He's taking it. He's waiting for his goalkeeper to get there. Barr did his best to embarrass the pair of them. Yeah, I think the other bar's every right to keep going.
+    and Taniki were absolutely on the same page. They're the goalkeeper in the end doing well to come and claim it. Maranovic looking pocketed, looking this time. He loves that. Zhaka.
+    He ran down that inside left channel, but working it back to the more congested central area instead. He's had a fine season, hasn't missed a minute yet, the Bosnian since he's moved to the club. Good going down, felt the contact from Barn, and the referee's patience has been tested once too often.
+    I think as soon as Bard lost control of the ball there and John McGinn got the other side of him, he was always going to get a little too tight, which he did. A little bit of contact, down goes McGinn and a yellow card for Bard, so he's got to be very careful. First quarter of his English career. The Frenchman was on one from the Nice.
+    He's had that excellent opening ten minutes. Ten minutes since. It's been a lovely affair.
+    for Rendia but he had plenty of time to judge the flight of it and then gave himself no time the ball falling down for Longstaff Kavaluen will get there Matson force him a little bit wide there and then given away and he's defended it very well played digital well in the end actually Dominic Kavaluen just saw Harry Wilson arriving in the box just as control let him down
+    The game is going to be a little bit more interesting than it has been for the side of the team. Not too much in it in terms of possession at the moment.
+    The sidelines have now been able to come back from an offside position too. So with possession back. I think for five minutes they've just got to try and get back to where they were at the start of the game and not deny, uh, some of the possession they've enjoyed over that.
+    last period just try and break that rhythm up once they've done that then they can start thinking about getting it wide and leaving Dominic Calvadori back of the experienced Albelli Cash has done well Mudir Wendia and Zemi can only put it on
+    of the building site chance two things there when you're in that position you either put your head down and just hit it as hard as you can keep it low here the new hand of Colombia i think he's trying to do i think i actually think he's trying to whip that one across to the other side of the goal he just comes off his toe the boss isn't too impressed but he's in a good position here the next one maybe you get your head down and hit it
+    Well, he scored his first goal in 11 games at Coventry just before Christmas. The young man is happy. His ability to set up opportunities for teammates, uh, great to see him shine in an Aston Villa shirt so far. Eight assists this season, four of those, including the one today for Jackson.
+    pair of players in the Premier League now who seem to one assist the other more regularly. Jimmy Wilson's coming up on a partnership with Bournemouth has, uh, also led to more goals for the Englishman set up by the Brazilian.
+    Nice lead forward, Buendia. It's a good ball, it'll be aggressive on Ireland, but she's unlucky. Good spot there from Toro Mason. Nice run, Buendia and Nicholas Jackson. Nice pin, not getting well at the ball. Whoa, whoa, whoa, whoa. That is a Christmas gift like none you will ever see.
+    Gruen completely losing the geography and passing the ball into his own net. Get cracked. James Trapp is to the side of the goal. Watch, he throws it out and then he kind of follows the ball a little bit. By the time he arrives at Gruen, he's changed his position completely. Now all of a sudden you see him scrambling back and trying to get there.
+    get there do it doesn't, doesn't really pick his head up until I'm afraid it's all too late the goal isn't there well it doesn't matter how many impressions you get on December the 23rd you'll always take another one on Boxing Day but credit to the Leeds players immediately there to surround their
+    Frustrating stricken teammate. Yeah, obviously they've got to just pick him up and say, Come on, let's get on with it, But he'll, he'll be really disappointed in that. I think that look says it all. You can do nothing about that. It's something you can't control. It's just a, just a poor bit of play, I'm afraid. I'm not sure if James Clapham stayed a little too long wide of the goal as well. I think he might have been better served.
+    move back inside the post but either way you look at it it's a real gift for her. Mansambi hastily sprinting through the middle but just unable to get on the end of the through ball. Now it's now back to Suzuki.
+    That's the second one, 18 minutes in, that missed the camera. It's a long start, but he got that time. And again, now really with that second goal, Southampton showing the superiority that they have, but I think again, now at half time, they really need to get everything underway here. It's a long take by Boyan D.
+    Trying to lead it here forward again. Manzambi, Bartley, Mazzi. Well played. I think that's a shot. Well, I think he needs to head that one in. He's had the attention a bit off that. That's inadvertently. He's lived his best on it here.
+    Runs in again for Alexander brilliantly tackled. Runs in really well. Kammerblue with a clever little flick around the corner and then Wilson is fouled and it's a yellow card for Cash. Absolutely stunningly yellow card that one. It's not a good challenge that from Cash on Harry Wilson.
+    A little bit too tight, didn't think he could get there, but number two down feeling a few knocks at the minute. Maravich back on his feet again, he hasn't missed a minute of action so far this season, and any chance for him would be desperate.
+    The ball by a teammate. This is just a great performance defensively.
+    Jackson, really good play from him. Good stuff getting power forward, but that's, uh, too close to Suzuki, who whips it back in with quick hands from the very edge of the penalty area. Close to it, wasn't he? Right idea from Bard actually to hit that first time. I thought he was in a good position anticipating that. It's like a baseball catcher reframing.
+    an errant pitch and turning it from a ball into a strike the way that he took his hands back with the ball from the very edge of the penalty area. Here's Ross Barker. It's missing Ethan Amadou today. I mean, their defensive record has been very impressive. Seven clean sheets this season compared to only two
+    this time last year.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: Putting the pressure on Buendia. Fair bit of flexibility and McGee coming out of the right hand side. Buendia, Herman Zambe here, but what's he thinking about? Two roles left and center. Yeah, I think that's pretty fluid that forward bit of line. I think John McGee and Buendia will rotate, will play centrally and as you say off the right.
+  - start_ms: 30000
+    end_ms: 60000
+    text: Up a bit. Football license to just let the game take them where they can be most effective and get in those good positions. It's up to Kamara and Ross Barkley to try and engineer a situation for them. That's a bit tight. Albert is giving it away. Long snap just too high for Gavin Lewin. Back it comes again from Bard. That's a much more sure touch from the man at the heart of the Villa defense.
+  - start_ms: 60000
+    end_ms: 90000
+    text: A couple of early, uh, illustrations of Yammer's slight reluctance and, uh, potential inability to deal with this intense league's price. Agreed. Just got to make sure that ball gets there. We're going against the wind as well a little bit in this first period. It's quite blustery out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there.
+  - start_ms: 90000
+    end_ms: 120000
+    text: Outside a quicker pass. Played from Longstaff. Justin coming forward. Full center half of the Leeds United right. Space for Tanaka. It's crucial for us to play the two-thirds. They've got to try and stop that delivery in the box. That's where.
+  - start_ms: 120000
+    end_ms: 150000
+    text: Dominic Calvalloon is so difficult to handle, even up against Tara Tara Mins. You've got to try and prevent these from whipping it in. Wilson scampering after that. Barkley needed the drive from the whole end of Madon. That is some pass out from Kamara. Here comes Manzambi. Three in the middle forward, including Jackson, who sweeps it in. Beautiful Aston Villa move. It's Manzambi for.
+  - start_ms: 150000
+    end_ms: 180000
+    text: Jackson again and Villa lead again. It's a brilliant goal. And you're right when it starts. Harry Wilson actually crosses it in the box and Ross Barkley manages to take a bit of care. Eventually comes to Cameron. That lovely switch out to Villa's left hand side. Here's Harry Wilson getting into that dead ball line, knocking it back. Ross Barkley under a little bit of pressure and then watch it from here. Beautiful switch.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Immediately turns the Leeds United team around. Now watch Nicholas Jackson. It's about timing that run, waiting for the opportune moment, and it's right there. It's a beautiful goal. That's a great goal. That really is. That's excellent play from that Zambe, waiting for his partner to make the move, and then giving it to him just at the right time with the right weight, and saying, "Go on, go and finish that off." It's a great goal.
+  - start_ms: 210000
+    end_ms: 240000
+    text: Bit of jumping for joy. Fine move promoting Barrett and Bloom back to front in the blink of an eye.
+  - start_ms: 240000
+    end_ms: 270000
+    text: The power's had a great start. Envy of the match. Stanley again making the run ahead of him. He's looking double-digit at the moment. Outbeats the young Swiss. He's got a great deal of assists this season. He's the super head of the field. The 21-year-old carries the ball really well. And I like that, the way that he knew that Jackson was going to make that move. He just had a little look.
+  - start_ms: 270000
+    end_ms: 300000
+    text: Just provided that pass beautifully. It's not a bad ball either when you've got the pace of Manson to try and utilize against Justin and the Barkley.
+  - start_ms: 300000
+    end_ms: 330000
+    text: Right on the toes of the wing, certainly turning it forward. Oh, just catch it, and it'll get off the board.
+  - start_ms: 330000
+    end_ms: 360000
+    text: It's very good John McGinn when he receives the ball getting that body in just a little late with that one. Foundation straight away. Cross from Cash. Another shot. Yeah. Again. He protects the ball. Invites that challenge from Harry Wilson.
+  - start_ms: 360000
+    end_ms: 390000
+    text: As soon as he feels a little bit of a nudge, he's down, John. He's drawing the free kick. It's clever. So, what can John Williams orchestrate from here?
+  - start_ms: 390000
+    end_ms: 420000
+    text: Tim by McGinnis, it walked along the track and he didn't know whether to come or not. And then made the right decision as Capara was advancing at the far post. Yeah, I just wonder, Taro Mins is there as well. I just wonder whether Taro Mins thought he might be able to throw that back one out of just.
+  - start_ms: 420000
+    end_ms: 450000
+    text: not quite a fraction too big but since that first 10 minutes when I thought Leeds actually started the game very well Liverpool have gradually wrestled control and with a bit of lead at the moment are looking good for it. Lots of time left. Longstar working wide here for Bar.
+  - start_ms: 450000
+    end_ms: 480000
+    text: He was playing in the start game when he defeated Manchester City. Justin Bag. Who's already played longer in this game than he has in the Premier League in the rest of the season combined. Justin for Wilson. Back to Bozal.
+  - start_ms: 480000
+    end_ms: 510000
+    text: He's taking it. He's waiting for his goalkeeper to get there. Barr did his best to embarrass the pair of them. Yeah, I think the other bar's every right to keep going.
+  - start_ms: 510000
+    end_ms: 540000
+    text: and Taniki were absolutely on the same page. They're the goalkeeper in the end doing well to come and claim it. Maranovic looking pocketed, looking this time. He loves that. Zhaka.
+  - start_ms: 540000
+    end_ms: 570000
+    text: He ran down that inside left channel, but working it back to the more congested central area instead. He's had a fine season, hasn't missed a minute yet, the Bosnian since he's moved to the club. Good going down, felt the contact from Barn, and the referee's patience has been tested once too often.
+  - start_ms: 570000
+    end_ms: 600000
+    text: I think as soon as Bard lost control of the ball there and John McGinn got the other side of him, he was always going to get a little too tight, which he did. A little bit of contact, down goes McGinn and a yellow card for Bard, so he's got to be very careful. First quarter of his English career. The Frenchman was on one from the Nice.
+  - start_ms: 600000
+    end_ms: 630000
+    text: He's had that excellent opening ten minutes. Ten minutes since. It's been a lovely affair.
+  - start_ms: 630000
+    end_ms: 660000
+    text: for Rendia but he had plenty of time to judge the flight of it and then gave himself no time the ball falling down for Longstaff Kavaluen will get there Matson force him a little bit wide there and then given away and he's defended it very well played digital well in the end actually Dominic Kavaluen just saw Harry Wilson arriving in the box just as control let him down
+  - start_ms: 660000
+    end_ms: 690000
+    text: The game is going to be a little bit more interesting than it has been for the side of the team. Not too much in it in terms of possession at the moment.
+  - start_ms: 690000
+    end_ms: 720000
+    text: The sidelines have now been able to come back from an offside position too. So with possession back. I think for five minutes they've just got to try and get back to where they were at the start of the game and not deny, uh, some of the possession they've enjoyed over that.
+  - start_ms: 720000
+    end_ms: 750000
+    text: last period just try and break that rhythm up once they've done that then they can start thinking about getting it wide and leaving Dominic Calvadori back of the experienced Albelli Cash has done well Mudir Wendia and Zemi can only put it on
+  - start_ms: 750000
+    end_ms: 780000
+    text: of the building site chance two things there when you're in that position you either put your head down and just hit it as hard as you can keep it low here the new hand of Colombia i think he's trying to do i think i actually think he's trying to whip that one across to the other side of the goal he just comes off his toe the boss isn't too impressed but he's in a good position here the next one maybe you get your head down and hit it
+  - start_ms: 780000
+    end_ms: 810000
+    text: Well, he scored his first goal in 11 games at Coventry just before Christmas. The young man is happy. His ability to set up opportunities for teammates, uh, great to see him shine in an Aston Villa shirt so far. Eight assists this season, four of those, including the one today for Jackson.
+  - start_ms: 810000
+    end_ms: 840000
+    text: pair of players in the Premier League now who seem to one assist the other more regularly. Jimmy Wilson's coming up on a partnership with Bournemouth has, uh, also led to more goals for the Englishman set up by the Brazilian.
+  - start_ms: 840000
+    end_ms: 870000
+    text: Nice lead forward, Buendia. It's a good ball, it'll be aggressive on Ireland, but she's unlucky. Good spot there from Toro Mason. Nice run, Buendia and Nicholas Jackson. Nice pin, not getting well at the ball. Whoa, whoa, whoa, whoa. That is a Christmas gift like none you will ever see.
+  - start_ms: 870000
+    end_ms: 900000
+    text: Gruen completely losing the geography and passing the ball into his own net. Get cracked. James Trapp is to the side of the goal. Watch, he throws it out and then he kind of follows the ball a little bit. By the time he arrives at Gruen, he's changed his position completely. Now all of a sudden you see him scrambling back and trying to get there.
+  - start_ms: 900000
+    end_ms: 930000
+    text: get there do it doesn't, doesn't really pick his head up until I'm afraid it's all too late the goal isn't there well it doesn't matter how many impressions you get on December the 23rd you'll always take another one on Boxing Day but credit to the Leeds players immediately there to surround their
+  - start_ms: 930000
+    end_ms: 960000
+    text: Frustrating stricken teammate. Yeah, obviously they've got to just pick him up and say, Come on, let's get on with it, But he'll, he'll be really disappointed in that. I think that look says it all. You can do nothing about that. It's something you can't control. It's just a, just a poor bit of play, I'm afraid. I'm not sure if James Clapham stayed a little too long wide of the goal as well. I think he might have been better served.
+  - start_ms: 960000
+    end_ms: 990000
+    text: move back inside the post but either way you look at it it's a real gift for her. Mansambi hastily sprinting through the middle but just unable to get on the end of the through ball. Now it's now back to Suzuki.
+  - start_ms: 990000
+    end_ms: 1020000
+    text: That's the second one, 18 minutes in, that missed the camera. It's a long start, but he got that time. And again, now really with that second goal, Southampton showing the superiority that they have, but I think again, now at half time, they really need to get everything underway here. It's a long take by Boyan D.
+  - start_ms: 1020000
+    end_ms: 1050000
+    text: Trying to lead it here forward again. Manzambi, Bartley, Mazzi. Well played. I think that's a shot. Well, I think he needs to head that one in. He's had the attention a bit off that. That's inadvertently. He's lived his best on it here.
+  - start_ms: 1050000
+    end_ms: 1080000
+    text: Runs in again for Alexander brilliantly tackled. Runs in really well. Kammerblue with a clever little flick around the corner and then Wilson is fouled and it's a yellow card for Cash. Absolutely stunningly yellow card that one. It's not a good challenge that from Cash on Harry Wilson.
+  - start_ms: 1080000
+    end_ms: 1110000
+    text: A little bit too tight, didn't think he could get there, but number two down feeling a few knocks at the minute. Maravich back on his feet again, he hasn't missed a minute of action so far this season, and any chance for him would be desperate.
+  - start_ms: 1110000
+    end_ms: 1140000
+    text: The ball by a teammate. This is just a great performance defensively.
+  - start_ms: 1140000
+    end_ms: 1170000
+    text: Jackson, really good play from him. Good stuff getting power forward, but that's, uh, too close to Suzuki, who whips it back in with quick hands from the very edge of the penalty area. Close to it, wasn't he? Right idea from Bard actually to hit that first time. I thought he was in a good position anticipating that. It's like a baseball catcher reframing.
+  - start_ms: 1170000
+    end_ms: 1200000
+    text: an errant pitch and turning it from a ball into a strike the way that he took his hands back with the ball from the very edge of the penalty area. Here's Ross Barker. It's missing Ethan Amadou today. I mean, their defensive record has been very impressive. Seven clean sheets this season compared to only two
+  - start_ms: 1200000
+    end_ms: 1203242
+    text: this time last year.

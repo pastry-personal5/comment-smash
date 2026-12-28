@@ -46,3 +46,10 @@ Replayed the full local `epl-0001.wav` recording (13:13.301) with `Qwen3-ASR-1.7
 | [Realtime, unprompted](../../data/results/p1-m4-aston-villa-leeds/realtime-unprompted.yaml) | 16.741 s | 359 | 4 | 4 |
 
 All five results passed CLI structural validation and covered the full recording. The edit counts compare model outputs using the CLI's word alignment. Name counts are case-insensitive matches to complete player and manager names from the match YAML, with spelling and diacritics preserved. All three prompted runs reproduced their exact prompt in the 12:30–13:00 span, including the unrelated Manchester City–Newcastle roster. This accounts for 16 of the 24 appearances in the compact roster run. Human-verified annotations, name precision and recall, and confirmation on a second match remain open.
+
+## EPL-0002 Cohere preprocessing experiment
+
+- [x] Add opt-in gain, rumble filtering and combined file processing with recorded settings and PCM tests.
+- [x] Run the CLI gate and compare three Cohere runs with the saved unprocessed result using Astra WER.
+
+Formatting, Clippy and 12 tests passed. The [Cohere experiment](../../data/epl-0000/output-text/cohere-test/epl-0002-comparison.md#experimental-preprocessing) includes a fresh control and all three treatments.

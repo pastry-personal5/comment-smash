@@ -31,6 +31,8 @@ cargo run --locked -- transcribe path/to/input.wav \
   --config examples/transcription-config.yaml --output result.yaml
 ```
 
+For experimental mono file transcription, add `--preprocess gain` (up to 8× per chunk, limited by peak headroom), `--preprocess high-pass` (100 Hz rumble reduction), or `--preprocess both` (filter then gain). Each chunk starts fresh. The CLI records the mode in `metadata.preprocess` and preserves the source WAV. Omit the flag for untreated audio. See the [Cohere config](data/epl-0000/configs/cohere-transcribe-2.0-bf16.yaml).
+
 The YAML result records model settings, elapsed time, and approximate audio chunk boundaries. The input must be a nonempty PCM16 RIFF/WAVE file. The output path must be new. Decoder overrides such as `temperature` must be omitted or `null` with the stock connector. For a paired comparison, use the same WAV and settings and change only the model and output path. See the [run config and result formats](docs/phase-1/milestone-02-file-transcription-cli-architecture.md).
 
 ### API modes

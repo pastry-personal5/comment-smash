@@ -14,6 +14,8 @@ pub struct Report<'a> {
 #[derive(Serialize)]
 pub struct Metadata<'a> {
     pub input: Input,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preprocess: Option<crate::preprocess::Mode>,
     pub host: Host,
     pub connector: Connector<'a>,
     pub performance: Performance,

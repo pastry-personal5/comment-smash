@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
 
-const HEADER_BYTES: usize = 44;
+pub const HEADER_BYTES: usize = 44;
 
 pub struct Wav {
     file: File,

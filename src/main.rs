@@ -1,6 +1,7 @@
 mod config;
 mod credentials;
 mod evaluate;
+mod preprocess;
 mod report;
 mod streaming;
 mod wav;
@@ -54,6 +55,9 @@ struct TranscriptionArgs {
     /// Choose whole-chunk uploads or a continuous live audio session
     #[arg(long, value_enum, default_value_t = Api::File)]
     api: Api,
+    /// Experimental mono file processing before upload
+    #[arg(long, value_enum)]
+    preprocess: Option<preprocess::Mode>,
     /// Match YAML containing transcription prompt variants
     #[arg(long, value_name = "MATCH.yaml")]
     match_context: Option<PathBuf>,
@@ -131,6 +135,9 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
         return Err("transcription prompts require --api file".into());
     }
     let mut wav = Wav::open(&input_path).map_err(|e| format!("cannot read input WAV: {e}"))?;
+    if args.preprocess.is_some() && (!matches!(args.api, Api::File) || wav.channels != 1) {
+        return Err("--preprocess requires mono WAV and file mode".into());
+    }
     let limits = Limits {
         startup: Duration::from_secs(15),
         no_progress: Duration::from_secs(120),
@@ -183,6 +190,7 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
                 &run_config,
                 &mut wav,
                 chunk_frames,
+                args.preprocess,
                 interrupt.as_mut(),
             )
             .await?;
@@ -227,6 +235,7 @@ async fn transcribe(args: TranscriptionArgs) -> Result<(), String> {
         run_config: &run_config,
         metadata: Metadata {
             input,
+            preprocess: args.preprocess,
             host,
             connector: Connector {
                 backend: "omlx",
@@ -255,6 +264,7 @@ async fn transcribe_file(
     run_config: &RunConfig,
     wav: &mut Wav,
     chunk_frames: u64,
+    preprocess: Option<preprocess::Mode>,
     mut interrupt: Pin<&mut impl Future<Output = io::Result<()>>>,
 ) -> Result<(Vec<TimedText>, Duration, Option<String>), String> {
     let mut options = FileTranscriptionOptions::default();
@@ -266,11 +276,14 @@ async fn transcribe_file(
     let mut started = None;
     let mut finished = Instant::now();
     let mut effective_model = None;
-    while let Some(chunk) = wav
+    while let Some(mut chunk) = wav
         .next_chunk(chunk_frames)
         .map_err(|e| format!("cannot read WAV chunk {}: {e}", chunks.len() + 1))?
     {
         let number = chunks.len() + 1;
+        if let Some(mode) = preprocess {
+            mode.apply(&mut chunk.bytes[wav::HEADER_BYTES..], wav.sample_rate);
+        }
         eprintln!("Transcribing chunk {number}/{total_chunks}");
         started.get_or_insert_with(Instant::now);
         let operation = tokio::select! {
