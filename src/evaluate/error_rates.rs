@@ -9,6 +9,7 @@ use std::{
 struct Experiment {
     input: Recording,
     reference: Reference,
+    excluded: Vec<bool>,
     results: Vec<ResultRow>,
 }
 
@@ -16,6 +17,7 @@ struct ResultRow {
     path: PathBuf,
     model: String,
     score: ReferenceAccuracy,
+    without_names: Option<f64>,
 }
 
 fn collect_yaml(dir: &Path, exclude: Option<&Path>, paths: &mut Vec<PathBuf>) -> io::Result<()> {
@@ -51,6 +53,26 @@ fn load(path: &Path) -> Result<Loaded, String> {
     Ok(loaded)
 }
 
+fn name_mask(path: &Path, text: &str) -> Result<Vec<bool>, String> {
+    let list = path.with_extension("names.txt");
+    let contents = match fs::read_to_string(&list) {
+        Ok(contents) => contents,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("cannot read {}: {e}", list.display())),
+    };
+    let names: std::collections::BTreeSet<_> = contents.split_whitespace().collect();
+    let mut mask = Vec::new();
+    for token in text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| !s.is_empty())
+    {
+        for _ in super::words(token) {
+            mask.push(names.contains(token));
+        }
+    }
+    Ok(mask)
+}
+
 fn references(dir: &Path) -> Result<BTreeMap<String, Experiment>, String> {
     let mut experiments = BTreeMap::new();
     for path in yaml_files(dir, None)? {
@@ -58,6 +80,7 @@ fn references(dir: &Path) -> Result<BTreeMap<String, Experiment>, String> {
         let text = result.transcription.text.replace("[unclear]", " ");
         let name = result.metadata.input.file_name.clone();
         let experiment = Experiment {
+            excluded: name_mask(&path, &text)?,
             input: result.metadata.input,
             reference: Reference::new(&path, &text)?,
             results: Vec::new(),
@@ -120,15 +143,29 @@ pub fn run(ground_truth: &Path, candidate: Option<&Path>) -> Result<(), String> 
                 experiment.reference.path.display()
             ));
         }
+        let candidate = super::words(&loaded.result.transcription.text);
+        let (counts, _) = super::align(&experiment.reference.words, &candidate, false)?;
+        let score = experiment.reference.accuracy(&candidate, counts);
+        let retained = experiment.retained_words();
+        let without_names = if retained == 0 {
+            None
+        } else {
+            let (filtered, _) = super::align_with_exclusions(
+                &experiment.reference.words,
+                &candidate,
+                false,
+                &experiment.excluded,
+            )?;
+            Some(filtered.distance() as f64 / retained as f64)
+        };
         experiment.results.push(ResultRow {
+            without_names,
             path: path.strip_prefix(base).unwrap_or(&path).to_owned(),
             model: loaded.yaml["run_config"]["model"]
                 .as_str()
                 .unwrap_or("-")
                 .into(),
-            score: experiment
-                .reference
-                .score(&loaded.result.transcription.text)?,
+            score,
         });
     }
     for (name, count) in missing {
@@ -152,6 +189,10 @@ pub fn run(ground_truth: &Path, candidate: Option<&Path>) -> Result<(), String> 
 }
 
 impl Experiment {
+    fn retained_words(&self) -> usize {
+        self.excluded.iter().filter(|&&name| !name).count()
+    }
+
     fn write(&mut self, out: &mut impl Write) -> io::Result<()> {
         writeln!(
             out,
@@ -160,18 +201,30 @@ impl Experiment {
             self.reference.words.len(),
             self.reference.path.display()
         )?;
-        writeln!(out, "     WER  Edits    Sub    Del    Ins  Result (model)")?;
+        if !self.excluded.is_empty() {
+            writeln!(
+                out,
+                "{} reference words excluding proper nouns",
+                self.retained_words()
+            )?;
+        }
+        writeln!(
+            out,
+            "     WER  Edits    Sub    Del    Ins  No names  Result (model)"
+        )?;
         self.results.sort_by_key(|r| r.score.words.word_edits);
         for row in &self.results {
             let words = &row.score.words;
             writeln!(
                 out,
-                "{:7.2}%  {:5}  {:5}  {:5}  {:5}  {} ({})",
+                "{:7.2}%  {:5}  {:5}  {:5}  {:5}  {:>8}  {} ({})",
                 row.score.word_error_rate * 100.0,
                 words.word_edits,
                 words.counts.substitutions,
                 words.counts.deletions,
                 words.counts.insertions,
+                row.without_names
+                    .map_or_else(|| "n/a".into(), |rate| format!("{:.2}%", rate * 100.0)),
                 row.path.display(),
                 row.model,
             )?;

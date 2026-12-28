@@ -184,6 +184,16 @@ fn align<'a>(
     candidate: &'a [String],
     show_edits: bool,
 ) -> Result<(Counts, Vec<Edit<'a>>), String> {
+    align_with_exclusions(baseline, candidate, show_edits, &[])
+}
+
+fn align_with_exclusions<'a>(
+    baseline: &'a [String],
+    candidate: &'a [String],
+    show_edits: bool,
+    excluded: &[bool],
+) -> Result<(Counts, Vec<Edit<'a>>), String> {
+    let trace_alignment = show_edits || !excluded.is_empty();
     let columns = candidate.len() + 1;
     let mut previous: Vec<_> = (0..columns)
         .map(|insertions| Counts {
@@ -193,7 +203,7 @@ fn align<'a>(
         .collect();
     let mut current = vec![Counts::default(); columns];
     let mut trace = Vec::new();
-    if show_edits {
+    if trace_alignment {
         let cells = columns
             .checked_mul(baseline.len() + 1)
             .ok_or("alignment is too large")?;
@@ -207,7 +217,7 @@ fn align<'a>(
             deletions: row + 1,
             ..Counts::default()
         };
-        if show_edits {
+        if trace_alignment {
             trace[(row + 1) * columns] = Step::Delete;
         }
         for (column, right) in candidate.iter().enumerate() {
@@ -226,15 +236,16 @@ fn align<'a>(
                 .min_by_key(|(counts, _)| (counts.distance(), std::cmp::Reverse(counts.matches)))
                 .unwrap();
             current[column + 1] = counts;
-            if show_edits {
+            if trace_alignment {
                 trace[(row + 1) * columns + column + 1] = step;
             }
         }
         std::mem::swap(&mut current, &mut previous);
     }
 
+    let mut counts = previous[columns - 1];
     let mut edits = Vec::new();
-    if show_edits {
+    if trace_alignment {
         let (mut row, mut column) = (baseline.len(), candidate.len());
         while row > 0 || column > 0 {
             let kind = trace[row * columns + column];
@@ -250,7 +261,14 @@ fn align<'a>(
                 column -= 1;
                 Some(candidate[column].as_str())
             };
-            if !matches!(kind, Step::Match) {
+            if baseline_word.is_some() && excluded.get(row) == Some(&true) {
+                match kind {
+                    Step::Match => counts.matches -= 1,
+                    Step::Substitute => counts.substitutions -= 1,
+                    Step::Delete => counts.deletions -= 1,
+                    Step::Insert => unreachable!(),
+                }
+            } else if show_edits && !matches!(kind, Step::Match) {
                 edits.push(Edit {
                     kind,
                     baseline_word,
@@ -260,7 +278,7 @@ fn align<'a>(
         }
         edits.reverse();
     }
-    Ok((previous[columns - 1], edits))
+    Ok((counts, edits))
 }
 
 #[derive(Serialize)]
@@ -317,12 +335,16 @@ impl Reference {
     fn score(&self, text: &str) -> Result<ReferenceAccuracy, String> {
         let candidate = words(text);
         let (counts, _) = align(&self.words, &candidate, false)?;
-        Ok(ReferenceAccuracy {
+        Ok(self.accuracy(&candidate, counts))
+    }
+
+    fn accuracy(&self, candidate: &[String], counts: Counts) -> ReferenceAccuracy {
+        ReferenceAccuracy {
             reference_file: file_name(&self.path),
             normalization: NORMALIZATION,
-            words: WordScore::new(&self.words, &candidate, counts),
+            words: WordScore::new(&self.words, candidate, counts),
             word_error_rate: counts.distance() as f64 / self.words.len() as f64,
-        })
+        }
     }
 }
 

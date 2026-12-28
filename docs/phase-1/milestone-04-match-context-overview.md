@@ -10,7 +10,22 @@ Evaluate whether supplying a match's teams, players, and managers improves the C
 - Add opt-in context to file transcription and record the effective prompt in the result.
 - Defer automated roster retrieval, live roster updates, realtime audio context, and transcript rewriting.
 
+## Proper noun comparison
+
+The [two-column scorer](../../README.md#rank-transcripts-by-word-error-rate) and `make check` passed on the saved experiments. Cohere Transcribe 2.0 BF16 led both measures on each recording. These are the original runs before audio preprocessing.
+
+| Recording | WER | Excluding proper nouns | Reference tokens removed |
+|---|---:|---:|---:|
+| EPL-0001 | 12.34% | 9.59% | 147 |
+| EPL-0002 | 34.19% | 30.82% | 217 |
+| EPL-0003 | 24.65% | 21.58% | 161 |
+| Pooled | 1,105 / 4,463 (24.76%) | 851 / 3,938 (21.61%) | 525 |
+
+On EPL-0001 Qwen BF16 went from 31.63% to 28.61% without a prompt and from 31.76% to 29.70% with the compact roster. On EPL-0002 Cohere with gain and high-pass filtering scored 33.35% and 30.26% respectively. Insertions remain in both scores.
+
 ## Completion checklist
+
+- [x] Compare full WER and WER excluding proper nouns on all three recordings and test name substitutions, deletions and insertions.
 
 - [x] Verify transcript result filenames under `data/epl-0000/output-text` start with the source WAV stem and `--`, and check the updated links.
 

@@ -50,3 +50,7 @@ Keep initial hints short. Compare a fuller lineup with substitutes and both mana
 Expose `error-rates` in `src/main.rs`. Use the YAMLs under `data/epl-0000/output-text/openai-astra-6.3-high` as ground truth. Scan the other experiment folders for `<WAV stem>--<variant>.yaml` reports, or accept a specific result or directory. Match on `metadata.input.file_name` and require identical recording metadata. Report missing ground truth and reject duplicate or empty references.
 
 Reuse the [P1-M3 validation and word alignment](milestone-03-transcription-evaluation-architecture.md) in `src/evaluate.rs`. Remove literal `[unclear]` review markers from the reference before normalization. Score the entire transcript across chunk boundaries, keeping all candidate words. Rank results within each recording and show the edit breakdown. Leave the original reports untouched. Name precision and recall still require separate annotations.
+
+### Proper noun comparison
+
+Use the [reference token lists](../../README.md#rank-transcripts-by-word-error-rate) to mask proper nouns after whole-file alignment. This keeps the same edit decisions for both columns. Review each list against its own reference because sentence capitalization and common-word surnames can be ambiguous.

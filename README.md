@@ -75,6 +75,10 @@ cargo run --locked -- error-rates data/epl-0000/output-text/cohere-test/epl-0001
 The default ground truth is [openai-astra-6.3-high](data/epl-0000/output-text/openai-astra-6.3-high). Use `--ground-truth DIR` to select another directory with one transcript YAML per recording. With no candidate path, the command scans the ground-truth directory's parent, excluding the references themselves. Directory scans look for `<WAV stem>--<variant>.yaml` or `.yml` recursively. Results are matched by recording metadata. The command lists recordings without a reference and fails if nothing can be scored.
 
 Lower **WER** is better. Each recording's table ranks results by substitutions, deletions and insertions added together and divided by the reference word count. Insertions can push WER above 100%. Scoring uses lowercase alphanumeric words across the whole transcript. It removes `[unclear]` markers from the reference and counts all candidate words, so guesses in those gaps can count as insertions.
+The **No names** column shows WER excluding proper nouns. Place a matching `<reference-stem>.names.txt` next to the reference YAML with whitespace-separated, case-sensitive alphanumeric tokens. List each part of a hyphenated name separately. The supplied lists cover people, teams, venues, competitions, places and calendar names. Check ambiguous words such as Cash before reusing a list on another transcript.
+
+The scorer keeps the full alignment and removes marked reference words from the denominator and their substitutions and deletions from the numerator. Misspellings aligned to names drop out. Insertions still count, including extra words in a split name. Missing lists and all-name references yield `n/a`. Rows stay ranked by full WER.
+
 
 ## License
 

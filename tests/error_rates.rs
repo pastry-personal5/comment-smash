@@ -58,8 +58,8 @@ fn ranks_default_experiments_per_recording_and_reports_missing_references() {
         .collect();
     assert_eq!(rows.len(), 3);
     assert_eq!(
-        rows[0][..6],
-        ["0.00%", "0", "0", "0", "0", "run/a--words.yaml"]
+        rows[0][..7],
+        ["0.00%", "0", "0", "0", "0", "n/a", "run/a--words.yaml"]
     );
     assert_eq!(rows[1][..5], ["100.00%", "2", "0", "2", "0"]);
     assert_eq!(rows[2][..5], ["200.00%", "2", "0", "0", "2"]);
@@ -118,4 +118,24 @@ fn rejects_unusable_references_and_mismatched_recordings() {
     check_error("run", "do not cover");
     transcript(&temp.path().join("truth/b.yaml"), "a.wav", "Goal");
     check_error("run", "duplicate ground truth");
+}
+
+#[test]
+fn excludes_reference_names_but_counts_extra_words_and_lowercase_verbs() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    transcript(&root.join("truth/a.yaml"), "a.wav", "Dan Burn can burn");
+    fs::write(root.join("truth/a.names.txt"), "Dan Burn").unwrap();
+    transcript(&root.join("result.yaml"), "a.wav", "Byrne can run now");
+    let output = error_rates(root)
+        .args(["--ground-truth", "truth", "result.yaml"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("2 reference words excluding proper nouns"));
+    assert_eq!(
+        text.lines().last().unwrap().split_whitespace().nth(5),
+        Some("100.00%")
+    );
 }
