@@ -10,7 +10,7 @@ Project slug is `comment-smash`.
 
 Stack: Rust with Iced and Tokio.
 
-See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/product-behavior.md) for product scope. Setup and contribution rules are in [docs/contribution-guide.md](docs/contribution-guide.md); other docs are indexed at [docs/README.md](docs/README.md).
+See [README.md](README.md) for the overview and [docs/product-behavior-for-prototype.md](docs/product-behavior-for-prototype.md) for product scope. Setup and contribution rules are in [docs/contribution-guide.md](docs/contribution-guide.md); other docs are indexed at [docs/README.md](docs/README.md).
 
 ## Agent workflow
 
@@ -25,21 +25,21 @@ See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/
 - **AI connector:** Use `~/work/alt-ai` with oMLX as the primary backend on this Mac. Resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Keep credentials out of logs and version control.
 
 - **Validation:** [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate.
-- **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
-- **P1-M4 scoring:** Use [`error-rates`](README.md#rank-transcripts-by-word-error-rate) with the [designated ground truth](docs/phase-1/milestone-04-match-context-architecture.md#ground-truth-scoring) for transcript accuracy.
+- **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
+- **P1-M4 scoring:** Use [`error-rates`](README.md#rank-transcripts-by-word-error-rate) with the [designated ground truth](docs/phase-1/milestone-04-match-context-architecture-for-prototype.md#ground-truth-scoring) for transcript accuracy.
 
-- **P1-M5 GUI prototype:** Use Cargo, Iced with Tokio, CPAL default input, and oMLX Qwen3-ASR through alt-ai. Follow the [prototype validation plan](docs/phase-1/milestone-05-live-gui-prototype-architecture.md#validation).
-- **P1-M7 name hints:** Transcribe live audio by uploading each phrase with the match names through alt-ai file transcription, and [discard copied name lists](docs/phase-1/milestone-07-live-name-hints-architecture.md#copied-names).
-- **P1-M6 correction:** Opt-in, off at launch. Use alt-ai one-shot text requests with oMLX `Qwen4-35B-A3B-oQ6e-mtp` to correct whole transcribed chunks, and apply only changes that pass the [acceptance rules](docs/phase-1/milestone-06-live-correction-architecture.md#acceptance-rules).
+- **P1-M5 GUI prototype:** Use Cargo, Iced with Tokio, CPAL default input, and oMLX Qwen3-ASR through alt-ai. Follow the [prototype validation plan](docs/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
+- **P1-M7 name hints:** Transcribe live audio by uploading each phrase with the match names through alt-ai file transcription, and [discard copied name lists](docs/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md#copied-names).
+- **P1-M6 correction:** Opt-in, off at launch. Use alt-ai one-shot text requests with oMLX `Qwen4-35B-A3B-oQ6e-mtp` to correct whole transcribed chunks, and apply only changes that pass the [acceptance rules](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md#acceptance-rules).
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
-- **Product scope:** [product-behavior.md](docs/product-behavior.md).
-- **Interaction model:** [ux-gui.md](docs/ux-gui.md). Component vocabulary is in [ux-terms.md](docs/ux-terms.md) and the layout containment model in [ux-information-architecture.md](docs/ux-information-architecture.md).
+- **Product scope:** [product-behavior-for-prototype.md](docs/product-behavior-for-prototype.md).
+- **Interaction model:** [ux-gui-for-prototype.md](docs/ux-gui-for-prototype.md). Use the control labels and layout defined there.
 - **License:** Apache-2.0 for all project code.
 - **Process:** numbered phases contain numbered milestones; milestone numbering restarts per phase. IDs use `P1-M17`. See [docs/development-process.md](docs/development-process.md).
 
 ## Undecided — ask before inventing
 
-How should Comment Smash use alt-ai for live speech transcription beyond P1-M5 through P1-M7? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
+How should Comment Smash use alt-ai for live speech transcription after P1-M8? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
 
 Which build tools and validation commands should the GUI app use after P1-M5?
 
@@ -60,11 +60,12 @@ Approved dependencies must have licenses compatible with Apache-2.0.
 ## Documentation
 
 - `README.md` is user-facing; `AGENTS.md` holds contributor rules; `docs/` holds plans and design; `docs/archive/` holds inactive docs.
-- Use lowercase kebab-case filenames. Start each doc with a title, `Status:` line, and one- to three-sentence summary.
+- Use lowercase kebab-case filenames. End GUI and CLI prototype document filenames with `-for-prototype.md`. Start each doc with a title, `Status:` line, and one- to three-sentence summary.
 - Add every doc to [docs/README.md](docs/README.md). Follow [docs/development-process.md](docs/development-process.md) for phase and milestone plans.
 - Update affected docs with code. Update `README.md` for user-visible changes and this file for tooling, commands, or decisions.
 - Link instead of copying facts.
-- Archive completed or superseded docs: update status, `git mv` them under `docs/archive/` (completed phase directories go under `docs/archive/phases/`), and fix links. Archived docs are not maintained.
+- Obtain explicit owner approval before moving any milestone overview or architecture plan into the archive, including as part of a phase directory. Completion alone does not grant approval.
+- When archiving completed or superseded docs, update status, `git mv` them under `docs/archive/` (completed phase directories go under `docs/archive/phases/`), and fix links. Archived docs are not maintained.
 
 ## Token efficiency
 

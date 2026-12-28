@@ -8,13 +8,13 @@ The 2026-12-26 Korean export football_asr_conversation.md summarizes the [shared
 
 Proceed to a capture experiment before choosing a recognizer. The export's preferred model order changes when the viewer needs captions before the commentator pauses. The [oMLX source review](omlx-and-models.md) identifies two separate capabilities. Voxtral Realtime can consume incoming audio incrementally. Qwen3-ASR can receive a match roster with a completed file. Whether short overlapping files deliver correct names quickly enough is the central comparison.
 
-No match measurements are available. Use the [experiment record](experiment-record.md) to distinguish a failed capture, a model that loads but buffers speech, and a model that produces timely but inaccurate captions.
+The [model review](model-review.md) covers saved recordings. Live capture and caption delay still need a controlled comparison. Use the [experiment record](experiment-record.md) to distinguish a failed capture, a model that loads but buffers speech, and a model that produces timely but inaccurate captions.
 
 ## What the conversation established
 
 The viewer moved playback from a separate TV to a Mac browser running Coupang Play, with TV and home theatre output. English captions come first, with microphone input as a secondary case and Korean translation if practical. The viewer observed one poor microphone result in Apple Live Captions involving the US president's name. That observation cannot rank system audio, football recognition or the Apple Speech API.
 
-The export is an edited summary. Its delivery estimates, scores, commercial outlook, model rankings and suggested thresholds are hypotheses. Rust, Iced and Tokio supersede its SwiftUI suggestion. The [product scope](../product-behavior.md) remains open. No need for training, a roster subscription or a second recognition pass has been demonstrated.
+The export is an edited summary. Its delivery estimates, scores, commercial outlook, model rankings and suggested thresholds are hypotheses. Rust, Iced and Tokio supersede its SwiftUI suggestion. The [product scope](../product-behavior-for-prototype.md) remains open. No need for training, a roster subscription or a second recognition pass has been demonstrated.
 
 ## Further research in decision order
 

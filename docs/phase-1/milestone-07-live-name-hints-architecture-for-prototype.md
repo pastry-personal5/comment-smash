@@ -7,7 +7,7 @@ The app splits microphone audio into phrases and uploads each one with the expec
 ## Flow
 
 1. Start sends half a second of silence to oMLX. This loads the model and reports server or credential problems before recording begins.
-2. `src/gui/phrase.rs` ends a phrase after 0.7 seconds without speech. By default, speech is audio at least 1.3 times as loud as the background. The **Sensitivity** slider sets this between 2.0 (setting 1) and 1.1 (setting 10). The background is the quietest tenth of the last 30 seconds, so input volume does not matter ([P1-M8](../archive/milestone-08-noisy-commentary-overview.md)). Speech without a pause is cut at its quietest point between 10 and 15 seconds.
+2. `src/gui/phrase.rs` ends a phrase after 0.7 seconds without speech. By default, speech is audio at least 1.3 times as loud as the background. The **Sensitivity** slider sets this between 2.0 (setting 1) and 1.1 (setting 10). The background is the quietest tenth of the last 30 seconds, so the threshold adapts to input level ([P1-M8](../archive/milestone-08-noisy-commentary-overview-for-prototype.md)). Speech without a pause is cut at its quietest point between 10 and 15 seconds.
 3. `src/gui/live.rs` uploads phrases in order with `Client::transcribe_file` and a comma-separated name list. Recording continues during an upload.
 4. The window receives each caption as it arrives. It does not poll, because Iced redraws the whole window on every message.
 5. Stop releases the microphone, then transcribes the audio already recorded.
@@ -34,4 +34,4 @@ Crowd noise can also make the model repeat itself without end, which blocks the 
 
 A commentator reading out a lineup in the match sheet's order also triggers the first case and loses the name hints for that phrase.
 
-See the [name measurements](../research/live-name-hints.md) and [noise measurements](../research/noisy-commentary.md).
+See the [name measurements](../research/live-name-hints-for-prototype.md) and [noise measurements](../research/noisy-commentary-for-prototype.md).

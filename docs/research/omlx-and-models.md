@@ -6,9 +6,9 @@ The [reopened P1-M1 review](model-review.md) updates the initial proposals below
 
 ## Local connector
 
-The Mac's oMLX server at `http://127.0.0.1:8196` returned HTTP 200 for model discovery with the [configured credential](../../AGENTS.md#decided--ask-before-changing). Its OpenAPI description reported version 0.8.9 and POST `/v1/audio/transcriptions`. Seven models were visible, including `whisper-large-v3-turbo-asr-fp16`. Start with that checkpoint before downloading additional weights. Inference and live input remain unverified.
+The Mac's oMLX server at `http://127.0.0.1:8196` returned HTTP 200 for model discovery with the [configured credential](../../AGENTS.md#decided--ask-before-changing). Its OpenAPI description reported version 0.8.9 and POST `/v1/audio/transcriptions`. Seven models were visible, including `whisper-large-v3-turbo-asr-fp16`. This initial discovery check covered model availability. Later tests covered [file inference](model-review.md) and [live name hints](live-name-hints-for-prototype.md).
 
-The later local alt-ai 6.4.0 checkout exposes `Client::transcribe_file` for WAV uploads, with streamed text and a final transcript. Its verification ran `Qwen3-ASR-1.7B-bf16` against oMLX 0.8.9. The file API has no audio timestamps or prompt option. The [P1-M2 CLI](../phase-1/milestone-02-file-transcription-cli-architecture.md) uses this API with approximate chunk timing. Qualify live input separately for the app.
+The later local alt-ai 6.4.0 checkout exposes `Client::transcribe_file` for WAV uploads, with streamed text and a final transcript. Its verification ran `Qwen3-ASR-1.7B-bf16` against oMLX 0.8.9. The file API has no audio timestamps or prompt option. The [P1-M2 CLI](../phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) uses this API with approximate chunk timing. Qualify live input separately for the app.
 
 ## What reaches the model?
 

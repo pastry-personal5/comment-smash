@@ -2,7 +2,7 @@
 
 Status: Active
 
-This document defines the current interface and records owner-approved GUI behavior separately under a planned heading. Product scope is in [product-behavior.md](product-behavior.md); component vocabulary is in [ux-terms.md](ux-terms.md).
+The [live prototype](product-behavior-for-prototype.md) uses the control labels and layout below. Use these labels for accessibility names as well.
 
 ## Live GUI prototype
 
@@ -14,6 +14,6 @@ The window opens at 1500 × 900 by default.
 - Three columns without headers fill the rest of the window. The first shows each transcribed chunk. The second shows the corrected chunks while the switch is on and is empty otherwise. The third is empty.
 - Two vertical splitters resize the columns. Every column always shows a vertical and a horizontal scrollbar.
 - Columns scroll to the newest line as text arrives. Scrolling up stops this for that column until it is scrolled back to the bottom or a new session starts.
-- **Start** opens an oMLX session for the default macOS audio input and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any input or backend error.
+- **Start** starts capture from the default macOS audio input and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any input or backend error.
 
-See the [noise plan](archive/milestone-08-noisy-commentary-overview.md), the [correction plan](archive/milestone-06-live-correction-overview.md), and the [prototype plan](archive/milestone-05-live-gui-prototype-overview.md).
+See the [phrase upload design](phase-1/milestone-07-live-name-hints-architecture-for-prototype.md), the [noise plan](archive/milestone-08-noisy-commentary-overview-for-prototype.md), the [correction plan](archive/milestone-06-live-correction-overview-for-prototype.md), and the [prototype plan](archive/milestone-05-live-gui-prototype-overview-for-prototype.md).

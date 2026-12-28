@@ -2,7 +2,7 @@
 
 Status: Active
 
-The CLI extends file mode without changing its defaults or adding Rust dependencies. The [milestone overview](../archive/milestone-03-transcription-evaluation-overview.md) records acceptance evidence.
+The CLI extends file mode without changing its defaults or adding Rust dependencies. The [milestone overview](../archive/milestone-03-transcription-evaluation-overview-for-prototype.md) records acceptance evidence.
 
 - `transcribe INPUT.wav --config RUN.yaml --output RESULT.yaml` accepts `--api file` or `--api streaming`. The original positional WAV invocation remains supported. File mode uses the current alt-ai WAV upload and streamed responses. Streaming replays one WAV through alt-ai's live API in one continuous session, using macOS `afconvert` when necessary for 16 kHz mono PCM16. Report one approximate session interval and record the API in connector metadata. File-mode `chunk_seconds` does not split live sessions.
 - `validate RESULT.yaml` reports timing coverage and the share of spans with text. `--update` adds the evaluation to the existing YAML. `--reference REFERENCE.txt` additionally scores word error rate against a supplied UTF-8 reference transcript.

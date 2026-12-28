@@ -37,13 +37,13 @@ On EPL-0001 Qwen BF16 went from 31.63% to 28.61% without a prompt and from 31.76
 - [x] Verify that existing configs still work and unsupported routes and models reject prompts.
 - [x] Pass the approved Cargo gate and save the prompted and unprompted experiment results separately.
 
-See the [architecture and research plan](milestone-04-match-context-architecture.md).
+See the [architecture and research plan](milestone-04-match-context-architecture-for-prototype.md).
 
 ## Ground-truth word error rates
 
 - [x] Add a read-only [`error-rates` command](../../README.md#rank-transcripts-by-word-error-rate) that matches result YAMLs to the supplied ground truth by recording and ranks each recording's results by word error rate.
 - [x] [Test](../../tests/error_rates.rs) normalization, unresolved speech, edit counts, missing and duplicate references, and recording mismatches.
-- [x] Run the command on the local experiments, report coverage and scores, and pass the [CLI gate](milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation). Formatting, Clippy and all 10 tests passed. An independent word alignment confirmed Cohere's 188 edits.
+- [x] Run the command on the local experiments, report coverage and scores, and pass the [CLI gate](milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation). Formatting, Clippy and all 10 tests passed. An independent word alignment confirmed Cohere's 188 edits.
 
 On December 28, 2026, the [Astra reference for `epl-0001.wav`](../../data/epl-0000/output-text/openai-astra-6.3-high/epl-0001--openai-astra-6.3-high.yaml) yielded 1,524 words after excluding seven `[unclear]` markers. Of 15 results, [Cohere](../../data/epl-0000/output-text/cohere-test/epl-0001--1.yaml) had the lowest WER at 12.34% (98 substitutions, 69 deletions, 21 insertions). The command skipped 10 results for `epl-0002.wav` and 12 for `epl-0003.wav` because they lacked references.
 

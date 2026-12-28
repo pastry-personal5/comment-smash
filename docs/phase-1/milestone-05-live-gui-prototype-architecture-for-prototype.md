@@ -6,7 +6,7 @@ An opt-in Cargo executable uses Iced with Tokio for the window and CPAL for audi
 
 ## Implementation
 
-[P1-M7](milestone-07-live-name-hints-architecture.md) replaced the realtime session described here with phrase uploads.
+[P1-M7](milestone-07-live-name-hints-architecture-for-prototype.md) replaced the realtime session described here with phrase uploads.
 
 - Start opens an English `Qwen3-ASR-1.7B-bf16` realtime session and starts the default input once the server is ready. The default input can be the microphone or a virtual input already configured on the Mac.
 - Downmix and resample to signed 16-bit mono PCM at 16 kHz. Hand audio to the connector over a bounded queue and report an error if the queue fills.

@@ -9,13 +9,13 @@ Prepare Comment Smash for implementation through research, file transcription mo
 | ID | Theme | Status |
 |---|---|---|
 | P1-M1 | Research | Active |
-| P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview.md) | Done |
-| P1-M3 | [Transcription Evaluation](../archive/milestone-03-transcription-evaluation-overview.md) | Done |
-| P1-M4 | [Match Context for File Transcription](milestone-04-match-context-overview.md) | Active |
-| P1-M5 | [Live GUI Prototype](../archive/milestone-05-live-gui-prototype-overview.md) | Done |
-| P1-M6 | [Live Transcription Correction](../archive/milestone-06-live-correction-overview.md) | Done |
-| P1-M7 | [Name Hints for Live Transcription](../archive/milestone-07-live-name-hints-overview.md) | Done |
-| P1-M8 | [Noisy Live Commentary](../archive/milestone-08-noisy-commentary-overview.md) | Done |
+| P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview-for-prototype.md) | Done |
+| P1-M3 | [Transcription Evaluation](../archive/milestone-03-transcription-evaluation-overview-for-prototype.md) | Done |
+| P1-M4 | [Match Context for File Transcription](milestone-04-match-context-overview-for-prototype.md) | Active |
+| P1-M5 | [Live GUI Prototype](../archive/milestone-05-live-gui-prototype-overview-for-prototype.md) | Done |
+| P1-M6 | [Live Transcription Correction](../archive/milestone-06-live-correction-overview-for-prototype.md) | Done |
+| P1-M7 | [Name Hints for Live Transcription](../archive/milestone-07-live-name-hints-overview-for-prototype.md) | Done |
+| P1-M8 | [Noisy Live Commentary](../archive/milestone-08-noisy-commentary-overview-for-prototype.md) | Done |
 | P1-M17 | Software Architecture | Planned |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Scaffolding | Planned |

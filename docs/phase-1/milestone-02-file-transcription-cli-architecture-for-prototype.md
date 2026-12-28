@@ -2,7 +2,7 @@
 
 Status: Active
 
-The [model evaluation CLI](../archive/milestone-02-file-transcription-cli-overview.md) loads a YAML run config and writes a separate YAML result. It uses the stock alt-ai file API and derives approximate audio times from chunk boundaries.
+The [model evaluation CLI](../archive/milestone-02-file-transcription-cli-overview-for-prototype.md) loads a YAML run config and writes a separate YAML result. It uses the stock alt-ai file API and derives approximate audio times from chunk boundaries.
 
 ## Command and dependencies
 
@@ -29,7 +29,7 @@ Use the [example config](../../examples/transcription-config.yaml) as a starting
 | `language` | Optional language code or English language name using ASCII letters and hyphens. Null or omitted delegates language detection on each chunk. Set an explicit language for a controlled comparison. |
 | `chunk_seconds` | Positive integer, default `30`. Reject a duration that exceeds the bounded upload size for the input PCM format. |
 | `decoder.temperature` | Optional decoder sampling override. Null or omitted leaves sampling to the backend. Stock oMLX 0.8.9 ignores the request field, so M2 rejects every non-null value, including `0`. |
-| `decoder.prompt` | Optional recognition context. Null or omitted uses backend behavior. [P1-M4](milestone-04-match-context-architecture.md) supports nonblank prompts for qualified file transcription. |
+| `decoder.prompt` | Optional recognition context. Null or omitted uses backend behavior. [P1-M4](milestone-04-match-context-architecture-for-prototype.md) supports nonblank prompts for qualified file transcription. |
 | `decoder.max_tokens` | Optional per-chunk output cap. Null or omitted uses backend behavior. M2 rejects non-null values because the stock alt-ai file API does not send this field. |
 
 The optional `decoder` mapping defaults all entries to null. The CLI validates any supplied decoder override against the controls supported by its connector.

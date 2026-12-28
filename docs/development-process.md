@@ -36,7 +36,7 @@ Create a phase directory when planning that phase.
 | `docs/phase-N/milestone-NN-<theme>-architecture.md` | Affected modules, interfaces, approach, and sequencing. |
 | `docs/phase-N/changelog.md` | Reverse-chronological decisions and plan changes not clear from commits. |
 
-`N` is the phase number. `NN` is the zero-padded milestone number matching its ID; `<theme>` is kebab-case. Do not use a generic `phase.md` filename.
+`N` is the phase number. `NN` is the zero-padded milestone number matching its ID; `<theme>` is kebab-case. For GUI and CLI prototype plans, append `-for-prototype` after `-overview` or `-architecture` in all filename templates. Do not use a generic `phase.md` filename.
 
 Keep phase-doc milestone entries short:
 
@@ -75,5 +75,6 @@ Status: Active
 ## Document lifecycle
 
 - Other docs use `Draft`, `Proposal`, `Active`, `Superseded by <link>`, or `Archived`. Proposals are not decisions.
-- Archive completed phase plans, superseded designs, and concluded research; fix their links in `docs/roadmap.md`.
+- Keep milestone overviews and architecture plans in place until the owner explicitly approves archiving them. This also applies when moving a completed phase directory.
+- Follow the [archive rules](../AGENTS.md#documentation) and update all incoming and outgoing links.
 - Record resolved open questions under "Decided" in `AGENTS.md`.

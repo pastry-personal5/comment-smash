@@ -4,7 +4,7 @@ Status: Archived
 
 Build a Rust command-line tool that transcribes a local WAV through alt-ai and oMLX and writes timestamped YAML. Use the same recordings across runs to evaluate transcription models on the reference Mac.
 
-See the [architecture](../phase-1/milestone-02-file-transcription-cli-architecture.md) for the command, chunking strategy, and YAML schema.
+See the [architecture](../phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) for the command, chunking strategy, and YAML schema.
 
 ## Scope
 

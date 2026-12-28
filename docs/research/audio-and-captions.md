@@ -2,7 +2,7 @@
 
 Status: Draft
 
-P1-M1 asks which audio reaches the recognizer and when a displayed word can change. The [project summary](../../README.md) leaves the audio source open.
+P1-M1 asks which audio reaches the recognizer and when a displayed word can change. The [prototype](../../README.md#live-captions-prototype) captures the default macOS input. Direct browser capture remains a research option.
 
 ## Can browser playback reach the recognizer?
 

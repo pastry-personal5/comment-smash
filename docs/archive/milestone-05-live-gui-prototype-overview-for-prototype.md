@@ -13,7 +13,7 @@ Build a small macOS window that displays English captions from a live audio inpu
 - [x] Prepare a source-linked 2026/27 Manchester United–Nottingham Forest match sheet with the kickoff in KST and the two published matchday squads.
 - [x] Pass Cargo formatting, Clippy, tests, and the prototype build.
 
-See the [architecture and validation plan](../phase-1/milestone-05-live-gui-prototype-architecture.md).
+See the [architecture and validation plan](../phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md).
 
 ## Verification
 
@@ -28,4 +28,4 @@ Recognition of match commentary and long sessions were not tested.
 
 ## Match metadata
 
-The [match sheet](../../data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml) contains 11 starters and nine substitutes per club, plus the published first-team squad lists. The Old Trafford kickoff is December 28 at 01:30 KST, corresponding to December 27 at 16:30 GMT.
+The [match sheet](../../data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml) contains 11 starters and nine substitutes per club, plus the published first-team squad lists. The Old Trafford kickoff is December 28 at 01:30 KST, corresponding to December 27 at 16:30 GMT.
