@@ -26,6 +26,7 @@ See [README.md](README.md) for the overview and [docs/product-behavior.md](docs/
 
 - **Validation:** [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate.
 - **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
+- **P1-M4 scoring:** Use [`error-rates`](README.md#rank-transcripts-by-word-error-rate) with the [designated ground truth](docs/phase-1/milestone-04-match-context-architecture.md#ground-truth-scoring) for transcript accuracy.
 
 - **P1-M5 GUI prototype:** Use Cargo, Iced with Tokio, CPAL default input, and oMLX Qwen3-ASR through alt-ai. Follow the [prototype validation plan](docs/phase-1/milestone-05-live-gui-prototype-architecture.md#validation).
 - **P1-M7 name hints:** Transcribe live audio by uploading each phrase with the match names through alt-ai file transcription, and [discard copied name lists](docs/phase-1/milestone-07-live-name-hints-architecture.md#copied-names).

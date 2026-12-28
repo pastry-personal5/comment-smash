@@ -6,6 +6,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 
 | Doc | What it covers |
 |-----|----------------|
+| [Football commentary model review](research/model-review.md) | Reopened P1-M1 model rankings, evidence and roster settings. |
 | [Match feasibility](research/match-feasibility.md) | Conversation findings, open questions and evaluation order. |
 | [Experiment record](research/experiment-record.md) | Controlled comparisons and evidence to collect during match playback. |
 | [Local speech recognition](research/omlx-and-models.md) | oMLX routes, name prompts and model compatibility. |
@@ -22,7 +23,14 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M3 Transcription evaluation architecture](phase-1/milestone-03-transcription-evaluation-architecture.md) | Validation, comparison, and streaming interfaces. |
 | [P1-M4 Match context for file transcription](phase-1/milestone-04-match-context-overview.md) | Scope and acceptance criteria for evaluating match prompts. |
 | [P1-M4 Match context architecture](phase-1/milestone-04-match-context-architecture.md) | Roster sources, prompt handling, controlled comparison, and proposed CLI integration. |
-| [P1-M4 Full-recording experiments](../data/results/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
+| [P1-M4 Full-recording experiments](../data/epl-0000/output-text/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
+| [EPL-0001 comparison](../data/epl-0000/output-text/openai-astra-6.3-high/epl-0001-comparison.md) | All 15 word error rates and the two leading transcripts alongside the ground truth. |
+| [EPL-0001 Cohere](../data/epl-0000/output-text/cohere-test/epl-0001-comparison.md) | Cohere Transcribe 2.0 BF16 compared with the reference. |
+| [EPL-0002 Cohere](../data/epl-0000/output-text/cohere-test/epl-0002-comparison.md) | Cohere Transcribe 2.0 BF16 compared with Astra across 41 windows. |
+| [EPL-0003 Cohere](../data/epl-0000/output-text/cohere-test/epl-0003-comparison.md) | Cohere Transcribe 2.0 BF16 against Astra across 18 windows. |
+| [EPL-0001 initial models](../data/epl-0000/output-text/initial-test/epl-0001-comparison.md) | Qwen 8-bit, Qwen BF16 and Whisper. |
+| [EPL-0001 match prompts](../data/epl-0000/output-text/p1-m4-aston-villa-leeds/epl-0001-comparison.md) | Team names, compact and unrelated rosters, and unprompted runs. |
+| [EPL-0001 file and realtime](../data/epl-0000/output-text/p1-m4-full-recordings/epl-0001-comparison.md) | File prompts, continuous realtime and windowed realtime with and without gain. |
 | [P1-M5 Live GUI prototype](archive/milestone-05-live-gui-prototype-overview.md) | Archived scope and acceptance evidence for live macOS captions. |
 | [P1-M5 Live GUI prototype architecture](phase-1/milestone-05-live-gui-prototype-architecture.md) | Audio capture, realtime API, and verification. |
 | [P1-M6 Live transcription correction](archive/milestone-06-live-correction-overview.md) | Archived scope and acceptance evidence for correction by a second model and the three-column window. |

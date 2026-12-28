@@ -1,3 +1,5 @@
+pub mod error_rates;
+
 use serde::{Deserialize, Serialize};
 use serde_yaml::{Mapping, Value};
 use std::{
@@ -292,6 +294,38 @@ struct ReferenceAccuracy {
     word_error_rate: f64,
 }
 
+struct Reference {
+    path: PathBuf,
+    words: Vec<String>,
+}
+
+impl Reference {
+    fn new(path: &Path, text: &str) -> Result<Self, String> {
+        let words = words(text);
+        if words.is_empty() {
+            return Err(format!(
+                "reference transcript {} contains no words",
+                path.display()
+            ));
+        }
+        Ok(Self {
+            path: path.to_owned(),
+            words,
+        })
+    }
+
+    fn score(&self, text: &str) -> Result<ReferenceAccuracy, String> {
+        let candidate = words(text);
+        let (counts, _) = align(&self.words, &candidate, false)?;
+        Ok(ReferenceAccuracy {
+            reference_file: file_name(&self.path),
+            normalization: NORMALIZATION,
+            words: WordScore::new(&self.words, &candidate, counts),
+            word_error_rate: counts.distance() as f64 / self.words.len() as f64,
+        })
+    }
+}
+
 #[derive(Serialize)]
 struct Agreement {
     baseline_file: String,
@@ -315,18 +349,7 @@ pub fn validate(path: &Path, reference: Option<&Path>, update: bool) -> Result<(
     let accuracy = if let Some(reference) = reference {
         let text =
             fs::read_to_string(reference).map_err(|e| format!("cannot read reference: {e}"))?;
-        let baseline = words(&text);
-        if baseline.is_empty() {
-            return Err("reference transcript contains no words".into());
-        }
-        let candidate = words(&loaded.result.transcription.text);
-        let (counts, _) = align(&baseline, &candidate, false)?;
-        Some(ReferenceAccuracy {
-            reference_file: file_name(reference),
-            normalization: NORMALIZATION,
-            words: WordScore::new(&baseline, &candidate, counts),
-            word_error_rate: counts.distance() as f64 / baseline.len() as f64,
-        })
+        Some(Reference::new(reference, &text)?.score(&loaded.result.transcription.text)?)
     } else {
         None
     };

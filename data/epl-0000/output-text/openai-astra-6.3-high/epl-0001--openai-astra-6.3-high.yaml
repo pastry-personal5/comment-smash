@@ -1,0 +1,162 @@
+schema_version: 1
+# English broadcast commentary only. Crowd chants and unrelated voices are excluded.
+# [unclear] marks unresolved speech. Review times in the comments are relative to the WAV.
+# The example's run diagnostics do not describe this review.
+run_config:
+  schema_version: 1
+  model: ChatGPT
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0001.wav
+    bytes: 76156972
+    sample_frames: 38078464
+    duration_ms: 793301
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: null
+    chip: null
+    macos: null
+    macos_build: null
+    cpu_cores: null
+    gpu_cores: null
+    memory_gib: null
+  connector:
+    backend: ChatGPT
+    api: null
+    omlx_version: null
+    alt_ai_version: null
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: null
+      language: en
+  performance:
+    elapsed_ms: null
+    real_time_factor: null
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    10% of the season crammed into 10 days. Festive fixtures so often define what's to come. A merry Christmas and a happy New Year, a frequent springboard to success. This, the first of four quick-fire matches for Villa and Leeds that will set up the second half of their respective seasons as they jockey
+    for position in the developing European race. And it is seven years since Villa last took a Boxing Day point in front of their own fans. Win today and they're up into the top five for the first time this season, temporarily at least. And Leeds taking the game to them in these very early stages with a corner inside the first 25 seconds. Yeah, smart move, actually, James Trafford knocking it into that wide area. Calvert-Lewin wins the flick-on. Bogle wins his team the corner
+    after just a few seconds. Calvert-Lewin amongst the targets. Plenty of movement inside that penalty area. Longstaff playing it back, just, uh, caught there by Manzambi. Yeah, really fast out of the traps. Another
+    long ball boomed forward, trying to get it over the head of Tyrone Mings, and already an illustration of the kind of movement that Jayden Bogle will provide. Here he is putting the pressure on Ross Barkley. From his right wing-back position, he'll frequently find himself the most advanced of those Leeds players. Yep, they're a really hard-running, aggressive, working team, this Leeds team under Daniel Farke. Very impressed with what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going,
+    but they're in a really good moment, as strong a moment as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the side of the ankle. Yep, again, any ball laid into Manzambi, Buendía and co., there will be a yellow shirt, rest assured, very, very close, trying to pinch that ball.
+    Well, Villa haven't lost to Leeds since back in 2020. The win probability expects that run to continue today. Villa given almost twice as much chance of victory as the visitors. Leeds in a good place themselves. And it's a Villa free kick.
+    They were in the bottom five barely a couple of months ago, but they climbed up to seventh on Monday, the highest position of the season so far. [unclear] the full length of the pitch, but finding McGinn. They did well to play through the Leeds press at the first phase of it. In towards Jackson.
+    Here's Barkley, who had a very brief spell at Leeds on loan at the beginning of his career. McGinn goes down. He wanted to take the free kick quickly, and Tanaka stopped that happening. Yeah, I think he actually wanted Matty Cash, Jim, as well, to put his head down and sprint. I think he was going to try and knock that over the top. You can already see how, how Leeds are setting up. They're not going to wait at all. They're not going to allow Villa
+    the room to build their play through the lines and get those forwards involved. They are going to squeeze every chance, and they started really well. 25 years now since Leeds have qualified for Europe. They haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen them play continental football, but there is real optimism that that run's only months away from coming to an end.
+    Starting today a couple of points inside the top five. They will fall out of the leading quintet if they lose here. Side playing with a real confidence after the turnaround in their form, which started just a little over a year ago.
+    Rolled into the feet of Buendía by Suzuki. Barkley going forward in support there. Rare start for Ross Barkley. No Goretzka [unclear] the heart of midfield, no João Gomes either. Barkley started the first four games of the season, hasn't started one since until today.
+    Cash beating Bard in the air.
+    First of those two successive games that Villa have got against teams who are above them in the table, with Liverpool coming here on Wednesday. That was sloppy. Gruev able to work it wide for Calvert-Lewin. Bogle coming forward again. It was Manzambi that went with him every step of the way. Yeah, had to as well there. Important that Johan Manzambi did that.
+    Ball just curling out of play before Jackson could take it on. And a Leeds throw up near the edge of the Villa penalty area again. Shirts in yellow making their way forward for the long throw from Tanaka.
+    And the header away from Tyrone Mings, who was fantastic coming off the bench at Chelsea on Monday. Had about 25 minutes to play his part in one of Villa's best wins of the season so far. Playing against the ten men, and he— playing for the ten men, should I say, and really thrived in the situation that he found himself. Well, he's an experienced man now, Tyrone. Been around the club now for, for some time and doesn't always start. Of course, Pau Torres
+    usually in that role, but when he does, he's expected to make sure that his levels are really good. Gruev with the header. Turned on by Calvert-Lewin, just deflecting off Cash on its way through. Here's Bard, the Frenchman making only his second Premier League start today. Good battle between him and Cash on this near touchline in the
+    first half. It's travelled past Harwood-Bellis. Recycled well by Calvert-Lewin. Muharemović. Too much on that from Tanaka. Gruev
+    alongside him today rather than Ethan Ampadu, and Leeds fans feel as though the, the absence of Ampadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator, hasn't he, in the middle of the park? That's not one of Tanaka's best, who, again, is a really useful guy, Ao Tanaka, playing just off of
+    and in behind Calvert-Lewin, roaming across the entire width of the field. He's quite gifted when he gets the ball.
+    Manzambi continuing his run forward. Pressure on Maatsen, being forced deeper and deeper. Needed Ross Barkley to come in and intervene for him. Yeah, if you dwell in possession, you know that you're going to be under pressure
+    very quickly today if you're a Villa player. That's the way Leeds are. Here's McGinn. Driving forward to feed Manzambi [unclear] up that left-hand side of the penalty area, ball in towards Jackson, just didn't quite have the legs to get there. Elvedi got it away. Villa's first real meaningful attack. Buendía helping it on! And it was Cash that came in the deepest of the Villa players.
+    That's an awkward— That's an awkward one to defend, that. It is. It's once Emi Buendía gets that little touch on this one, you watch when it comes back in. Buendía just gets a little flick on this, and then Jackson and Matty Cash coming alive. They just can't, can't quite get there, but it's a bit better from the home team. Ten minutes in, that's the first kind of real threat from them.
+    Now Jackson going down, claiming he had his ankles clipped as he tried to make his way forward. Yeah, I think the pass from Manzambi actually was always going to be a little heavy for Nicolas Jackson to get on the end of.
+    Gruev trying to scoop this ball first time. [unclear] up against Jackson here. Manzambi made a good run. Just beat him over the line, did it? What's the decision? Goal kick. Once more, the pass from Nicolas Jackson just a little heavy. Johan Manzambi always
+    struggling to get there. It's a good call, actually, because the linesman is on the other side of the field. He had no chance of seeing it, no chance of seeing that at all, with the goal or the two players who are obscuring his view. Yeah, I think the referee was better placed, actually. I think he had a little look out to, to, uh, his assistant on the far side. So a goal kick it is.
+    That controversial red card for João Gomes at Stamford Bridge the other night, which, uh, gives him a watching brief. Second red card of the season. Yeah, I, like many, didn't think that one was a, was a red, Jim. [unclear] contact, actually. But such is the rules, that's the way it is. He sits it out again.
+    Both teams coming into this game with a, a depleted midfield. [unclear] still having [unclear] experienced one.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: "10% of the season crammed into 10 days. Festive fixtures so often define what's to come. A merry Christmas and a happy New Year, a frequent springboard to success. This, the first of four quick-fire matches for Villa and Leeds that will set up the second half of their respective seasons as they jockey"
+  - start_ms: 30000
+    end_ms: 60000
+    text: "for position in the developing European race. And it is seven years since Villa last took a Boxing Day point in front of their own fans. Win today and they're up into the top five for the first time this season, temporarily at least. And Leeds taking the game to them in these very early stages with a corner inside the first 25 seconds. Yeah, smart move, actually, James Trafford knocking it into that wide area. Calvert-Lewin wins the flick-on. Bogle wins his team the corner"
+  - start_ms: 60000
+    end_ms: 90000
+    text: "after just a few seconds. Calvert-Lewin amongst the targets. Plenty of movement inside that penalty area. Longstaff playing it back, just, uh, caught there by Manzambi. Yeah, really fast out of the traps. Another"
+  - start_ms: 90000
+    end_ms: 120000
+    text: "long ball boomed forward, trying to get it over the head of Tyrone Mings, and already an illustration of the kind of movement that Jayden Bogle will provide. Here he is putting the pressure on Ross Barkley. From his right wing-back position, he'll frequently find himself the most advanced of those Leeds players. Yep, they're a really hard-running, aggressive, working team, this Leeds team under Daniel Farke. Very impressed with what I've seen. I didn't expect them to be as strong as they have been up to now. They've got to try and keep it going,"
+  - start_ms: 120000
+    end_ms: 150000
+    text: "but they're in a really good moment, as strong a moment as they've been in for some time. Play went on for a moment, but Manzambi down, just caught on the side of the ankle. Yep, again, any ball laid into Manzambi, Buendía and co., there will be a yellow shirt, rest assured, very, very close, trying to pinch that ball."
+  - start_ms: 150000
+    end_ms: 180000
+    text: "Well, Villa haven't lost to Leeds since back in 2020. The win probability expects that run to continue today. Villa given almost twice as much chance of victory as the visitors. Leeds in a good place themselves. And it's a Villa free kick."
+  - start_ms: 180000
+    end_ms: 210000
+    # Review 03:15  Opening word or words before “the full length”.
+    text: "They were in the bottom five barely a couple of months ago, but they climbed up to seventh on Monday, the highest position of the season so far. [unclear] the full length of the pitch, but finding McGinn. They did well to play through the Leeds press at the first phase of it. In towards Jackson."
+  - start_ms: 210000
+    end_ms: 240000
+    text: "Here's Barkley, who had a very brief spell at Leeds on loan at the beginning of his career. McGinn goes down. He wanted to take the free kick quickly, and Tanaka stopped that happening. Yeah, I think he actually wanted Matty Cash, Jim, as well, to put his head down and sprint. I think he was going to try and knock that over the top. You can already see how, how Leeds are setting up. They're not going to wait at all. They're not going to allow Villa"
+  - start_ms: 240000
+    end_ms: 270000
+    text: "the room to build their play through the lines and get those forwards involved. They are going to squeeze every chance, and they started really well. 25 years now since Leeds have qualified for Europe. They haven't played a Champions League tie since the semi-final back in 2001. Whole generation of Leeds fans that haven't seen them play continental football, but there is real optimism that that run's only months away from coming to an end."
+  - start_ms: 270000
+    end_ms: 300000
+    text: "Starting today a couple of points inside the top five. They will fall out of the leading quintet if they lose here. Side playing with a real confidence after the turnaround in their form, which started just a little over a year ago."
+  - start_ms: 300000
+    end_ms: 330000
+    # Review 05:14–05:16  Another voice overlaps the commentary after “Goretzka”.
+    text: "Rolled into the feet of Buendía by Suzuki. Barkley going forward in support there. Rare start for Ross Barkley. No Goretzka [unclear] the heart of midfield, no João Gomes either. Barkley started the first four games of the season, hasn't started one since until today."
+  - start_ms: 330000
+    end_ms: 360000
+    text: "Cash beating Bard in the air."
+  - start_ms: 360000
+    end_ms: 390000
+    text: "First of those two successive games that Villa have got against teams who are above them in the table, with Liverpool coming here on Wednesday. That was sloppy. Gruev able to work it wide for Calvert-Lewin. Bogle coming forward again. It was Manzambi that went with him every step of the way. Yeah, had to as well there. Important that Johan Manzambi did that."
+  - start_ms: 390000
+    end_ms: 420000
+    text: "Ball just curling out of play before Jackson could take it on. And a Leeds throw up near the edge of the Villa penalty area again. Shirts in yellow making their way forward for the long throw from Tanaka."
+  - start_ms: 420000
+    end_ms: 450000
+    text: "And the header away from Tyrone Mings, who was fantastic coming off the bench at Chelsea on Monday. Had about 25 minutes to play his part in one of Villa's best wins of the season so far. Playing against the ten men, and he— playing for the ten men, should I say, and really thrived in the situation that he found himself. Well, he's an experienced man now, Tyrone. Been around the club now for, for some time and doesn't always start. Of course, Pau Torres"
+  - start_ms: 450000
+    end_ms: 480000
+    text: "usually in that role, but when he does, he's expected to make sure that his levels are really good. Gruev with the header. Turned on by Calvert-Lewin, just deflecting off Cash on its way through. Here's Bard, the Frenchman making only his second Premier League start today. Good battle between him and Cash on this near touchline in the"
+  - start_ms: 480000
+    end_ms: 510000
+    text: "first half. It's travelled past Harwood-Bellis. Recycled well by Calvert-Lewin. Muharemović. Too much on that from Tanaka. Gruev"
+  - start_ms: 510000
+    end_ms: 540000
+    text: "alongside him today rather than Ethan Ampadu, and Leeds fans feel as though the, the absence of Ampadu through suspension today could be potentially pivotal. It's not just him that is missing, but what he brings to those around him as well. Yeah, he's become a very consistent operator, hasn't he, in the middle of the park? That's not one of Tanaka's best, who, again, is a really useful guy, Ao Tanaka, playing just off of"
+  - start_ms: 540000
+    end_ms: 570000
+    text: "and in behind Calvert-Lewin, roaming across the entire width of the field. He's quite gifted when he gets the ball."
+  - start_ms: 570000
+    end_ms: 600000
+    text: "Manzambi continuing his run forward. Pressure on Maatsen, being forced deeper and deeper. Needed Ross Barkley to come in and intervene for him. Yeah, if you dwell in possession, you know that you're going to be under pressure"
+  - start_ms: 600000
+    end_ms: 630000
+    # Review 10:15  Short phrase before “up that left-hand side”.
+    text: "very quickly today if you're a Villa player. That's the way Leeds are. Here's McGinn. Driving forward to feed Manzambi [unclear] up that left-hand side of the penalty area, ball in towards Jackson, just didn't quite have the legs to get there. Elvedi got it away. Villa's first real meaningful attack. Buendía helping it on! And it was Cash that came in the deepest of the Villa players."
+  - start_ms: 630000
+    end_ms: 660000
+    text: "That's an awkward— That's an awkward one to defend, that. It is. It's once Emi Buendía gets that little touch on this one, you watch when it comes back in. Buendía just gets a little flick on this, and then Jackson and Matty Cash coming alive. They just can't, can't quite get there, but it's a bit better from the home team. Ten minutes in, that's the first kind of real threat from them."
+  - start_ms: 660000
+    end_ms: 690000
+    text: "Now Jackson going down, claiming he had his ankles clipped as he tried to make his way forward. Yeah, I think the pass from Manzambi actually was always going to be a little heavy for Nicolas Jackson to get on the end of."
+  - start_ms: 690000
+    end_ms: 720000
+    # Review 11:37  Possible player name before “up against Jackson”.
+    text: "Gruev trying to scoop this ball first time. [unclear] up against Jackson here. Manzambi made a good run. Just beat him over the line, did it? What's the decision? Goal kick. Once more, the pass from Nicolas Jackson just a little heavy. Johan Manzambi always"
+  - start_ms: 720000
+    end_ms: 750000
+    text: "struggling to get there. It's a good call, actually, because the linesman is on the other side of the field. He had no chance of seeing it, no chance of seeing that at all, with the goal or the two players who are obscuring his view. Yeah, I think the referee was better placed, actually. I think he had a little look out to, to, uh, his assistant on the far side. So a goal kick it is."
+  - start_ms: 750000
+    end_ms: 780000
+    # Review 12:49–12:50  Words before “contact” are masked by noise.
+    text: "That controversial red card for João Gomes at Stamford Bridge the other night, which, uh, gives him a watching brief. Second red card of the season. Yeah, I, like many, didn't think that one was a, was a red, Jim. [unclear] contact, actually. But such is the rules, that's the way it is. He sits it out again."
+  - start_ms: 780000
+    end_ms: 793301
+    # Review 13:09–13:12  Two gaps in the final sentence, both partly masked by nearby sounds.
+    text: "Both teams coming into this game with a, a depleted midfield. [unclear] still having [unclear] experienced one."

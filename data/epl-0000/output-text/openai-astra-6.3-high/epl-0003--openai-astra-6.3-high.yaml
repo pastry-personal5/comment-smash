@@ -1,0 +1,128 @@
+schema_version: 1
+# English broadcast commentary only. Crowd chants and unrelated voices are excluded.
+# [unclear] marks unresolved speech. Review times are relative to the WAV.
+# The example's run diagnostics do not describe this review.
+run_config:
+  schema_version: 1
+  model: ChatGPT
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: null
+    chip: null
+    macos: null
+    macos_build: null
+    cpu_cores: null
+    gpu_cores: null
+    memory_gib: null
+  connector:
+    backend: ChatGPT
+    api: null
+    omlx_version: null
+    alt_ai_version: null
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: null
+      language: en
+  performance:
+    elapsed_ms: null
+    real_time_factor: null
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    [unclear] actually [unclear] Guéhi had the pace to get there ahead of Murphy, but he can't keep the ball in play. [unclear] just giving you an idea that Newcastle could be in for a strong finish to this first half. I mean, basically, Newcastle are just having so much joy down that right-hand side with Murphy. Just see, it's a lovely interception from Dan Burn. Gvardiol still high and wide, so he's waiting for Guéhi to come across and cover. He does
+    so well there to cover for the full-back. It's a beautiful outside-of-the-boot pass from Dan Burn. You see, that is definitely the intent from Newcastle, to catch out Gvardiol when he goes high. So Dan Burn has shown what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents from this set piece? Manchester City have conceded
+    six Premier League goals from set pieces already this season. Fernandez-Pardo is trying to sneak a bit of space at the back post from where this is going to arrive. They've got no City player anywhere near Fernandez-Pardo. Free kick is straight to Donnarumma. Hall. Looking for Fernandez-Pardo, Khusanov covering. Manchester City a bit casual in defence at the
+    moment. [unclear] Barnes with a push on Semenyo. Referee says play on. Newcastle in possession anyway. This is Hall. Fernandez-Pardo. Touch from Harvey Barnes. Back again to the Belgian. Matthias Jaissle will be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+    Absolutely, it was that mispass, one moment of madness in the midfield and a beautiful finish from Haaland. But like you say, Conor, Newcastle, plenty of opportunities. And they've showed good resolve because they haven't let the goal affect their mentality in this game.
+    Just over 12 minutes to go, plus the stoppages to the break. Ramsey. [unclear] This is Murphy. [unclear] a little too close to Donnarumma.
+    [unclear] by Dan Burn. This is Guéhi. Up to Burn again. [unclear] Enzo Fernández, what a good pass
+    to pick out Semenyo. Haaland to the back post. Antoine Semenyo looking for an angle himself, maybe! Did well to get into shooting position but then couldn't apply the power. Well, he's done everything right apart from the finish because that's a beautiful pass from Enzo Fernández. And what he does is, one-on-one situation, Hall's expecting him to go down the outside. He goes inside the numbers and he just can't connect with that left-foot shot, Semenyo.
+    Antoine Semenyo scoring against Bradford in the EFL Cup recently. I mean, as a winger, that's what you want, the ball in one-on-one situations against the full-back. Here's Burn. Barnes. Back for Dan Burn. Clever pass, that. Bouaddi, aware of the danger, got there first. It's going to be a corner.
+    Corner to Newcastle. Just see the little flick pass there. Dan Burn, he does catch Bouaddi, just with the follow-through. You see he's trying to flick that ball in. There's the contact. Well, it's been given as a corner. If that had been the other way around, defender and attacker, you'd be screaming for a penalty. Hall takes it short to Ramsey.
+    This is Nico González. Left foot from Hall. Bouaddi underneath it. This is Miley. Newcastle being brave here, they've pushed way up the field. Thiaw, nearly. Flag has been raised on the far side. Newcastle offside.
+    Newcastle at home here again on Wednesday. Nottingham Forest will be the visitors. Then they've got three away games in a row. They go to Chelsea and Manchester United. Those are both in the Premier League. There's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday, a visit to Everton, and then it's Spurs at home before an away game at Leeds. Hall, shut down by Anderson.
+    Good recovery by Lewis Hall. Away by Burn. Khusanov. Enzo. This is Doku retreating. Lewis Miley, he's, he's got that youthful enthusiasm and he needs it to, to stay alert and stay close to the very speedy Jérémy Doku. Yeah, but not only that, Conor, he's also got that communication with Malick Thiaw when Manchester City do that rotation.
+    Haaland. Ramsey. Neat and tidy from Miley and Joelinton. [unclear] This home crowd like this. Warm applause [unclear] around. Sloppy pass though, straight to Khusanov. Hall, forceful into Semenyo. Helped out by Fernandez-Pardo. City get it back.
+    Bouaddi. [unclear] clearance again there. And it was Bouaddi coming back to add an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Bouaddi, they've done marvellous jobs for the team when they've had possession, but not only that, just what you've mentioned there, Conor, coming back and doing the defensive duties.
+    Newcastle, who have won four of their last five Premier League games, and they've got to believe that there are a few more chapters in this game tonight. This is Murphy. Good pressure from Guéhi. Miley. [unclear] Enzo Fernández clearing it out of play.
+    This is Nico González to Lewis Hall. One good delivery, one good smart finish. Newcastle could be back in this before half-time. Thiaw. Joelinton. Lewis Miley. His first touch brought him too close to the byline. The ball had
+    actually gone out of—
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    # Review 00:00–00:03, 00:07–00:10 (crowd noise)
+    text: "[unclear] actually [unclear] Guéhi had the pace to get there ahead of Murphy, but he can't keep the ball in play. [unclear] just giving you an idea that Newcastle could be in for a strong finish to this first half. I mean, basically, Newcastle are just having so much joy down that right-hand side with Murphy. Just see, it's a lovely interception from Dan Burn. Gvardiol still high and wide, so he's waiting for Guéhi to come across and cover. He does"
+  - start_ms: 30000
+    end_ms: 60000
+    text: "so well there to cover for the full-back. It's a beautiful outside-of-the-boot pass from Dan Burn. You see, that is definitely the intent from Newcastle, to catch out Gvardiol when he goes high. So Dan Burn has shown what he can do defensively there. Now, could Newcastle maybe exploit his attacking talents from this set piece? Manchester City have conceded"
+  - start_ms: 60000
+    end_ms: 90000
+    text: "six Premier League goals from set pieces already this season. Fernandez-Pardo is trying to sneak a bit of space at the back post from where this is going to arrive. They've got no City player anywhere near Fernandez-Pardo. Free kick is straight to Donnarumma. Hall. Looking for Fernandez-Pardo, Khusanov covering. Manchester City a bit casual in defence at the"
+  - start_ms: 90000
+    end_ms: 120000
+    # Review 01:31–01:34, 01:41–01:44 (Barnes uncertain)
+    text: "moment. [unclear] Barnes with a push on Semenyo. Referee says play on. Newcastle in possession anyway. This is Hall. Fernandez-Pardo. Touch from Harvey Barnes. Back again to the Belgian. Matthias Jaissle will be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight."
+  - start_ms: 120000
+    end_ms: 150000
+    text: "Absolutely, it was that mispass, one moment of madness in the midfield and a beautiful finish from Haaland. But like you say, Conor, Newcastle, plenty of opportunities. And they've showed good resolve because they haven't let the goal affect their mentality in this game."
+  - start_ms: 150000
+    end_ms: 180000
+    # Review 02:43–02:46, 02:48–02:51
+    text: "Just over 12 minutes to go, plus the stoppages to the break. Ramsey. [unclear] This is Murphy. [unclear] a little too close to Donnarumma."
+  - start_ms: 180000
+    end_ms: 210000
+    # Review 03:05–03:07, 03:25–03:28
+    text: "[unclear] by Dan Burn. This is Guéhi. Up to Burn again. [unclear] Enzo Fernández, what a good pass"
+  - start_ms: 210000
+    end_ms: 240000
+    text: "to pick out Semenyo. Haaland to the back post. Antoine Semenyo looking for an angle himself, maybe! Did well to get into shooting position but then couldn't apply the power. Well, he's done everything right apart from the finish because that's a beautiful pass from Enzo Fernández. And what he does is, one-on-one situation, Hall's expecting him to go down the outside. He goes inside the numbers and he just can't connect with that left-foot shot, Semenyo."
+  - start_ms: 240000
+    end_ms: 270000
+    text: "Antoine Semenyo scoring against Bradford in the EFL Cup recently. I mean, as a winger, that's what you want, the ball in one-on-one situations against the full-back. Here's Burn. Barnes. Back for Dan Burn. Clever pass, that. Bouaddi, aware of the danger, got there first. It's going to be a corner."
+  - start_ms: 270000
+    end_ms: 300000
+    text: "Corner to Newcastle. Just see the little flick pass there. Dan Burn, he does catch Bouaddi, just with the follow-through. You see he's trying to flick that ball in. There's the contact. Well, it's been given as a corner. If that had been the other way around, defender and attacker, you'd be screaming for a penalty. Hall takes it short to Ramsey."
+  - start_ms: 300000
+    end_ms: 330000
+    text: "This is Nico González. Left foot from Hall. Bouaddi underneath it. This is Miley. Newcastle being brave here, they've pushed way up the field. Thiaw, nearly. Flag has been raised on the far side. Newcastle offside."
+  - start_ms: 330000
+    end_ms: 360000
+    text: "Newcastle at home here again on Wednesday. Nottingham Forest will be the visitors. Then they've got three away games in a row. They go to Chelsea and Manchester United. Those are both in the Premier League. There's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday, a visit to Everton, and then it's Spurs at home before an away game at Leeds. Hall, shut down by Anderson."
+  - start_ms: 360000
+    end_ms: 390000
+    text: "Good recovery by Lewis Hall. Away by Burn. Khusanov. Enzo. This is Doku retreating. Lewis Miley, he's, he's got that youthful enthusiasm and he needs it to, to stay alert and stay close to the very speedy Jérémy Doku. Yeah, but not only that, Conor, he's also got that communication with Malick Thiaw when Manchester City do that rotation."
+  - start_ms: 390000
+    end_ms: 420000
+    # Review 06:42–06:44 (brief dropout), 06:45–06:47
+    text: "Haaland. Ramsey. Neat and tidy from Miley and Joelinton. [unclear] This home crowd like this. Warm applause [unclear] around. Sloppy pass though, straight to Khusanov. Hall, forceful into Semenyo. Helped out by Fernandez-Pardo. City get it back."
+  - start_ms: 420000
+    end_ms: 450000
+    # Review 07:05–07:14 (Bouaddi uncertain)
+    text: "Bouaddi. [unclear] clearance again there. And it was Bouaddi coming back to add an extra layer of support to the Manchester City defence. Yeah, I think both Elliot Anderson and Bouaddi, they've done marvellous jobs for the team when they've had possession, but not only that, just what you've mentioned there, Conor, coming back and doing the defensive duties."
+  - start_ms: 450000
+    end_ms: 480000
+    # Review 07:45–07:51 (brief dropout), 07:56–07:59
+    text: "Newcastle, who have won four of their last five Premier League games, and they've got to believe that there are a few more chapters in this game tonight. This is Murphy. Good pressure from Guéhi. Miley. [unclear] Enzo Fernández clearing it out of play."
+  - start_ms: 480000
+    end_ms: 510000
+    text: "This is Nico González to Lewis Hall. One good delivery, one good smart finish. Newcastle could be back in this before half-time. Thiaw. Joelinton. Lewis Miley. His first touch brought him too close to the byline. The ball had"
+  - start_ms: 510000
+    end_ms: 511050
+    # Review 08:31 (recording ends mid-sentence)
+    text: "actually gone out of—"

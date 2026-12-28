@@ -1,0 +1,117 @@
+schema_version: 1
+run_config:
+  schema_version: 1
+  model: cohere-transcribe-2.0-bf16
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0003.wav
+    bytes: 49060850
+    sample_frames: 24530403
+    duration_ms: 511050
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: Mac17,7
+    chip: Apple M5 Max
+    macos: 27.2.1
+    macos_build: 26B131
+    cpu_cores: 18
+    gpu_cores: 40
+    memory_gib: 128
+  connector:
+    backend: omlx
+    api: file
+    omlx_version: 0.8.9
+    alt_ai_version: 6.5.0
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: cohere-transcribe-2.0-bf16
+      language: en
+  performance:
+    elapsed_ms: 7029
+    real_time_factor: 0.013754731790097374
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    We're going to flex a little bit back on each other. Sweep there. Didn't really have the pace to get there ahead of Murphy, but he can't keep the ball in play. This is just purely related. Newcastle could be in for a strong finish to this first half. Newcastle are just having so much joy down that right-hand side with Murphy. I just say it's a lovely interception from Dan Byrne. And Cordial's still high and wide. So he's waiting for Gahey to come across and cover. And he does so
+    Well, there to cover for the fullback. It's a beautiful outside of the boot pass from Dan Byrne. You see, that is definitely the intent from Newcastle to catch up Rodio when he goes high. So, Dan Byrne, who's shown what he can do defensively there, now could Newcastle mainly exploit his attacking talents with this set piece? Manchester City have conceded.
+    Six Premier League goals to set pieces already this season. Fernandez Paju is trying to sneak a bit of space on the back post from where this is going to arrive. Look at that, no City player anywhere near Fernandez Bardo. Free kick is straight to Donnarumma. Paul. Looking for Fernandez Bardo, Kushlov covering. Just a little bit casual in defense at the moment.
+    The ball is in the possession of Souvenier. Officials play on Newcastle in possession anyway. This is Hall. Fabulous ball. Touch for Harvey Barnes. Back again to the Belgian. I'm not sure they'll be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+    Absolutely, it was that missed pass. One moment of madness in the midfield, and a beautiful finish from Haaland. But, like I say, Connor, Newcastle, plenty of opportunities. And they've shown good resolve because they haven't let the goal affect their mentality in this game.
+    12 minutes to go, plus the stoppages to the break. Ramsey. It's a little too close to double run.
+    Beat by Dan Burn. This is game. Dan Burn again. See what's to the mix. So Fernandez with a good pass.
+    To pick up Semenyo, Haaland to the back post. Anton Semenyo looking for an angle himself, maybe. He did well to get into shooting position, but then couldn't apply the power. Well, he's done everything right apart from the finish because that is a beautiful pass from Enzo Fernandez. And what he does is one on one situation. Hall's expecting to go down the outside. He goes inside of the numbers and he just can't connect with that left footed shot, Semenyo.
+    Johnson who scored against Bradford in the EFL Cup recently. I mean, as a winger that's what you want and then ball in one-on-one situations against the fullback. Here's Byrne. Barnes. Back for Dan Byrne. Clever pass that. Buadi aware of the danger got there first. It's going to be a corner.
+    to Newcastle. Did you see the little flick pass there? Dan Byrne, he does catch Buadi. Just with the follow through, you can see he's trying to flick that ball in. There's the contact. Well, it's been given as a corner. If that had been the other way around, defender and attacker, he'd be screaming for a penalty. Hall takes it short to Ramsey.
+    This is Nico Gonzalez. Right foot for Hall. Boati underneath it. This is Mari. Newcastle have been brave here. They've been pushing way up the field. Chow nearly. Flag has been raised on the far side. Newcastle offside.
+    Newcastle at home here again on Wednesday. Nottingham Forest will be the visitors. Then they've got three away games in a row. They go to Chelsea, Manchester United, also both in the Premier League. And then there's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. A visit to Everton. And then it's Spurs at home before an away game at Leeds. Hall shot down by Anderson.
+    Good recovery by Lewis Hall. Away by Brown. Kushanov. Enzo. Sees Doku retreating. And there's Moy who's, who's got that youthful enthusiasm and he needs it to stay alert and stay close to the very speedy Jeremy Doku. Yeah, but not only that, Connor, he's also got the communication with Malik Chow. Manchester City do that rotation.
+    Holland, Ramsey, neat and tidy from Miley and Joe Linton. Just by a crowd like this, round of applause, Sanchez around. It's a little pass there, straight to Krishna. Hall forceful into Semenyo. Helped out by Fernandez Pardo. City get it back.
+    Vuadi. Good clearance again there. In the middle as well, being covered on the back. He's been adding an extra layer of support to the Manchester City defense. Yeah, I think both Elliot Anson and Vuadi have done marvelous jobs for the team when they've had possession, but not only that, just what you've mentioned there, Connor, coming back and doing the defensive duties.
+    who have won four of their last five Premier League games and they've got to believe that there are a few more chances in this game tonight. This is Murphy. Miley. See it's a big shot of Man Miley. So the wind is bearing down upon him.
+    This is Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle could be back in this before half time. Ciao. Jonathan. Lewis Hall. His first touch point too close to the byline.
+    gone out of the
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: We're going to flex a little bit back on each other. Sweep there. Didn't really have the pace to get there ahead of Murphy, but he can't keep the ball in play. This is just purely related. Newcastle could be in for a strong finish to this first half. Newcastle are just having so much joy down that right-hand side with Murphy. I just say it's a lovely interception from Dan Byrne. And Cordial's still high and wide. So he's waiting for Gahey to come across and cover. And he does so
+  - start_ms: 30000
+    end_ms: 60000
+    text: Well, there to cover for the fullback. It's a beautiful outside of the boot pass from Dan Byrne. You see, that is definitely the intent from Newcastle to catch up Rodio when he goes high. So, Dan Byrne, who's shown what he can do defensively there, now could Newcastle mainly exploit his attacking talents with this set piece? Manchester City have conceded.
+  - start_ms: 60000
+    end_ms: 90000
+    text: Six Premier League goals to set pieces already this season. Fernandez Paju is trying to sneak a bit of space on the back post from where this is going to arrive. Look at that, no City player anywhere near Fernandez Bardo. Free kick is straight to Donnarumma. Paul. Looking for Fernandez Bardo, Kushlov covering. Just a little bit casual in defense at the moment.
+  - start_ms: 90000
+    end_ms: 120000
+    text: The ball is in the possession of Souvenier. Officials play on Newcastle in possession anyway. This is Hall. Fabulous ball. Touch for Harvey Barnes. Back again to the Belgian. I'm not sure they'll be particularly disappointed with the manner of the Erling Haaland goal because otherwise Newcastle have done well tonight.
+  - start_ms: 120000
+    end_ms: 150000
+    text: Absolutely, it was that missed pass. One moment of madness in the midfield, and a beautiful finish from Haaland. But, like I say, Connor, Newcastle, plenty of opportunities. And they've shown good resolve because they haven't let the goal affect their mentality in this game.
+  - start_ms: 150000
+    end_ms: 180000
+    text: 12 minutes to go, plus the stoppages to the break. Ramsey. It's a little too close to double run.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Beat by Dan Burn. This is game. Dan Burn again. See what's to the mix. So Fernandez with a good pass.
+  - start_ms: 210000
+    end_ms: 240000
+    text: To pick up Semenyo, Haaland to the back post. Anton Semenyo looking for an angle himself, maybe. He did well to get into shooting position, but then couldn't apply the power. Well, he's done everything right apart from the finish because that is a beautiful pass from Enzo Fernandez. And what he does is one on one situation. Hall's expecting to go down the outside. He goes inside of the numbers and he just can't connect with that left footed shot, Semenyo.
+  - start_ms: 240000
+    end_ms: 270000
+    text: Johnson who scored against Bradford in the EFL Cup recently. I mean, as a winger that's what you want and then ball in one-on-one situations against the fullback. Here's Byrne. Barnes. Back for Dan Byrne. Clever pass that. Buadi aware of the danger got there first. It's going to be a corner.
+  - start_ms: 270000
+    end_ms: 300000
+    text: to Newcastle. Did you see the little flick pass there? Dan Byrne, he does catch Buadi. Just with the follow through, you can see he's trying to flick that ball in. There's the contact. Well, it's been given as a corner. If that had been the other way around, defender and attacker, he'd be screaming for a penalty. Hall takes it short to Ramsey.
+  - start_ms: 300000
+    end_ms: 330000
+    text: This is Nico Gonzalez. Right foot for Hall. Boati underneath it. This is Mari. Newcastle have been brave here. They've been pushing way up the field. Chow nearly. Flag has been raised on the far side. Newcastle offside.
+  - start_ms: 330000
+    end_ms: 360000
+    text: Newcastle at home here again on Wednesday. Nottingham Forest will be the visitors. Then they've got three away games in a row. They go to Chelsea, Manchester United, also both in the Premier League. And then there's a trip to Blackburn Rovers coming up in the FA Cup for Newcastle. For Manchester City, they are away again on Tuesday. A visit to Everton. And then it's Spurs at home before an away game at Leeds. Hall shot down by Anderson.
+  - start_ms: 360000
+    end_ms: 390000
+    text: Good recovery by Lewis Hall. Away by Brown. Kushanov. Enzo. Sees Doku retreating. And there's Moy who's, who's got that youthful enthusiasm and he needs it to stay alert and stay close to the very speedy Jeremy Doku. Yeah, but not only that, Connor, he's also got the communication with Malik Chow. Manchester City do that rotation.
+  - start_ms: 390000
+    end_ms: 420000
+    text: Holland, Ramsey, neat and tidy from Miley and Joe Linton. Just by a crowd like this, round of applause, Sanchez around. It's a little pass there, straight to Krishna. Hall forceful into Semenyo. Helped out by Fernandez Pardo. City get it back.
+  - start_ms: 420000
+    end_ms: 450000
+    text: Vuadi. Good clearance again there. In the middle as well, being covered on the back. He's been adding an extra layer of support to the Manchester City defense. Yeah, I think both Elliot Anson and Vuadi have done marvelous jobs for the team when they've had possession, but not only that, just what you've mentioned there, Connor, coming back and doing the defensive duties.
+  - start_ms: 450000
+    end_ms: 480000
+    text: who have won four of their last five Premier League games and they've got to believe that there are a few more chances in this game tonight. This is Murphy. Miley. See it's a big shot of Man Miley. So the wind is bearing down upon him.
+  - start_ms: 480000
+    end_ms: 510000
+    text: This is Nico Gonzalez to Lewis Hall. One good delivery, one good smart finish. Newcastle could be back in this before half time. Ciao. Jonathan. Lewis Hall. His first touch point too close to the byline.
+  - start_ms: 510000
+    end_ms: 511050
+    text: gone out of the

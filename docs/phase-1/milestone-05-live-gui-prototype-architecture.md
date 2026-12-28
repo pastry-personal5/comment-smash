@@ -11,7 +11,7 @@ An opt-in Cargo executable uses Iced with Tokio for the window and CPAL for audi
 - Start opens an English `Qwen3-ASR-1.7B-bf16` realtime session and starts the default input once the server is ready. The default input can be the microphone or a virtual input already configured on the Mac.
 - Downmix and resample to signed 16-bit mono PCM at 16 kHz. Hand audio to the connector over a bounded queue and report an error if the queue fills.
 - Update captions from committed text deltas on the UI thread. Stop releases input, drains queued audio, and reconciles the displayed text with the final result. Completing or failing a session allows a new Start.
-- Display the fixture from the match sheet. Keep roster data for later file experiments because the realtime route has no prompt field. P1-M4 observed prompt text copied into file outputs, and accuracy against human annotations remains open. [Full-recording experiments](../../data/results/p1-m4-full-recordings/README.md)
+- Display the fixture from the match sheet. Keep roster data for later file experiments because the realtime route has no prompt field. P1-M4 observed prompt text copied into file outputs, and accuracy against human annotations remains open. [Full-recording experiments](../../data/epl-0000/output-text/p1-m4-full-recordings/README.md)
 - Direct browser or system capture, packaging for distribution, and recognition accuracy scoring belong to later work.
 
 ## Validation

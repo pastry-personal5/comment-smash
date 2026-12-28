@@ -1,0 +1,234 @@
+schema_version: 1
+# English broadcast commentary only. Crowd chants and unrelated voices are excluded.
+# [unclear] marks unresolved speech. Review times are relative to the WAV.
+# The example's run diagnostics do not describe this review.
+run_config:
+  schema_version: 1
+  model: ChatGPT
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0002.wav
+    bytes: 115511340
+    sample_frames: 57755648
+    duration_ms: 1203242
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: null
+    chip: null
+    macos: null
+    macos_build: null
+    cpu_cores: null
+    gpu_cores: null
+    memory_gib: null
+  connector:
+    backend: ChatGPT
+    api: null
+    omlx_version: null
+    alt_ai_version: null
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: null
+      language: en
+  performance:
+    elapsed_ms: null
+    real_time_factor: null
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    [unclear] putting the pressure on Buendía. Seen a bit of flu-fluidity there. McGinn coming out on the right-hand side. Buendía and Manzambi have, uh, swapped about, the two roles left and centre. Yeah, I think that's pretty fluid, that forward Villa line. John McGinn and Buendía will rotate, will play centrally and, as you say, off the right,
+    and mix it up a bit. Both got licence to just let the game take them where they can be most effective and get in those good positions. It's up to Kamara and Ross Barkley to kind of try and engineer a situation for them. That's a bit tight. Harwood-Bellis giving it away. Longstaff, just too high for Calvert-Lewin. Back it comes again from Bard. That's a much more assured touch from the man at the heart of the Villa defence.
+    So, a couple of early, uh, illustrations of, yeah, a bit of slight reluctance and, uh, potential inability to deal with this intense Leeds press. Agreed. Just got to make sure that ball gets there. Villa going against the wind as well a little bit in this first period. Quite blustery out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there.
+    That time a, a bigger pass, aimed for Longstaff. Justin coming forward from centre-half, up the, uh, Leeds United right. Space for Tanaka. I think it's crucial for Aston Villa to, to— they've got to try and stop that delivery in the box. That's when
+    Dominic Calvert-Lewin is so difficult to handle, even up against someone like Tyrone Mings. You've got to try and prevent Leeds from whipping it in. Wilson scampering after that. Barkley, heeding the cry from the Holte End of “man on”. That is some pass, that, from Kamara. Here comes Manzambi. Three in the middle for him, including Jackson, who sweeps it in! Beautiful Aston Villa move! It's Manzambi
+    for Jackson again, and Villa lead again! That's a brilliant goal. Look at the way it starts. Harry Wilson actually crosses it in the box, and Ross Barkley manages to take a bit of care. Eventually comes to Kamara. That lovely switch out to Villa's left-hand side. Here's Harry Wilson getting to that dead-ball line, knocking it back. Ross Barkley under a little bit of pressure, and then watch it from here. Beautiful switch.
+    Immediately turns the Leeds United team round. Now watch Nicolas Jackson. It's about timing that run, waiting for the opportune moment, and it's right there. It's a beautiful goal. That's a great goal, that really is. That's excellent play from Manzambi, waiting for his partner to make the move and then giving it to him just at the right time, with the right weight, and saying, “Go on, go and finish that off.” It's a great goal.
+    Villa jumping for joy. Fine move from those in claret and blue. Back to front in the blink of an eye.
+    [unclear]’s had a great start. Buendía for Maatsen. Manzambi wanting him to run ahead of him. [unclear] in a bit of a hurry. [unclear] for the young Swiss. [unclear] Premier League assists this season, [unclear] ahead of the field. Only 21, [unclear]. Carries the ball really well, Manzambi. I like that, the way that he knew that Jackson was going to make that move, just a little look,
+    and then providing that pass beautifully. Not a bad ball either when you've got the, uh, pace of Maatsen to try and utilise against Justin. Back for Barkley.
+    Bard right on the toes of McGinn, stops him turning it forward. Bard just catching him a little bit off the ball.
+    He's very good, John McGinn, when he receives the ball, getting that body in. Bard just a little too late with that one. [unclear] danger straight away. [unclear] across for Cash. And another shove. Yeah, again, he protects the ball, invites that challenge from Harry Wilson,
+    and as soon as he feels a little bit of a nudge, he's down, John McGinn, and he's drawing the free kick. It's clever. Let's see what John McGinn can orchestrate from here.
+    Whipped in by McGinn, it's an awkward one for Trafford. He didn't know whether to come or not. In the end he made the right decision. It's Kamara who's in the back seat at the far post. Yeah, I just wonder, Tyrone Mings is there as well. I just wonder whether Tyrone Mings thought he might be able to throw that big head at it.
+    Just not quite, fraction too big. But since that first ten minutes where I thought Leeds actually started the game very well, Villa are grad-, gradually wrestling control, and with the lead at the moment, looking good for it. Longstaff working it wide here for Bard.
+    Previous Premier League start came in the defeat at Manchester City. [unclear] there. Gruev, who's already played longer in this game than he has in the rest of this season combined. Justin for Wilson. Bogle.
+    Justin taking it. Behind Calvert-Lewin! Cash hoping for his goalkeeper to get there. Bard did his best to embarrass the pair of them. Yeah, I think Melvin Bard's every right to keep going. I don't think Matty
+    Cash and Suzuki were absolutely on the same page there. The goalkeeper in the end did well to come and claim it. Muharemović, who pickpocketed McGinn this time. Longstaff. Tanaka.
+    Longstaff made a little run down that inside left channel, but Muharemović working it back to the more congested central area instead. He's had a fine season. Hasn't missed a minute yet, the, uh, Bosnian, since his move to the club. McGinn going down there. Further contact from Bard. And the referee's patience is being tested once too often.
+    I think as soon as Bard lost control of the ball there, John McGinn got the other side of it. I think he was always going to get a little too tight, which he did. Little bit of contact, down goes McGinn, and a yellow card for Bard, so he's got to be very careful. First booking of his English career, [unclear] who's on loan from Nice.
+    Leeds had that excellent opening ten minutes. Ten minutes since, it's been a complete [unclear].
+    Buendía, but had plenty of time to judge the flight of it, and gave himself no time. Ball [unclear] out for Longstaff. Calvert-Lewin will get there. Maatsen was a little bit worried there. [unclear] away. And he's defended it very well. Well, he did do well in the end, Maatsen. Dominic Calvert-Lewin just saw Harry Wilson arriving in the box. Just his control let him down.
+    [unclear] Not too much in it in terms of possession at the moment.
+    Offside flag is up. Calvert-Lewin's come back from an offside position to try and win possession back. I think for five minutes, Leeds have just got to try and get back to where they were at the start of the game and deny Villa the sort of possession they've enjoyed
+    over that last period. Just trying to break that rhythm up. Once they've done that, then they can start thinking about getting it wide and using Dominic Calvert-Lewin. [unclear] the, uh, experienced Elvedi. Cash has done well. Buendía. Buendía! And Manzambi can only
+    put it onto the building site. Chance. Two things there. When you're in that position, you either put your head down and just hit it as hard as you can, keep it low. [unclear] Johan Manzambi, I think he's trying to do. I think, I actually think he's trying to whip that one across to the other side of the goal. It just comes off his toe. The boss isn't too impressed, but [unclear] a good position there. [unclear] next one, maybe, [unclear] head down [unclear]
+    [unclear] scored his first goal in, uh, a ten-game cold streak before Christmas, Johan Manzambi. It's, uh, in terms of the set-up opportunities for teammates that we've seen him shine in an Aston Villa shirt so far. Eight assists this season, four of those, including the one today, for Jackson.
+    [unclear] there's not a pair of players in the Premier League now who, uh, [unclear] one assists the other more regularly. [unclear] Estêvão partnership with Palmer that's, uh, also led to four goals for the Englishman set up by the Brazilian.
+    Mings looking for Buendía, anticipated by the impressive Muharemović. It's unlucky. Good spot, that, from Tyrone Mings, and a nice run, Buendía and Nicolas Jackson. [unclear] nice [unclear] the Villa pair. Whoa, whoa, whoa, whoa! Oh! That is a Christmas gift like nothing you'll ever see!
+    Gruev completely losing the geography and passing the ball into his own net. Gift-wrapped. Well, James Trafford, he's to the side of the goal. Watch, he plays it out. Then he kind of follows the ball a little bit. By the time it arrives at Gruev, [unclear] now all of a sudden you see him scrambling back to get there.
+    He just can't get there. Gruev doesn't, doesn't really pick his head up until, I'm afraid, it's all too late. [unclear] the net. [unclear] Well, it doesn't matter how many presents you get on December the 25th, you can always take another one on Boxing Day. But great to see the Leeds players immediately there to surround their
+    frustrated and stricken teammate. Yeah. Obviously they've got to pick him up and say, “Come on, let's get on with it,” but he'll, he'll be really disappointed with that. I think that look says it all. You can do nothing about that. It's something you can't legislate for. It's just a, just a poor bit of play, I'm afraid. I'm not sure James Trafford stayed a little too long wide of the goal as well. I think he
+    might have [unclear] back inside [unclear] post, but either way you look at it, it's a real gift for Villa. Manzambi. [unclear] sprinting through the middle, but [unclear] get on the end of the through ball. Mings going back to Suzuki.
+    [unclear] second [unclear] Kamara. Longstaff did well that time. [unclear] with that second goal [unclear] enjoy the superiority that they have, and I think, again, [unclear] maybe [unclear] the way [unclear] by Buendía.
+    [unclear] opening here. Manzambi, Barkley, Maatsen! Some great play. I think that's a shot. [unclear] body angle [unclear] the left-hand side. [unclear] little touch with the heel like that. That's skilful, that technique [unclear] bring the ball in.
+    Was Elvedi caught? Manzambi, brilliantly tackled. Gruev did really well. Calvert-Lewin with a clever little flick round the corner, and then Wilson is fouled, and it's a yellow card for Cash. Absolutely stonewall yellow card, that one. Not a good challenge, that, from Cash on Harry Wilson.
+    A little bit too tight, thinks he can get there, but [unclear] two down, feeling a few knocks at the minute. Muharemović back on his feet. Hasn't missed a minute of action so far this season and [unclear] would be desperate. [unclear] stepped on off
+    the ball by a teammate. [unclear] problems defensively. Here's McGinn. [unclear] Villa. Good movement again,
+    Nicolas Jackson, really good play from him. Longstaff getting Bard forward, but that's too close to Suzuki, who whipped it back in with quick hands from the very edge of the penalty area. [unclear] Right idea from Bard actually, hitting that first time. [unclear] in a good position, anticipating that. It's like the baseball catcher
+    reframing an errant pitch and turning it from a ball into a strike, the way that he took his hands back with the ball from the very edge of the penalty area. Here's Ross Barkley. Leeds missing Ethan Ampadu today, and their defensive record has been very impressive. Seven clean sheets this season. They'd only
+    two this time last year. That's right, and—
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    # Review 00:00–00:02 (clip begins mid-phrase)
+    text: "[unclear] putting the pressure on Buendía. Seen a bit of flu-fluidity there. McGinn coming out on the right-hand side. Buendía and Manzambi have, uh, swapped about, the two roles left and centre. Yeah, I think that's pretty fluid, that forward Villa line. John McGinn and Buendía will rotate, will play centrally and, as you say, off the right,"
+  - start_ms: 30000
+    end_ms: 60000
+    text: "and mix it up a bit. Both got licence to just let the game take them where they can be most effective and get in those good positions. It's up to Kamara and Ross Barkley to kind of try and engineer a situation for them. That's a bit tight. Harwood-Bellis giving it away. Longstaff, just too high for Calvert-Lewin. Back it comes again from Bard. That's a much more assured touch from the man at the heart of the Villa defence."
+  - start_ms: 60000
+    end_ms: 90000
+    text: "So, a couple of early, uh, illustrations of, yeah, a bit of slight reluctance and, uh, potential inability to deal with this intense Leeds press. Agreed. Just got to make sure that ball gets there. Villa going against the wind as well a little bit in this first period. Quite blustery out there today. Just takes the pace off the ball a little bit. Got to make sure it gets there."
+  - start_ms: 90000
+    end_ms: 120000
+    text: "That time a, a bigger pass, aimed for Longstaff. Justin coming forward from centre-half, up the, uh, Leeds United right. Space for Tanaka. I think it's crucial for Aston Villa to, to— they've got to try and stop that delivery in the box. That's when"
+  - start_ms: 120000
+    end_ms: 150000
+    text: "Dominic Calvert-Lewin is so difficult to handle, even up against someone like Tyrone Mings. You've got to try and prevent Leeds from whipping it in. Wilson scampering after that. Barkley, heeding the cry from the Holte End of “man on”. That is some pass, that, from Kamara. Here comes Manzambi. Three in the middle for him, including Jackson, who sweeps it in! Beautiful Aston Villa move! It's Manzambi"
+  - start_ms: 150000
+    end_ms: 180000
+    text: "for Jackson again, and Villa lead again! That's a brilliant goal. Look at the way it starts. Harry Wilson actually crosses it in the box, and Ross Barkley manages to take a bit of care. Eventually comes to Kamara. That lovely switch out to Villa's left-hand side. Here's Harry Wilson getting to that dead-ball line, knocking it back. Ross Barkley under a little bit of pressure, and then watch it from here. Beautiful switch."
+  - start_ms: 180000
+    end_ms: 210000
+    text: "Immediately turns the Leeds United team round. Now watch Nicolas Jackson. It's about timing that run, waiting for the opportune moment, and it's right there. It's a beautiful goal. That's a great goal, that really is. That's excellent play from Manzambi, waiting for his partner to make the move and then giving it to him just at the right time, with the right weight, and saying, “Go on, go and finish that off.” It's a great goal."
+  - start_ms: 210000
+    end_ms: 240000
+    text: "Villa jumping for joy. Fine move from those in claret and blue. Back to front in the blink of an eye."
+  - start_ms: 240000
+    end_ms: 270000
+    # Review 04:00–04:03, 04:09–04:24
+    text: "[unclear]’s had a great start. Buendía for Maatsen. Manzambi wanting him to run ahead of him. [unclear] in a bit of a hurry. [unclear] for the young Swiss. [unclear] Premier League assists this season, [unclear] ahead of the field. Only 21, [unclear]. Carries the ball really well, Manzambi. I like that, the way that he knew that Jackson was going to make that move, just a little look,"
+  - start_ms: 270000
+    end_ms: 300000
+    text: "and then providing that pass beautifully. Not a bad ball either when you've got the, uh, pace of Maatsen to try and utilise against Justin. Back for Barkley."
+  - start_ms: 300000
+    end_ms: 330000
+    text: "Bard right on the toes of McGinn, stops him turning it forward. Bard just catching him a little bit off the ball."
+  - start_ms: 330000
+    end_ms: 360000
+    # Review 05:46–05:51
+    text: "He's very good, John McGinn, when he receives the ball, getting that body in. Bard just a little too late with that one. [unclear] danger straight away. [unclear] across for Cash. And another shove. Yeah, again, he protects the ball, invites that challenge from Harry Wilson,"
+  - start_ms: 360000
+    end_ms: 390000
+    text: "and as soon as he feels a little bit of a nudge, he's down, John McGinn, and he's drawing the free kick. It's clever. Let's see what John McGinn can orchestrate from here."
+  - start_ms: 390000
+    end_ms: 420000
+    text: "Whipped in by McGinn, it's an awkward one for Trafford. He didn't know whether to come or not. In the end he made the right decision. It's Kamara who's in the back seat at the far post. Yeah, I just wonder, Tyrone Mings is there as well. I just wonder whether Tyrone Mings thought he might be able to throw that big head at it."
+  - start_ms: 420000
+    end_ms: 450000
+    text: "Just not quite, fraction too big. But since that first ten minutes where I thought Leeds actually started the game very well, Villa are grad-, gradually wrestling control, and with the lead at the moment, looking good for it. Longstaff working it wide here for Bard."
+  - start_ms: 450000
+    end_ms: 480000
+    # Review 07:37–07:41
+    text: "Previous Premier League start came in the defeat at Manchester City. [unclear] there. Gruev, who's already played longer in this game than he has in the rest of this season combined. Justin for Wilson. Bogle."
+  - start_ms: 480000
+    end_ms: 510000
+    text: "Justin taking it. Behind Calvert-Lewin! Cash hoping for his goalkeeper to get there. Bard did his best to embarrass the pair of them. Yeah, I think Melvin Bard's every right to keep going. I don't think Matty"
+  - start_ms: 510000
+    end_ms: 540000
+    text: "Cash and Suzuki were absolutely on the same page there. The goalkeeper in the end did well to come and claim it. Muharemović, who pickpocketed McGinn this time. Longstaff. Tanaka."
+  - start_ms: 540000
+    end_ms: 570000
+    text: "Longstaff made a little run down that inside left channel, but Muharemović working it back to the more congested central area instead. He's had a fine season. Hasn't missed a minute yet, the, uh, Bosnian, since his move to the club. McGinn going down there. Further contact from Bard. And the referee's patience is being tested once too often."
+  - start_ms: 570000
+    end_ms: 600000
+    # Review 09:54–09:58
+    text: "I think as soon as Bard lost control of the ball there, John McGinn got the other side of it. I think he was always going to get a little too tight, which he did. Little bit of contact, down goes McGinn, and a yellow card for Bard, so he's got to be very careful. First booking of his English career, [unclear] who's on loan from Nice."
+  - start_ms: 600000
+    end_ms: 630000
+    # Review 10:18–10:30 (running water)
+    text: "Leeds had that excellent opening ten minutes. Ten minutes since, it's been a complete [unclear]."
+  - start_ms: 630000
+    end_ms: 660000
+    # Review 10:37–10:40, 10:45–10:48
+    text: "Buendía, but had plenty of time to judge the flight of it, and gave himself no time. Ball [unclear] out for Longstaff. Calvert-Lewin will get there. Maatsen was a little bit worried there. [unclear] away. And he's defended it very well. Well, he did do well in the end, Maatsen. Dominic Calvert-Lewin just saw Harry Wilson arriving in the box. Just his control let him down."
+  - start_ms: 660000
+    end_ms: 690000
+    # Review 11:03–11:11 (clattering)
+    text: "[unclear] Not too much in it in terms of possession at the moment."
+  - start_ms: 690000
+    end_ms: 720000
+    text: "Offside flag is up. Calvert-Lewin's come back from an offside position to try and win possession back. I think for five minutes, Leeds have just got to try and get back to where they were at the start of the game and deny Villa the sort of possession they've enjoyed"
+  - start_ms: 720000
+    end_ms: 750000
+    # Review 12:16–12:20
+    text: "over that last period. Just trying to break that rhythm up. Once they've done that, then they can start thinking about getting it wide and using Dominic Calvert-Lewin. [unclear] the, uh, experienced Elvedi. Cash has done well. Buendía. Buendía! And Manzambi can only"
+  - start_ms: 750000
+    end_ms: 780000
+    # Review 12:41–12:44, 12:52–13:00
+    text: "put it onto the building site. Chance. Two things there. When you're in that position, you either put your head down and just hit it as hard as you can, keep it low. [unclear] Johan Manzambi, I think he's trying to do. I think, I actually think he's trying to whip that one across to the other side of the goal. It just comes off his toe. The boss isn't too impressed, but [unclear] a good position there. [unclear] next one, maybe, [unclear] head down [unclear]"
+  - start_ms: 780000
+    end_ms: 810000
+    # Review 13:00–13:10
+    text: "[unclear] scored his first goal in, uh, a ten-game cold streak before Christmas, Johan Manzambi. It's, uh, in terms of the set-up opportunities for teammates that we've seen him shine in an Aston Villa shirt so far. Eight assists this season, four of those, including the one today, for Jackson."
+  - start_ms: 810000
+    end_ms: 840000
+    # Review 13:30–13:38, 13:42–13:50 (player pairing uncertain)
+    text: "[unclear] there's not a pair of players in the Premier League now who, uh, [unclear] one assists the other more regularly. [unclear] Estêvão partnership with Palmer that's, uh, also led to four goals for the Englishman set up by the Brazilian."
+  - start_ms: 840000
+    end_ms: 870000
+    # Review 14:07–14:10, 14:16–14:20
+    text: "Mings looking for Buendía, anticipated by the impressive Muharemović. It's unlucky. Good spot, that, from Tyrone Mings, and a nice run, Buendía and Nicolas Jackson. [unclear] nice [unclear] the Villa pair. Whoa, whoa, whoa, whoa! Oh! That is a Christmas gift like nothing you'll ever see!"
+  - start_ms: 870000
+    end_ms: 900000
+    # Review 14:53–14:57
+    text: "Gruev completely losing the geography and passing the ball into his own net. Gift-wrapped. Well, James Trafford, he's to the side of the goal. Watch, he plays it out. Then he kind of follows the ball a little bit. By the time it arrives at Gruev, [unclear] now all of a sudden you see him scrambling back to get there."
+  - start_ms: 900000
+    end_ms: 930000
+    # Review 15:09–15:16
+    text: "He just can't get there. Gruev doesn't, doesn't really pick his head up until, I'm afraid, it's all too late. [unclear] the net. [unclear] Well, it doesn't matter how many presents you get on December the 25th, you can always take another one on Boxing Day. But great to see the Leeds players immediately there to surround their"
+  - start_ms: 930000
+    end_ms: 960000
+    text: "frustrated and stricken teammate. Yeah. Obviously they've got to pick him up and say, “Come on, let's get on with it,” but he'll, he'll be really disappointed with that. I think that look says it all. You can do nothing about that. It's something you can't legislate for. It's just a, just a poor bit of play, I'm afraid. I'm not sure James Trafford stayed a little too long wide of the goal as well. I think he"
+  - start_ms: 960000
+    end_ms: 990000
+    # Review 16:00–16:05, 16:12–16:19
+    text: "might have [unclear] back inside [unclear] post, but either way you look at it, it's a real gift for Villa. Manzambi. [unclear] sprinting through the middle, but [unclear] get on the end of the through ball. Mings going back to Suzuki."
+  - start_ms: 990000
+    end_ms: 1020000
+    # Review 16:30–16:35, 16:38–17:00 (running water)
+    text: "[unclear] second [unclear] Kamara. Longstaff did well that time. [unclear] with that second goal [unclear] enjoy the superiority that they have, and I think, again, [unclear] maybe [unclear] the way [unclear] by Buendía."
+  - start_ms: 1020000
+    end_ms: 1050000
+    # Review 17:01–17:04, 17:09–17:25 (running water)
+    text: "[unclear] opening here. Manzambi, Barkley, Maatsen! Some great play. I think that's a shot. [unclear] body angle [unclear] the left-hand side. [unclear] little touch with the heel like that. That's skilful, that technique [unclear] bring the ball in."
+  - start_ms: 1050000
+    end_ms: 1080000
+    # Review 17:32–17:34 (Elvedi uncertain)
+    text: "Was Elvedi caught? Manzambi, brilliantly tackled. Gruev did really well. Calvert-Lewin with a clever little flick round the corner, and then Wilson is fouled, and it's a yellow card for Cash. Absolutely stonewall yellow card, that one. Not a good challenge, that, from Cash on Harry Wilson."
+  - start_ms: 1080000
+    end_ms: 1110000
+    # Review 18:02–18:06, 18:20–18:30
+    text: "A little bit too tight, thinks he can get there, but [unclear] two down, feeling a few knocks at the minute. Muharemović back on his feet. Hasn't missed a minute of action so far this season and [unclear] would be desperate. [unclear] stepped on off"
+  - start_ms: 1110000
+    end_ms: 1140000
+    # Review 18:36–18:44, 18:56–19:00
+    text: "the ball by a teammate. [unclear] problems defensively. Here's McGinn. [unclear] Villa. Good movement again,"
+  - start_ms: 1140000
+    end_ms: 1170000
+    # Review 19:14–19:24
+    text: "Nicolas Jackson, really good play from him. Longstaff getting Bard forward, but that's too close to Suzuki, who whipped it back in with quick hands from the very edge of the penalty area. [unclear] Right idea from Bard actually, hitting that first time. [unclear] in a good position, anticipating that. It's like the baseball catcher"
+  - start_ms: 1170000
+    end_ms: 1200000
+    text: "reframing an errant pitch and turning it from a ball into a strike, the way that he took his hands back with the ball from the very edge of the penalty area. Here's Ross Barkley. Leeds missing Ethan Ampadu today, and their defensive record has been very impressive. Seven clean sheets this season. They'd only"
+  - start_ms: 1200000
+    end_ms: 1203242
+    text: "two this time last year. That's right, and—"

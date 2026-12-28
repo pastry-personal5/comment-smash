@@ -18,7 +18,7 @@ If commentary is missed, raise **Sensitivity**. If crowd noise produces stray ca
 
 Turn on **Correct transcription** to have `Qwen4-35B-A3B-oQ6e-mtp` on the same oMLX server fix misheard words, names, grammar, and punctuation, and show the result in the second column. The switch is off at launch and affects text received while it is on. A correction can still be wrong, so compare it with the first column. The third column is empty. Drag the bars between the columns to resize them. [How it works](docs/phase-1/milestone-06-live-correction-architecture.md)
 
-Name hints and corrections use the [Manchester United vs Nottingham Forest match sheet](data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [prototype plan](docs/archive/milestone-05-live-gui-prototype-overview.md).
+Name hints and corrections use the [Manchester United vs Nottingham Forest match sheet](data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [prototype plan](docs/archive/milestone-05-live-gui-prototype-overview.md).
 
 ## File transcription CLI
 
@@ -44,9 +44,9 @@ The `transcribe` subcommand defaults to `--api file`, which uploads WAV chunks t
 Use `--match-context MATCH.yaml` in file mode to load a match's compact roster prompt, or add `--context-prompt teams` for a team names comparison. You can also set `decoder.prompt` in the run config as the sole prompt source. Each file chunk receives the same prompt, and the result records it under `metadata.connector.sent_options.prompt`.
 
 ```sh
-cargo run --locked -- transcribe data/epl-2026-12-26/epl-0001.wav \
+cargo run --locked -- transcribe data/epl-0000/input-audio/epl-0001.wav \
   --config examples/transcription-config.yaml \
-  --match-context data/epl-2026-12-26/aston-villa-vs-leeds-united.yaml \
+  --match-context data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml \
   --output roster-result.yaml
 ```
 
@@ -61,6 +61,20 @@ cargo run --locked -- compare baseline.yaml result.yaml --show-edits --update
 ```
 
 `validate` checks duration, contiguous timing, and consistency between full and per-span text. It reports coverage and the fraction of spans containing text. A supplied UTF-8 reference enables word error rate. `compare` checks that the files describe the same recording and reports matches, substitutions, deletions, insertions, and total word edits. Agreement is matched words divided by the larger word count. Both discard punctuation and case during word alignment. The `--update` flag writes scores into the existing result or comparison candidate without changing the transcript. Omit it to print scores without editing files.
+
+### Rank transcripts by word error rate
+
+From the project root, score all saved results, one experiment folder, or a single result. This runs offline and leaves the files unchanged.
+
+```sh
+cargo run --locked -- error-rates
+cargo run --locked -- error-rates data/epl-0000/output-text/initial-test
+cargo run --locked -- error-rates data/epl-0000/output-text/cohere-test/epl-0001--1.yaml
+```
+
+The default ground truth is [openai-astra-6.3-high](data/epl-0000/output-text/openai-astra-6.3-high). Use `--ground-truth DIR` to select another directory with one transcript YAML per recording. With no candidate path, the command scans the ground-truth directory's parent, excluding the references themselves. Directory scans look for `<WAV stem>--<variant>.yaml` or `.yml` recursively. Results are matched by recording metadata. The command lists recordings without a reference and fails if nothing can be scored.
+
+Lower **WER** is better. Each recording's table ranks results by substitutions, deletions and insertions added together and divided by the reference word count. Insertions can push WER above 100%. Scoring uses lowercase alphanumeric words across the whole transcript. It removes `[unclear]` markers from the reference and counts all candidate words, so guesses in those gaps can count as insertions.
 
 ## License
 

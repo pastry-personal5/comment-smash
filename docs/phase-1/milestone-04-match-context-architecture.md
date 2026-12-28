@@ -44,3 +44,9 @@ Keep initial hints short. Compare a fuller lineup with substitutes and both mana
 - Set `decoder.prompt` in the run config, or use `--match-context MATCH.yaml` with `--context-prompt teams` or the default `roster`. The match YAML supplies the prewritten `transcription_context.teams_only_prompt` or `transcription_context.compact_roster_prompt`. The CLI rejects combining both prompt sources and records the effective text in the resolved config and sent options.
 - Reject blank prompts and prompts for unqualified models or the realtime route before starting transcription. alt-ai already checks the WAV-plus-prompt payload and the encoded multipart size against the request budget. Continue to load older run configs and results that omit context.
 - Verify prompt transport and result provenance, then apply the [approved CLI gate](milestone-02-file-transcription-cli-architecture.md#evaluation-and-validation).
+
+## Ground-truth scoring
+
+Expose `error-rates` in `src/main.rs`. Use the YAMLs under `data/epl-0000/output-text/openai-astra-6.3-high` as ground truth. Scan the other experiment folders for `<WAV stem>--<variant>.yaml` reports, or accept a specific result or directory. Match on `metadata.input.file_name` and require identical recording metadata. Report missing ground truth and reject duplicate or empty references.
+
+Reuse the [P1-M3 validation and word alignment](milestone-03-transcription-evaluation-architecture.md) in `src/evaluate.rs`. Remove literal `[unclear]` review markers from the reference before normalization. Score the entire transcript across chunk boundaries, keeping all candidate words. Rank results within each recording and show the edit breakdown. Leave the original reports untouched. Name precision and recall still require separate annotations.

@@ -22,7 +22,7 @@ use std::sync::{
 use tokio::sync::{mpsc, oneshot};
 
 const FIXTURE: &str =
-    include_str!("../../data/epl-2026-12-28/manchester-united-vs-nottingham-forest.yaml");
+    include_str!("../../data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml");
 
 /// Shared by every column so one operation scrolls them all.
 const COLUMNS_ID: &str = "columns";

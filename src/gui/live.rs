@@ -349,7 +349,7 @@ mod tests {
     async fn captions_a_faint_noisy_recording() {
         // Crowd noise 73 seconds in makes the model repeat "Oh" until it is stopped.
         const BYTES_PER_SECOND: usize = 48_000 * 2;
-        let bytes = std::fs::read("data/epl-2026-12-26/epl-0001.wav").unwrap();
+        let bytes = std::fs::read("data/epl-0000/input-audio/epl-0001.wav").unwrap();
         let clip = &bytes[44 + 480 * BYTES_PER_SECOND..][..90 * BYTES_PER_SECOND];
         let samples: Vec<_> = clip
             .as_chunks::<6>()

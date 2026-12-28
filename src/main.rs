@@ -93,6 +93,18 @@ enum Command {
         #[arg(long, help = "Write agreement scores into the candidate YAML")]
         update: bool,
     },
+    /// Rank saved transcripts by word error rate against ground-truth YAMLs
+    ErrorRates {
+        /// Result YAML or experiment directory (defaults to the ground-truth directory's parent)
+        candidate: Option<PathBuf>,
+        /// Directory containing one reference transcript per recording
+        #[arg(
+            long,
+            value_name = "DIR",
+            default_value = "data/epl-0000/output-text/openai-astra-6.3-high"
+        )]
+        ground_truth: PathBuf,
+    },
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -112,6 +124,10 @@ async fn main() -> ExitCode {
             show_edits,
             update,
         }) => evaluate::compare(&baseline, &candidate, show_edits, update),
+        Some(Command::ErrorRates {
+            candidate,
+            ground_truth,
+        }) => evaluate::error_rates::run(&ground_truth, candidate.as_deref()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
