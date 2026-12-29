@@ -1,0 +1,60 @@
+schema_version: 1
+run_config:
+  model: Voxtral-Mini-4B-Realtime-2602-4bit
+  language: null
+  decoder:
+    transcription_delay_ms: 480
+metadata:
+  input:
+    file_name: highlight-probe.wav
+    bytes: 960078
+    sample_frames: 480000
+    duration_ms: 30000
+    sample_rate_hz: 16000
+    channels: 1
+    encoding: pcm_s16le
+  source_excerpt:
+    file_name: epl-highlight-0000.wav
+    start_ms: 90000
+    end_ms: 120000
+  preprocess:
+    resample_to_hz: 16000
+    gain_multiplier: 1
+  checkpoint:
+    repo: mlx-community/Voxtral-Mini-4B-Realtime-2602-4bit
+    revision: fdebf7b2af834a1db4b8a3c99ab7480b333adf9e
+  connector:
+    backend: omlx
+    api: direct_realtime_websocket
+    omlx_version: 0.8.9
+    mlx_audio_version: 0.6.11
+  transmitted_pcm_sha256: 4842f2537b076ec318d6aeeba50191e3f280a03c56f0464db550dc44aa7c3080
+  performance:
+    input_pcm_sha256: 4842f2537b076ec318d6aeeba50191e3f280a03c56f0464db550dc44aa7c3080
+    sample_rate_hz: 16000
+    packet_ms: 80
+    audio_seconds: 30.0
+    startup_s: 0.390169
+    stop_s: 30.001378
+    done_s: 30.492536
+    drain_after_stop_s: 0.491158
+    max_send_lateness_s: 0.002394
+    deltas_before_stop: 55
+    first_delta_s: 1.295421
+    delta_count: 55
+  timing_source: whole_excerpt
+transcription:
+  text: Delivery is more often than not just what Newcastle need. That's a good ball. Hernandez Pardo actually got too much of his head on it. Bounced over the bar. Harlan's on the charge here and Harlan takes it Harlan in on goal and scores
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: Delivery is more often than not just what Newcastle need. That's a good ball. Hernandez Pardo actually got too much of his head on it. Bounced over the bar. Harlan's on the charge here and Harlan takes it Harlan in on goal and scores
+evaluation:
+  validation:
+    duration_ms: 30000
+    covered_ms: 30000
+    coverage_ratio: 1.0
+    spans: 1
+    spans_with_text: 1
+    span_text_ratio: 1.0
+    transcript_words: 46

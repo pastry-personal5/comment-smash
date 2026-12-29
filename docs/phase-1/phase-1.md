@@ -16,6 +16,8 @@ Prepare Comment Smash for implementation through research, file transcription mo
 | P1-M6 | [Live Transcription Correction](../archive/milestone-06-live-correction-overview-for-prototype.md) | Done |
 | P1-M7 | [Name Hints for Live Transcription](../archive/milestone-07-live-name-hints-overview-for-prototype.md) | Done |
 | P1-M8 | [Noisy Live Commentary](../archive/milestone-08-noisy-commentary-overview-for-prototype.md) | Done |
+| P1-M9 | Strategies | Planned |
+| P1-M10 | [Voxtral Realtime transcription experiment](milestone-10-voxtral-realtime-overview.md) | Done |
 | P1-M17 | Software Architecture | Planned |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Scaffolding | Planned |
@@ -36,6 +38,12 @@ P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring
 
 - [x] Compare saved WER and live failures with published contextual ASR work.
 - [x] Rank models and specify roster controls, settings and evaluation criteria.
+
+### [Alternative live ASR models](../research/alternative-live-asr-models.md)
+
+- [x] Compare Voxtral Realtime and other candidates using published benchmarks and documented Mac runtime and roster support.
+- [x] Document a paced replay against the existing baselines and link the research from the documentation index.
+- [x] Verify the installed Mac runner and the alt-ai audio interface from source, then [document recommended runners and the gaps by layer](../research/mac-asr-runners.md).
 
 ## Exit criteria
 

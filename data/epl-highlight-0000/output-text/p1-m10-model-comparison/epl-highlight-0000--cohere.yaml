@@ -1,0 +1,143 @@
+schema_version: 1
+run_config:
+  model: cohere-transcribe-2.0-bf16
+  language: en
+  decoder:
+    prompt: null
+metadata:
+  input:
+    file_name: highlight.wav
+    bytes: 17819918
+    sample_frames: 8909920
+    duration_ms: 556870
+    sample_rate_hz: 16000
+    channels: 1
+    encoding: pcm_s16le
+  source_excerpt:
+    file_name: epl-highlight-0000.wav
+    start_ms: 0
+    end_ms: 556870
+  preprocess:
+    resample_to_hz: 16000
+    gain_multiplier: 1
+  checkpoint:
+    repo: mlx-community/cohere-transcribe-2.0-bf16
+    revision: 238024eb52ebbcdda2d2aa90dc5c6bc8f178106b
+  connector:
+    backend: omlx
+    api: direct_file_http
+    omlx_version: 0.8.9
+    mlx_audio_version: 0.6.11
+  transmitted_pcm_sha256: 08b74cab68dd761e808075535c649592432f3b432a0afa290c388b90bd816213
+  performance:
+    elapsed_s: 5.840558
+    median_after_first_s: 0.230251
+    chunk_elapsed_s:
+    - 1.792457
+    - 0.249362
+    - 0.233236
+    - 0.223523
+    - 0.209303
+    - 0.184973
+    - 0.215874
+    - 0.235157
+    - 0.21205
+    - 0.232257
+    - 0.201611
+    - 0.23219
+    - 0.24902
+    - 0.242425
+    - 0.240919
+    - 0.199318
+    - 0.228312
+    - 0.302227
+    - 0.156344
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Never mind the history. In the here and now, Newcastle are quite content with current form of four wins from their last five games. And there will have been a wider smile on Geordie faces with news of a team that has Dan Byrne in it as captain. He's overcome an ankle injury at Brentford last weekend to set his sights on another one-on-one duel with Erling Haaland. Newcastle unchanged. Manchester City, two changes. Ayub Buadi and Antoine Semenyo replace Iliman and Jai.
+    And Ryan Cherky, and despite some speculation to the contrary, Gigi Donnarumma continues in goal, and there's no rest yet for Haaland. Plenty of attention on him after his most recent error against Hull City last weekend, which might have topped the lot, to be honest. Only one clean sheet in his last 15 games. And here's Nico Gonzalez. A good scrap that with Bouadi, and a good ball for Fernandes.
+    Fernandez Pardo Barnes is up there with him. Fernandez Pardo down. Barnes asks. Referee immediately waved away any claim. Ramsey Barnes. Lovely ball in, but it hits the head of Fernandez Pardo and rockets over the crossbar. Nothing in that for Fernandez Pardo, and ultimately, nothing in it for him with the attempt to score. Murphy's.
+    Delivery is more often than not just what Newcastle need. That's a good ball. Fernandez Pardo actually got too much of his head on it. Bounced over the bar. Hall bounces off awkwardly. And here's Buadi now. Through to Guardiola. Haaland's on the charge here, and Haaland takes it. Haaland in on goal and scores.
+    Gives it a big wow. Even surprises himself. Came from Lewis Hall's missed control. It was actually Haaland that picked the ball up from there. Out of the traps. Beautifully found. A run of nine appearances against Newcastle without scoring against them is over. And he has now scored in six Premier League games in a row for a.
+    Fifth time, four was already a record. Now we've got Doku down, and Kusanov plays the ball out. No free kick was awarded. He was caught by Ramsey. Oh, yeah, that's quite a hefty one. That's not good. VAR will be.
+    Looking at that as a possible red card, I have a feeling they may call it as seen, and they have checked and cleared it. Burns just reached for his left leg there, down in the ankle area, just caught by Anderson. I think it's accidental. There's a Newcastle free kick, though. He's particularly wound up this evening, is Enzo Maresca.
+    He's had a lot to say to Bobby Madley, in particular the animated style. Oh, Donnarumma's done it again! Donnarumma's messed up again and it's cost Manchester City again! You really couldn't believe it! Murphy with the Newcastle equalizer! What was he doing? He's bowled it out straight to Murphy. So it's not just the feet.
+    the arms as well takes the ball no danger trying to bowl it out and it, it leaves his club at the wrong time it's a really good finish mind you from Jacob Murphy look at that Enzo Maresca will already be thinking about the next game what does he do now? Fernandez Semenyo Hall is in trouble there he was taking a seat Haaland against Champ
+    There's Doku! That's magnificent! A world-class strike from Jeremy Doku! And he's happier than any other player in Sky Blue about it, the goalkeeper. He needed that. There aren't many players in the world game who can do what Doku's just done better than Doku does. Haaland won the ball, took it away from Chow. Now watch Doku.
+    He can't score from there, can he? Yes, he can. Yes, he did. And it's Newcastle one, Manchester City 2. Docker, Anderson. Too high for Fernandez. It was going behind, but Lewis Hall wasn't entirely sure who might have been behind him. Elliot Anderson will go across.
+    Duadi able to move towards the ball unchallenged. In from Anderson, there's Haaland. Burn, there was a scramble there with goalkeeper Hornychek. Save, blocked and away. It's not a bad stop that from Hornychek. Deep breaths for Matthias Jaisler. Just clearing his mind and thinking about when to make the change to try and
+    Change the game. Here's Semenyo, and Semenyo's in on goal here. Can't hit the target though. Big opportunity for Antoine Semenyo to give City some breathing space. May have been a slight misjudgment of Semenyo's movement from Luis Hall. Then perhaps did just enough to put him off his final shot. Nico Gonzalez. Luis Hall is in the box. It's going to come to Fernandez Pardo.
+    Had to sort his feet out quickly and try and catch out Donnarumma. He did that and a really important deflection off Kusanov. O'Reilly drew Nico Gonzalez into him and then spun clear. Now he is clear. Looking at all the options available. Pastor Guardiola returned to O'Reilly who dinks it over the keeper and is then thwarted by a brilliant piece of defending from Malik.
+    Chow and a goal kick is given with Chow successfully pleading his case that he played the ball against O'Reilly and that's who it went behind off. O'Reilly just trying to stretch to finish the job there and Chow did brilliantly. Newcastle without Tino Livramento again picked up a thigh injury against Sunderland so he's missed the last two games. Won't be seeing him again until a few weeks into 2027.
+    Dedic got rather a muted welcome back to action when he came on a moment ago. There's Willock. Willock almost in, keeps on going, almost scored. It's just a sign that Newcastle's hopes are still alive here. Sha. Okay, he beaten to it, but Fernandez Pardo only succeeded.
+    Season giving it to Doku. Ramsey to Willock. Renewed enthusiasm from Newcastle supporters after that lengthy delay. Alanga close to getting his head on that. Here's Dedic now. Anderson stops it and Donnarumma keeps out the effort of Fernandez Pardo. Well, if ever a goalkeeper needed to make an important save, always rising and speeding up.
+    It reached Donnarumma, but he clawed it away. Four away games without a win. Four Premier League away games without a win as well. City haven't won on the road since the 11th of October at Liverpool. That's a Sula, and it falls for Anderson. He loses the ball to Dedic, but handball is the claim that the ref agrees with, and he had a clear sight of it. Free kick taken quickly out to Cherky, and Njai's on the move in the middle, and O'Reilly's on the fly to his left. Cherky's going for goal himself, but
+    Hits the post, the inside of it, with a big touch from Hornychek, responsible for that. Newcastle's pretty poor home form continues, although in this game against this opposition, there are mitigating circumstances. Full time, Newcastle one, Man City 2.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: Never mind the history. In the here and now, Newcastle are quite content with current form of four wins from their last five games. And there will have been a wider smile on Geordie faces with news of a team that has Dan Byrne in it as captain. He's overcome an ankle injury at Brentford last weekend to set his sights on another one-on-one duel with Erling Haaland. Newcastle unchanged. Manchester City, two changes. Ayub Buadi and Antoine Semenyo replace Iliman and Jai.
+  - start_ms: 30000
+    end_ms: 60000
+    text: And Ryan Cherky, and despite some speculation to the contrary, Gigi Donnarumma continues in goal, and there's no rest yet for Haaland. Plenty of attention on him after his most recent error against Hull City last weekend, which might have topped the lot, to be honest. Only one clean sheet in his last 15 games. And here's Nico Gonzalez. A good scrap that with Bouadi, and a good ball for Fernandes.
+  - start_ms: 60000
+    end_ms: 90000
+    text: Fernandez Pardo Barnes is up there with him. Fernandez Pardo down. Barnes asks. Referee immediately waved away any claim. Ramsey Barnes. Lovely ball in, but it hits the head of Fernandez Pardo and rockets over the crossbar. Nothing in that for Fernandez Pardo, and ultimately, nothing in it for him with the attempt to score. Murphy's.
+  - start_ms: 90000
+    end_ms: 120000
+    text: Delivery is more often than not just what Newcastle need. That's a good ball. Fernandez Pardo actually got too much of his head on it. Bounced over the bar. Hall bounces off awkwardly. And here's Buadi now. Through to Guardiola. Haaland's on the charge here, and Haaland takes it. Haaland in on goal and scores.
+  - start_ms: 120000
+    end_ms: 150000
+    text: Gives it a big wow. Even surprises himself. Came from Lewis Hall's missed control. It was actually Haaland that picked the ball up from there. Out of the traps. Beautifully found. A run of nine appearances against Newcastle without scoring against them is over. And he has now scored in six Premier League games in a row for a.
+  - start_ms: 150000
+    end_ms: 180000
+    text: Fifth time, four was already a record. Now we've got Doku down, and Kusanov plays the ball out. No free kick was awarded. He was caught by Ramsey. Oh, yeah, that's quite a hefty one. That's not good. VAR will be.
+  - start_ms: 180000
+    end_ms: 210000
+    text: Looking at that as a possible red card, I have a feeling they may call it as seen, and they have checked and cleared it. Burns just reached for his left leg there, down in the ankle area, just caught by Anderson. I think it's accidental. There's a Newcastle free kick, though. He's particularly wound up this evening, is Enzo Maresca.
+  - start_ms: 210000
+    end_ms: 240000
+    text: He's had a lot to say to Bobby Madley, in particular the animated style. Oh, Donnarumma's done it again! Donnarumma's messed up again and it's cost Manchester City again! You really couldn't believe it! Murphy with the Newcastle equalizer! What was he doing? He's bowled it out straight to Murphy. So it's not just the feet.
+  - start_ms: 240000
+    end_ms: 270000
+    text: the arms as well takes the ball no danger trying to bowl it out and it, it leaves his club at the wrong time it's a really good finish mind you from Jacob Murphy look at that Enzo Maresca will already be thinking about the next game what does he do now? Fernandez Semenyo Hall is in trouble there he was taking a seat Haaland against Champ
+  - start_ms: 270000
+    end_ms: 300000
+    text: There's Doku! That's magnificent! A world-class strike from Jeremy Doku! And he's happier than any other player in Sky Blue about it, the goalkeeper. He needed that. There aren't many players in the world game who can do what Doku's just done better than Doku does. Haaland won the ball, took it away from Chow. Now watch Doku.
+  - start_ms: 300000
+    end_ms: 330000
+    text: He can't score from there, can he? Yes, he can. Yes, he did. And it's Newcastle one, Manchester City 2. Docker, Anderson. Too high for Fernandez. It was going behind, but Lewis Hall wasn't entirely sure who might have been behind him. Elliot Anderson will go across.
+  - start_ms: 330000
+    end_ms: 360000
+    text: Duadi able to move towards the ball unchallenged. In from Anderson, there's Haaland. Burn, there was a scramble there with goalkeeper Hornychek. Save, blocked and away. It's not a bad stop that from Hornychek. Deep breaths for Matthias Jaisler. Just clearing his mind and thinking about when to make the change to try and
+  - start_ms: 360000
+    end_ms: 390000
+    text: Change the game. Here's Semenyo, and Semenyo's in on goal here. Can't hit the target though. Big opportunity for Antoine Semenyo to give City some breathing space. May have been a slight misjudgment of Semenyo's movement from Luis Hall. Then perhaps did just enough to put him off his final shot. Nico Gonzalez. Luis Hall is in the box. It's going to come to Fernandez Pardo.
+  - start_ms: 390000
+    end_ms: 420000
+    text: Had to sort his feet out quickly and try and catch out Donnarumma. He did that and a really important deflection off Kusanov. O'Reilly drew Nico Gonzalez into him and then spun clear. Now he is clear. Looking at all the options available. Pastor Guardiola returned to O'Reilly who dinks it over the keeper and is then thwarted by a brilliant piece of defending from Malik.
+  - start_ms: 420000
+    end_ms: 450000
+    text: Chow and a goal kick is given with Chow successfully pleading his case that he played the ball against O'Reilly and that's who it went behind off. O'Reilly just trying to stretch to finish the job there and Chow did brilliantly. Newcastle without Tino Livramento again picked up a thigh injury against Sunderland so he's missed the last two games. Won't be seeing him again until a few weeks into 2027.
+  - start_ms: 450000
+    end_ms: 480000
+    text: Dedic got rather a muted welcome back to action when he came on a moment ago. There's Willock. Willock almost in, keeps on going, almost scored. It's just a sign that Newcastle's hopes are still alive here. Sha. Okay, he beaten to it, but Fernandez Pardo only succeeded.
+  - start_ms: 480000
+    end_ms: 510000
+    text: Season giving it to Doku. Ramsey to Willock. Renewed enthusiasm from Newcastle supporters after that lengthy delay. Alanga close to getting his head on that. Here's Dedic now. Anderson stops it and Donnarumma keeps out the effort of Fernandez Pardo. Well, if ever a goalkeeper needed to make an important save, always rising and speeding up.
+  - start_ms: 510000
+    end_ms: 540000
+    text: It reached Donnarumma, but he clawed it away. Four away games without a win. Four Premier League away games without a win as well. City haven't won on the road since the 11th of October at Liverpool. That's a Sula, and it falls for Anderson. He loses the ball to Dedic, but handball is the claim that the ref agrees with, and he had a clear sight of it. Free kick taken quickly out to Cherky, and Njai's on the move in the middle, and O'Reilly's on the fly to his left. Cherky's going for goal himself, but
+  - start_ms: 540000
+    end_ms: 556870
+    text: Hits the post, the inside of it, with a big touch from Hornychek, responsible for that. Newcastle's pretty poor home form continues, although in this game against this opposition, there are mitigating circumstances. Full time, Newcastle one, Man City 2.
+evaluation:
+  validation:
+    duration_ms: 556870
+    covered_ms: 556870
+    coverage_ratio: 1.0
+    spans: 19
+    spans_with_text: 19
+    span_text_ratio: 1.0
+    transcript_words: 1211

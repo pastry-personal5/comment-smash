@@ -6,7 +6,11 @@ This index lists the design and process docs, one line each. Read only the doc y
 
 | Doc | What it covers |
 |-----|----------------|
+| [Strategies for accurate live football captions](research/live-commentary-strategies.md) | WER across three recordings, estimated phrase delay, and ways to improve words and names during play. |
 | [Football commentary model review](research/model-review.md) | Reopened P1-M1 model rankings, evidence and roster settings. |
+| [Alternative models for live football commentary](research/alternative-live-asr-models.md) | Voxtral Realtime, Mac streaming runtimes, roster support, and a paced replay plan. |
+| [Model runners for live ASR on the reference Mac](research/mac-asr-runners.md) | Installed oMLX, standalone runners and the limits of the alt-ai audio interface. |
+| [Newcastle–Manchester City highlight transcription comparison](research/newcastle-manchester-city-highlight-comparison.md) | Direct oMLX file and realtime results, processing time and roster spelling examples. |
 | [Match feasibility](research/match-feasibility.md) | Conversation findings, open questions and evaluation order. |
 | [Experiment record](research/experiment-record.md) | Controlled comparisons and evidence to collect during match playback. |
 | [Local speech recognition](research/omlx-and-models.md) | oMLX routes, name prompts and model compatibility. |
@@ -17,6 +21,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Recognizing football names](research/football-names.md) | Vocabulary support, roster data and accuracy comparisons. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
+| [P1-M10 Voxtral Realtime experiment](phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
+| [P1-M10 Voxtral Realtime experiment design](phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
 | [P1-M2 File transcription CLI architecture](phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) | Command, YAML run config, alt-ai integration, and timed YAML results. |
 | [P1-M3 Transcription evaluation](archive/milestone-03-transcription-evaluation-overview-for-prototype.md) | Archived scope and acceptance evidence for scoring and live replay. |

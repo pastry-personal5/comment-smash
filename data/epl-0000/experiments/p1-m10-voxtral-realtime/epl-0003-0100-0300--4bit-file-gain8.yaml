@@ -1,0 +1,61 @@
+schema_version: 1
+run_config:
+  model: Voxtral-Mini-4B-Realtime-2602-4bit
+  decoder:
+    transcription_delay_ms: 480
+    max_tokens: 4096
+metadata:
+  input:
+    file_name: epl-0003-0100-0300.wav
+    bytes: 3840044
+    sample_frames: 1920000
+    duration_ms: 120000
+    sample_rate_hz: 16000
+    channels: 1
+    encoding: pcm_s16le
+  source_excerpt:
+    file_name: epl-0003.wav
+    start_ms: 60000
+    end_ms: 180000
+  preprocess:
+    gain_multiplier: 8
+    clipped_samples: 0
+  checkpoint:
+    repo: mlx-community/Voxtral-Mini-4B-Realtime-2602-4bit
+    revision: fdebf7b2af834a1db4b8a3c99ab7480b333adf9e
+  connector:
+    backend: omlx
+    api: direct_file_http
+    omlx_version: 0.8.9
+    mlx_audio_version: 0.6.11
+  performance:
+    elapsed_s: 24.586976
+    input_pcm_sha256: 5fd40a59737b7abbfc201aee3b96854884232d7902c66a1840f4988643d61a58
+    audio_seconds: 120
+  timing_source: whole_excerpt
+transcription:
+  text: .
+  chunks:
+  - start_ms: 0
+    end_ms: 120000
+    text: .
+evaluation:
+  validation:
+    duration_ms: 120000
+    covered_ms: 120000
+    coverage_ratio: 1.0
+    spans: 1
+    spans_with_text: 1
+    span_text_ratio: 1.0
+    transcript_words: 0
+  reference_accuracy:
+    reference_file: epl-0003-0100-0300-astra.txt
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 181
+    candidate_words: 0
+    matches: 0
+    substitutions: 0
+    deletions: 181
+    insertions: 0
+    word_edits: 181
+    word_error_rate: 1.0

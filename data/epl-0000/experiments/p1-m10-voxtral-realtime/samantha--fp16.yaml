@@ -1,0 +1,72 @@
+schema_version: 1
+run_config:
+  model: Voxtral-Mini-4B-Realtime-2602-fp16
+  decoder:
+    transcription_delay_ms: 480
+    max_tokens: 4096
+metadata:
+  input:
+    file_name: samantha.wav
+    bytes: 278262
+    sample_frames: 139092
+    duration_ms: 8693
+    sample_rate_hz: 16000
+    channels: 1
+    encoding: pcm_s16le
+  source:
+    type: synthetic_speech
+    voice: Samantha
+  preprocess:
+    gain_multiplier: 1
+    clipped_samples: 0
+  checkpoint:
+    repo: mlx-community/Voxtral-Mini-4B-Realtime-2602-fp16
+    revision: 9977a0f5c0fce8472083af92957497118adc412b
+  connector:
+    backend: omlx
+    api: direct_realtime_websocket
+    omlx_version: 0.8.9
+    mlx_audio_version: 0.6.11
+  performance:
+    input_pcm_sha256: 2ff7d91e5c7adf6125163ce6eb8bfd5438f0cc78523078067ad8fc8a18b25ee8
+    sample_rate_hz: 16000
+    packet_ms: 80
+    audio_seconds: 8.69325
+    startup_s: 0.003126
+    stop_s: 8.695485
+    done_s: 13.654345
+    drain_after_stop_s: 4.95886
+    max_send_lateness_s: 0.002876
+    deltas_before_stop: 13
+    first_delta_s: 3.957286
+    last_delta_s: 13.654256
+    delta_count: 23
+    delta_characters_before_stop: 69
+    delta_characters_total: 121
+  timing_source: whole_excerpt
+transcription:
+  text: Newcastle are in possession. Lewis Hall passes to Harvey Barnes. The crowd rises as Newcastle score in the final minute.
+  chunks:
+  - start_ms: 0
+    end_ms: 8693
+    text: Newcastle are in possession. Lewis Hall passes to Harvey Barnes. The crowd rises as Newcastle score in the final minute.
+evaluation:
+  validation:
+    duration_ms: 8693
+    covered_ms: 8693
+    coverage_ratio: 1.0
+    spans: 1
+    spans_with_text: 1
+    span_text_ratio: 1.0
+    transcript_words: 20
+  reference_accuracy:
+    reference_file: samantha-reference.txt
+    normalization: lowercase_alphanumeric_words_v1
+    baseline_words: 20
+    candidate_words: 20
+    matches: 20
+    substitutions: 0
+    deletions: 0
+    insertions: 0
+    word_edits: 0
+    word_error_rate: 0.0
