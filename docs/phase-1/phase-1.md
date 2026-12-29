@@ -26,6 +26,20 @@ P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other auto
 
 P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring remain open.
 
+## P1-M5 GUI prototype model follow-up
+
+- [x] Use `cohere-transcribe-2.0-bf16` for unprompted phrase uploads through the existing oMLX connector and document how the GUI uses the match roster.
+- [x] Pass the automated GUI gate.
+- [x] Verify the Cohere request with the local oMLX speech smoke test and faint commentary recording.
+- [ ] Verify microphone capture and caption display in the GUI on the reference Mac.
+
+## P1-M5 GUI prototype audio source follow-up
+
+- [x] Show **Audio source** in the top row, default to **Microphone**, and allow selecting **System audio** between sessions.
+- [x] Route both sources through the existing caption pipeline and document macOS playback capture permissions and supported output devices.
+- [x] Pass the automated GUI gate.
+- [ ] Verify microphone and system playback captions in separate GUI sessions on the reference Mac.
+
 ## P1-M1 completion checklist
 
 - [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.

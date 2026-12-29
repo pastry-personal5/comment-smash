@@ -1,0 +1,92 @@
+schema_version: 1
+match:
+  premier_league_match_id: 2645374
+  competition: Premier League
+  season: "2026/27"
+  matchweek: 18
+  kickoff_utc: "2026-12-29T19:30:00Z"
+  kickoff_kst: "2026-12-30T04:30:00+09:00"
+  venue: Tottenham Hotspur Stadium
+  city: London
+  referee: Jarred Gillett
+  lineup_status: published
+
+teams:
+  home:
+    name: Tottenham Hotspur
+    spoken_names: [Tottenham, Spurs, the Lilywhites]
+    manager: Roberto De Zerbi
+    captain: Micky van de Ven
+    formation: 4-2-3-1
+    starting_xi:
+      - Antonín Kinský
+      - Archie Gray
+      - Jan Paul van Hecke
+      - Micky van de Ven
+      - Andy Robertson
+      - Conor Gallagher
+      - Mateus Fernandes
+      - Pedro Porro
+      - Lucas Bergvall
+      - Mathys Tel
+      - Omar Marmoush
+    substitutes:
+      - Marcos Senesi
+      - Rodrigo Bentancur
+      - Dejan Kulusevski
+      - James Maddison
+      - Dominic Solanke
+      - Destiny Udogie
+      - Ben Davies
+      - Luca Gunter
+      - Lucá Williams-Barnett
+  away:
+    name: Brighton & Hove Albion
+    spoken_names: [Brighton, Albion, the Seagulls]
+    manager: Fabian Hürzeler
+    captain: Pascal Groß
+    formation: 4-2-3-1
+    starting_xi:
+      - Bart Verbruggen
+      - Ferdi Kadıoğlu
+      - Luka Vušković
+      - Pascal Struijk
+      - Jaouen Hadjam
+      - Pascal Groß
+      - Chema Andrés
+      - Diego Gómez
+      - Jack Hinshelwood
+      - Maxim De Cuyper
+      - Charalampos Kostoulas
+    substitutes:
+      - Mats Wieffer
+      - Yasin Ayari
+      - Georginio Rutter
+      - Michael Svoboda
+      - Costinha
+      - Yankuba Minteh
+      - Matt O'Riley
+      - Jason Steele
+      - Ibrahim Osman
+
+transcription_context:
+  language: en
+  teams_only_prompt: >-
+    English Premier League commentary. Tottenham Hotspur (Tottenham, Spurs,
+    the Lilywhites) vs Brighton & Hove Albion (Brighton, Albion, the Seagulls).
+  compact_roster_prompt: >-
+    English Premier League commentary. Tottenham Hotspur vs Brighton & Hove Albion.
+    Managers: Roberto De Zerbi and Fabian Hürzeler.
+    Tottenham names: Antonín Kinský, Jan Paul van Hecke, Micky van de Ven,
+    Mateus Fernandes, Pedro Porro, Lucas Bergvall, Mathys Tel, Omar Marmoush.
+    Brighton names: Bart Verbruggen, Ferdi Kadıoğlu, Luka Vušković, Pascal Struijk,
+    Jaouen Hadjam, Pascal Groß, Chema Andrés, Diego Gómez, Jack Hinshelwood,
+    Maxim De Cuyper, Charalampos Kostoulas.
+
+sources:
+  premier_league_match_centre: https://www.premierleague.com/en/match/2645374/tottenham-hotspur-vs-brighton-and-hove-albion/lineups
+  kickoff: https://www.premierleague.com/en/news/4713230
+  officials: https://www.premierleague.com/en/news/4790704/premier-league-referee-appointments-matchweek-18-officials
+  matchday_lineups_and_benches: https://www.brightonandhovealbion.com/match-centre-lineups?gameId=2645374
+  formations_and_full_names: https://www.oddschecker.com/insight/football/cng102-20261229-tottenham-vs-brighton-confirmed-lineups-match-prediction
+  williams_barnett_spelling: https://www.tottenhamhotspur.com/player/611917/luc-williams-barnett/biography

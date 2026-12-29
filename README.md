@@ -4,21 +4,23 @@ A macOS app that listens to audio and displays a streaming transcription, using 
 
 ## Live captions prototype
 
-Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and an installed `Qwen3-ASR-1.7B-bf16` model. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
+Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and an installed `cohere-transcribe-2.0-bf16` model. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
 
 ```sh
 make run-gui
 ```
 
-Choose the microphone or an existing virtual audio input under **System Settings → Sound → Input** before pressing **Start**. If macOS requests Microphone access, allow it. Speak a sentence and pause to let the model commit a caption. **Stop** releases the input and finalizes the captions. Captions are held in memory for the current session.
+Choose **Microphone** or **System audio** from **Audio source**, then press **Start**. Microphone uses the default input under **System Settings → Sound → Input**. System audio captures playback from the default output on macOS 14.6 or later. Choose an output-only device such as the Mac speakers under **System Settings → Sound → Output**. If prompted, allow **Microphone** or **Screen & System Audio Recording** access for the selected source.
 
-The first column shows the transcription. The speech model receives the names on the match sheet as hints with every phrase. It can still mishear a name or insert one that was not spoken. [How it works](docs/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md)
+Speak or play a sentence and pause to let the model commit a caption. **Stop** releases the source and finalizes the captions. You can change sources between sessions. Captions are held in memory for the current session.
+
+The first column shows Cohere’s transcription of each phrase. The audio is sent without roster prompts. [How it works](docs/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md)
 
 If commentary is missed, raise **Sensitivity**. If crowd noise produces stray captions, lower it. You can change it while listening.
 
 Turn on **Correct transcription** to have `Qwen4-35B-A3B-oQ6e-mtp` on the same oMLX server fix misheard words, names, grammar, and punctuation, and show the result in the second column. The switch is off at launch and affects text received while it is on. A correction can still be wrong, so compare it with the first column. The third column is empty. Drag the bars between the columns to resize them. [How it works](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md)
 
-Name hints and corrections use the [Manchester United vs Nottingham Forest match sheet](data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml). The sheet includes the 01:30 KST kickoff on December 28, 2026, both matchday squads, and both published first-team squad lists. Roster prompts are available to the file CLI. See the [current interface](docs/ux-gui-for-prototype.md).
+Corrections use the [Tottenham Hotspur vs Brighton & Hove Albion match sheet](data/epl-0000/input-text/tottenham-hotspur-vs-brighton-and-hove-albion.yaml). It includes the December 30, 2026 kickoff at 04:30 KST, both starting elevens and benches, and both managers. Roster prompts are available to the file CLI. See the [current interface](docs/ux-gui-for-prototype.md).
 
 ## File transcription CLI
 

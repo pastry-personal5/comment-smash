@@ -14,6 +14,10 @@ An opt-in Cargo executable uses Iced with Tokio for the window and CPAL for audi
 - Display the fixture from the match sheet. Keep roster data for later file experiments because the realtime route has no prompt field. P1-M4 observed prompt text copied into file outputs, and accuracy against human annotations remains open. [Full-recording experiments](../../data/epl-0000/output-text/p1-m4-full-recordings/README.md)
 - Direct browser or system capture, packaging for distribution, and recognition accuracy scoring belong to later work.
 
+## Audio source follow-up
+
+The [top-row selector](../ux-gui-for-prototype.md) sets the source for the next capture session. Microphone uses CPAL's default input. System audio opens an input stream against CPAL's default playback device, which uses a Core Audio tap for output-only devices on macOS 14.6 or later. The tap leaves playback audible. The existing capture callback converts both sources to 16 kHz mono PCM for the current phrase pipeline. The embedded Info.plist carries separate microphone and [system audio usage descriptions](https://developer.apple.com/documentation/bundleresources/information-property-list/nsaudiocaptureusagedescription).
+
 ## Validation
 
 Use `cargo fmt --all --check`, `cargo clippy --locked --all-targets --features gui -- -D warnings`, `cargo test --locked --features gui`, and `cargo build --locked --features gui --bin comment-smash-gui`. On the reference Mac, grant input access and speak or play a known speech passage through the selected input. Pause before stopping to check the first delta. Stop during another phrase to exercise the final drain, then start again. Check that a backend failure leaves the Start control available.

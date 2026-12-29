@@ -2,26 +2,59 @@ use cpal::{
     Device, FromSample, Sample, SampleFormat, SizedSample, Stream, StreamConfig,
     traits::{DeviceTrait, HostTrait, StreamTrait},
 };
+use std::fmt;
 use tokio::sync::mpsc;
 
 const SAMPLE_RATE: u32 = 16_000;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Source {
+    #[default]
+    Microphone,
+    SystemAudio,
+}
+
+impl fmt::Display for Source {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Microphone => "Microphone",
+            Self::SystemAudio => "System audio",
+        })
+    }
+}
+
 pub fn start(
+    source: Source,
     samples: mpsc::Sender<Vec<i16>>,
     errors: mpsc::Sender<String>,
 ) -> Result<Stream, String> {
-    let device = cpal::default_host()
-        .default_input_device()
-        .ok_or("No default audio input. Choose an input in macOS Sound settings.")?;
-    let supported = device
-        .default_input_config()
-        .map_err(|e| format!("Cannot read the default audio input format: {e}"))?;
+    let host = cpal::default_host();
+    let (device, supported, permission) = match source {
+        Source::Microphone => {
+            let device = host
+                .default_input_device()
+                .ok_or("No default audio input. Choose an input in macOS Sound settings.")?;
+            let supported = device.default_input_config();
+            (device, supported, "Microphone")
+        }
+        Source::SystemAudio => {
+            let device = host
+                .default_output_device()
+                .ok_or("No default audio output. Choose an output in macOS Sound settings.")?;
+            // CPAL uses Core Audio loopback only for output-only devices.
+            if device.supports_input() {
+                return Err("System audio needs an output-only device. Choose Mac speakers or another output-only device in macOS Sound settings.".into());
+            }
+            let supported = device.default_output_config();
+            (device, supported, "Screen & System Audio Recording")
+        }
+    };
+    let supported = supported.map_err(|e| format!("Cannot read the {source} format: {e}"))?;
     let config = supported.config();
     if config.channels == 0 || config.sample_rate < SAMPLE_RATE {
-        return Err(
-            "The default input must have at least one channel and sample at 16 kHz or higher."
-                .into(),
-        );
+        return Err(format!(
+            "{source} must have at least one channel and sample at 16 kHz or higher."
+        ));
     }
     let stream = match supported.sample_format() {
         SampleFormat::F32 => build::<f32>(&device, &config, samples, errors),
@@ -30,17 +63,13 @@ pub fn start(
         SampleFormat::I32 => build::<i32>(&device, &config, samples, errors),
         SampleFormat::U16 => build::<u16>(&device, &config, samples, errors),
         format => {
-            return Err(format!(
-                "Unsupported default audio input format ({format:?})."
-            ));
+            return Err(format!("Unsupported {source} format ({format:?})."));
         }
     }
-    .map_err(|e| {
-        format!("Cannot open the default audio input: {e}. Check macOS Microphone access.")
-    })?;
-    stream.play().map_err(|e| {
-        format!("Cannot start the default audio input: {e}. Check macOS Microphone access.")
-    })?;
+    .map_err(|e| format!("Cannot open {source}: {e}. Check macOS {permission} access."))?;
+    stream
+        .play()
+        .map_err(|e| format!("Cannot start {source}: {e}. Check macOS {permission} access."))?;
     Ok(stream)
 }
 

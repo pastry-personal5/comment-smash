@@ -7,6 +7,8 @@
     <key>CFBundleName</key>
     <string>Comment Smash</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Comment Smash uses the selected audio input to generate live captions.</string>
+    <string>Comment Smash uses the microphone to generate live captions.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Comment Smash captures audio playing on your Mac to generate live captions.</string>
 </dict>
 </plist>

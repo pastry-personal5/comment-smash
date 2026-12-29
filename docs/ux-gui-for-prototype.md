@@ -8,12 +8,13 @@ The [live prototype](product-behavior-for-prototype.md) uses the control labels 
 
 The window opens at 1500 × 900 by default.
 
-- One top row holds **Start**, **Stop**, the **Correct transcription** switch, the **Sensitivity** slider, and the status.
+- One top row holds the **Audio source** dropdown, **Start**, **Stop**, the **Correct transcription** switch, the **Sensitivity** slider, and the status.
+- **Audio source** defaults to **Microphone** at launch. Choose **System audio** to capture playback. The selected source is shown during capture and finalization, and the dropdown returns when the session ends.
 - The switch is off at launch. If a correction fails, the status shows the reason.
 - **Sensitivity** runs from 1 to 10 and starts at 8. Higher settings caption fainter speech and more crowd noise. Changes apply while listening and reset at launch.
 - Three columns without headers fill the rest of the window. The first shows each transcribed chunk. The second shows the corrected chunks while the switch is on and is empty otherwise. The third is empty.
 - Two vertical splitters resize the columns. Every column always shows a vertical and a horizontal scrollbar.
 - Columns scroll to the newest line as text arrives. Scrolling up stops this for that column until it is scrolled back to the bottom or a new session starts.
-- **Start** starts capture from the default macOS audio input and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any input or backend error.
+- **Start** captures the selected source and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any capture or backend error.
 
 See the [phrase upload design](phase-1/milestone-07-live-name-hints-architecture-for-prototype.md), the [noise plan](archive/milestone-08-noisy-commentary-overview-for-prototype.md), the [correction plan](archive/milestone-06-live-correction-overview-for-prototype.md), and the [prototype plan](archive/milestone-05-live-gui-prototype-overview-for-prototype.md).

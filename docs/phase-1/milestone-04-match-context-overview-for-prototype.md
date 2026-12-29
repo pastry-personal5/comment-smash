@@ -25,6 +25,8 @@ On EPL-0001 Qwen BF16 went from 31.63% to 28.61% without a prompt and from 31.76
 
 ## Completion checklist
 
+- [x] Add the [source-linked Tottenham–Brighton matchday roster](../../data/epl-0000/input-text/tottenham-hotspur-vs-brighton-and-hove-albion.yaml) and verify that the GUI loads it for caption correction.
+
 - [x] Compare full WER and WER excluding proper nouns on all three recordings and test name substitutions, deletions and insertions.
 
 - [x] Verify transcript result filenames under `data/epl-0000/output-text` start with the source WAV stem and `--`, and check the updated links.

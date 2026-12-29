@@ -1,4 +1,5 @@
 use crate::{
+    capture::Source,
     correct,
     live::{self, Update},
     phrase::{DEFAULT_SENSITIVITY, SENSITIVITY},
@@ -9,7 +10,7 @@ use iced::{
     widget::{
         Space, button, column, container, operation, pane_grid,
         pane_grid::{Axis, Configuration, PaneGrid},
-        responsive, row,
+        pick_list, responsive, row,
         scrollable::{self, Anchor, Scrollbar},
         slider, text, toggler,
     },
@@ -21,8 +22,9 @@ use std::sync::{
 };
 use tokio::sync::{mpsc, oneshot};
 
-const FIXTURE: &str =
-    include_str!("../../data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml");
+const FIXTURE: &str = include_str!(
+    "../../data/epl-0000/input-text/tottenham-hotspur-vs-brighton-and-hove-albion.yaml"
+);
 
 /// Shared by every column so one operation scrolls them all.
 const COLUMNS_ID: &str = "columns";
@@ -76,6 +78,7 @@ impl Fixture {
 
 struct Window {
     fixture: Fixture,
+    source: Source,
     session: Option<Session>,
     status: String,
     captions: Vec<Caption>,
@@ -108,6 +111,7 @@ struct Session {
 
 #[derive(Debug, Clone)]
 enum Message {
+    Source(Source),
     Start,
     Stop,
     Received(Update),
@@ -131,8 +135,9 @@ impl Window {
     fn new() -> Self {
         Self {
             fixture: serde_yaml::from_str(FIXTURE).expect("valid bundled fixture YAML"),
+            source: Source::default(),
             session: None,
-            status: "Ready · macOS default audio input".into(),
+            status: "Ready".into(),
             captions: Vec::new(),
             columns: pane_grid::State::with_configuration(Configuration::Split {
                 axis: Axis::Vertical,
@@ -154,10 +159,16 @@ impl Window {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            Message::Source(source) => {
+                if self.session.is_none() && self.source != source {
+                    self.source = source;
+                    self.status = "Ready".into();
+                }
+            }
             Message::Start if self.session.is_none() => {
                 let (stop, stop_rx) = oneshot::channel();
                 let (updates_tx, updates) = mpsc::unbounded_channel();
-                let names = self.fixture.names();
+                let source = self.source;
                 let sensitivity = self.sensitivity.clone();
                 self.session = Some(Session { stop: Some(stop) });
                 self.captions.clear();
@@ -173,7 +184,7 @@ impl Window {
                     },
                 );
                 let run = async move {
-                    let result = live::run(names, sensitivity, stop_rx, updates_tx.clone()).await;
+                    let result = live::run(source, sensitivity, stop_rx, updates_tx.clone()).await;
                     let _ = updates_tx.send(Update::Finished(result));
                 };
                 // The window redraws on every message, so wait for updates instead of polling.
@@ -230,7 +241,7 @@ impl Window {
         match update {
             Update::Listening => {
                 if self.session.as_ref().is_some_and(|s| s.stop.is_some()) {
-                    self.status = "Listening · macOS default audio input".into();
+                    self.status = "Listening".into();
                 }
             }
             Update::Caption { text, joins } => {
@@ -295,7 +306,24 @@ impl Window {
             None => self.status.clone(),
         };
         let sensitivity = self.sensitivity.load(Ordering::Relaxed);
+        let source_picker: Element<'_, Message> = if self.session.is_none() {
+            pick_list(
+                [Source::Microphone, Source::SystemAudio],
+                Some(self.source),
+                Message::Source,
+            )
+            .width(145)
+            .into()
+        } else {
+            container(text(self.source.to_string()))
+                .padding([5, 10])
+                .width(145)
+                .into()
+        };
         let controls = row![
+            row![text("Audio source"), source_picker]
+                .spacing(8)
+                .align_y(Alignment::Center),
             button("Start").on_press_maybe(self.session.is_none().then_some(Message::Start)),
             button("Stop").on_press_maybe(
                 self.session
@@ -379,6 +407,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn switches_audio_sources_between_sessions() {
+        let mut window = Window::new();
+        assert_eq!(window.source, Source::Microphone);
+
+        let _ = window.update(Message::Source(Source::SystemAudio));
+        assert_eq!(window.source, Source::SystemAudio);
+
+        let (stop, _stop_rx) = oneshot::channel();
+        window.session = Some(Session { stop: Some(stop) });
+        let _ = window.update(Message::Source(Source::Microphone));
+        let _ = window.update(Message::Stop);
+        let _ = window.update(Message::Source(Source::Microphone));
+        assert_eq!(window.source, Source::SystemAudio);
+
+        let _ = window.update(Message::Received(Update::Finished(Ok(()))));
+        let _ = window.update(Message::Source(Source::Microphone));
+        assert_eq!(window.source, Source::Microphone);
+    }
+
+    #[test]
     fn second_column_shows_corrections_only_while_switched_on() {
         let mut window = Window::new();
         assert!(!window.correct);
@@ -387,10 +435,10 @@ mod tests {
                 .fixture
                 .names()
                 .iter()
-                .any(|name| name == "Matz Sels")
+                .any(|name| name == "Bart Verbruggen")
         );
         window.captions.push(Caption {
-            original: "Matt Sells saves.".into(),
+            original: "Bart Verbruggan saves.".into(),
             corrected: None,
             joins: false,
         });
@@ -402,12 +450,12 @@ mod tests {
         let _ = window.update(Message::Correct(true));
         assert!(window.lines(Column::Corrected).is_empty());
         let _ = window.update(corrected(0, Err("offline".into())));
-        assert_eq!(window.lines(Column::Corrected), ["Matt Sells saves."]);
+        assert_eq!(window.lines(Column::Corrected), ["Bart Verbruggan saves."]);
         assert!(window.correction_error.is_some());
-        let _ = window.update(corrected(0, Ok("Matz Sels saves.".into())));
+        let _ = window.update(corrected(0, Ok("Bart Verbruggen saves.".into())));
         let _ = window.update(corrected(7, Ok("Stale.".into())));
-        assert_eq!(window.lines(Column::Corrected), ["Matz Sels saves."]);
-        assert_eq!(window.lines(Column::Transcript), ["Matt Sells saves."]);
+        assert_eq!(window.lines(Column::Corrected), ["Bart Verbruggen saves."]);
+        assert_eq!(window.lines(Column::Transcript), ["Bart Verbruggan saves."]);
         assert!(window.lines(Column::Empty).is_empty());
         let _ = window.update(Message::Correct(false));
         assert!(window.lines(Column::Corrected).is_empty());
@@ -458,10 +506,10 @@ mod tests {
     #[ignore = "needs the local oMLX server and its API key"]
     async fn corrects_a_caption_through_omlx() {
         let roster = Window::new().fixture.names();
-        let caption = " Brian Mbuemo shoots, but Matt Sells makes the save.";
+        let caption = " Omar Marmoosh shoots, but Bart Verbruggan makes the save.";
         assert_eq!(
             correct::run(roster, String::new(), caption.into()).await,
-            Ok("Bryan Mbeumo shoots, but Matz Sels makes the save.".into())
+            Ok("Omar Marmoush shoots, but Bart Verbruggen makes the save.".into())
         );
     }
 }
