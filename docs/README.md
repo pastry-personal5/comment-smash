@@ -60,4 +60,5 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [UX GUI](ux-gui.md) | Template for GUI layout and behavior. |
 | [UX information architecture](ux-information-architecture.md) | Template for the layout containment model. |
 | [UX terms](ux-terms.md) | Draft production labels and identifiers for controls, captions, translation and session states. |
+| [Prototype decisions](archive/prototype/decisions-for-prototype.md) | Archived tooling, model, and scoring decisions for the CLI and GUI prototypes. |
 | [ux-gui-for-prototype.md](archive/prototype/ux-gui-for-prototype.md) | Archived prototype control labels, layout, and live caption interactions. |
