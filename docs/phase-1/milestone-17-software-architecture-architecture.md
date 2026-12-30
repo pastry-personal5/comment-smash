@@ -21,4 +21,4 @@ The owner selected direct local oMLX for new work and approved Cargo, rustfmt, C
 
 The [software architecture](../software-architecture.md) holds the production design and module contracts. The [qualification protocol](../architecture/qualification.md) defines the paced replay, promotion criteria and reference-Mac checks. The archived measurements support the implementation order and leave performance qualification to future work.
 
-P1-M18 designs the UI for those contracts. P1-M19 scaffolds the paced path and direct oMLX integration under the [approved validation gate](../contribution-guide.md#required-validation).
+P1-M18 designs the UI for those contracts. P1-M20 scaffolds the paced path and direct oMLX integration under the [approved validation gate](../contribution-guide.md#required-validation).

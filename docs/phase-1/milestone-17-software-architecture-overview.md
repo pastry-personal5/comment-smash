@@ -6,7 +6,7 @@ Design the production path from macOS audio capture to live football captions. U
 
 ## Scope
 
-Deliver the [software architecture](../software-architecture.md), close the connector and tooling decisions, and define inputs to P1-M18 UX and P1-M19 scaffolding. P1-M17 delivers design. Model qualification, implementation, and reference-Mac acceptance follow in subsequent work.
+Deliver the [software architecture](../software-architecture.md), close the connector and tooling decisions, and define inputs to P1-M18 UX and P1-M20 scaffolding. P1-M17 delivers design. Model qualification, implementation, and reference-Mac acceptance follow in subsequent work.
 
 ## Completion checklist
 
@@ -14,7 +14,7 @@ Deliver the [software architecture](../software-architecture.md), close the conn
 - [x] Specify production module boundaries and contracts for audio, caption updates, backpressure, Stop, partial failure and restart.
 - [x] Record the approved direct oMLX policy and Cargo validation gate in the contributor and phase records.
 - [x] Specify the comparison fixtures, controls, metrics and promotion criteria. Separate archived measurements from future live acceptance.
-- [x] Link the architecture, record handoffs to P1-M18 and P1-M19, and update the phase status. The [planning exemption](phase-1.md#milestones) applies.
+- [x] Link the architecture, record handoffs to P1-M18 and P1-M20, and update the phase status. The [planning exemption](phase-1.md#milestones) applies.
 
 ## Completion evidence
 

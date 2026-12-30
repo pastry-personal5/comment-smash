@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-30 — The owner chose “Refine Software Architecture” as the P1-M19 theme, deferred planning, and moved Scaffolding to P1-M20.
 - 2026-12-30 — The owner chose direct local oMLX for new work, with rolling Cohere first and a direct Voxtral WebSocket adapter after paced qualification. The owner approved Cargo, rustfmt, Clippy, tests, a debug build and a separate reference-Mac live check. [P1-M17 architecture](milestone-17-software-architecture-architecture.md)
 - 2026-12-30 — The owner requested moving the CLI and GUI prototypes into the [prototype archive](../../assets/archive/prototype/README.md) in preparation for main app development.
 - 2026-12-28 — The owner requested the [P1-M10 Voxtral Realtime experiment](milestone-10-voxtral-realtime-overview.md) for the FP16 and 4-bit checkpoints.

@@ -20,9 +20,10 @@ Prepare Comment Smash for implementation through research, file transcription mo
 | P1-M10 | [Voxtral Realtime transcription experiment](milestone-10-voxtral-realtime-overview.md) | Done |
 | P1-M17 | [Software Architecture](milestone-17-software-architecture-overview.md) ([architecture](milestone-17-software-architecture-architecture.md)) | Done |
 | P1-M18 | UX Design | Planned |
-| P1-M19 | Scaffolding | Planned |
+| P1-M19 | Refine Software Architecture | Planned |
+| P1-M20 | Scaffolding | Planned |
 
-P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M19) requires the standard gate.
+P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M20) requires the standard gate.
 
 P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring remain open.
 
