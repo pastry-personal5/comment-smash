@@ -213,6 +213,7 @@ version = "0.1.0"
 dependencies = [
  "iced",
  "image",
+ "objc2 0.5.3",
 ]
 
 [[package]]

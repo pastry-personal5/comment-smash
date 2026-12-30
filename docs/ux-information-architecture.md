@@ -48,7 +48,8 @@ Main window
     │   ├── General
     │   ├── Transcribe
     │   ├── Name checking
-    │   └── Translate
+    │   ├── Translate
+    │   └── Keyboard Shortcuts
     └── Selected page
 Floating panel: English, Corrected English, Korean or Info
 ```
@@ -130,7 +131,8 @@ Audio source, Name checking, Korean translation and Match info appear in Match s
 
 | Page | Contents |
 |---|---|
-| General | Appearance, oMLX status with **Check again**, logs with **Show in Finder** |
+| General | Appearance, Ask before quitting during a session, oMLX status with **Check again**, logs with **Show in Finder** |
 | Transcribe | Transcription model, Audio in each request, Send a request every, Restore |
 | Name checking | Name checking model, Restore |
 | Translate | Translation model status, Earlier captions sent, Temperature, Top-p, Top-k, Repetition penalty, Longest reply, Restore |
+| Keyboard Shortcuts | Empty until the shortcuts are defined |

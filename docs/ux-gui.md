@@ -8,7 +8,7 @@ This document describes layout and interaction. What each window contains is in 
 
 The app opens on the panels and shows sample content only. It has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. Start and Stop run a sample session.
 
-Not built yet: Match setup, the Settings pages, saved choices, the message bar, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has a General page and an empty Keyboard Shortcuts page. Its one choice, whether to ask before quitting, is the only one saved. Not built yet: Match setup, the other settings, the message bar, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -16,10 +16,11 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 
 ### Main window
 
-- Opens at 1500 × 900, or at the size and position last used. The minimum is also 1500 × 900. Floating panels can be smaller.
+- Opens at 1500 × 900, or at the size and position last used. The viewer can resize it down to 1200 × 700, where the toolbar still fits in one row. Floating panels can be smaller.
 - The main sidebar is on the left, with **Transcribe** and **Status** at the top and **Settings** at the bottom. Transcribe is selected at launch and opens [Match setup](#match-setup).
 - Switching screens never affects a running session.
-- Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**.
+- Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**. ⌘Q, Quit in the menu or the Dock, and logging out ask in the same way.
+- The question has a checkbox, **Quit without asking next time**. It counts only with **Stop and quit**, and is saved. **Ask before quitting during a session** in Settings → General turns the question on again.
 
 ### Match setup
 
@@ -307,7 +308,7 @@ The message bar still announces problems that need attention. [How values are me
 
 ### Settings
 
-The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking and Translate. [Contents](ux-information-architecture.md#settings-pages)
+The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
 
 - Changes are saved as they are made. There is no Save button.
 - Each setting has a one-line explanation. **Restore** returns that page to the recommended values.
@@ -381,10 +382,12 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | Shortcut | Action |
 |---|---|
 | ⌘R | Start or Stop |
-| ⌘1, ⌘2, ⌘3, ⌘4 | Show or hide English, Corrected English, Korean, Info |
+| ⌘1, ⌘2 | Open Transcribe, Status |
+| ⌥⌘1, ⌥⌘2, ⌥⌘3, ⌥⌘4 | Show or hide English, Corrected English, Korean, Info |
 | ⌘+ and ⌘− | Larger or smaller captions |
-| ⌘, | Settings |
+| ⌘, | Open Settings |
+| ⌘Q | Quit, asking first during a session |
 | ↑ and ↓ | Choose a match in Match setup |
 | Esc | Close the open help message, dialog or menu, cancel a drag, or return from Match setup to the captions |
 
-These work while any app window is active.
+These work while any app window is active. The final set of shortcuts will be defined later.

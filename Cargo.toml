@@ -10,6 +10,8 @@ publish = false
 iced = { version = "0.14", default-features = false, features = ["advanced", "image-without-codecs", "tiny-skia", "tokio"] }
 # Iced decodes the icons through this crate, so only its PNG decoder is enabled.
 image = { version = "0.25", default-features = false, features = ["png"] }
+# The version Iced already uses. Lets the app answer when macOS asks to quit it.
+objc2 = "0.5"
 
 # Iced draws in software here, which is too slow to use without optimization.
 [profile.dev.package."*"]

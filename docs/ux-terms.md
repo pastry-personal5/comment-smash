@@ -16,6 +16,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
 | General | `general` | Settings page for appearance, oMLX status and logs. |
 | Translate | `translate` | Settings page for Korean translation. |
+| Keyboard Shortcuts | `keyboard_shortcuts` | Settings page for shortcuts. Empty for now. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
 | More | `more_dialog` | The ⋯ button, and the dialog of quick settings it opens. |
 | Done | `close_more` | Close the More dialog. |
@@ -162,6 +163,8 @@ Use **transcription** for converting speech to English text and **translation** 
 | Proposed UI label | Identifier | Meaning |
 |---|---|---|
 | Appearance | `appearance` | Match macOS, Light or Dark. |
+| Ask before quitting during a session | `ask_before_quitting` | Whether quitting during a session asks first. |
+| Quit without asking next time | `skip_next_time` | The checkbox in that question. It turns the setting off. |
 | Audio in each request | `window_length` | Seconds of recent audio sent each time. |
 | Send a request every | `request_cadence` | Time between transcription requests. |
 | Name checking model | `name_checking_model` | The text model that checks names. |

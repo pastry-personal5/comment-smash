@@ -2,16 +2,16 @@
 
 use iced::theme::Mode;
 use iced::widget::{
-    Column, Row, Space, button, center, column, container, mouse_area, opaque, pick_list, pin, row,
-    stack, text, toggler,
+    Column, Row, Space, button, center, checkbox, column, container, mouse_area, opaque, pick_list,
+    pin, row, stack, text, toggler,
 };
 use iced::{Alignment, Color, Element, Fill, FillPortion, Point, Rectangle, Size, mouse, padding};
 
 use super::style::Display;
 use super::workspace::{Layout, Panel};
 use super::{
-    App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen, Topic,
-    elapsed, help_id, panels, sample, status, style,
+    App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen,
+    SettingsPage, Topic, elapsed, help_id, panels, sample, status, style,
 };
 
 const HELP_WIDTH: f32 = 320.0;
@@ -22,9 +22,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
         Screen::Transcribe => column![toolbar(app), panels::grid(app)].into(),
         Screen::Status => status::view(app),
-        Screen::Settings => {
-            center(text("Settings are not available yet.").style(style::muted)).into()
-        }
+        Screen::Settings => settings(app),
     };
     let mut layers = stack![row![
         sidebar(app),
@@ -52,7 +50,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
         layers = layers.push(popup_view(app, popup));
     }
     if app.quit_asked {
-        layers = layers.push(dialog(quit(), Message::CancelQuit));
+        layers = layers.push(dialog(quit(app), Message::CancelQuit));
     }
     layers.into()
 }
@@ -229,12 +227,65 @@ fn more(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-fn quit<'a>() -> Element<'a, Message> {
+fn settings(app: &App) -> Element<'_, Message> {
+    let item = |page, name| {
+        button(text(name))
+            .width(Fill)
+            .padding([8, 10])
+            .style(style::choice(app.settings_page == page))
+            .on_press(Message::ShowSettings(page))
+    };
+    let sidebar = column![
+        item(SettingsPage::General, "General"),
+        item(SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
+    ]
+    .spacing(4)
+    .padding(8)
+    .width(180);
+    let page = match app.settings_page {
+        SettingsPage::General => general(app),
+        SettingsPage::KeyboardShortcuts => column![
+            text("Keyboard Shortcuts").size(17).font(style::BOLD),
+            text("Nothing here yet.").style(style::muted),
+        ]
+        .spacing(16)
+        .padding(24)
+        .into(),
+    };
+    row![container(sidebar).height(Fill).style(style::surface), page].into()
+}
+
+fn general(app: &App) -> Element<'_, Message> {
+    let ask = column![
+        text("Ask before quitting during a session"),
+        text("When off, the app stops the session and quits at once.")
+            .size(12)
+            .style(style::muted),
+    ]
+    .spacing(2);
+    column![
+        text("General").size(17).font(style::BOLD),
+        style::pair(
+            ask,
+            toggler(app.settings.ask_before_quitting).on_toggle(Message::AskBeforeQuitting)
+        ),
+        text("Other settings are not available yet.").style(style::muted),
+    ]
+    .spacing(16)
+    .padding(24)
+    .max_width(560)
+    .into()
+}
+
+fn quit(app: &App) -> Element<'_, Message> {
     column![
         text("Stop the session and quit?")
             .size(17)
             .font(style::BOLD),
         text("Captions are not saved."),
+        checkbox(app.skip_next_time)
+            .label("Quit without asking next time")
+            .on_toggle(Message::SkipNextTime),
         row![
             Space::new().width(Fill),
             button("Cancel")

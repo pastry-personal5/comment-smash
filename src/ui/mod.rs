@@ -4,6 +4,7 @@ mod info;
 mod measure;
 mod panels;
 mod problems;
+mod quit;
 mod sample;
 mod shell;
 mod status;
@@ -11,6 +12,7 @@ mod style;
 mod workspace;
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -21,19 +23,22 @@ use iced::widget::operation::{scroll_to, snap_to_end};
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, time, window};
 
+use crate::app::settings::{Settings, SettingsStore};
 use info::{InfoItem, InfoTab};
 use problems::{Kind, Problems};
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
 
 const MAIN_SIZE: Size = Size::new(1500.0, 900.0);
+/// Fits the toolbar in one row during a session.
+const MAIN_MIN_SIZE: Size = Size::new(1200.0, 700.0);
 const FLOATING_SIZE: Size = Size::new(640.0, 420.0);
 const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
 const DRAG_THRESHOLD: f32 = 10.0;
 const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
 
-pub fn run() -> iced::Result {
-    iced::daemon(App::boot, App::update, App::view)
+pub fn run(store: Arc<dyn SettingsStore>) -> iced::Result {
+    iced::daemon(move || App::boot(store.clone()), App::update, App::view)
         .title(App::title)
         .theme(|app: &App, _: window::Id| style::theme(app.display.mode))
         .subscription(App::subscription)
@@ -50,6 +55,12 @@ enum Screen {
     Transcribe,
     Status,
     Settings,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SettingsPage {
+    General,
+    KeyboardShortcuts,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -183,6 +194,7 @@ struct App {
     display: Display,
     screen: Screen,
     status_page: StatusPage,
+    settings_page: SettingsPage,
     workspace: Workspace,
     floating: HashMap<window::Id, Panel>,
     /// The last position and size of each floating panel.
@@ -205,6 +217,10 @@ struct App {
     popup: Option<Popup>,
     more_open: bool,
     quit_asked: bool,
+    /// The checkbox in the quit question.
+    skip_next_time: bool,
+    settings: Settings,
+    store: Arc<dyn SettingsStore>,
     info_tab: InfoTab,
     info_item: InfoItem,
 }
@@ -213,6 +229,7 @@ struct App {
 enum Message {
     Show(Screen),
     ShowStatus(StatusPage),
+    ShowSettings(SettingsPage),
     StartOrStop,
     AudioSource(AudioSource),
     Toggle(Panel),
@@ -250,8 +267,12 @@ enum Message {
     Key(Key, keyboard::Modifiers),
     Mode(Mode),
     Scale(f32),
+    AskToQuit,
+    SkipNextTime(bool),
     CancelQuit,
     Quit,
+    AskBeforeQuitting(bool),
+    Saved,
 }
 
 fn list_id(panel: Panel) -> Id {
@@ -294,7 +315,7 @@ fn sample_problems() -> Problems {
 }
 
 impl App {
-    fn new(main: window::Id) -> Self {
+    fn new(main: window::Id, store: Arc<dyn SettingsStore>) -> Self {
         Self {
             main,
             main_size: MAIN_SIZE,
@@ -304,6 +325,7 @@ impl App {
             },
             screen: Screen::Transcribe,
             status_page: StatusPage::Overall,
+            settings_page: SettingsPage::General,
             workspace: Workspace::default(),
             floating: HashMap::new(),
             frames: [(None, FLOATING_SIZE); 4],
@@ -324,22 +346,25 @@ impl App {
             popup: None,
             more_open: false,
             quit_asked: false,
+            skip_next_time: false,
+            settings: store.load(),
+            store,
             info_tab: InfoTab::MatchData,
             info_item: InfoItem::Lineups,
         }
     }
 
-    fn boot() -> (Self, Task<Message>) {
+    fn boot(store: Arc<dyn SettingsStore>) -> (Self, Task<Message>) {
         let (main, open) = window::open(window::Settings {
             size: MAIN_SIZE,
-            min_size: Some(MAIN_SIZE),
+            min_size: Some(MAIN_MIN_SIZE),
             position: window::Position::Centered,
             exit_on_close_request: false,
             ..window::Settings::default()
         });
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
         (
-            Self::new(main),
+            Self::new(main, store),
             Task::batch([ready, iced::system::theme().map(Message::Mode)]),
         )
     }
@@ -369,6 +394,7 @@ impl App {
             }),
             iced::system::theme_changes().map(Message::Mode),
             event::listen_with(held_pointer),
+            Subscription::run(quit::requests).map(|()| Message::AskToQuit),
         ];
         if self.is_listening() {
             all.push(time::every(Duration::from_secs(1)).map(|_| Message::Tick));
@@ -387,6 +413,7 @@ impl App {
                 self.note_problems_seen();
                 return self.restore_scroll();
             }
+            Message::ShowSettings(page) => self.settings_page = page,
             Message::ShowStatus(page) => {
                 self.status_page = page;
                 self.note_problems_seen();
@@ -553,7 +580,28 @@ impl App {
             Message::Mode(_) => self.display.mode = Mode::Light,
             Message::Scale(scale) => self.display.scale = scale,
             Message::CancelQuit => self.quit_asked = false,
-            Message::Quit => return iced::exit(),
+            Message::AskToQuit => {
+                self.quit_asked = true;
+                self.skip_next_time = false;
+                return Task::batch([
+                    window::minimize(self.main, false),
+                    window::gain_focus(self.main),
+                ]);
+            }
+            Message::SkipNextTime(skip) => self.skip_next_time = skip,
+            Message::Quit => {
+                if !self.skip_next_time {
+                    return iced::exit();
+                }
+                self.settings.ask_before_quitting = false;
+                return self.save().then(|_| iced::exit());
+            }
+            Message::AskBeforeQuitting(ask) => {
+                self.settings.ask_before_quitting = ask;
+                self.update_quit_question();
+                return self.save();
+            }
+            Message::Saved => {}
         }
         Task::none()
     }
@@ -576,6 +624,7 @@ impl App {
     fn start_or_stop(&mut self) -> Task<Message> {
         if let Some(session) = self.session.as_mut().filter(|session| session.listening) {
             session.listening = false;
+            self.update_quit_question();
             return self.follow();
         }
         self.session = Some(Session {
@@ -586,7 +635,27 @@ impl App {
         });
         self.highlighted = None;
         self.reading = [AT_LATEST; 3];
+        self.update_quit_question();
         Task::none()
+    }
+
+    fn must_ask_to_quit(&self) -> bool {
+        self.is_listening() && self.settings.ask_before_quitting
+    }
+
+    fn update_quit_question(&self) {
+        quit::set_question(self.must_ask_to_quit());
+    }
+
+    /// Saves away from the UI thread. If it fails, the choice still holds for this run.
+    fn save(&self) -> Task<Message> {
+        let (store, settings) = (self.store.clone(), self.settings);
+        Task::perform(async move { store.save(settings) }, |saved| {
+            if let Err(error) = saved {
+                eprintln!("Could not save the settings: {error}");
+            }
+            Message::Saved
+        })
     }
 
     /// Moves the sample session on by a second.
@@ -700,7 +769,10 @@ impl App {
             match event {
                 window::Event::Resized(size) => self.main_size = size,
                 window::Event::Rescaled(scale) => self.display.scale = scale,
-                window::Event::CloseRequested if self.is_listening() => self.quit_asked = true,
+                window::Event::Opened { .. } => quit::install(),
+                window::Event::CloseRequested if self.must_ask_to_quit() => {
+                    return self.update(Message::AskToQuit);
+                }
                 window::Event::CloseRequested => return iced::exit(),
                 _ => {}
             }
@@ -751,10 +823,12 @@ impl App {
         }
         let message = match character.as_str() {
             "r" => Message::StartOrStop,
-            "1" => Message::Toggle(Panel::English),
-            "2" => Message::Toggle(Panel::Corrected),
-            "3" => Message::Toggle(Panel::Korean),
-            "4" => Message::Toggle(Panel::Info),
+            "1" if modifiers.alt() => Message::Toggle(Panel::English),
+            "2" if modifiers.alt() => Message::Toggle(Panel::Corrected),
+            "3" if modifiers.alt() => Message::Toggle(Panel::Korean),
+            "4" if modifiers.alt() => Message::Toggle(Panel::Info),
+            "1" => Message::Show(Screen::Transcribe),
+            "2" => Message::Show(Screen::Status),
             "+" | "=" => Message::CaptionSize(self.caption_size + 2),
             "-" => Message::CaptionSize(self.caption_size - 2),
             "," => Message::Show(Screen::Settings),
@@ -801,8 +875,21 @@ fn elapsed(seconds: u32) -> String {
 mod tests {
     use super::*;
 
+    #[derive(Debug)]
+    struct Unsaved(Settings);
+
+    impl SettingsStore for Unsaved {
+        fn load(&self) -> Settings {
+            self.0
+        }
+
+        fn save(&self, _: Settings) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
     fn app() -> App {
-        App::new(window::Id::unique())
+        App::new(window::Id::unique(), Arc::new(Unsaved(Settings::default())))
     }
 
     fn send(app: &mut App, messages: impl IntoIterator<Item = Message>) {
@@ -918,6 +1005,27 @@ mod tests {
     }
 
     #[test]
+    fn the_checkbox_counts_only_with_stop_and_quit() {
+        let mut app = app();
+        send(
+            &mut app,
+            [
+                Message::StartOrStop,
+                Message::AskToQuit,
+                Message::SkipNextTime(true),
+                Message::CancelQuit,
+            ],
+        );
+        assert!(app.must_ask_to_quit());
+        send(&mut app, [Message::AskToQuit]);
+        assert!(!app.skip_next_time);
+        send(&mut app, [Message::SkipNextTime(true), Message::Quit]);
+        assert!(!app.must_ask_to_quit());
+        send(&mut app, [Message::AskBeforeQuitting(true)]);
+        assert!(app.must_ask_to_quit());
+    }
+
+    #[test]
     fn a_closed_window_hides_its_panel_and_reopens_in_place() {
         let mut app = app();
         send(&mut app, [Message::Float(Panel::English)]);
@@ -971,6 +1079,26 @@ mod tests {
         assert_eq!(app.problems.new, 5);
         send(&mut app, [Message::ShowStatus(StatusPage::Problems)]);
         assert_eq!(app.problems.new, 0);
+    }
+
+    #[test]
+    fn command_numbers_open_screens_and_option_command_numbers_toggle_panels() {
+        let mut app = app();
+        let number = |n: &str| Key::Character(n.into());
+        let both = keyboard::Modifiers::COMMAND | keyboard::Modifiers::ALT;
+        for (n, screen) in [
+            ("2", Screen::Status),
+            ("3", Screen::Status), // ⌘3 does nothing
+            (",", Screen::Settings),
+            ("1", Screen::Transcribe),
+        ] {
+            press(&mut app, number(n), keyboard::Modifiers::COMMAND);
+            assert_eq!(app.screen, screen);
+        }
+        assert!(!app.workspace.is_visible(Panel::Corrected));
+        press(&mut app, number("2"), both);
+        assert!(app.workspace.is_visible(Panel::Corrected));
+        assert_eq!(app.screen, Screen::Transcribe);
     }
 
     #[test]
