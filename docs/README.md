@@ -6,6 +6,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 
 | Doc | What it covers |
 |-----|----------------|
+| [Product specification](product-spec.md) | v1.0.0 viewer, features, privacy, exclusions and undecided items. |
 | [Software architecture](software-architecture.md) | Production module boundaries, data flow and implementation order. |
 | [Audio and session lifecycle](architecture/audio-and-session.md) | Capture, paced replay, buffering, Stop and restart. |
 | [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, local service and conditional realtime support. |
@@ -55,8 +56,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Phase 1 changelog](phase-1/changelog.md) | Planning decisions. |
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, and commit message style. |
-| [product-behavior-for-prototype.md](archive/prototype/product-behavior-for-prototype.md) | Product scope: what the app does and what it deliberately does not do. |
+| [product-behavior-for-prototype.md](archive/prototype/product-behavior-for-prototype.md) | Archived prototype behavior. |
 | [UX GUI](ux-gui.md) | Template for GUI layout and behavior. |
 | [UX information architecture](ux-information-architecture.md) | Template for the layout containment model. |
 | [UX terms](ux-terms.md) | Draft production labels and identifiers for controls, captions, translation and session states. |
-| [ux-gui-for-prototype.md](archive/prototype/ux-gui-for-prototype.md) | Control labels, layout, and live caption interactions. |
+| [ux-gui-for-prototype.md](archive/prototype/ux-gui-for-prototype.md) | Archived prototype control labels, layout, and live caption interactions. |

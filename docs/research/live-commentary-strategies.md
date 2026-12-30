@@ -2,7 +2,7 @@
 
 Status: Draft
 
-The [goal](../archive/prototype/product-behavior-for-prototype.md) is to let a viewer follow English football commentary as play unfolds. The strongest candidate to test is a clear audio feed with frequent, overlapping transcriptions from Cohere and a separate check for disputed names. Compare that with native streaming on how often the right player stays on screen before the next pass.
+The [goal](../product-spec.md) is to let a viewer follow English football commentary as play unfolds. The strongest candidate to test is a clear audio feed with frequent, overlapping transcriptions from Cohere and a separate check for disputed names. Compare that with native streaming on how often the right player stays on screen before the next pass.
 
 ## What limits accuracy today?
 

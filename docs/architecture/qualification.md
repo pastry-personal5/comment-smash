@@ -25,6 +25,8 @@ Use the same references and normalization for paired runs. For append-only basel
 
 ## Promotion and live checks
 
+These thresholds select the recognition path. The owner makes the [release decision](../product-spec.md#release-decision).
+
 Before scoring, record the tolerances for final WER and name precision, the required gains in timely stable words and names, and the continuity and drain limits. Use those thresholds to decide whether rolling Cohere improves over the phrase baseline on held-out audio. Compare Voxtral with the strongest Cohere baseline. Enable it only if it improves timely stable text within those accuracy tolerances and passes noisy and quiet commentary, full-session continuity and final drain checks. Record the outcome for each criterion and keep failed or incomplete trials in the run record.
 
 On the reference Mac, use permitted playback and verify **Microphone** and supported **System audio** separately. Verify audio source and permission errors, sustained speech, display updates, Stop and restart, and that capture preserves the viewing experience. For name checking, run the same passages with no roster, a matching roster and an unrelated roster in a separate comparison. Follow the [build and validation guide](../contribution-guide.md#required-validation) for the automated and live evidence.

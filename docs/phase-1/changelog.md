@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-30 — The owner set the v1.0.0 [product scope](../product-spec.md): personal use on the reference Mac, a separate caption window, captions kept in memory, match rosters from an online provider with a local file as fallback, and release at the owner's judgment. The provider choice awaits research.
+- 2026-12-30 — The owner dropped P1-M4. [Caption qualification](../architecture/qualification.md#metrics) covers the remaining name annotation and scoring.
 - 2026-12-30 — The owner added opt-in English-to-Korean captions to the Phase 1 v1.0.0 design, with selectable inputs from transcription or correction. [P1-M17 translation design](../architecture/caption-assembly.md#optional-korean-translation)
 - 2026-12-30 — The owner chose “Refine Software Architecture” as the P1-M19 theme, deferred planning, and moved Scaffolding to P1-M20.
 - 2026-12-30 — The owner chose direct local oMLX for new work, with rolling Cohere first and a direct Voxtral WebSocket adapter after paced qualification. The owner approved Cargo, rustfmt, Clippy, tests, a debug build and a separate reference-Mac live check. [P1-M17 architecture](milestone-17-software-architecture-architecture.md)

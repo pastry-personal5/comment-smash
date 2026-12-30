@@ -4,7 +4,7 @@ Status: Active
 
 This is the production design for Comment Smash ahead of implementation. The planned Rust app captures audio on macOS, submits overlapping audio windows directly to local oMLX, and displays confirmed captions alongside a provisional caption. Rolling Cohere is the first path to implement and qualify.
 
-[Draft UX terms](ux-terms.md)
+[Product specification](product-spec.md) · [Draft UX terms](ux-terms.md)
 
 ## Data flow
 
@@ -36,6 +36,8 @@ flowchart LR
 | Iced presentation | Send user intents and render ordered snapshots on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
 
 Keep audio device handles, oMLX transport types and Iced types outside caption assembly and replay evaluation. Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly or rendering.
+
+P1-M19 adds the component that fetches a match roster or loads one from a local file. [Roster behavior](product-spec.md#match-rosters-and-name-checking)
 
 ## Implementation order
 

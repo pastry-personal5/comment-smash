@@ -13,7 +13,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M1 | Research | Active |
 | P1-M2 | [File Transcription CLI](../archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Done |
 | P1-M3 | [Transcription Evaluation](../archive/phase-1/milestone-03-transcription-evaluation-overview-for-prototype.md) | Done |
-| P1-M4 | [Match Context for File Transcription](../archive/phase-1/milestone-04-match-context-overview-for-prototype.md) | Active |
+| P1-M4 | [Match Context for File Transcription](../archive/phase-1/milestone-04-match-context-overview-for-prototype.md) | Dropped |
 | P1-M5 | [Live GUI Prototype](../archive/phase-1/milestone-05-live-gui-prototype-overview-for-prototype.md) | Done |
 | P1-M6 | [Live Transcription Correction](../archive/phase-1/milestone-06-live-correction-overview-for-prototype.md) | Done |
 | P1-M7 | [Name Hints for Live Transcription](../archive/phase-1/milestone-07-live-name-hints-overview-for-prototype.md) | Done |
@@ -27,7 +27,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 
 P1-M1, P1-M17, and P1-M18 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M20) requires the standard gate.
 
-P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring remain open.
+P1-M4 was dropped because [caption qualification](../architecture/qualification.md#metrics) covers its remaining name annotation and scoring.
 
 ## P1-M5 GUI prototype model follow-up
 

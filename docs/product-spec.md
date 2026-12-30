@@ -1,0 +1,71 @@
+# Product specification
+
+Status: Active
+
+Comment Smash is a macOS app that turns live English football commentary into captions, so the viewer can follow a match by reading. This document sets the v1.0.0 scope. The [software architecture](software-architecture.md) describes how it works.
+
+## Viewer and setting
+
+v1.0.0 is for the project owner, watching matches on the [reference Mac](../AGENTS.md#environment) with local oMLX and its models already set up. A typical match plays in a browser on the Mac, with picture and sound going to a TV or home theatre. Capture must leave that playback unchanged.
+
+Captions appear in a normal, resizable window on another display or beside the video.
+
+## What the viewer can do
+
+1. Choose **System audio** or **Microphone**. System audio is the main use, and microphone is secondary.
+2. Choose a transcription model from those oMLX offers, or keep the default.
+3. Optionally choose a match roster and turn on **Name checking**.
+4. Optionally turn on **Korean translation**, from the transcription or after correction.
+5. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
+6. Press **Stop**. The app finishes the captions it can and keeps them on screen.
+
+[UX terms](ux-terms.md) holds the draft labels.
+
+## Behavior
+
+### English captions
+
+- The newest text can still change. Confirmed text keeps its wording and order.
+- The viewer can tell confirmed, provisional and unconfirmed captions apart.
+- English captions take priority. Name checking and translation never delay or block them.
+- A failed audio source or service gives a reason and leaves existing captions readable.
+
+### Match rosters and name checking
+
+- Name checking is off by default and uses the roster chosen before Start.
+- The app fetches the roster for a chosen match from an online provider. A roster covers both teams' players and managers.
+- The viewer can load a local match-sheet YAML file instead, for example when the provider is unavailable or its roster is missing or wrong.
+- Without a roster, name checking is unavailable and the app says why. English captions and translation from the transcription still work.
+- The original English stays accessible when a name is corrected.
+
+### Korean translation
+
+- Translation is off by default. Each Korean caption stays with its English source.
+- **From transcription** translates the original English. **After correction** requires name checking.
+- If a translation fails, the app marks it unavailable and English captions continue.
+
+## Privacy and data
+
+- Audio, captions and translation text go only to the local oMLX service.
+- Roster requests are the only use of an external service. They never include audio or captions.
+- Captions stay in memory until the next Start or until the app quits.
+
+## Out of scope for v1.0.0
+
+- Guided setup, installers, notarization and support for other Macs
+- An overlay on the video or an always-on-top caption strip
+- Saving, exporting or browsing past sessions
+- A roster editor in the app
+- Commentary in languages other than English, and translation into languages other than Korean
+- Cloud transcription, correction or translation
+
+## Release decision
+
+The owner decides whether v1.0.0 is ready after watching matches with it. [Qualification measurements](architecture/qualification.md) inform that decision and guide the choice of recognition path. No accuracy or latency figure is a release requirement.
+
+## Undecided
+
+| Question | Needed before |
+|---|---|
+| Which roster provider? Compare Premier League squad, matchday lineup and manager coverage, update timing, cost, and terms including attribution. | Building roster fetching |
+| Which local model translates English to Korean? | Building translation |

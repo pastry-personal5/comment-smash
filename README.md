@@ -4,6 +4,7 @@ Comment Smash is a macOS app in development that turns football commentary into 
 
 Version 1.0.0 is planned to offer opt-in Korean captions translated from English transcription or from English text after name checking. [Translation design](docs/architecture/caption-assembly.md#optional-korean-translation)
 
+- [Product specification](docs/product-spec.md) for v1.0.0
 - [Roadmap](docs/roadmap.md), [production architecture](docs/software-architecture.md) and [design documentation](docs/README.md)
 - [Archived prototypes](assets/archive/prototype/README.md) with instructions for running the live GUI and file transcription CLI
 - [Contribution guide](docs/contribution-guide.md)
