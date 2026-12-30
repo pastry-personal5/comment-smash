@@ -1,0 +1,16 @@
+[package]
+name = "comment-smash"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Live captions for English football commentary on macOS"
+publish = false
+
+[dependencies]
+iced = { version = "0.14", default-features = false, features = ["advanced", "image-without-codecs", "tiny-skia", "tokio"] }
+# Iced decodes the icons through this crate, so only its PNG decoder is enabled.
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# Iced draws in software here, which is too slow to use without optimization.
+[profile.dev.package."*"]
+opt-level = 3

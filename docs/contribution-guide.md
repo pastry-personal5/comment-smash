@@ -10,6 +10,8 @@ Comment Smash targets macOS and uses Rust with Iced and Tokio. The [archived CLI
 
 For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Run prototype commands from `assets/archive/prototype/` so they can locate evaluation data and the shared credential config.
 
+Run the main app with `cargo run` at the repository root. It shows [sample content](ux-gui.md#current-behavior) only.
+
 ## Required validation
 
 [Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, P1-M23, and P1-M24 from automated validation. The [P1-M2 CLI plan](archive/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Use the [P1-M5 prototype gate](archive/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation) for the GUI prototype. Starting with P1-M33, run the main app checks at the repository root.

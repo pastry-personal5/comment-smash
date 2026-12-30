@@ -2,7 +2,7 @@
 
 Status: Active
 
-This document lists what each window and screen contains and how the parts are grouped. Layout and interaction are in [ux-gui.md](ux-gui.md), and names are in [ux-terms.md](ux-terms.md). The app has no interface yet, so this is the planned structure from P1-M21 to P1-M24.
+This document lists what each window and screen contains and how the parts are grouped. Layout and interaction are in [ux-gui.md](ux-gui.md), and names are in [ux-terms.md](ux-terms.md). This is the structure planned in P1-M21 to P1-M24. [What is built so far](ux-gui.md#current-behavior)
 
 ## Windows
 

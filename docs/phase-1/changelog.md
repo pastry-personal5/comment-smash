@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner approved the P1-M33 plan, set the main window's minimum size to 1500 × 900, and approved `iced` and `image` as dependencies. The one-column Status page is dropped, because the window can no longer be that narrow. The panel grid is our own instead of Iced's `pane_grid`. [Decisions](milestone-33-scaffolding-architecture.md#decisions)
 - 2026-12-31 — The owner added P1-M24 Refine UX, for documents only, and put a **Status** screen in v1.0.0, with Overall and Problems pages. Settings moves to the bottom of the sidebar, More becomes a dialog, and bitmap help buttons explain labels where needed. P1-M33 includes all of these with sample content. The owner approved the design, and P1-M24 is complete. [Decisions](milestone-24-refine-ux-architecture.md)
 - 2026-12-31 — The owner added P1-M23 Refine UX, for documents only. The Transcribe screen opens on **Match setup**, which lists the day's matches from Highlightly by competition, even with Match info off. Web search was considered and dropped. Dragging a header becomes the main way to move a panel. P1-M33 does not include Match setup. The owner approved the design, and P1-M23 is complete. [Decisions](milestone-23-refine-ux-architecture.md)
 - 2026-12-31 — The owner approved P1-M21, limited P1-M33 to the window and panels, and deferred planning of later milestones. The GUI prototype is no longer updated. The Info delay starts at 60 seconds. [Scope](phase-1.md#milestones)

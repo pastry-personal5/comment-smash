@@ -28,7 +28,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M22 | [Additional Research](milestone-22-additional-research-overview.md) ([decisions](milestone-22-additional-research-architecture.md)) | Done |
 | P1-M23 | [Refine UX](milestone-23-refine-ux-overview.md) ([decisions](milestone-23-refine-ux-architecture.md)) | Done |
 | P1-M24 | [Refine UX](milestone-24-refine-ux-overview.md) ([decisions](milestone-24-refine-ux-architecture.md)) | Done |
-| P1-M33 | Scaffolding | Planned |
+| P1-M33 | [Scaffolding](milestone-33-scaffolding-overview.md) ([architecture](milestone-33-scaffolding-architecture.md)) | Active |
 
 P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, P1-M23, and P1-M24 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
 

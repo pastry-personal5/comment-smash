@@ -6,7 +6,9 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-None. The main app has no interface yet.
+The app opens on the panels and shows sample content only. It has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. Start and Stop run a sample session.
+
+Not built yet: Match setup, the Settings pages, saved choices, the message bar, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -14,7 +16,7 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 
 ### Main window
 
-- Opens at 1500 × 900, or at the size and position last used. The minimum is 800 × 500.
+- Opens at 1500 × 900, or at the size and position last used. The minimum is also 1500 × 900. Floating panels can be smaller.
 - The main sidebar is on the left, with **Transcribe** and **Status** at the top and **Settings** at the bottom. Transcribe is selected at launch and opens [Match setup](#match-setup).
 - Switching screens never affects a running session.
 - Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**.
@@ -216,7 +218,7 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 - Start and end times say “about”, because they come from the [first update after the change](architecture/match-info.md#start-and-end-times). A time the app did not see is left out.
 - **Match data** holds everything from Highlightly. Its **Info sidebar** on the left lists Lineups, Events, Statistics, Table, Form and Match details. Selecting an item shows it on the right.
 - **Live text** holds the Guardian's posts and has no sidebar.
-- The Info sidebar is 120 points wide. When the panel is narrower than 420 points, as it can be in 3 columns, the sidebar becomes a menu button above the content that shows the selected item.
+- The Info sidebar is 120 points wide. When the panel is narrower than 420 points, as it can be in 3 columns, the sidebar becomes a menu button above the content that shows the selected item. In a short panel, the sidebar scrolls.
 - **Lineups** shows each club's starting formation, its starters in rows from goalkeeper to forwards, then its substitutes. The clubs sit side by side when both fit, and one above the other when they do not. The lineup does not change after kickoff. Substitutions appear in Events.
 - **Events** is newest first. Each event has its minute and its kind in words, so nothing relies on an icon or color. If the viewer has scrolled, new events do not move the text being read. If a goal is cancelled, the score goes back and the event list follows the source.
 - **Statistics** compares the clubs in two columns, in this order: possession, expected goals, shots, shots on target, big chances, corners, offsides, fouls, yellow cards, red cards, passes and saves. A value the source does not give is left out.
@@ -271,7 +273,7 @@ Status shows how the app and its services are doing. Opening it never affects a 
 └───────────────────────────────────────────────────────────────┘
 ```
 
-The numbers are made up. Cards sit in two columns, or in one when the page is narrower than 700 points, and the page scrolls.
+The numbers are made up. Cards sit in two columns, and the page scrolls.
 
 - **Session** shows the state, elapsed time, match and audio source.
 - **Web requests** shows today's use and the limit, with the time each was reported. Status sends no web request of its own, so a service not used since launch shows “–”.
