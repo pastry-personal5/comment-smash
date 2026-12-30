@@ -12,3 +12,4 @@ config/
 
 # Local source recordings
 /data/**/*.[Ww][Aa][Vv]
+/data/**/*.mp4
