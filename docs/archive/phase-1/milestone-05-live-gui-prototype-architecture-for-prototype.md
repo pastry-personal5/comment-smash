@@ -16,7 +16,7 @@ An opt-in Cargo executable uses Iced with Tokio for the window and CPAL for audi
 
 ## Audio source follow-up
 
-The [top-row selector](../../ux-gui-for-prototype.md) sets the source for the next capture session. Microphone uses CPAL's default input. System audio opens an input stream against CPAL's default playback device, which uses a Core Audio tap for output-only devices on macOS 14.6 or later. The tap leaves playback audible. The existing capture callback converts both sources to 16 kHz mono PCM for the current phrase pipeline. The embedded Info.plist carries separate microphone and [system audio usage descriptions](https://developer.apple.com/documentation/bundleresources/information-property-list/nsaudiocaptureusagedescription).
+The [top-row selector](../prototype/ux-gui-for-prototype.md) sets the source for the next capture session. Microphone uses CPAL's default input. System audio opens an input stream against CPAL's default playback device, which uses a Core Audio tap for output-only devices on macOS 14.6 or later. The tap leaves playback audible. The existing capture callback converts both sources to 16 kHz mono PCM for the current phrase pipeline. The embedded Info.plist carries separate microphone and [system audio usage descriptions](https://developer.apple.com/documentation/bundleresources/information-property-list/nsaudiocaptureusagedescription).
 
 ## Validation
 

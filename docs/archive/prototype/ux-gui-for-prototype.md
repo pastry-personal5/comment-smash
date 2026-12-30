@@ -1,6 +1,6 @@
 # UX GUI
 
-Status: Active
+Status: Archived
 
 The [live prototype](product-behavior-for-prototype.md) uses the control labels and layout below. Use these labels for accessibility names as well.
 
@@ -19,4 +19,4 @@ The window opens at 1500 × 900 by default.
 - Columns scroll to the newest line as text arrives. Scrolling up stops this for that column until it is scrolled back to the bottom or a new session starts.
 - **Start** captures the selected source and clears the columns. **Stop** ends capture and finalizes the text. The status beside them shows connection, listening, finalization, and any capture or backend error.
 
-See the [phrase upload design](archive/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md), the [noise plan](archive/phase-1/milestone-08-noisy-commentary-overview-for-prototype.md), the [correction plan](archive/phase-1/milestone-06-live-correction-overview-for-prototype.md), and the [prototype plan](archive/phase-1/milestone-05-live-gui-prototype-overview-for-prototype.md).
+See the [phrase upload design](../phase-1/milestone-07-live-name-hints-architecture-for-prototype.md), the [noise plan](../phase-1/milestone-08-noisy-commentary-overview-for-prototype.md), the [correction plan](../phase-1/milestone-06-live-correction-overview-for-prototype.md), and the [prototype plan](../phase-1/milestone-05-live-gui-prototype-overview-for-prototype.md).

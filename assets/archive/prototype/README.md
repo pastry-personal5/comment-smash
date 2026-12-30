@@ -22,7 +22,7 @@ If commentary is missed, raise **Sensitivity**. If crowd noise produces stray ca
 
 Turn on **Correct transcription** to have `Qwen4-35B-A3B-oQ6e-mtp` on the same oMLX server fix misheard words, names, grammar, and punctuation, and show the result in the second column. The switch is off at launch and affects text received while it is on. A correction can still be wrong, so compare it with the first column. The third column is empty. Drag the bars between the columns to resize them. [How it works](../../../docs/archive/phase-1/milestone-06-live-correction-architecture-for-prototype.md)
 
-Corrections use the [Tottenham Hotspur vs Brighton & Hove Albion match sheet](data/epl-0000/input-text/tottenham-hotspur-vs-brighton-and-hove-albion.yaml). It includes the December 30, 2026 kickoff at 04:30 KST, both starting elevens and benches, and both managers. Roster prompts are available to the file CLI. See the [current interface](../../../docs/ux-gui-for-prototype.md).
+Corrections use the [Tottenham Hotspur vs Brighton & Hove Albion match sheet](data/epl-0000/input-text/tottenham-hotspur-vs-brighton-and-hove-albion.yaml). It includes the December 30, 2026 kickoff at 04:30 KST, both starting elevens and benches, and both managers. Roster prompts are available to the file CLI. See the [current interface](../../../docs/archive/prototype/ux-gui-for-prototype.md).
 
 ## File transcription CLI
 

@@ -10,7 +10,7 @@ Project slug is `comment-smash`.
 
 Stack: Rust with Iced and Tokio.
 
-See [README.md](README.md) for the overview and [docs/product-behavior-for-prototype.md](docs/product-behavior-for-prototype.md) for product scope. Setup and contribution rules are in [docs/contribution-guide.md](docs/contribution-guide.md); other docs are indexed at [docs/README.md](docs/README.md).
+See [README.md](README.md) for the overview and [docs/archive/prototype/product-behavior-for-prototype.md](docs/archive/prototype/product-behavior-for-prototype.md) for product scope. Setup and contribution rules are in [docs/contribution-guide.md](docs/contribution-guide.md); other docs are indexed at [docs/README.md](docs/README.md).
 
 ## Agent workflow
 
@@ -32,8 +32,8 @@ See [README.md](README.md) for the overview and [docs/product-behavior-for-proto
 - **Prototype GUI phrase uploads:** Send each phrase through alt-ai file transcription without a roster prompt. The [P1-M6 correction model](docs/archive/phase-1/milestone-06-live-correction-architecture-for-prototype.md) receives the match names when enabled.
 - **P1-M6 prototype correction:** The archived prototype used opt-in alt-ai one-shot text requests with oMLX `Qwen4-35B-A3B-oQ6e-mtp` and the [prototype acceptance rules](docs/archive/phase-1/milestone-06-live-correction-architecture-for-prototype.md#acceptance-rules). The production correction path follows the [production architecture](docs/architecture/caption-assembly.md#optional-name-checking).
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
-- **Product scope:** [product-behavior-for-prototype.md](docs/product-behavior-for-prototype.md).
-- **Interaction model:** [ux-gui-for-prototype.md](docs/ux-gui-for-prototype.md). Use the control labels and layout defined there.
+- **Product scope:** [product-behavior-for-prototype.md](docs/archive/prototype/product-behavior-for-prototype.md).
+- **Interaction model:** [ux-gui-for-prototype.md](docs/archive/prototype/ux-gui-for-prototype.md). Use the control labels and layout defined there.
 - **License:** Apache-2.0 for all project code.
 - **Process:** numbered phases contain numbered milestones; milestone numbering restarts per phase. IDs use `P1-M17`. See [docs/development-process.md](docs/development-process.md).
 

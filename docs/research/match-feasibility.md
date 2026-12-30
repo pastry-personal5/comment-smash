@@ -14,7 +14,7 @@ The [model review](model-review.md) covers saved recordings. Live capture and ca
 
 The viewer moved playback from a separate TV to a Mac browser running Coupang Play, with TV and home theatre output. English captions come first, with microphone input as a secondary case and Korean translation if practical. The viewer observed one poor microphone result in Apple Live Captions involving the US president's name. That observation cannot rank system audio, football recognition or the Apple Speech API.
 
-The export is an edited summary. Its delivery estimates, scores, commercial outlook, model rankings and suggested thresholds are hypotheses. Rust, Iced and Tokio supersede its SwiftUI suggestion. The [product scope](../product-behavior-for-prototype.md) remains open. No need for training, a roster subscription or a second recognition pass has been demonstrated.
+The export is an edited summary. Its delivery estimates, scores, commercial outlook, model rankings and suggested thresholds are hypotheses. Rust, Iced and Tokio supersede its SwiftUI suggestion. The [product scope](../archive/prototype/product-behavior-for-prototype.md) remains open. No need for training, a roster subscription or a second recognition pass has been demonstrated.
 
 ## Further research in decision order
 
