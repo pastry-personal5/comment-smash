@@ -22,32 +22,26 @@ See [README.md](README.md) for the overview and [docs/product-behavior-for-proto
 
 ## Decided — ask before changing
 
-- **AI connector:** Use `~/work/alt-ai` with oMLX as the primary backend on this Mac. Resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Keep credentials out of logs and version control.
+- **AI connector:** Connect directly to local oMLX for new work. Use direct file requests for rolling Cohere. Qualify Voxtral with paced replay before enabling a direct realtime WebSocket adapter. Resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Keep credentials out of logs and version control. [Production architecture](docs/software-architecture.md)
 
-- **Validation:** [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate.
+- **Build and validation:** Use Cargo, rustfmt, Clippy, tests and a debug build, plus a separate reference-Mac live check for applicable work. [Phase 1](docs/phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from the automated gate. [Commands](docs/contribution-guide.md#required-validation)
 - **P1-M2 CLI:** Use Cargo, clap, and the [approved CLI validation commands](docs/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation). Use stock alt-ai 6.4.0 or later for file transcription, read run settings from YAML, reject unsupported controls, and report approximate chunk boundaries.
 - **P1-M4 scoring:** Use [`error-rates`](assets/archive/prototype/README.md#rank-transcripts-by-word-error-rate) with the [designated ground truth](docs/phase-1/milestone-04-match-context-architecture-for-prototype.md#ground-truth-scoring) for transcript accuracy.
 
 - **P1-M5 GUI prototype:** Use Cargo, Iced with Tokio, CPAL, and oMLX through alt-ai. Default to `cohere-transcribe-2.0-bf16` and let users pick from oMLX's speech-to-text catalog. Follow the [prototype validation plan](docs/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
-- **GUI phrase uploads:** Send each phrase through alt-ai file transcription without a roster prompt. The [P1-M6 correction model](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md) receives the match names when enabled.
-- **P1-M6 correction:** Opt-in, off at launch. Use alt-ai one-shot text requests with oMLX `Qwen4-35B-A3B-oQ6e-mtp` to correct whole transcribed chunks, and apply only changes that pass the [acceptance rules](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md#acceptance-rules).
+- **Prototype GUI phrase uploads:** Send each phrase through alt-ai file transcription without a roster prompt. The [P1-M6 correction model](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md) receives the match names when enabled.
+- **P1-M6 prototype correction:** The archived prototype used opt-in alt-ai one-shot text requests with oMLX `Qwen4-35B-A3B-oQ6e-mtp` and the [prototype acceptance rules](docs/phase-1/milestone-06-live-correction-architecture-for-prototype.md#acceptance-rules). The production correction path follows the [production architecture](docs/architecture/caption-assembly.md#optional-name-checking).
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
 - **Product scope:** [product-behavior-for-prototype.md](docs/product-behavior-for-prototype.md).
 - **Interaction model:** [ux-gui-for-prototype.md](docs/ux-gui-for-prototype.md). Use the control labels and layout defined there.
 - **License:** Apache-2.0 for all project code.
 - **Process:** numbered phases contain numbered milestones; milestone numbering restarts per phase. IDs use `P1-M17`. See [docs/development-process.md](docs/development-process.md).
 
-## Undecided — ask before inventing
-
-How should Comment Smash use alt-ai for live speech transcription after P1-M8? See the [local connector findings](docs/research/omlx-and-models.md#local-connector).
-
-Which build tools and validation commands should the GUI app use after P1-M5?
-
 ## Environment
 
 - macOS 27.2.1 on the reference system, an Apple M5 Max with 128 GB of unified memory.
 - Xcode with the macOS SDK and command-line tools.
-- The archived CLI and P1-M5 prototype use Cargo. Their [Makefile](assets/archive/prototype/Makefile) runs the P1-M5 automated gate with `make -C assets/archive/prototype check`. Main app commands are pending the tooling decision in [Undecided](#undecided--ask-before-inventing).
+- The archived CLI and P1-M5 prototype use Cargo. Their [Makefile](assets/archive/prototype/Makefile) runs the P1-M5 automated gate with `make -C assets/archive/prototype check`. The [main app gate](docs/contribution-guide.md#required-validation) starts with scaffolding.
 
 ## Code conventions
 

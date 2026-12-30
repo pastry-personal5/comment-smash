@@ -6,13 +6,22 @@ How to set up `Comment Smash`, validate a change, and write commit messages.
 
 ## Setup and development
 
-Comment Smash targets macOS and uses Rust with Iced and Tokio. The [archived CLI and P1-M5 prototype](../assets/archive/prototype/README.md) use Cargo. Main app build tooling is [undecided](../AGENTS.md#undecided--ask-before-inventing).
+Comment Smash targets macOS and uses Rust with Iced and Tokio. The [archived CLI and P1-M5 prototype](../assets/archive/prototype/README.md) use Cargo. The main app uses Cargo and connects directly to local oMLX. [Production architecture](software-architecture.md)
 
 For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Run prototype commands from `assets/archive/prototype/` so they can locate evaluation data and the shared credential config.
 
 ## Required validation
 
-[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from automated validation. The [P1-M2 CLI plan](phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Use the [P1-M5 prototype gate](phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation) for the GUI prototype. Confirm the app-wide validation gate before scaffolding begins in P1-M19.
+[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from automated validation. The [P1-M2 CLI plan](phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Use the [P1-M5 prototype gate](phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation) for the GUI prototype. Starting with P1-M19, run the main app checks at the repository root.
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo build
+```
+
+Run a separate reference-Mac live check for changes affecting capture, recognition or caption display. Use permitted audio and log the capture route, model, caption display, Stop and restart results. Report a blocked live check separately from the automated gate.
 
 ## Commit messages
 

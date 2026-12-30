@@ -6,6 +6,11 @@ This index lists the design and process docs, one line each. Read only the doc y
 
 | Doc | What it covers |
 |-----|----------------|
+| [Software architecture](software-architecture.md) | Production module boundaries, data flow and implementation order. |
+| [Audio and session lifecycle](architecture/audio-and-session.md) | Capture, paced replay, buffering, Stop and restart. |
+| [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, local service and conditional realtime support. |
+| [Caption assembly and name checking](architecture/caption-assembly.md) | Stable and provisional text, optional name checks and UI updates. |
+| [Caption qualification](architecture/qualification.md) | Paired replays, accuracy and latency measures, and reference-Mac acceptance. |
 | [Archived prototypes](../assets/archive/prototype/README.md) | Setup and commands for the live GUI and file transcription CLI. |
 | [Strategies for accurate live football captions](research/live-commentary-strategies.md) | WER across three recordings, estimated phrase delay, and ways to improve words and names during play. |
 | [Football commentary model review](research/model-review.md) | Reopened P1-M1 model rankings, evidence and roster settings. |
@@ -22,6 +27,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Recognizing football names](research/football-names.md) | Vocabulary support, roster data and accuracy comparisons. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
+| [P1-M17 Software Architecture](phase-1/milestone-17-software-architecture-overview.md) | Scope, decisions and completion evidence for the production design. |
+| [P1-M17 Architecture decisions](phase-1/milestone-17-software-architecture-architecture.md) | Research and prototype evidence for the production design. |
 | [P1-M10 Voxtral Realtime experiment](phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
 | [P1-M10 Voxtral Realtime experiment design](phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
@@ -49,4 +56,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, and commit message style. |
 | [product-behavior-for-prototype.md](product-behavior-for-prototype.md) | Product scope: what the app does and what it deliberately does not do. |
+| [UX GUI](ux-gui.md) | Template for GUI layout and behavior. |
+| [UX information architecture](ux-information-architecture.md) | Template for the layout containment model. |
+| [UX terms](ux-terms.md) | Template for component vocabulary and identifiers. |
 | [ux-gui-for-prototype.md](ux-gui-for-prototype.md) | Control labels, layout, and live caption interactions. |

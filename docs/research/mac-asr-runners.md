@@ -4,6 +4,8 @@ Status: Draft
 
 Use the installed oMLX 0.8.9 with alt-ai 6.5.0 for the first unprompted Voxtral Realtime 2602 trial and the existing Qwen and Cohere baselines. Use standalone MLX Audio for model-specific experiments, and sherpa-onnx or Apple SpeechAnalyzer for dedicated live roster comparisons. These are research recommendations for the M5 Max reference Mac running macOS 27.2.1.
 
+The recommendations below describe the pre-P1-M17 runner comparison. The [production architecture](../software-architecture.md) uses direct oMLX for new work.
+
 ## Which runner to use
 
 | Model or experiment | Recommended runner on this Mac | Why |

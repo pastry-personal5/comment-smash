@@ -18,7 +18,7 @@ Prepare Comment Smash for implementation through research, file transcription mo
 | P1-M8 | [Noisy Live Commentary](../archive/milestone-08-noisy-commentary-overview-for-prototype.md) | Done |
 | P1-M9 | Strategies | Planned |
 | P1-M10 | [Voxtral Realtime transcription experiment](milestone-10-voxtral-realtime-overview.md) | Done |
-| P1-M17 | Software Architecture | Planned |
+| P1-M17 | [Software Architecture](milestone-17-software-architecture-overview.md) ([architecture](milestone-17-software-architecture-architecture.md)) | Done |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Scaffolding | Planned |
 

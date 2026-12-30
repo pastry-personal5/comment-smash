@@ -72,6 +72,20 @@ Status: Active
 - 2026-09-28 — <who> — <what changed and why; optional link>
 ```
 
+## UX design workflow
+
+Apply the milestone planning sequence to UX work. In the milestone overview, identify the user tasks and screens in scope and write observable acceptance criteria. In the architecture plan, describe the affected interface structure, behavior and system constraints. Record the order of design, review and verification steps in the plan so another contributor can follow them.
+
+Use the product specification for user goals and scope. Keep the UX design in three complementary documents.
+
+| File | Responsibility |
+|---|---|
+| [ux-information-architecture.md](ux-information-architecture.md) | What each window or surface contains and how components are grouped. |
+| [ux-terms.md](ux-terms.md) | Canonical component names and their code-facing identifiers. Use the same names in visible labels and accessibility names. |
+| [ux-gui.md](ux-gui.md) | Layout and interaction behavior. Keep current behavior and owner-approved planned behavior in separate sections. |
+
+Review the flow against the milestone checklist, including loading, empty, error and recovery states where relevant. Check that control names and component placement agree across the UX documents. Update the current-behavior section when the interface ships, and record decisions in the phase changelog.
+
 ## Document lifecycle
 
 - Other docs use `Draft`, `Proposal`, `Active`, `Superseded by <link>`, or `Archived`. Proposals are not decisions.
