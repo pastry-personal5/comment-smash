@@ -8,7 +8,10 @@ use alt_ai::{
     Client, ConnectorConfig, CredentialRef, Event, FileTranscriptionOptions, FinalStatus, Limits,
     OmlxConfig, Profile,
 };
+use serde::Deserialize;
 use std::{
+    io::Write,
+    process::{Command, Stdio},
     sync::{
         Arc,
         atomic::{AtomicU8, Ordering},
@@ -16,6 +19,8 @@ use std::{
     time::Duration,
 };
 use tokio::sync::{mpsc, oneshot};
+
+pub const DEFAULT_MODEL: &str = "cohere-transcribe-2.0-bf16";
 
 /// Fast speech stays well below this. Longer replies are the model repeating itself.
 const MAX_BYTES_PER_SECOND: usize = 40;
@@ -39,11 +44,12 @@ pub enum Update {
 /// Transcribes the selected source phrase by phrase.
 pub async fn run(
     source: capture::Source,
+    model: String,
     sensitivity: Arc<AtomicU8>,
     mut stop: oneshot::Receiver<()>,
     updates: mpsc::UnboundedSender<Update>,
 ) -> Result<(), String> {
-    let transcriber = Transcriber::new()?;
+    let transcriber = Transcriber::new(model)?;
     // Half a second of silence reports server problems and loads the model before recording.
     let silence = [0; phrase::SAMPLE_RATE / 2];
     tokio::select! {
@@ -112,13 +118,91 @@ pub async fn run(
     work.await
 }
 
+pub async fn list_models() -> Result<Vec<String>, String> {
+    tokio::task::spawn_blocking(fetch_models)
+        .await
+        .map_err(|_| "Could not read the oMLX model list.".to_owned())?
+}
+
+fn fetch_models() -> Result<Vec<String>, String> {
+    let credentials = KeyResolver::load()?;
+    let key = credentials.api_key();
+    if key.contains(['\r', '\n', '\0']) {
+        return Err("The oMLX API key contains an invalid header character.".into());
+    }
+
+    // alt-ai's general model list excludes speech models. Read the oMLX catalog
+    // directly and pass the credential over stdin so it stays out of process arguments.
+    let url = format!("{}/v1/models", OmlxConfig::default().endpoint);
+    let failed = || {
+        "Could not load the model list. Check that oMLX is running and the API key is valid."
+            .to_owned()
+    };
+    let mut request = Command::new("/usr/bin/curl")
+        .args([
+            "-q",
+            "--silent",
+            "--fail",
+            "--noproxy",
+            "*",
+            "--max-time",
+            "5",
+            "--max-filesize",
+            "1048576",
+            "--header",
+            "@-",
+            "--url",
+            &url,
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| failed())?;
+    let header = writeln!(request.stdin.take().unwrap(), "Authorization: Bearer {key}");
+    let response = request.wait_with_output().map_err(|_| failed())?;
+    if header.is_err() || !response.status.success() {
+        return Err(failed());
+    }
+    parse_models(&response.stdout)
+}
+
+fn parse_models(response: &[u8]) -> Result<Vec<String>, String> {
+    #[derive(Deserialize)]
+    struct Catalog {
+        data: Vec<Model>,
+    }
+
+    #[derive(Deserialize)]
+    struct Model {
+        id: String,
+        model_type: Option<String>,
+    }
+
+    let catalog: Catalog = serde_yaml::from_slice(response)
+        .map_err(|_| "oMLX returned an invalid model list.".to_owned())?;
+    let mut models: Vec<_> = catalog
+        .data
+        .into_iter()
+        .filter(|model| {
+            model.model_type.as_deref() == Some("audio_stt")
+                && !model.id.trim().is_empty()
+                && !model.id.contains('\0')
+        })
+        .map(|model| model.id)
+        .collect();
+    models.sort();
+    models.dedup();
+    Ok(models)
+}
+
 struct Transcriber {
     client: Client,
     profile: Profile,
 }
 
 impl Transcriber {
-    fn new() -> Result<Self, String> {
+    fn new(model: String) -> Result<Self, String> {
         let mut limits = Limits {
             startup: Duration::from_secs(90),
             no_progress: Duration::from_secs(90),
@@ -130,7 +214,7 @@ impl Transcriber {
             profile: Profile {
                 id: "comment-smash-live-gui".into(),
                 revision: 3,
-                model: "cohere-transcribe-2.0-bf16".into(),
+                model,
                 config: ConnectorConfig::Omlx(OmlxConfig {
                     credential: Some(CredentialRef(CREDENTIAL_ID.into())),
                     ..OmlxConfig::default()
@@ -216,6 +300,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn lists_only_speech_to_text_models() {
+        let response = br#"{"object":"list","data":[
+            {"id":"qwen-asr","model_type":"audio_stt"},
+            {"id":"speech-generator","model_type":"audio_tts"},
+            {"id":"cohere","model_type":"audio_stt"},
+            {"id":"cohere","model_type":"audio_stt"},
+            {"id":"correction","model_type":"llm"},
+            {"id":"unknown"},
+            {"id":" ","model_type":"audio_stt"}
+        ]}"#;
+        assert_eq!(parse_models(response).unwrap(), ["cohere", "qwen-asr"]);
+        assert!(parse_models(b"{}").is_err());
+    }
+
+    #[test]
     fn joins_a_sentence_cut_in_two() {
         let join = |before, after, seam| join(before, after, seam);
         assert_eq!(
@@ -247,6 +346,9 @@ mod tests {
     #[tokio::test]
     #[ignore = "needs the local oMLX server and its API key"]
     async fn transcribes_speech_through_omlx() {
+        let models = list_models().await.unwrap();
+        assert!(models.iter().any(|model| model == DEFAULT_MODEL));
+
         let file = std::env::temp_dir().join(format!("comment-smash-{}.wav", std::process::id()));
         let spoken = "The goalkeeper clears the ball into midfield.";
         let status = std::process::Command::new("/usr/bin/say")
@@ -265,7 +367,7 @@ mod tests {
             .iter()
             .map(|pair| i16::from_le_bytes(*pair))
             .collect();
-        let transcriber = Transcriber::new().unwrap();
+        let transcriber = Transcriber::new(DEFAULT_MODEL.into()).unwrap();
         let silence = [0; phrase::SAMPLE_RATE / 2];
         transcriber.transcribe(&silence).await.unwrap();
         let text = transcriber.transcribe(&samples).await.unwrap().unwrap();
@@ -289,7 +391,7 @@ mod tests {
                 ((sample(0) + sample(2) + sample(4)) / 3) as i16
             })
             .collect();
-        let transcriber = Transcriber::new().unwrap();
+        let transcriber = Transcriber::new(DEFAULT_MODEL.into()).unwrap();
 
         let mut phrases = Phrases::default();
         let mut done = phrases.push(&samples, phrase::DEFAULT_SENSITIVITY);

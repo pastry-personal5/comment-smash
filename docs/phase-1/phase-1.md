@@ -40,6 +40,14 @@ P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring
 - [x] Pass the automated GUI gate.
 - [ ] Verify microphone and system playback captions in separate GUI sessions on the reference Mac.
 
+## P1-M5 GUI prototype transcription model picker
+
+- [x] Open a model picker from the top row and list the speech-to-text models reported by the local oMLX server.
+- [x] Use the selected model for the next caption session, with Cohere as the launch default.
+- [x] Pass the automated GUI gate.
+- [x] Verify live model discovery and the default model with the local oMLX speech smoke test.
+- [ ] Select an alternate model in the GUI and verify captions on the reference Mac.
+
 ## P1-M1 completion checklist
 
 - [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.

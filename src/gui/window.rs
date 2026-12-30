@@ -5,14 +5,15 @@ use crate::{
     phrase::{DEFAULT_SENSITIVITY, SENSITIVITY},
 };
 use iced::{
-    Alignment, Element, Length, Size, Task, Theme,
+    Alignment, Color, Element, Length, Size, Task, Theme, event,
     futures::stream,
+    keyboard::{self, Key, key::Named},
     widget::{
-        Space, button, column, container, operation, pane_grid,
+        Space, button, column, container, opaque, operation, pane_grid,
         pane_grid::{Axis, Configuration, PaneGrid},
         pick_list, responsive, row,
         scrollable::{self, Anchor, Scrollbar},
-        slider, text, toggler,
+        slider, stack, text, toggler,
     },
 };
 use serde::Deserialize;
@@ -37,6 +38,19 @@ pub fn run() -> iced::Result {
         .title("Comment Smash")
         .theme(Theme::Dark)
         .window_size((1500.0, 900.0))
+        .subscription(|window| {
+            if window.model_picker_open {
+                event::listen_with(|event, _, _| match event {
+                    iced::Event::Keyboard(keyboard::Event::KeyPressed {
+                        key: Key::Named(Named::Escape),
+                        ..
+                    }) => Some(Message::CloseModelPicker),
+                    _ => None,
+                })
+            } else {
+                iced::Subscription::none()
+            }
+        })
         .run()
 }
 
@@ -79,6 +93,9 @@ impl Fixture {
 struct Window {
     fixture: Fixture,
     source: Source,
+    model: String,
+    model_picker_open: bool,
+    model_catalog: ModelCatalog,
     session: Option<Session>,
     status: String,
     captions: Vec<Caption>,
@@ -89,6 +106,12 @@ struct Window {
     correction_error: Option<String>,
     /// Identifies the captions a pending correction belongs to.
     session_number: u64,
+}
+
+enum ModelCatalog {
+    NotLoaded,
+    Loading,
+    Loaded(Result<Vec<String>, String>),
 }
 
 #[derive(Clone, Copy)]
@@ -112,6 +135,10 @@ struct Session {
 #[derive(Debug, Clone)]
 enum Message {
     Source(Source),
+    OpenModelPicker,
+    CloseModelPicker,
+    ModelsLoaded(Result<Vec<String>, String>),
+    SelectModel(String),
     Start,
     Stop,
     Received(Update),
@@ -136,6 +163,9 @@ impl Window {
         Self {
             fixture: serde_yaml::from_str(FIXTURE).expect("valid bundled fixture YAML"),
             source: Source::default(),
+            model: live::DEFAULT_MODEL.into(),
+            model_picker_open: false,
+            model_catalog: ModelCatalog::NotLoaded,
             session: None,
             status: "Ready".into(),
             captions: Vec::new(),
@@ -165,10 +195,31 @@ impl Window {
                     self.status = "Ready".into();
                 }
             }
-            Message::Start if self.session.is_none() => {
+            Message::OpenModelPicker if self.session.is_none() => {
+                self.model_picker_open = true;
+                if !matches!(self.model_catalog, ModelCatalog::Loading) {
+                    self.model_catalog = ModelCatalog::Loading;
+                    return Task::perform(live::list_models(), Message::ModelsLoaded);
+                }
+            }
+            Message::CloseModelPicker => self.model_picker_open = false,
+            Message::ModelsLoaded(result) => self.model_catalog = ModelCatalog::Loaded(result),
+            Message::SelectModel(model) => {
+                if self.model_picker_open
+                    && self.session.is_none()
+                    && let ModelCatalog::Loaded(Ok(models)) = &self.model_catalog
+                    && models.contains(&model)
+                {
+                    self.status = "Ready".into();
+                    self.model = model;
+                    self.model_picker_open = false;
+                }
+            }
+            Message::Start if self.session.is_none() && !self.model_picker_open => {
                 let (stop, stop_rx) = oneshot::channel();
                 let (updates_tx, updates) = mpsc::unbounded_channel();
                 let source = self.source;
+                let model = self.model.clone();
                 let sensitivity = self.sensitivity.clone();
                 self.session = Some(Session { stop: Some(stop) });
                 self.captions.clear();
@@ -184,7 +235,8 @@ impl Window {
                     },
                 );
                 let run = async move {
-                    let result = live::run(source, sensitivity, stop_rx, updates_tx.clone()).await;
+                    let result =
+                        live::run(source, model, sensitivity, stop_rx, updates_tx.clone()).await;
                     let _ = updates_tx.send(Update::Finished(result));
                 };
                 // The window redraws on every message, so wait for updates instead of polling.
@@ -232,7 +284,7 @@ impl Window {
             },
             Message::Corrected { .. } => {}
             Message::Resize(event) => self.columns.resize(event.split, event.ratio),
-            Message::Start => {}
+            Message::OpenModelPicker | Message::Start => {}
         }
         Task::none()
     }
@@ -324,6 +376,8 @@ impl Window {
             row![text("Audio source"), source_picker]
                 .spacing(8)
                 .align_y(Alignment::Center),
+            button("Transcription model")
+                .on_press_maybe(self.session.is_none().then_some(Message::OpenModelPicker)),
             button("Start").on_press_maybe(self.session.is_none().then_some(Message::Start)),
             button("Stop").on_press_maybe(
                 self.session
@@ -351,7 +405,7 @@ impl Window {
         .min_size(120)
         .on_resize(4, Message::Resize);
 
-        column![
+        let content = column![
             controls,
             // The background shows between the columns as the splitters.
             container(columns)
@@ -359,8 +413,68 @@ impl Window {
                 .style(|theme: &Theme| theme.extended_palette().primary.weak.color.into()),
         ]
         .spacing(16)
+        .padding(24);
+        let view = stack![content];
+        if self.model_picker_open {
+            view.push(self.model_picker()).into()
+        } else {
+            view.into()
+        }
+    }
+
+    fn model_picker(&self) -> Element<'_, Message> {
+        let models: Element<'_, Message> = match &self.model_catalog {
+            ModelCatalog::NotLoaded | ModelCatalog::Loading => text("Loading models…").into(),
+            ModelCatalog::Loaded(Err(error)) => text(error).into(),
+            ModelCatalog::Loaded(Ok(models)) if models.is_empty() => {
+                text("oMLX reports no speech-to-text models.").into()
+            }
+            ModelCatalog::Loaded(Ok(models)) => {
+                let choices = models.iter().map(|model| {
+                    button(text(model))
+                        .width(Length::Fill)
+                        .style(if model == &self.model {
+                            button::primary
+                        } else {
+                            button::secondary
+                        })
+                        .on_press_with(|| Message::SelectModel(model.clone()))
+                        .into()
+                });
+                container(scrollable::Scrollable::new(column(choices).spacing(6)))
+                    .max_height(340)
+                    .into()
+            }
+        };
+        let panel = container(
+            column![
+                text("Transcription model").size(24),
+                text(format!("Using {}", self.model)).size(15),
+                models,
+                row![
+                    button("Refresh").on_press_maybe(
+                        (!matches!(self.model_catalog, ModelCatalog::Loading))
+                            .then_some(Message::OpenModelPicker),
+                    ),
+                    Space::new().width(Length::Fill),
+                    button("Close").on_press(Message::CloseModelPicker),
+                ]
+                .spacing(10)
+            ]
+            .spacing(16),
+        )
+        .width(Length::Fill)
+        .max_width(520)
         .padding(24)
-        .into()
+        .style(container::rounded_box);
+
+        opaque(
+            container(panel)
+                .center_x(Length::Fill)
+                .center_y(Length::Fill)
+                .padding(24)
+                .style(|_| Color::from_rgba(0.0, 0.0, 0.0, 0.65).into()),
+        )
     }
 }
 
@@ -405,6 +519,28 @@ fn scrolling_lines(lines: Vec<String>, size: Size) -> Element<'static, Message> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selects_a_discovered_model_between_sessions() {
+        let mut window = Window::new();
+        assert_eq!(window.model, live::DEFAULT_MODEL);
+
+        let _ = window.update(Message::OpenModelPicker);
+        assert!(window.model_picker_open);
+        let _ = window.update(Message::Start);
+        assert!(window.session.is_none());
+        let _ = window.update(Message::ModelsLoaded(Ok(vec!["other-asr".into()])));
+        let _ = window.update(Message::SelectModel("missing".into()));
+        assert_eq!(window.model, live::DEFAULT_MODEL);
+        let _ = window.update(Message::SelectModel("other-asr".into()));
+        assert_eq!(window.model, "other-asr");
+        assert!(!window.model_picker_open);
+
+        let _ = window.update(Message::Start);
+        assert!(window.session.is_some());
+        let _ = window.update(Message::OpenModelPicker);
+        assert!(!window.model_picker_open);
+    }
 
     #[test]
     fn switches_audio_sources_between_sessions() {

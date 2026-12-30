@@ -2,7 +2,11 @@
 
 Status: Active
 
-P1-M7 replaced the P1-M5 realtime session with phrase uploads. The GUI now uses `cohere-transcribe-2.0-bf16` with unprompted uploads. The [optional correction model](milestone-06-live-correction-architecture-for-prototype.md) receives the roster.
+P1-M7 replaced the P1-M5 realtime session with phrase uploads. The GUI sends unprompted uploads to the selected speech-to-text model. The [optional correction model](milestone-06-live-correction-architecture-for-prototype.md) receives the roster.
+
+## Model selection
+
+The model picker reads oMLX's authenticated `/v1/models` catalog and lists entries marked `audio_stt`. The app defaults to `cohere-transcribe-2.0-bf16` at launch and passes the selected ID to the alt-ai profile when a session starts. That profile handles the session's warmup and every phrase upload.
 
 ## Flow
 

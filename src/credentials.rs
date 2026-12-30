@@ -39,6 +39,10 @@ impl KeyResolver {
         }
         Ok(Self(key))
     }
+
+    pub fn api_key(&self) -> &str {
+        &self.0
+    }
 }
 
 impl CredentialResolver for KeyResolver {
@@ -48,7 +52,7 @@ impl CredentialResolver for KeyResolver {
     ) -> Pin<Box<dyn Future<Output = Result<Secret, CredentialError>> + Send + 'a>> {
         Box::pin(async {
             if reference.0 == CREDENTIAL_ID {
-                Ok(Secret::new(self.0.clone()))
+                Ok(Secret::new(self.api_key().to_owned()))
             } else {
                 Err(CredentialError)
             }

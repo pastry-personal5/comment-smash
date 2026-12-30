@@ -8,8 +8,9 @@ The [live prototype](product-behavior-for-prototype.md) uses the control labels 
 
 The window opens at 1500 × 900 by default.
 
-- One top row holds the **Audio source** dropdown, **Start**, **Stop**, the **Correct transcription** switch, the **Sensitivity** slider, and the status.
+- One top row holds the **Audio source** dropdown, **Transcription model**, **Start**, **Stop**, the **Correct transcription** switch, the **Sensitivity** slider, and the status.
 - **Audio source** defaults to **Microphone** at launch. Choose **System audio** to capture playback. The selected source is shown during capture and finalization, and the dropdown returns when the session ends.
+- **Transcription model** opens an overlay with the current selection and the speech-to-text models available in oMLX. Select a model to close the overlay and use it for the next session. **Close** or Escape dismisses it. The launch default is Cohere Transcribe 2.0 BF16.
 - The switch is off at launch. If a correction fails, the status shows the reason.
 - **Sensitivity** runs from 1 to 10 and starts at 8. Higher settings caption fainter speech and more crowd noise. Changes apply while listening and reset at launch.
 - Three columns without headers fill the rest of the window. The first shows each transcribed chunk. The second shows the corrected chunks while the switch is on and is empty otherwise. The third is empty.

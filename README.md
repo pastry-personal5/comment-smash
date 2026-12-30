@@ -4,7 +4,7 @@ A macOS app that listens to audio and displays a streaming transcription, using 
 
 ## Live captions prototype
 
-Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and an installed `cohere-transcribe-2.0-bf16` model. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
+Start the local oMLX server with `omlx start`. The prototype expects `127.0.0.1:8196` and defaults to `cohere-transcribe-2.0-bf16`. Set the API key in the ignored `config/global_config.yaml` as described below. From the repository root on macOS, run:
 
 ```sh
 make run-gui
@@ -14,7 +14,7 @@ Choose **Microphone** or **System audio** from **Audio source**, then press **St
 
 Speak or play a sentence and pause to let the model commit a caption. **Stop** releases the source and finalizes the captions. You can change sources between sessions. Captions are held in memory for the current session.
 
-The first column shows Cohere’s transcription of each phrase. The audio is sent without roster prompts. [How it works](docs/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md)
+Before you start or between sessions, choose **Transcription model** in the top row to see the speech-to-text models available in oMLX. Select a model to use it for the next session. The first column shows its transcription of each phrase. The audio is sent without roster prompts. [How it works](docs/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md)
 
 If commentary is missed, raise **Sensitivity**. If crowd noise produces stray captions, lower it. You can change it while listening.
 
