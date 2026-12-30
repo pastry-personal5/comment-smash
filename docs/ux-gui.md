@@ -10,12 +10,12 @@ None. The main app has no interface yet.
 
 ## Planned behavior for v1.0.0
 
-Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records the owner's review. [P1-M22](phase-1/milestone-22-additional-research-overview.md) added the Info panel. [P1-M23](phase-1/milestone-23-refine-ux-overview.md) added Match setup and refined moving panels.
+Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records the owner's review. [P1-M22](phase-1/milestone-22-additional-research-overview.md) added the Info panel. [P1-M23](phase-1/milestone-23-refine-ux-overview.md) added Match setup and refined moving panels. [P1-M24](phase-1/milestone-24-refine-ux-overview.md) added Status, the More dialog and help buttons.
 
 ### Main window
 
 - Opens at 1500 × 900, or at the size and position last used. The minimum is 800 × 500.
-- The main sidebar is on the left, with **Transcribe** and **Settings**. Transcribe is selected at launch and opens [Match setup](#match-setup).
+- The main sidebar is on the left, with **Transcribe** and **Status** at the top and **Settings** at the bottom. Transcribe is selected at launch and opens [Match setup](#match-setup).
 - Switching screens never affects a running session.
 - Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**.
 
@@ -95,14 +95,56 @@ Match info needs a match from the list, two clubs, or a match sheet whose teams 
 One row, in this order:
 
 1. **Start**, which becomes **Stop** during a session.
-2. Status: a dot, the state in words and the elapsed time.
+2. Session status: a dot, the state in words and the elapsed time.
 3. **Audio source**: System audio or Microphone.
 4. **Match**: shows the two clubs, the match sheet's name or **Choose match**, and opens [Match setup](#match-setup). During a session it only shows the match.
 5. Four panel buttons: **English**, **Corrected**, **Korean**, **Info**. Each shows or hides its panel.
 6. **Layout**.
-7. **More** (⋯): quick settings.
+7. **More** (⋯): opens the [More dialog](#more-dialog).
 
 Session settings are fixed at Start. During a session, Audio source, Match, Name checking, Korean translation and the Settings pages for transcription, name checking and translation are disabled, with a line saying they can change after Stop. Panels, layout, caption size, times, appearance, Match info and Info delay can change at any time.
+
+### More dialog
+
+```text
+┌ More ─────────────────────────────────────────────┐
+│ Name checking (i)                       [ On  ]   │
+│ Korean translation (i)     [ After correction ▾ ] │
+│ Match info (i)                          [ On  ]   │
+│ Info delay (i)                   [ 60 seconds ▾ ] │
+│ Caption size                             [ 18 ▾ ] │
+│ Show times                              [ On  ]   │
+│                                                   │
+│ Reset layout                             [ Done ] │
+└───────────────────────────────────────────────────┘
+```
+
+- It opens in the middle of the main window, over the captions, which keep running behind it.
+- Changes apply at once. **Done**, Esc or a click outside closes it.
+- Settings that are fixed during a session are disabled, with the same line as elsewhere.
+
+### Help buttons
+
+A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in these sketches. It is used only where a label does not explain itself.
+
+- Clicking it opens a short message beside it. Another click, Esc or a click elsewhere closes it. Hovering does nothing.
+- Only one message is open at a time. Inside the More dialog, the first Esc closes the message and the next closes the dialog.
+- A message is plain text, 320 points wide at most, and stays inside the window.
+
+| Beside | Message |
+|---|---|
+| Name checking | Checks player and manager names against the chosen match and corrects them in a separate panel. Needs a match. |
+| Korean translation | “From transcription” translates the original English and is faster. “After correction” waits for name checking, so names are more reliable. |
+| Match info | Gets the score, events, lineups and live text from Highlightly and the Guardian. Your audio and captions are never sent. |
+| Info delay | Holds back the score and events so they do not appear before your video shows them. |
+| Web requests | Requests used today, and the daily limit. The service reports them, so use outside this app counts too. Wikipedia has no daily limit here, so its number covers only this run of the app. |
+| Response time | Time from sending a request to receiving the full reply. Latest is the newest reply, and the others are averages. Failed requests are left out. The first reply can be slow while a model loads. |
+| Speed | Tokens are the small pieces of text a model writes. Transcription does not report tokens, so its speed is compared with real time: 24× means 24 seconds of audio handled in 1 second. |
+| oMLX | The app on this Mac that runs the models. Memory is what its loaded models use, and the most it allows. |
+| Problems | Failed: requests with no usable reply. Missed audio: stretches that were never captioned. Not checked: captions whose names could not be checked. No Korean: captions that could not be translated. |
+| Problem list | Up to 200 recent problems, kept until the app quits. Clear empties the list but not the numbers above it. |
+
+**Icons.** The help button and the two Status sidebar items use bitmap icons: a circled i, a gauge and a warning triangle. Each is a PNG of our own at 16 × 16 and 32 × 32 pixels, for light and for dark. They are shown at 16 points. The click area of a help button is 24 × 24 points.
 
 ### Layouts
 
@@ -187,6 +229,80 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 - **Open BBC Sport** opens the BBC's scores and fixtures page in the browser. The BBC and Guardian pages have no delay, and each button's tooltip says so.
 - Info follows the caption size. Clicking a caption does not affect it.
 
+### Status
+
+Status shows how the app and its services are doing. Opening it never affects a running session, and floating panels stay visible.
+
+```text
+┌──────────────┬──────────────┬─────────────────────────────┐
+│ Transcribe   │ ◔ Overall    │                             │
+│ Status  3    │ ⚠ Problems   │  Cards for the page         │
+│              │              │                             │
+│ Settings     │              │                             │
+└──────────────┴──────────────┴─────────────────────────────┘
+```
+
+- It has its own **Status sidebar** with **Overall** and **Problems**, each with an icon and a label. Overall opens first. After that, the last page used opens, until the app quits.
+- A number beside **Status** in the main sidebar counts new problems. Opening Problems clears it, and it stays clear while that page is open.
+- Values refresh once a second while a Status page is open.
+- Captions, player names, scores, keys and web addresses never appear, except that the Session card names the two clubs.
+
+**Overall**
+
+```text
+┌ Session ─────────────────────┐ ┌ Web requests (i) ────────────┐
+│ Listening · 42:10            │ │ Highlightly     37 of 100    │
+│ Arsenal – Ipswich            │ │ Guardian       120 of 500    │
+│ System audio                 │ │ Wikipedia     3 this run     │
+└──────────────────────────────┘ └──────────────────────────────┘
+┌ Response time (i) ────────────────────────────────────────────┐
+│                       Latest    1 min    3 min    15 min      │
+│ Transcription         0.24 s   0.25 s   0.24 s    0.26 s      │
+│ Name checking         0.61 s   0.58 s   0.60 s    0.57 s      │
+│ Korean translation    0.52 s   0.50 s   0.51 s    0.53 s      │
+└───────────────────────────────────────────────────────────────┘
+┌ Speed, last 1 min (i) ───────┐ ┌ oMLX (i) ────────────────────┐
+│ Transcription     24× real   │ │ Ready · 0.8.9 · Check again  │
+│ Name checking     48 tok/s   │ │ Models loaded 3              │
+│ Translation       62 tok/s   │ │ Memory 21 of 96 GB           │
+└──────────────────────────────┘ └──────────────────────────────┘
+┌ Problems, last 15 min (i) ────────────────────────────────────┐
+│ Failed 1 · Missed audio 2 · Not checked 1 · No Korean 0       │
+└───────────────────────────────────────────────────────────────┘
+```
+
+The numbers are made up. Cards sit in two columns, or in one when the page is narrower than 700 points, and the page scrolls.
+
+- **Session** shows the state, elapsed time, match and audio source.
+- **Web requests** shows today's use and the limit, with the time each was reported. Status sends no web request of its own, so a service not used since launch shows “–”.
+- **Response time** has the newest reply and the averages of the last 1, 3 and 15 minutes.
+- **Speed** covers the last minute. Name checking and translation are in tokens per second. Transcription has no token count, so it is compared with real time.
+- **oMLX** shows whether it is ready, its version, loaded models and memory, with **Check again**. Settings → General shows its readiness too.
+- “–” means nothing was measured in that time. **Off** means the feature is off.
+
+**Problems**
+
+```text
+┌ Problems, last 15 min (i) ────────────────────────────────────┐
+│ Failed 1 · Missed audio 2 · Not checked 1 · No Korean 0       │
+└───────────────────────────────────────────────────────────────┘
+┌ Problem list (i)                                    Clear ────┐
+│ 16:24:10  Name checking   No reply in time.              ▲    │
+│ 16:21:37  Transcription   2.0 s of audio was missed.     █    │
+│ 16:02:05  Highlightly     Could not update. ×3           │    │
+│ 15:58:44  Audio source    Gap of 1.2 s.                  ▼    │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- The **Problems** card is the same as in Overall, with the same numbers.
+- The **Problem list** card gives each problem's time, source and message in plain text. Long messages wrap. The card fills the rest of the page, and the list scrolls inside it.
+- The newest is first. If the viewer has scrolled, new problems do not move the text being read.
+- The same problem repeated in a row is one line with a count, such as “×3”, and the time of the latest.
+- The list keeps the latest 200 lines until the app quits. **Clear** empties it at once, without asking. The numbers in the Problems card stay, because they are measurements.
+- When empty it says “No problems since the app opened”, or “No problems since you cleared the list”.
+
+The message bar still announces problems that need attention. [How values are measured](architecture/status.md)
+
 ### Settings
 
 The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking and Translate. [Contents](ux-information-architecture.md#settings-pages)
@@ -267,6 +383,6 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | ⌘+ and ⌘− | Larger or smaller captions |
 | ⌘, | Settings |
 | ↑ and ↓ | Choose a match in Match setup |
-| Esc | Close the open menu, cancel a drag, or return from Match setup to the captions |
+| Esc | Close the open help message, dialog or menu, cancel a drag, or return from Match setup to the captions |
 
 These work while any app window is active.

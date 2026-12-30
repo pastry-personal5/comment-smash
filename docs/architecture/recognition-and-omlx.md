@@ -26,6 +26,8 @@ Qualify Voxtral 4-bit against the [paced replay protocol](qualification.md) befo
 
 ## Configuration and diagnostics
 
+Send each request's response time, audio duration and result category to the [status service](status.md). Coverage gaps count as missed audio.
+
 Use the configured loopback endpoint and resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Validate the credential for header use and keep it out of logs. Send audio, captions and translation text to the configured local service only. Roster and Match info requests are the [only external traffic](../product-spec.md#privacy-and-data). Disable redirects and remote fallback.
 
 Report permission and device errors separately from unreachable service, unauthorized access, missing model, suppressed response, audio gaps and incomplete finalization. Record them under the [trace and log rules](logging.md). Export raw audio, transcripts or model replies only for explicitly requested evaluation runs with permitted input. Exercise model discovery, file submission, response decoding and cancellation against a local stub.

@@ -23,6 +23,8 @@ Captions appear in a normal, resizable window on another display or beside the v
 
 The app remembers these choices and the panel layout for the next launch. The match is chosen again each time, with the last clubs or match-sheet file [offered when the list cannot load](ux-gui.md#match-setup). It does not start a session by itself.
 
+A **Status** screen shows response times, model speed, web requests used and recent problems, during a session or without one.
+
 A Settings screen holds [choices that rarely change](ux-information-architecture.md#settings-pages), such as models and translation settings. [UX terms](ux-terms.md) holds the labels.
 
 ## Behavior
@@ -60,12 +62,20 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 - Live text shows posts from the Guardian's live blog, when the match has one. They stay in English and are never sent to a model. A button opens BBC Sport in the browser.
 - If Match info fails, captions carry on.
 
+### Status
+
+- Status covers transcription, name checking and Korean translation: the latest response time, averages for the last 1, 3 and 15 minutes, and speed.
+- It shows how many of the day's Highlightly and Guardian requests are used, and oMLX's state.
+- Problems are counted for the last 15 minutes and listed as text. The viewer can clear the list.
+- Status sends nothing to the web, and a failure in it never affects captions. [Status measurements](architecture/status.md)
+
 ## Privacy and data
 
 - Audio, captions and translation text go only to the local oMLX service.
 - The app contacts Wikipedia for rosters, Highlightly for the match list whenever Match setup needs it, and Highlightly and the Guardian for Match info when it is on. It contacts no other external service. Requests never include audio, captions or translations.
 - Captions stay in memory until the next Start or until the app quits.
 - Match info stays in memory and is fetched again after a relaunch.
+- Status measurements and the problem list stay in memory until the app quits. They hold no captions, player names or scores.
 - Fetched club rosters and the viewer's settings are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).
 - Diagnostic logs stay on the Mac for [about one day](architecture/logging.md#rotation-and-retention) and never contain audio, caption text or player names.
 

@@ -2,7 +2,7 @@
 
 Status: Active
 
-This document lists what each window and screen contains and how the parts are grouped. Layout and interaction are in [ux-gui.md](ux-gui.md), and names are in [ux-terms.md](ux-terms.md). The app has no interface yet, so this is the planned structure from P1-M21 to P1-M23.
+This document lists what each window and screen contains and how the parts are grouped. Layout and interaction are in [ux-gui.md](ux-gui.md), and names are in [ux-terms.md](ux-terms.md). The app has no interface yet, so this is the planned structure from P1-M21 to P1-M24.
 
 ## Windows
 
@@ -17,7 +17,8 @@ This document lists what each window and screen contains and how the parts are g
 Main window
 ├── Main sidebar
 │   ├── Transcribe
-│   └── Settings
+│   ├── Status, with a count of new problems
+│   └── Settings, at the bottom
 ├── Transcribe screen: Match setup, or the captions view
 │   ├── Match setup
 │   │   ├── Match list, grouped by competition
@@ -26,6 +27,7 @@ Main window
 │   │   ├── Audio source, Name checking, Korean translation, Match info
 │   │   └── Back to captions, Start
 │   ├── Toolbar: Start/Stop, status, Audio source, Match, panel buttons, Layout, More
+│   ├── More dialog (only when opened)
 │   ├── Message bar (only when something needs attention)
 │   └── Panel grid, one to four cells
 │       ├── English
@@ -36,6 +38,11 @@ Main window
 │           │   Lineups, Events, Statistics,
 │           │   Table, Form, Match details
 │           └── Live text tab
+├── Status screen
+│   ├── Status sidebar
+│   │   ├── Overall
+│   │   └── Problems
+│   └── Cards of the selected page
 └── Settings screen
     ├── Settings sidebar
     │   ├── General
@@ -85,6 +92,23 @@ Info shows match information from the web. It is not a caption panel, so web tex
 | Live text | The Guardian blog's headline, byline and link, its posts, newest first, the copyright notice and the “Powered by The Guardian” logo |
 | Footer | Last update time, the source's credit and **Open BBC Sport** |
 
+## Status pages
+
+| Page | Cards |
+|---|---|
+| Overall | Session, Web requests, Response time, Speed, oMLX, Problems |
+| Problems | Problems (the same card), Problem list with **Clear** |
+
+| Card | Contains |
+|---|---|
+| Session | State, elapsed time, match, audio source |
+| Web requests | Used and limit for Highlightly and the Guardian, and Wikipedia requests in this run |
+| Response time | Latest, 1, 3 and 15 minutes, for transcription, name checking and Korean translation |
+| Speed | Transcription against real time; name checking and translation in tokens per second |
+| oMLX | Readiness, version, loaded models, memory, **Check again** |
+| Problems | Counts for the last 15 minutes: Failed, Missed audio, Not checked, No Korean |
+| Problem list | Time, source and message of each problem |
+
 ## Panel places
 
 Every panel is in one of three places: docked in a grid cell, floating in its own window, or hidden. It is never in two places at once.
@@ -95,10 +119,12 @@ Every panel is in one of three places: docked in a grid cell, floating in its ow
 |---|---|---|
 | Match setup | Match, Audio source, Name checking, Korean translation, Match info, Start | Checked before a session |
 | Toolbar | Start, Stop, Audio source, Match, visible panels, Layout | Used around every match |
-| More menu | Name checking, Korean translation, Match info, Info delay, Caption size, Show times, Reset layout | Changed now and then |
+| More dialog | Name checking, Korean translation, Match info, Info delay, Caption size, Show times, Reset layout | Changed now and then |
 | Settings | Models, request and translation settings, appearance, oMLX status, logs | Rarely changed |
 
-Audio source, Name checking, Korean translation and Match info appear in Match setup and again in the toolbar or More. Each is one setting shown twice. The match itself is chosen only in Match setup, and every Settings choice appears only there.
+Status holds no settings. Its only actions are **Check again** and **Clear**.
+
+Audio source, Name checking, Korean translation and Match info appear in Match setup and again in the toolbar or More. Each is one setting shown twice. The match itself is chosen only in Match setup, and every Settings choice appears only there. oMLX readiness and **Check again** appear in both Settings → General and Status.
 
 ## Settings pages
 

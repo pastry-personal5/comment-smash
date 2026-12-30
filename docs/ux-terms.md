@@ -2,22 +2,49 @@
 
 Status: Active
 
-This is the UX vocabulary for v1.0.0, extended in P1-M21, P1-M22 and P1-M23. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
+This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
 
 ## Windows and navigation
 
 | Proposed UI label or term | Identifier | Meaning |
 |---|---|---|
 | Main window | `main_window` | The window with the main sidebar. |
-| Main sidebar | `main_sidebar` | Switches between Transcribe and Settings. |
+| Main sidebar | `main_sidebar` | Switches between Transcribe, Status and Settings. |
 | Transcribe | `transcribe` | The screen for a session and its captions. Also the Settings page for transcription. |
+| Status | `status` | The screen that shows how the app and its services are doing. Call the toolbar's state **session status**. |
 | Settings | `settings` | The screen for settings that rarely change. |
 | Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
 | General | `general` | Settings page for appearance, oMLX status and logs. |
 | Translate | `translate` | Settings page for Korean translation. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
-| More | `more_menu` | The ⋯ button, which opens quick settings. |
+| More | `more_dialog` | The ⋯ button, and the dialog of quick settings it opens. |
+| Done | `close_more` | Close the More dialog. |
+| Help button | `help_button` | The bitmap ⓘ that opens a help message. Do not call it **Info**, which is a panel. |
+| Help message | `help_message` | The short text a help button opens. |
 | Message bar | `message_bar` | Appears under the toolbar when something needs attention. |
+
+## Status
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Status sidebar | `status_sidebar` | Switches between Overall and Problems. |
+| Overall | `overall` | Page with every measurement card. |
+| Problems | `problems` | Page about problems, and the card that counts them. |
+| Card | `status_card` | A titled group of values. |
+| Session | `session_card` | State, time, match and audio source. |
+| Web requests | `web_requests` | Requests used and the daily limit. |
+| Response time | `response_time` | Time from sending a request to its full reply. |
+| Latest | `latest_reply` | The newest reply. Distinct from **Latest** in a caption panel. |
+| Speed | `speed` | Tokens per second, or audio handled against real time. |
+| tok/s | `tokens_per_second` | Tokens written per second. |
+| × real | `real_time_factor` | Seconds of audio handled in one second. |
+| Failed | `failed_requests` | Requests without a usable reply. |
+| Missed audio | `missed_audio` | Stretches of audio that were never captioned. |
+| Not checked | `not_checked` | Captions whose name check could not complete. |
+| No Korean | `no_korean` | Captions that could not be translated. |
+| Problem list | `problem_list` | Recent problems as text. |
+| Clear | `clear_problems` | Empty the Problem list. |
+| New problems | `new_problem_count` | The number beside Status in the main sidebar. Not shown as a label. |
 
 ## Match setup
 

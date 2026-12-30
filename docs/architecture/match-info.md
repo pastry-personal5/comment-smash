@@ -52,7 +52,7 @@ flowchart LR
 | Live post | Post ID, published time, title, key-event mark and formatted text with its links |
 | Snapshot | Match, match details, background, visible observation, lineups, approximate start and end times, live blog and visible posts, and each source's status and last update time |
 
-Each port returns its values or a typed failure: not configured, no match today, no live blog, not available yet, quota used up, rejected key, unreachable, or unreadable reply. Successful replies also carry the number of requests left.
+Each port returns its values or a typed failure: not configured, no match today, no live blog, not available yet, quota used up, rejected key, unreachable, or unreadable reply. Successful replies also carry the number of requests left and the daily limit, which the [Status screen](status.md) shows.
 
 ## Match list
 

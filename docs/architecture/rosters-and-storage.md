@@ -91,6 +91,7 @@ A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 m
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
 | Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
 | Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
+| Status measurements and problem list | Memory only | [15 minutes, and until quit](status.md) |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
 | Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
 
