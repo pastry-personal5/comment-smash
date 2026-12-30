@@ -33,7 +33,8 @@ Captions appear in a normal, resizable window on another display or beside the v
 ### Match rosters and name checking
 
 - Name checking is off by default and uses the roster chosen before Start.
-- The app fetches the roster for a chosen match from an online provider. A roster covers both teams' players and managers.
+- The viewer chooses the two clubs, and the app fetches their current squads and managers from [Wikipedia](research/roster-providers.md#decision). Fixtures and matchday lineups are not included.
+- The app credits Wikipedia and links to the source pages and the license.
 - The viewer can load a local match-sheet YAML file instead, for example when the provider is unavailable or its roster is missing or wrong.
 - Without a roster, name checking is unavailable and the app says why. English captions and translation from the transcription still work.
 - The original English stays accessible when a name is corrected.
@@ -49,6 +50,8 @@ Captions appear in a normal, resizable window on another display or beside the v
 - Audio, captions and translation text go only to the local oMLX service.
 - Roster requests are the only use of an external service. They never include audio or captions.
 - Captions stay in memory until the next Start or until the app quits.
+- Fetched club rosters are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage) for reuse.
+- Diagnostic logs stay on the Mac for [about one day](architecture/logging.md#rotation-and-retention) and never contain audio, caption text or player names.
 
 ## Out of scope for v1.0.0
 
@@ -67,5 +70,4 @@ The owner decides whether v1.0.0 is ready after watching matches with it. [Quali
 
 | Question | Needed before |
 |---|---|
-| Which roster provider? Compare Premier League squad, matchday lineup and manager coverage, update timing, cost, and terms including attribution. | Building roster fetching |
 | Which local model translates English to Korean? | Building translation |

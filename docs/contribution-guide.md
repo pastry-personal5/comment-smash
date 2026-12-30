@@ -12,7 +12,7 @@ For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo
 
 ## Required validation
 
-[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, and P1-M18 from automated validation. The [P1-M2 CLI plan](archive/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Use the [P1-M5 prototype gate](archive/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation) for the GUI prototype. Starting with P1-M20, run the main app checks at the repository root.
+[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, P1-M18, P1-M19, and P1-M21 from automated validation. The [P1-M2 CLI plan](archive/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md#evaluation-and-validation) records the approved Cargo checks and reference Mac acceptance run for the CLI. Use the [P1-M5 prototype gate](archive/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation) for the GUI prototype. Starting with P1-M23, run the main app checks at the repository root.
 
 ```sh
 cargo fmt --check

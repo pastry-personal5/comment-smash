@@ -6,7 +6,7 @@ Design the production path from macOS audio capture to live football captions. U
 
 ## Scope
 
-Deliver the [software architecture](../software-architecture.md), close the connector and tooling decisions, and define inputs to P1-M18 UX and P1-M20 scaffolding. Include opt-in Korean captions in the Phase 1 v1.0.0 design. P1-M17 delivers design. Model qualification, implementation, and reference-Mac acceptance follow in subsequent work.
+Deliver the [software architecture](../software-architecture.md), close the connector and tooling decisions, and define inputs to P1-M21 UX and P1-M23 scaffolding. Include opt-in Korean captions in the Phase 1 v1.0.0 design. P1-M17 delivers design. Model qualification, implementation, and reference-Mac acceptance follow in subsequent work.
 
 ## Completion checklist
 
@@ -14,7 +14,7 @@ Deliver the [software architecture](../software-architecture.md), close the conn
 - [x] Specify production module boundaries and contracts for audio, caption updates, backpressure, Stop, partial failure and restart.
 - [x] Record the approved direct oMLX policy and Cargo validation gate in the contributor and phase records.
 - [x] Specify the comparison fixtures, controls, metrics and promotion criteria. Separate archived measurements from future live acceptance.
-- [x] Link the architecture, record handoffs to P1-M18 and P1-M20, and update the phase status. The [planning exemption](phase-1.md#milestones) applies.
+- [x] Link the architecture, record handoffs to P1-M21 and P1-M23, and update the phase status. The [planning exemption](phase-1.md#milestones) applies.
 - [x] Specify opt-in English-to-Korean captions for Phase 1 v1.0.0, with a choice between translating the transcription directly and translating after correction. Document the caption lifecycle and the UX and qualification handoffs.
 
 ## Completion evidence
@@ -31,4 +31,4 @@ Deliver the [software architecture](../software-architecture.md), close the conn
 - [x] Specify how overlapping readings confirm text and how gaps, duplicate text and late updates affect captions and name proposals. [Caption assembly and name checking](../architecture/caption-assembly.md)
 - [x] Make replay comparisons reproducible and document what UX and scaffolding need from the design. [Caption qualification](../architecture/qualification.md) · [Qualification and handoff](milestone-17-software-architecture-architecture.md#qualification-and-handoff)
 - [x] Check relative links and heading anchors in the reviewed architecture documents.
-- [x] Draft the production UX glossary for P1-M18, align the production architecture terminology with it, and verify the glossary links and labels. [UX terms](../ux-terms.md)
+- [x] Draft the production UX glossary for P1-M21, align the production architecture terminology with it, and verify the glossary links and labels. [UX terms](../ux-terms.md)

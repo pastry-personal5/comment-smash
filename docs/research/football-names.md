@@ -22,7 +22,7 @@ Use SpeechTranscriber as a streaming baseline. The cited context documentation s
 
 A manually reviewed list for two teams and their managers is enough for an initial comparison. Keep a canonical spelling, spoken variants, role, team and roster date for each person. Preserve accents and flag shared surnames so an ambiguous mention cannot silently identify one player.
 
-For wider coverage, football-data.org requires visible attribution. Check manager coverage, transfers, refresh timing and redistribution rights before bundling provider data. [Provider FAQ](https://www.football-data.org/documentation/faq)
+For wider coverage, football-data.org requires visible attribution. Check manager coverage, transfers, refresh timing and redistribution rights before bundling provider data. [Provider FAQ](https://www.football-data.org/documentation/faq) · [Provider comparison](roster-providers.md)
 
 ## Does context help?
 

@@ -4,6 +4,11 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner chose the project URL as the contact in Wikipedia requests, kept in the ignored local config. [Wikipedia source](../architecture/rosters-and-storage.md#wikipedia-source)
+- 2026-12-31 — The owner approved `tracing`, `tracing-subscriber` and `tracing-appender` for [traces and logs](../architecture/logging.md#libraries).
+- 2026-12-31 — The owner requested P1-M19 Refine Software Architecture, restoring its earlier number from P1-M22, and exempted it from tests. The design adds layers, roster storage, and traces and logs. The owner set one-day log retention with automatic rotation. [Decisions](milestone-19-refine-software-architecture-architecture.md#decisions)
+- 2026-12-30 — The owner chose Wikipedia as the v1.0.0 roster provider over the recommended TheSportsDB trial. The viewer picks two clubs because Wikipedia supplies no structured fixtures. [Decision](../research/roster-providers.md#decision)
+- 2026-12-30 — The owner added P1-M18 Additional Research for [roster providers](../research/roster-providers.md) and moved UX Design to P1-M21, Refine Software Architecture to P1-M22, and Scaffolding to P1-M23. Earlier entries keep the numbers used at the time.
 - 2026-12-30 — The owner set the v1.0.0 [product scope](../product-spec.md): personal use on the reference Mac, a separate caption window, captions kept in memory, match rosters from an online provider with a local file as fallback, and release at the owner's judgment. The provider choice awaits research.
 - 2026-12-30 — The owner dropped P1-M4. [Caption qualification](../architecture/qualification.md#metrics) covers the remaining name annotation and scoring.
 - 2026-12-30 — The owner added opt-in English-to-Korean captions to the Phase 1 v1.0.0 design, with selectable inputs from transcription or correction. [P1-M17 translation design](../architecture/caption-assembly.md#optional-korean-translation)

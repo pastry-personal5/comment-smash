@@ -24,13 +24,14 @@ See [README.md](README.md) for the overview and [docs/product-spec.md](docs/prod
 - **Build and validation:** Use Cargo, rustfmt, Clippy, tests and a debug build, plus a separate reference-Mac live check for applicable work. [Commands and exemptions](docs/contribution-guide.md#required-validation)
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
 - **Product scope:** [product-spec.md](docs/product-spec.md) defines v1.0.0.
-- **Interaction model:** Show captions in a normal resizable window. P1-M18 defines the layout in [ux-gui.md](docs/ux-gui.md). Use the draft labels in [ux-terms.md](docs/ux-terms.md).
+- **Interaction model:** Show captions in a normal resizable window. P1-M21 defines the layout in [ux-gui.md](docs/ux-gui.md). Use the draft labels in [ux-terms.md](docs/ux-terms.md).
 - **External services:** Match roster requests are the only external traffic. Send audio, captions and translation text only to local oMLX. [Privacy and data](docs/product-spec.md#privacy-and-data)
+- **Roster provider:** Use Wikipedia club pages for v1.0.0 squads and managers. Send the project URL from the ignored local config as the User-Agent contact. [Decision and constraints](docs/research/roster-providers.md#decision) · [Wikipedia source](docs/architecture/rosters-and-storage.md#wikipedia-source)
+- **Logging libraries:** Use `tracing`, `tracing-subscriber` and `tracing-appender`. [Traces and logs](docs/architecture/logging.md#libraries)
 - **License:** Apache-2.0 for all project code.
 
 ## Undecided — ask before building
 
-- **Roster provider:** Compare the options with the owner before adding roster fetching. [Criteria](docs/product-spec.md#undecided)
 - **Translation model:** Select and qualify a local oMLX model before building Korean translation. [Qualification](docs/architecture/qualification.md#translation-qualification)
 
 ## Environment
@@ -41,6 +42,8 @@ See [README.md](README.md) for the overview and [docs/product-spec.md](docs/prod
 ## Code conventions
 
 - Keep audio capture and transcription outside the UI and update visible captions on the UI thread.
+- Follow the [layers](docs/software-architecture.md#layers) and [maintainability rules](docs/software-architecture.md#maintainability-rules).
+- Keep the content excluded by the [log rules](docs/architecture/logging.md#logs) out of traces and logs. Logs rotate automatically and last one day.
 
 ## Dependencies
 

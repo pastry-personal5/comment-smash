@@ -1,0 +1,61 @@
+# Rosters and persistent storage
+
+Status: Active
+
+The roster library supplies the match roster used by name checking. It fetches two clubs from Wikipedia or reads a local match sheet, and keeps fetched clubs on disk for reuse.
+
+[Software architecture](../software-architecture.md) · [Product behavior](../product-spec.md#match-rosters-and-name-checking) · [Provider decision](../research/roster-providers.md#decision)
+
+## Components
+
+| Component | Responsibility |
+|---|---|
+| Roster rules (`domain`) | Define a club roster and a match roster. Derive spoken forms, and mark a form shared by several people as ambiguous. |
+| Roster library (`app`) | Handle the viewer's choice, apply the freshness rule and return a match roster or a typed failure. |
+| Wikipedia source (`adapters`) | Fetch and parse club pages. The only component that makes external requests. |
+| Match-sheet reader (`adapters`) | Read and validate the viewer's YAML file. It never modifies or copies the file. |
+| Roster store (`adapters`) | Load and save fetched club rosters. |
+
+## Roster values
+
+A **club roster** holds the club, its players, its manager and its source. Each person has a display name, a role and any supplied spoken names. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
+
+A **match roster** combines two different clubs. It is fixed once built, and the session keeps the copy it received at Start. Later refreshes affect only later sessions.
+
+## Choosing a roster
+
+1. The viewer picks two clubs from a checked-in list that maps each Premier League club to its Wikipedia page. Update the list each season.
+2. The library loads both clubs from the store. It uses copies fetched within the last 24 hours without a request.
+3. It fetches the missing or older clubs in one request. The viewer can also ask for a refresh.
+4. If a club's fetch fails, the library uses its stored copy and reports the fetch date. With no stored copy, it returns the reason so the viewer can load a match sheet.
+
+Name checking needs both clubs. Roster work happens before Start and never delays an English-only session. A newer choice cancels the earlier one, and late results are ignored.
+
+A match sheet replaces both clubs. Accept the [saved match-sheet format](../../assets/archive/prototype/data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml), reading the team names, spoken names, managers, starters and substitutes. Report an unreadable file, an unsupported schema version or a missing team.
+
+## Wikipedia source
+
+- Request the wikitext of the needed pages from the English Wikipedia API over HTTPS in one call. Send page titles only.
+- Set a deadline and a response size limit. On HTTP 429, report the failure and honor `Retry-After` before another request. Do not retry in the background.
+- Read the first-team section and the manager. Support both known squad templates, and skip reserve and loan sections.
+- Treat a page with no readable squad or manager as a failure for that club. Never save a partial roster.
+- Treat page text as untrusted. Keep plain names only, and bound their length and number.
+- Identify the app in the User-Agent with the project URL from `config.roster.wikipedia.contact` in the ignored `config/global_config.yaml`. If it is missing or not valid in a header, report a configuration failure and send no request. Stored rosters and match sheets still work.
+
+Repeat the [coverage check](../research/roster-providers.md#coverage-check) when the section parser exists.
+
+## Persistent storage
+
+| Data | Location | Lifetime |
+|---|---|---|
+| Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
+| Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
+| Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
+
+Use one small YAML file per club. The data is a handful of independent records, so v1.0.0 needs no database.
+
+- Each file has a `schema_version`. Treat an unknown version or unreadable file as missing and fetch again.
+- Write to a temporary file in the same directory, then rename it over the old one. An interrupted save leaves the previous roster intact.
+- Take file names from the checked-in club list, never from page or viewer text.
+- If a save fails, use the fetched roster for this run and log the failure.
+- Run file access off the UI thread.

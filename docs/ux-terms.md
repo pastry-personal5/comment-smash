@@ -2,7 +2,7 @@
 
 Status: Draft
 
-This is the first draft of the production UX vocabulary for P1-M18, based on the [software architecture](software-architecture.md). Use the proposed labels consistently in UI text and accessibility names during design, and use the mapped snake_case names for code-facing identifiers where applicable.
+This is the first draft of the production UX vocabulary for P1-M21, based on the [software architecture](software-architecture.md). Use the proposed labels consistently in UI text and accessibility names during design, and use the mapped snake_case names for code-facing identifiers where applicable.
 
 ## Session controls
 
@@ -57,4 +57,4 @@ Use **transcription** for converting speech to English text and **translation** 
 | Interrupted | `interrupted` | The audio source failed during a session. Existing captions remain available with the reason. |
 | Incomplete finalization | `incomplete_finalization` | The app could not finish processing the last accepted audio. Existing captions remain available. |
 
-P1-M18 can use these terms when drafting control labels, status messages and accessibility names. [Session lifecycle](architecture/audio-and-session.md#session-lifecycle)
+P1-M21 can use these terms when drafting control labels, status messages and accessibility names. [Session lifecycle](architecture/audio-and-session.md#session-lifecycle)

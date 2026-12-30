@@ -6,13 +6,37 @@ This is the production design for Comment Smash ahead of implementation. The pla
 
 [Product specification](product-spec.md) · [Draft UX terms](ux-terms.md)
 
+## Layers
+
+The app is one Cargo package with four layers. Source dependencies point inward, so a change to a device, service, file format or screen stays at the edge.
+
+```mermaid
+flowchart LR
+    Main["main: wiring"] --> UI["ui"]
+    Main --> Adapters["adapters"]
+    UI --> App["app"]
+    Adapters --> App
+    App --> Domain["domain"]
+    UI --> Domain
+    Adapters --> Domain
+```
+
+| Layer | Holds | Must not depend on |
+|---|---|---|
+| `domain` | Caption assembly, session states, roster rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
+| `app` | Session coordinator, name checking, Korean translation, roster library and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
+| `adapters` | Audio capture, replay, oMLX, Wikipedia, match-sheet files, roster store, configuration and log output. | `ui` |
+| `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
+
+`main` is the only place that chooses concrete adapters and passes them in.
+
 ## Data flow
 
 ```mermaid
 flowchart LR
-    Source["macOS capture or paced replay"] -->|Frames and gaps| Session["Session coordinator"]
-    Session -->|WAV windows| Recognition["Direct oMLX recognition"]
-    Recognition -->|Results and failures| Session
+    Source["Audio source"] -->|Frames and gaps| Session["Session coordinator"]
+    Session -->|Frames, gaps and finish| Recognition["Recognizer"]
+    Recognition -->|Results, coverage and failures| Session
     Session -->|Ordered results and boundaries| Captions["Caption assembly"]
     Captions -->|Caption state| Session
     Session -->|Session snapshots| UI["Iced presentation"]
@@ -21,29 +45,76 @@ flowchart LR
     Names -->|Name check results| Session
     Session -->|Selected English text| Translation["Optional Korean translation"]
     Translation -->|Korean captions| Session
+    UI -->|Clubs or match-sheet file| Rosters["Roster library"]
+    Rosters -->|Match roster or failure| UI
+    Rosters <-->|Club rosters| Store["Roster store"]
+    Rosters <-->|Club pages| Wikipedia["Wikipedia"]
 ```
+
+The UI passes the chosen match roster to the coordinator with Start. Every component also emits [traces and logs](architecture/logging.md).
 
 ## Module boundaries
 
-| Component | Responsibility |
+| Component | Layer | Responsibility |
+|---|---|---|
+| Audio capture and replay | `adapters` | Supply timestamped mono PCM16 frames and explicit gaps. A saved-file replay uses the same frame contract as capture. [Audio and session lifecycle](architecture/audio-and-session.md#audio-frame-contract) |
+| Session coordinator | `app` | Own the session ID, state changes, cancellation, deadlines and terminal outcome. Route values between components and publish snapshots. Allow one active session. [Session lifecycle](architecture/audio-and-session.md#session-lifecycle) |
+| Recognizer | `adapters` | Turn frames into interval-tagged results or typed failures. The rolling recognizer owns its audio history, window scheduling and oMLX requests. [Direct oMLX recognition](architecture/recognition-and-omlx.md) |
+| Caption assembly | `domain` | Align overlapping recognition results, confirm agreed text and keep uncertain text replaceable. [Caption assembly](architecture/caption-assembly.md#rolling-agreement) |
+| Name checking | `app` | Check confirmed caption spans when enabled, keep the original English accessible and bind proposals to the original session and span. [Name checking](architecture/caption-assembly.md#optional-name-checking) |
+| Korean translation | `app` | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
+| Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Roster source, match-sheet reader and roster store | `adapters` | Read Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
+| Iced presentation | `ui` | Send user intents and render ordered snapshots on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
+
+Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly, rendering, storage or logging.
+
+## Ports
+
+A port is a small Rust trait in `app`, named for what the app needs. Add one only when the design has a second implementation or a test needs a stub.
+
+| Port | Implementations |
 |---|---|
-| Audio capture and replay | Supply timestamped mono PCM16 frames and explicit gaps. A saved-file replay uses the same frame contract as capture. [Audio and session lifecycle](architecture/audio-and-session.md#audio-frame-contract) |
-| Session coordinator | Own the audio source, session ID, audio history, scheduling, cancellation and terminal outcome. Allow one active session. [Session lifecycle](architecture/audio-and-session.md#session-lifecycle) |
-| Recognition adapter | Discover transcription models, submit WAV windows, and return interval-tagged results or typed failures. [Direct oMLX recognition](architecture/recognition-and-omlx.md) |
-| Caption assembly | Align overlapping recognition results, confirm agreed text and keep uncertain text replaceable. [Caption assembly](architecture/caption-assembly.md#rolling-agreement) |
-| Name checking | Check confirmed caption spans when enabled, keep the original English accessible and bind proposals to the original session and span. [Name checking](architecture/caption-assembly.md#optional-name-checking) |
-| Korean translation | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
-| Iced presentation | Send user intents and render ordered snapshots on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
+| Audio source | Microphone, system audio, paced replay |
+| Recognizer | Rolling Cohere, stub, and Voxtral once [qualified](architecture/qualification.md) |
+| Text model | oMLX text requests for name checking and translation, stub |
+| Roster source | Wikipedia, stub |
+| Roster store | Files, in-memory stub |
 
-Keep audio device handles, oMLX transport types and Iced types outside caption assembly and replay evaluation. Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly or rendering.
+Ports exchange domain values and typed failures. HTTP statuses, JSON, wikitext, file paths and library errors stay inside the adapter.
 
-P1-M19 adds the component that fetches a match roster or loads one from a local file. [Roster behavior](product-spec.md#match-rosters-and-name-checking)
+The recognizer accepts frames, gaps and a finish request with a deadline. It returns either replaceable readings or committed text, plus the intervals it decoded or missed. The coordinator therefore has no rolling or realtime branches.
+
+## Maintainability rules
+
+- **One owner for each piece of mutable state.** Other components receive values or snapshots.
+- **Decisions apart from effects.** Session transitions, window scheduling, caption agreement and roster freshness are plain functions or state machines that take the time as an input. Thin async code carries out their decisions.
+- **Settings fixed at Start.** Validate configuration once at launch, and pass each component only the values it needs.
+- **Typed failures.** Each port defines the failures its caller can act on. The adapter logs the sanitized cause, and `ui` alone turns a failure into viewer text.
+- **Optional work stays optional.** A failure in rosters, name checking, translation, storage or logging leaves English captions running.
+- **Modules before crates.** Create a module when it gets its first code. Split the package only if layer violations or build times become a real problem.
+
+## Where changes land
+
+| Change | Expected to touch |
+|---|---|
+| Enable Voxtral realtime | A new recognizer in `adapters`, and `main` |
+| Change window length or cadence | The rolling recognizer |
+| Replace Wikipedia or parse a new squad template | The roster source |
+| Change the stored roster format | The roster store |
+| Choose the Korean translation model | Configuration, and the translation prompt |
+| Change log rotation, retention or format | Logging |
+| Reword or lay out the window | `ui` |
+
+If a change reaches well beyond its row, review the boundary before adding a workaround.
 
 ## Implementation order
 
-1. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
-2. Add the direct HTTP adapter and cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
+1. Set up logging. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
+2. Add the rolling recognizer and its direct HTTP client. Cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
 3. Apply the [approved build and validation gate](contribution-guide.md#required-validation) and record reference-Mac checks for capture, display and shutdown.
+4. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking.
 
 The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation. Enable the Voxtral WebSocket path only after it meets that protocol.
 

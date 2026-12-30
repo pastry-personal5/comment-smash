@@ -7,10 +7,12 @@ This index lists the design and process docs, one line each. Read only the doc y
 | Doc | What it covers |
 |-----|----------------|
 | [Product specification](product-spec.md) | v1.0.0 viewer, features, privacy, exclusions and undecided items. |
-| [Software architecture](software-architecture.md) | Production module boundaries, data flow and implementation order. |
+| [Software architecture](software-architecture.md) | Production layers, module boundaries, ports, data flow and implementation order. |
 | [Audio and session lifecycle](architecture/audio-and-session.md) | Capture, paced replay, buffering, Stop and restart. |
 | [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, local service and conditional realtime support. |
 | [Caption assembly, name checking and translation](architecture/caption-assembly.md) | Stable and provisional text, optional name checks and Korean captions, and UI updates. |
+| [Rosters and persistent storage](architecture/rosters-and-storage.md) | Roster library, Wikipedia source, match sheets, and files kept on disk. |
+| [Traces and logs](architecture/logging.md) | Trace fields, log levels, excluded content, rotation and one-day retention. |
 | [Caption qualification](architecture/qualification.md) | Paired replays, accuracy and latency measures, and reference-Mac acceptance. |
 | [Archived prototypes](../assets/archive/prototype/README.md) | Setup and commands for the live GUI and file transcription CLI. |
 | [Strategies for accurate live football captions](research/live-commentary-strategies.md) | WER across three recordings, estimated phrase delay, and ways to improve words and names during play. |
@@ -26,10 +28,15 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Live name hints](research/live-name-hints-for-prototype.md) | alt-ai and oMLX support, name recognition, and copied-list measurements. |
 | [Noisy commentary](research/noisy-commentary-for-prototype.md) | Loudness, speech detection, and runaway-reply measurements. |
 | [Recognizing football names](research/football-names.md) | Vocabulary support, roster data and accuracy comparisons. |
+| [Roster providers](research/roster-providers.md) | Coverage checks, cost, timing and terms for match rosters, and the decision to use Wikipedia. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
+| [Phase 1 follow-ups](phase-1/phase-1-follow-ups.md) | GUI prototype work after P1-M5, with open reference-Mac checks. |
 | [P1-M17 Software Architecture](phase-1/milestone-17-software-architecture-overview.md) | Scope, decisions and completion evidence for the production design. |
 | [P1-M17 Architecture decisions](phase-1/milestone-17-software-architecture-architecture.md) | Research and prototype evidence for the production design. |
+| [P1-M18 Additional Research](phase-1/milestone-18-additional-research-overview.md) | Scope and completion evidence for the roster provider research. |
+| [P1-M19 Refine Software Architecture](phase-1/milestone-19-refine-software-architecture-overview.md) | Scope and completion evidence for the refined design. |
+| [P1-M19 Architecture decisions](phase-1/milestone-19-refine-software-architecture-architecture.md) | What changed from the P1-M17 design, why, and handoffs. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
 | [P1-M10 Voxtral Realtime experiment design](archive/phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |

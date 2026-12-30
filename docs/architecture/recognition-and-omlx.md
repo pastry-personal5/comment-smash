@@ -12,6 +12,8 @@ Discover transcription models through `GET /v1/models`. Verify that the selected
 
 ## Rolling window scheduling
 
+The rolling recognizer owns its recent audio history and this schedule, behind the [recognizer port](../software-architecture.md#ports).
+
 Start the comparison with six seconds of recent audio every second. Compare a twelve-second window at the same cadence. Include startup windows before a full window is available. Anchor windows to newly available samples and keep each window within one contiguous audio segment. After a capture gap, grow windows from the new segment as at session start. Use silence and phrase boundaries as hints for caption assembly while retaining quiet audio for recognition. Use the [archived phrase detector](../../assets/archive/prototype/src/gui/phrase.rs) as the baseline for this experiment.
 
 Allow one in-flight recognition request and one pending window. When a new window is due, replace the unsent window with the latest one. Record replacements and the time from scheduling to dispatch for each sent request. Track the union of completed, decoded input intervals, including valid empty replies. Record recognition gaps when audio ages out uncovered and no queued or in-flight request can cover it. A replacement that covers the same samples leaves coverage intact. Keep recognition gaps distinct from capture gaps and transcript discontinuities. Bound capture handoff and window history separately from the network queue.
@@ -26,4 +28,4 @@ Qualify Voxtral 4-bit against the [paced replay protocol](qualification.md) befo
 
 Use the configured loopback endpoint and resolve `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml` at runtime. Validate the credential for header use and keep it out of logs. Send audio, captions and translation text to the configured local service only. Match roster requests are the [only external traffic](../product-spec.md#privacy-and-data). Disable redirects and remote fallback.
 
-Report permission and device errors separately from unreachable service, unauthorized access, missing model, suppressed response, audio gaps and incomplete finalization. Log sanitized error categories, timings and effective settings. Export raw audio, transcripts or model replies only for explicitly requested evaluation runs with permitted input. Exercise model discovery, file submission, response decoding and cancellation against a local stub.
+Report permission and device errors separately from unreachable service, unauthorized access, missing model, suppressed response, audio gaps and incomplete finalization. Record them under the [trace and log rules](logging.md). Export raw audio, transcripts or model replies only for explicitly requested evaluation runs with permitted input. Exercise model discovery, file submission, response decoding and cancellation against a local stub.
