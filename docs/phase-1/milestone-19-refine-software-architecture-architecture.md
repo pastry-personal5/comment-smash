@@ -22,5 +22,5 @@ The 24-hour roster freshness rule and hourly log rotation are design choices mad
 ## Handoff
 
 - **P1-M21 UX Design** covers club selection, refresh, loading a match sheet, the date of an old roster, roster failures, and Wikipedia attribution. It also covers the separate Korean window: when it opens and closes, and how the viewer matches a Korean caption to its English source. Restored settings that are no longer available need a visible state.
-- **P1-M23 Scaffolding** follows the [implementation order](../software-architecture.md#implementation-order) and creates a module only when it has code. It adds the approved [logging libraries](../architecture/logging.md#libraries).
+- **P1-M33 Scaffolding** follows the [implementation order](../software-architecture.md#implementation-order) and creates a module only when it has code. It adds the approved [logging libraries](../architecture/logging.md#libraries).
 - **Roster fetching** sends the project URL from the local config in the [Wikipedia User-Agent](../architecture/rosters-and-storage.md#wikipedia-source). The page must be public before the first request.

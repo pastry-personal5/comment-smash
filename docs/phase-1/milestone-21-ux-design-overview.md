@@ -26,6 +26,6 @@ This milestone is exempt from [tests and other automated validation](phase-1.md#
 
 ## Handoff
 
-- **P1-M23 Scaffolding** builds the main window, the English panel and Start/Stop first. Try docking and floating early, because they depend most on Iced.
+- **P1-M33 Scaffolding** builds the main window, the English panel and Start/Stop first. Try docking and floating early, because they depend most on Iced.
 - **Name checking work** must choose a default model and measure it. The Settings page has a place for it, but no document has chosen one for the main app.
 - **First live check** should confirm the starting caption size at the real viewing distance.

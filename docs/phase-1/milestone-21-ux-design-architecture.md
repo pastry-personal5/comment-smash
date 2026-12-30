@@ -42,4 +42,4 @@ Checked in the source of the Iced 0.14 crates used by the prototype. Nothing was
 
 ## Order of work
 
-1. Contents and names. 2. Layout, interaction and states. 3. Clickable prototype and visual check. 4. Owner review. 5. Build in P1-M23 and later milestones.
+1. Contents and names. 2. Layout, interaction and states. 3. Clickable prototype and visual check. 4. Owner review. 5. Build in P1-M33 and later milestones.
