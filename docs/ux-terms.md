@@ -2,7 +2,41 @@
 
 Status: Draft
 
-This is the first draft of the production UX vocabulary for P1-M21, based on the [software architecture](software-architecture.md). Use the proposed labels consistently in UI text and accessibility names during design, and use the mapped snake_case names for code-facing identifiers where applicable.
+This is the UX vocabulary for v1.0.0, extended in P1-M21. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
+
+## Windows and navigation
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Main window | `main_window` | The window with the main sidebar. |
+| Main sidebar | `main_sidebar` | Switches between Transcribe and Settings. |
+| Transcribe | `transcribe` | The screen for a session and its captions. Also the Settings page for transcription. |
+| Settings | `settings` | The screen for settings that rarely change. |
+| Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
+| General | `general` | Settings page for appearance, oMLX status and logs. |
+| Translate | `translate` | Settings page for Korean translation. |
+| Toolbar | `toolbar` | The single row above the panel grid. |
+| More | `more_menu` | The ⋯ button, which opens quick settings. |
+| Message bar | `message_bar` | Appears under the toolbar when something needs attention. |
+
+## Panels and layout
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Caption panel | `caption_panel` | An area that shows one kind of caption. Say **panel**, and keep **window** for a macOS window. |
+| English | `english_panel` | Shows original English. |
+| Corrected English | `corrected_english_panel` | Shows captions after name checking. The toolbar button is shortened to **Corrected**. |
+| Korean | `korean_panel` | Shows Korean captions. |
+| Layout | `layout` | Single, 2 columns, 3 columns, 2 rows, 3 rows or 2 by 2. |
+| Cell | `grid_cell` | A place in the layout that holds one panel. |
+| Docked | `docked` | The panel is in a cell. |
+| Floating | `floating` | The panel is in its own window. |
+| Hidden | `hidden` | The panel is not shown. Its work continues. |
+| Dock | `dock` | Return a floating panel to the grid. |
+| Latest | `latest` | Return to the newest caption. |
+| Caption size | `caption_size` | Text size in every panel. |
+| Show times | `show_times` | Show each caption's elapsed time. |
+| Reset layout | `reset_layout` | Return to the English panel alone in one cell. |
 
 ## Session controls
 
@@ -12,6 +46,10 @@ This is the first draft of the production UX vocabulary for P1-M21, based on the
 | Microphone | `microphone` | Audio captured through a microphone. |
 | System audio | `system_audio` | Audio from supported macOS playback. |
 | Transcription model | `transcription_model` | The speech-to-text model used for English transcription. |
+| Match | `match` | The two clubs or match sheet used for names. |
+| Refresh | `refresh_roster` | Fetch the two squads again. |
+| Load match sheet… | `load_match_sheet` | Use a local YAML file in place of the clubs. |
+| No match | `no_match` | Clear the clubs or match sheet. |
 | Start | `start` | Begin a session with the selected settings. |
 | Stop | `stop` | End capture and let the app finish the captions it can. During startup, Stop cancels the attempt. |
 | Name checking | `name_checking` | Optional check of names in confirmed English captions using the selected match roster. Defaults to off. |
@@ -46,15 +84,32 @@ Use **transcription** for converting speech to English text and **translation** 
 
 [Caption presentation contract](architecture/caption-assembly.md#presentation-contract)
 
+## Settings
+
+| Proposed UI label | Identifier | Meaning |
+|---|---|---|
+| Appearance | `appearance` | Match macOS, Light or Dark. |
+| Audio in each request | `window_length` | Seconds of recent audio sent each time. |
+| Send a request every | `request_cadence` | Time between transcription requests. |
+| Name checking model | `name_checking_model` | The text model that checks names. |
+| Translation model | `translation_model` | The model that translates to Korean. |
+| Earlier captions sent | `context_captions` | Confirmed English captions sent along with each translation. |
+| Temperature | `temperature` | How much the translation can vary. |
+| Top-p | `top_p` | Limits word choice when temperature is above 0. |
+| Top-k | `top_k` | Limits word choice when temperature is above 0. |
+| Repetition penalty | `repetition_penalty` | Discourages repeated words. |
+| Longest reply | `max_tokens` | Limit on the length of a translation. |
+| Restore | `restore_recommended` | Return a page to the recommended values. |
+
 ## Session states and outcomes
 
 | Term | Identifier | Meaning |
 |---|---|---|
-| Idle | `idle` | Ready for Start. Captions and the outcome from the last session can still be shown. |
+| Idle | `idle` | Ready for Start. The status says **Ready** before the first session and **Stopped** after one. Captions and the outcome from the last session can still be shown. |
 | Starting | `starting` | Preparing the selected audio source and transcription model. |
 | Listening | `listening` | Capturing audio and updating captions. |
 | Finishing | `finishing` | Capture has ended and the app is processing the last accepted audio. |
 | Interrupted | `interrupted` | The audio source failed during a session. Existing captions remain available with the reason. |
 | Incomplete finalization | `incomplete_finalization` | The app could not finish processing the last accepted audio. Existing captions remain available. |
 
-P1-M21 can use these terms when drafting control labels, status messages and accessibility names. [Session lifecycle](architecture/audio-and-session.md#session-lifecycle)
+[How each state looks](ux-gui.md#states-and-messages) · [Session lifecycle](architecture/audio-and-session.md#session-lifecycle)

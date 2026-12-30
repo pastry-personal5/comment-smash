@@ -8,7 +8,7 @@ Comment Smash is a macOS app that turns live English football commentary into ca
 
 v1.0.0 is for the project owner, watching matches on the [reference Mac](../AGENTS.md#environment) with local oMLX and its models already set up. A typical match plays in a browser on the Mac, with picture and sound going to a TV or home theatre. Capture must leave that playback unchanged.
 
-English captions appear in a normal, resizable window on another display or beside the video. Korean captions appear in a separate window when translation is on.
+Captions appear in a normal, resizable window on another display or beside the video. English, corrected English and Korean each have their own panel, which can sit in the main window or float as a separate window. [Layout](ux-gui.md)
 
 ## What the viewer can do
 
@@ -19,9 +19,9 @@ English captions appear in a normal, resizable window on another display or besi
 5. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
 6. Press **Stop**. The app finishes the captions it can and keeps them on screen.
 
-The app remembers these choices, including the clubs or match-sheet file, for the next launch. It does not start a session by itself.
+The app remembers these choices, including the clubs or match-sheet file, the settings and the panel layout, for the next launch. It does not start a session by itself.
 
-[UX terms](ux-terms.md) holds the draft labels.
+A Settings screen holds [choices that rarely change](ux-information-architecture.md#settings-pages), such as models and translation settings. [UX terms](ux-terms.md) holds the labels.
 
 ## Behavior
 
@@ -43,7 +43,7 @@ The app remembers these choices, including the clubs or match-sheet file, for th
 
 ### Korean translation
 
-- Translation is off on first launch. Korean captions keep the order of their English sources, and the viewer can match each one to its source across the two windows.
+- Translation is off on first launch. Korean captions keep the order of their English sources, and the viewer can match each one to its source across panels and windows.
 - **From transcription** translates the original English. **After correction** requires name checking.
 - With a match roster, Korean captions use the [Korean Wikipedia spelling](architecture/rosters-and-storage.md#korean-names) of a name when there is one. Other names are spelled by the translation model.
 - If a translation fails, the app marks it unavailable and English captions continue.
@@ -60,6 +60,7 @@ The app remembers these choices, including the clubs or match-sheet file, for th
 
 - Guided setup, installers, notarization and support for other Macs
 - An overlay on the video or an always-on-top caption strip
+- VoiceOver support
 - Saving, exporting or browsing past sessions
 - A roster editor in the app
 - Commentary in languages other than English, and translation into languages other than Korean

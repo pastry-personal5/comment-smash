@@ -41,6 +41,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M19 Refine Software Architecture](phase-1/milestone-19-refine-software-architecture-overview.md) | Scope and completion evidence for the refined design. |
 | [P1-M19 Architecture decisions](phase-1/milestone-19-refine-software-architecture-architecture.md) | What changed from the P1-M17 design, why, and handoffs. |
 | [P1-M20 Translation and UX Research](phase-1/milestone-20-translation-and-ux-research-overview.md) | Scope, completion evidence and handoffs for the research. |
+| [P1-M21 UX Design](phase-1/milestone-21-ux-design-overview.md) | Scope, completion evidence and handoffs for the UX design. |
+| [P1-M21 UX decisions](phase-1/milestone-21-ux-design-architecture.md) | The owner's direction, design choices and Iced constraints. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
 | [P1-M10 Voxtral Realtime experiment design](archive/phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
@@ -68,8 +70,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, and commit message style. |
 | [product-behavior-for-prototype.md](archive/prototype/product-behavior-for-prototype.md) | Archived prototype behavior. |
-| [UX GUI](ux-gui.md) | Template for GUI layout and behavior. |
-| [UX information architecture](ux-information-architecture.md) | Template for the layout containment model. |
-| [UX terms](ux-terms.md) | Draft production labels and identifiers for controls, captions, translation and session states. |
+| [UX GUI](ux-gui.md) | Planned windows, panels, layouts, settings, states and shortcuts. |
+| [UX information architecture](ux-information-architecture.md) | What each window, screen, panel and Settings page contains. |
+| [UX terms](ux-terms.md) | Labels and identifiers for windows, panels, controls, settings, captions and session states. |
 | [Prototype decisions](archive/prototype/decisions-for-prototype.md) | Archived tooling, model, and scoring decisions for the CLI and GUI prototypes. |
 | [ux-gui-for-prototype.md](archive/prototype/ux-gui-for-prototype.md) | Archived prototype control labels, layout, and live caption interactions. |

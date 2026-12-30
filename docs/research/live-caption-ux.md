@@ -2,7 +2,7 @@
 
 Status: Active
 
-Reviewed 2026-12-31 for P1-M20. This looks at how macOS 27 Golden Gate and other products present live and translated captions, and what that suggests for P1-M21. The suggestions are proposals, not decisions.
+Reviewed 2026-12-31 for P1-M20. This looks at how macOS 27 Golden Gate and other products present live and translated captions, and what that suggests for P1-M21. The suggestions are proposals. The resulting design is in [UX GUI](../ux-gui.md).
 
 [UX GUI](../ux-gui.md) · [UX terms](../ux-terms.md) · [Presentation contract](../architecture/caption-assembly.md#presentation-contract)
 
@@ -55,9 +55,9 @@ No study was found on two separate caption windows, or on the delay between a ca
 
 **Korean window**
 
-6. Show a short English line above each Korean caption, with an option to hide it. The owner chose a separate window, and this keeps each pair readable without looking across.
+6. Show a short English line above each Korean caption, with an option to hide it. **Not adopted:** in P1-M21 the owner asked for English and Korean not to be shown together in one window. The design uses matching times and highlighting instead.
 7. Add the caption's place when its English is confirmed, then fill in the Korean, so late replies do not push text around. Mark an unavailable translation quietly in the same place.
-8. Leave out linked scrolling between windows at first. The English line should make it unnecessary.
+8. Leave out linked scrolling between windows at first. Matching times should make it unnecessary.
 
 **Controls**
 
@@ -65,10 +65,10 @@ No study was found on two separate caption windows, or on the delay between a ca
 
 ## Questions for the owner
 
-- Should the Korean window show the English line by default?
-- Should the Korean window open by itself when translation is on?
-- How many lines should be readable from the viewing distance, and on which display?
-- Should either window be able to stay on top? An always-on-top caption strip is currently [out of scope](../product-spec.md#out-of-scope-for-v100).
+- Should the Korean window show the English line by default? **No**, from the owner's P1-M21 request.
+- Should the Korean window open by itself when translation is on? The P1-M21 design shows the panel when the viewer turns translation on.
+- How many lines should be readable from the viewing distance, and on which display? Still open. Caption size is adjustable, and the starting size needs a check at the real distance.
+- Should either window be able to stay on top? No. An always-on-top caption strip is [out of scope](../product-spec.md#out-of-scope-for-v100).
 
 ## Limits
 

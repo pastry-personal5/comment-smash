@@ -80,6 +80,8 @@ Use one small YAML file per club and one for settings. The data is a handful of 
 
 Save the audio source, transcription model, two clubs or match-sheet path, name checking setting and Korean translation mode when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**.
 
+Also save the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
+
 - Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults.
 - Save choices only. Keep credentials and the service address in `config/global_config.yaml`, and never save captions.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.

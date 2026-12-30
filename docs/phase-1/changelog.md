@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner set the direction for P1-M21: a left sidebar with Transcribe and Settings, a one-row toolbar, and separate English, Corrected English and Korean panels that can be docked in a grid, floated or hidden. Korean is not shown together with English in one panel. Settings has its own sidebar at 1500 × 900, and VoiceOver is not in v1.0.0. This replaces the fixed separate Korean window. [Decisions](milestone-21-ux-design-architecture.md)
 - 2026-12-31 — The owner downloaded Hy-MT3-7B and asked for tests through oMLX. The [results](../research/korean-translation-models.md#local-test) favored it over Qwen4, and the owner chose it for Korean translation, with Korean Wikipedia as the source of [Korean names](../architecture/rosters-and-storage.md#korean-names).
 - 2026-12-31 — The owner added P1-M20 for research on translation models, their settings and live caption UX before P1-M21, and exempted it from tests. [Overview](milestone-20-translation-and-ux-research-overview.md)
 - 2026-12-31 — The owner chose to show Korean captions in a separate window, to [remember the viewer's settings](../architecture/rosters-and-storage.md#saved-settings) between launches, and to work on P1-M21 UX Design next.

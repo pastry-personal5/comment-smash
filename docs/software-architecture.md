@@ -67,7 +67,7 @@ The UI passes the chosen match roster to the coordinator with Start. Every compo
 | Roster source, match-sheet reader and roster store | `adapters` | Read squads and Korean names from Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
-| Iced presentation | `ui` | Send user intents and render ordered snapshots in the English and Korean windows on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
+| Iced presentation | `ui` | Send user intents and render ordered snapshots in the docked and floating caption panels on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
 
 Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly, rendering, storage or logging.
 
@@ -107,7 +107,7 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 | Change the stored roster format | The roster store |
 | Change the Korean translation model | Configuration, and the translation prompt |
 | Change log rotation, retention or format | Logging |
-| Reword or lay out the window | `ui` |
+| Reword text, or change panels and layouts | `ui` |
 
 If a change reaches well beyond its row, review the boundary before adding a workaround.
 
