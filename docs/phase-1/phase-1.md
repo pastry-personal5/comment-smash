@@ -11,15 +11,15 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | ID | Theme | Status |
 |---|---|---|
 | P1-M1 | Research | Active |
-| P1-M2 | [File Transcription CLI](../archive/milestone-02-file-transcription-cli-overview-for-prototype.md) | Done |
-| P1-M3 | [Transcription Evaluation](../archive/milestone-03-transcription-evaluation-overview-for-prototype.md) | Done |
-| P1-M4 | [Match Context for File Transcription](milestone-04-match-context-overview-for-prototype.md) | Active |
-| P1-M5 | [Live GUI Prototype](../archive/milestone-05-live-gui-prototype-overview-for-prototype.md) | Done |
-| P1-M6 | [Live Transcription Correction](../archive/milestone-06-live-correction-overview-for-prototype.md) | Done |
-| P1-M7 | [Name Hints for Live Transcription](../archive/milestone-07-live-name-hints-overview-for-prototype.md) | Done |
-| P1-M8 | [Noisy Live Commentary](../archive/milestone-08-noisy-commentary-overview-for-prototype.md) | Done |
+| P1-M2 | [File Transcription CLI](../archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Done |
+| P1-M3 | [Transcription Evaluation](../archive/phase-1/milestone-03-transcription-evaluation-overview-for-prototype.md) | Done |
+| P1-M4 | [Match Context for File Transcription](../archive/phase-1/milestone-04-match-context-overview-for-prototype.md) | Active |
+| P1-M5 | [Live GUI Prototype](../archive/phase-1/milestone-05-live-gui-prototype-overview-for-prototype.md) | Done |
+| P1-M6 | [Live Transcription Correction](../archive/phase-1/milestone-06-live-correction-overview-for-prototype.md) | Done |
+| P1-M7 | [Name Hints for Live Transcription](../archive/phase-1/milestone-07-live-name-hints-overview-for-prototype.md) | Done |
+| P1-M8 | [Noisy Live Commentary](../archive/phase-1/milestone-08-noisy-commentary-overview-for-prototype.md) | Done |
 | P1-M9 | Strategies | Planned |
-| P1-M10 | [Voxtral Realtime transcription experiment](milestone-10-voxtral-realtime-overview.md) | Done |
+| P1-M10 | [Voxtral Realtime transcription experiment](../archive/phase-1/milestone-10-voxtral-realtime-overview.md) | Done |
 | P1-M17 | [Software Architecture](milestone-17-software-architecture-overview.md) ([architecture](milestone-17-software-architecture-architecture.md)) | Done |
 | P1-M18 | UX Design | Planned |
 | P1-M19 | Refine Software Architecture | Planned |

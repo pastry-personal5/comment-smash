@@ -4,7 +4,7 @@ Status: Archived
 
 Build a Rust command-line tool that transcribes a local WAV through alt-ai and oMLX and writes timestamped YAML. Use the same recordings across runs to evaluate transcription models on the reference Mac.
 
-See the [architecture](../phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) for the command, chunking strategy, and YAML schema.
+See the [architecture](milestone-02-file-transcription-cli-architecture-for-prototype.md) for the command, chunking strategy, and YAML schema.
 
 ## Scope
 
@@ -30,14 +30,14 @@ This is the target machine for acceptance and performance measurements. Record t
 
 ## Completion checklist
 
-- [x] Agree on Cargo and clap, one WAV and model per run, approximate chunk timing, and alt-ai 6.4.0 or later. See the [owner decisions](../phase-1/changelog.md).
-- [x] Agree on a YAML run config, stock connector, and rejection of settings that cannot be applied. See the [owner decisions](../phase-1/changelog.md).
+- [x] Agree on Cargo and clap, one WAV and model per run, approximate chunk timing, and alt-ai 6.4.0 or later. See the [owner decisions](../../phase-1/changelog.md).
+- [x] Agree on a YAML run config, stock connector, and rejection of settings that cannot be applied. See the [owner decisions](../../phase-1/changelog.md).
 - [x] Verify that the example config loads, defaults appear in output, and unknown, duplicate, and unsupported settings such as `temperature: 0` fail before audio upload. Confirm that the result distinguishes resolved settings from options sent.
 - [x] Verify that chunk boundaries derived from source samples cover the complete WAV, including the final partial chunk, and are marked as approximate in the result.
 - [x] Transcribe a short WAV and a complete local football commentary WAV through oMLX on the reference Mac. Verify the YAML structure and spot-check timed text against the source audio.
 - [x] Run the same passage with at least two available oMLX speech models. Verify that the YAML identifies the model and records comparable runtime and input settings.
 - [x] Verify that invalid input, unavailable models, interrupted runs, and output conflicts leave existing results intact and provide actionable errors without exposing credentials.
-- [x] Pass the agreed validation commands and document [how to repeat an evaluation](../../assets/archive/prototype/README.md#file-transcription-cli).
+- [x] Pass the agreed validation commands and document [how to repeat an evaluation](../../../assets/archive/prototype/README.md#file-transcription-cli).
 
 ## Verification
 

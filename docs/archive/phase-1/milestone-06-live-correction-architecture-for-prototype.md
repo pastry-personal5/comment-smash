@@ -1,6 +1,6 @@
 # P1-M6 Live transcription correction architecture
 
-Status: Active
+Status: Archived
 
 Each transcribed chunk appears in the first column and is then sent to a text model with the match sheet. The corrected chunk appears in the second column.
 
@@ -30,4 +30,4 @@ An Iced pane grid holds the columns, and its spacing forms the splitters. Iced h
 
 `cargo test --locked --features gui --bin comment-smash-gui -- --ignored` sends one caption to the real model and requires the local oMLX server.
 
-See the [measurements](../research/live-correction-for-prototype.md) behind these rules.
+See the [measurements](../../research/live-correction-for-prototype.md) behind these rules.

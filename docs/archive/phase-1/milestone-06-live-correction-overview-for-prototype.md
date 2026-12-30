@@ -14,13 +14,13 @@ Add an opt-in switch that uses a second local model to correct live transcriptio
 
 ## Completion checklist
 
-- [x] Measure whole-text correction and name-only fixes on saved transcripts, including an unrelated roster. Record the [findings](../research/live-correction-for-prototype.md).
+- [x] Measure whole-text correction and name-only fixes on saved transcripts, including an unrelated roster. Record the [findings](../../research/live-correction-for-prototype.md).
 - [x] Show the switch in its own row near the top, off by default.
 - [x] Show three columns without headers, with both scrollbars always visible, and resize them with both splitters.
 - [x] Test accepted and rejected changes and the corrected column with the switch on and off.
 - [x] Observe a corrected chunk during a live session.
 - [x] Verify that a failed correction leaves the live session working.
-- [x] Pass the [prototype validation commands](../phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
+- [x] Pass the [prototype validation commands](milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
 
 ## Verification
 
@@ -30,4 +30,4 @@ A build with an unavailable correction model showed `ModelUnavailable` in the sw
 
 Match commentary and long sessions were not tested.
 
-See the [architecture](../phase-1/milestone-06-live-correction-architecture-for-prototype.md).
+See the [architecture](milestone-06-live-correction-architecture-for-prototype.md).

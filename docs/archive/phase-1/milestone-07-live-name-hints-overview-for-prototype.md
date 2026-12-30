@@ -12,10 +12,10 @@ Give the transcribing model the match's player, manager, and club names while ca
 
 ## Completion checklist
 
-- [x] Check alt-ai and oMLX for name support on the live route. Record the [findings](../research/live-name-hints-for-prototype.md).
+- [x] Check alt-ai and oMLX for name support on the live route. Record the [findings](../../research/live-name-hints-for-prototype.md).
 - [x] Measure name recognition and list copying with and without names.
 - [x] Test phrase splitting, copy detection, and a hinted request through oMLX.
-- [x] Pass the [prototype validation commands](../phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
+- [x] Pass the [prototype validation commands](milestone-05-live-gui-prototype-architecture-for-prototype.md#validation).
 - [x] Observe hinted captions, Stop during speech, and a second session with the microphone.
 
 ## Verification
@@ -28,4 +28,4 @@ On December 28, 2026, synthesized speech played through the MacBook Pro speakers
 
 Match commentary, crowd noise, and long sessions were not tested live.
 
-See the [architecture](../phase-1/milestone-07-live-name-hints-architecture-for-prototype.md).
+See the [architecture](milestone-07-live-name-hints-architecture-for-prototype.md).

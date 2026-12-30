@@ -23,7 +23,7 @@ The file runs above use untreated audio in adjacent 30-second windows. On EPL-00
 
 ### How much can better names help?
 
-Across untreated Cohere files, **1,105 edits / 4,463 words = 24.76% WER**. There were 577 substitutions, 220 deletions and 308 insertions. The [proper noun mask](../phase-1/milestone-04-match-context-overview-for-prototype.md#proper-noun-comparison) removes 254 substitutions or deletions on 525 tokens. It covers clubs, places and dates as well as people, and keeps all insertions. That leaves 851 edits / 3,938 words, or 21.61%.
+Across untreated Cohere files, **1,105 edits / 4,463 words = 24.76% WER**. There were 577 substitutions, 220 deletions and 308 insertions. The [proper noun mask](../archive/phase-1/milestone-04-match-context-overview-for-prototype.md#proper-noun-comparison) removes 254 substitutions or deletions on 525 tokens. It covers clubs, places and dates as well as people, and keeps all insertions. That leaves 851 edits / 3,938 words, or 21.61%.
 
 Reaching the [earlier aspiration of 10%](match-feasibility.md#how-to-compare-runs) would require eliminating 659 edits on these recordings. Even fixing all 254 marked errors at the original alignment would leave **19.07%** on the original denominator. The mask cannot tell us how often the viewer saw the right player.
 
@@ -42,7 +42,7 @@ On [EPL-0002](../../assets/archive/prototype/data/epl-0000/output-text/openai-as
 
 ## Why a faster model alone would still leave captions late
 
-The [first GUI](../phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md) used Qwen realtime. In [separate CLI replays](../../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/README.md#observations), only 17 of 86 realtime windows produced text at original levels. Raising gain 8× restored text in all 86, including a 72-second runaway decode. The [current GUI](../phase-1/milestone-07-live-name-hints-architecture-for-prototype.md) detects speech relative to background noise and uploads whole phrases with names. It waits for a 0.7-second pause or buffers 15 seconds before choosing a cut in the final five seconds.
+The [first GUI](../archive/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md) used Qwen realtime. In [separate CLI replays](../../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/README.md#observations), only 17 of 86 realtime windows produced text at original levels. Raising gain 8× restored text in all 86, including a 72-second runaway decode. The [current GUI](../archive/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md) detects speech relative to background noise and uploads whole phrases with names. It waits for a 0.7-second pause or buffers 15 seconds before choosing a cut in the final five seconds.
 
 Applying the [capture conversion](../../assets/archive/prototype/src/gui/capture.rs) and [phrase rules](../../assets/archive/prototype/src/gui/phrase.rs) to the saved WAVs gives an estimate of the **wait before upload**.
 
@@ -90,7 +90,7 @@ Compare the current GUI, rolling Cohere and native streaming on identical audio 
 
 | Viewer question | Evidence that would decide it |
 |---|---|
-| Did I get the words? | Keep [Astra WER](../phase-1/milestone-04-match-context-architecture-for-prototype.md#ground-truth-scoring) by recording and pooled, with substitutions, deletions and insertions. Review uncertain audio separately. |
+| Did I get the words? | Keep [Astra WER](../archive/phase-1/milestone-04-match-context-architecture-for-prototype.md#ground-truth-scoring) by recording and pooled, with substitutions, deletions and insertions. Review uncertain audio separately. |
 | Did I get them in time? | On a manually timed sample, report the share of **all** spoken words correctly displayed within 1, 2 and 4 seconds of word end and unchanged thereafter. Misses stay in the denominator. These intervals are proposed for comparison. |
 | Could I follow the pass? | Count correct player mentions stable before the next player is named. Report [precision and recall](football-names.md#does-context-help) by role, exact spelling, invented names per crowd-only hour and wrong-player substitutions. |
 | Could I keep reading? | Record first visible and stable correct delay at median and p95, revisions per minute, longest speech gap, dropped seconds and queue age. [Caption stability research](https://research.google/blog/modeling-and-improving-text-stability-in-live-captions/) links flicker to viewing experience. |

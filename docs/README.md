@@ -29,14 +29,14 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
 | [P1-M17 Software Architecture](phase-1/milestone-17-software-architecture-overview.md) | Scope, decisions and completion evidence for the production design. |
 | [P1-M17 Architecture decisions](phase-1/milestone-17-software-architecture-architecture.md) | Research and prototype evidence for the production design. |
-| [P1-M10 Voxtral Realtime experiment](phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
-| [P1-M10 Voxtral Realtime experiment design](phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
-| [P1-M2 File transcription CLI](archive/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
-| [P1-M2 File transcription CLI architecture](phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) | Command, YAML run config, alt-ai integration, and timed YAML results. |
-| [P1-M3 Transcription evaluation](archive/milestone-03-transcription-evaluation-overview-for-prototype.md) | Archived scope and acceptance evidence for scoring and live replay. |
-| [P1-M3 Transcription evaluation architecture](phase-1/milestone-03-transcription-evaluation-architecture-for-prototype.md) | Validation, comparison, and streaming interfaces. |
-| [P1-M4 Match context for file transcription](phase-1/milestone-04-match-context-overview-for-prototype.md) | Scope and acceptance criteria for evaluating match prompts. |
-| [P1-M4 Match context architecture](phase-1/milestone-04-match-context-architecture-for-prototype.md) | Roster sources, prompt handling, controlled comparison, and CLI integration. |
+| [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
+| [P1-M10 Voxtral Realtime experiment design](archive/phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
+| [P1-M2 File transcription CLI](archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |
+| [P1-M2 File transcription CLI architecture](archive/phase-1/milestone-02-file-transcription-cli-architecture-for-prototype.md) | Command, YAML run config, alt-ai integration, and timed YAML results. |
+| [P1-M3 Transcription evaluation](archive/phase-1/milestone-03-transcription-evaluation-overview-for-prototype.md) | Archived scope and acceptance evidence for scoring and live replay. |
+| [P1-M3 Transcription evaluation architecture](archive/phase-1/milestone-03-transcription-evaluation-architecture-for-prototype.md) | Validation, comparison, and streaming interfaces. |
+| [P1-M4 Match context for file transcription](archive/phase-1/milestone-04-match-context-overview-for-prototype.md) | Scope and acceptance criteria for evaluating match prompts. |
+| [P1-M4 Match context architecture](archive/phase-1/milestone-04-match-context-architecture-for-prototype.md) | Roster sources, prompt handling, controlled comparison, and CLI integration. |
 | [P1-M4 Full-recording experiments](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
 | [EPL-0001 comparison](../assets/archive/prototype/data/epl-0000/output-text/openai-astra-6.3-high/epl-0001-comparison.md) | All 15 word error rates and the two leading transcripts alongside the ground truth. |
 | [EPL-0001 Cohere](../assets/archive/prototype/data/epl-0000/output-text/cohere-test/epl-0001-comparison.md) | Cohere Transcribe 2.0 BF16 compared with the reference. |
@@ -45,13 +45,13 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [EPL-0001 initial models](../assets/archive/prototype/data/epl-0000/output-text/initial-test/epl-0001-comparison.md) | Qwen 8-bit, Qwen BF16 and Whisper. |
 | [EPL-0001 match prompts](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-aston-villa-leeds/epl-0001-comparison.md) | Team names, compact and unrelated rosters, and unprompted runs. |
 | [EPL-0001 file and realtime](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/epl-0001-comparison.md) | File prompts, continuous realtime and windowed realtime with and without gain. |
-| [P1-M5 Live GUI prototype](archive/milestone-05-live-gui-prototype-overview-for-prototype.md) | Archived scope and acceptance evidence for live macOS captions. |
-| [P1-M5 Live GUI prototype architecture](phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md) | Original realtime prototype and validation gate. |
-| [P1-M6 Live transcription correction](archive/milestone-06-live-correction-overview-for-prototype.md) | Archived scope and acceptance evidence for correction by a second model and the three-column window. |
-| [P1-M6 Live transcription correction architecture](phase-1/milestone-06-live-correction-architecture-for-prototype.md) | Request flow, rules for accepting a change, and column layout. |
-| [P1-M7 Name hints for live transcription](archive/milestone-07-live-name-hints-overview-for-prototype.md) | Archived scope and acceptance evidence for giving names to the transcribing model. |
-| [P1-M7 Name hints architecture](phase-1/milestone-07-live-name-hints-architecture-for-prototype.md) | Phrase splitting, uploads, and handling of copied names. |
-| [P1-M8 Noisy live commentary](archive/milestone-08-noisy-commentary-overview-for-prototype.md) | Archived causes, scope, and acceptance evidence for faint and noisy audio. |
+| [P1-M5 Live GUI prototype](archive/phase-1/milestone-05-live-gui-prototype-overview-for-prototype.md) | Archived scope and acceptance evidence for live macOS captions. |
+| [P1-M5 Live GUI prototype architecture](archive/phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md) | Original realtime prototype and validation gate. |
+| [P1-M6 Live transcription correction](archive/phase-1/milestone-06-live-correction-overview-for-prototype.md) | Archived scope and acceptance evidence for correction by a second model and the three-column window. |
+| [P1-M6 Live transcription correction architecture](archive/phase-1/milestone-06-live-correction-architecture-for-prototype.md) | Request flow, rules for accepting a change, and column layout. |
+| [P1-M7 Name hints for live transcription](archive/phase-1/milestone-07-live-name-hints-overview-for-prototype.md) | Archived scope and acceptance evidence for giving names to the transcribing model. |
+| [P1-M7 Name hints architecture](archive/phase-1/milestone-07-live-name-hints-architecture-for-prototype.md) | Phrase splitting, uploads, and handling of copied names. |
+| [P1-M8 Noisy live commentary](archive/phase-1/milestone-08-noisy-commentary-overview-for-prototype.md) | Archived causes, scope, and acceptance evidence for faint and noisy audio. |
 | [Phase 1 changelog](phase-1/changelog.md) | Planning decisions. |
 | [development-process.md](development-process.md) | Phases, milestones, IDs (`P1-M17`), definition of done, where plans live, and doc status values. |
 | [contribution-guide.md](contribution-guide.md) | Local setup, required validation, and commit message style. |

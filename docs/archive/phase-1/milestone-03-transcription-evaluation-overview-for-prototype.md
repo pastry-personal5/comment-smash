@@ -18,4 +18,4 @@ Formatting, Clippy with warnings denied, and five Rust tests passed. A local 48 
 
 The nine existing results retain their original transcripts and provenance. All nine have structural scores. The six Qwen results also have agreement scores against the corresponding Whisper result. Total word edits across the three recordings were 9,732 for Qwen 8-bit and 9,739 for Qwen BF16.
 
-See the [CLI architecture](../phase-1/milestone-03-transcription-evaluation-architecture-for-prototype.md) for the score definitions and interfaces.
+See the [CLI architecture](milestone-03-transcription-evaluation-architecture-for-prototype.md) for the score definitions and interfaces.
