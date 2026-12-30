@@ -4,6 +4,8 @@ Status: Active
 
 Prepare Comment Smash for implementation through research, file transcription model evaluation, software architecture, UX design, and scaffolding.
 
+The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choice between translating the English transcription directly and translating after correction. [Translation design](../architecture/caption-assembly.md#optional-korean-translation)
+
 ## Milestones
 
 | ID | Theme | Status |

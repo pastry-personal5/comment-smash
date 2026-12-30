@@ -1,26 +1,38 @@
-# Caption assembly and name checking
+# Caption assembly, name checking and translation
 
 Status: Active
 
-Caption assembly turns window-level recognition results into a stable prefix and a provisional tail. The viewer can follow evolving text while established words stay in place. Optional name checking produces separate proposals for finalized spans.
+Caption assembly turns window-level recognition results into confirmed captions followed by a provisional caption. Optional name checking and Korean translation attach results to confirmed caption spans.
 
-[Software architecture](../software-architecture.md)
+[Software architecture](../software-architecture.md) · [Caption terms](../ux-terms.md#caption-terms)
 
 ## Rolling agreement
 
-1. Order results by session and request sequence. Keep the covered sample interval alongside each reading. Only use successive usable readings with known audio overlap as agreement evidence.
-2. Compare normalized text using enough surrounding words to anchor the overlap. Keep original spelling and punctuation for display. Preserve repeated words and names when context distinguishes the occurrences.
-3. Commit only a consecutive prefix that agrees between two readings after an unambiguous alignment. Replace later text within the provisional tail as new readings arrive. If the overlap is ambiguous, keep the disputed portion provisional. When the needed overlap ages out, record a discontinuity.
-4. At a boundary or Stop, preserve the last readable tail as unconfirmed when agreement is unavailable. Keep confirmed captions through gaps and recoverable failures.
+1. Consume current-session results in request order. Compare successive usable readings whose sample intervals overlap in the same contiguous segment. A failed, empty or suppressed reading cannot confirm text or erase the visible tail.
+2. Align the readings using normalized words and surrounding context. Locate the end of any already confirmed text in the alignment so each occurrence is committed once. Keep the display spelling and punctuation from the reading used for commitment. If repeated words make the alignment ambiguous, leave the disputed portion provisional.
+3. Commit only the consecutive matching prefix of the unconfirmed text. A match farther into the tail cannot confirm words skipped at a window edge. Replace the remaining provisional text where the alignment supports it. For example, if `Saka finds Rice` is confirmed, an overlapping `finds Rice, Rice shoots` contributes the second `Rice` only when its position after the confirmed `Rice` is clear.
+4. If a gap or loss of overlap prevents further agreement, close the old segment, preserve its last readable tail as an unconfirmed caption, record the boundary and start a new provisional tail. Apply any usable final reading on Stop before closing the remaining tail. Confirmed captions keep their text and order through recovery.
 
 Whole-window audio intervals do not give word timestamps. Measure word-to-screen delay using manually timed reference words. When a realtime adapter supplies committed text only, report provisional timing as unavailable. [Qualification metrics](qualification.md#metrics)
 
 ## Optional name checking
 
-Start with correction off. Snapshot the selected fixture roster at Start and use spoken forms from that match. Submit finalized spans only when enabled. Key each proposal by session, span and original revision. Bound correction work independently so it cannot delay or reorder raw captions. Ignore completions for an obsolete session or revision.
+Start with name checking off. Snapshot the selected match roster at Start and use spoken forms from that match. Submit only confirmed caption spans when enabled. Key each proposal by session, span and original revision. Bound name check work independently so it cannot delay or reorder original English captions or hold the session open during Stop. Ignore completions once the terminal snapshot is published or the target is obsolete. Record whether the check produced corrected English, kept the original English, or could not complete so downstream translation can select its input.
 
-Keep the original when a proposal is ambiguous or changes a score, negation, actor or action. The [prototype's text similarity rules](../research/live-correction-for-prototype.md#local-measurements) can reject suspicious spellings, but acoustic evidence is needed to show what was actually said. Keep the raw transcript accessible and evaluate checked names separately. Compare no roster, matching roster and unrelated roster, including one-word calls and crowd-only audio. Base Cohere and Voxtral requests remain unprompted. [Name-recognition evidence](../research/live-commentary-strategies.md#3-use-the-roster-to-check-a-disputed-name)
+Keep the original English when a proposal is ambiguous or changes a score, negation, actor or action. The [prototype's text similarity rules](../research/live-correction-for-prototype.md#local-measurements) can reject suspicious spellings, but acoustic evidence is needed to show what was actually said. Keep the original English accessible and evaluate checked names separately. Compare no roster, matching roster and unrelated roster, including one-word calls and crowd-only audio. Base Cohere and Voxtral requests remain unprompted. [Name-recognition evidence](../research/live-commentary-strategies.md#3-use-the-roster-to-check-a-disputed-name)
+
+## Optional Korean translation
+
+Phase 1 v1.0.0 supports English-to-Korean text translation. Korean translation defaults to **Off**. The viewer selects a [translation mode](../ux-terms.md#korean-translation-modes) before Start, and the session keeps that choice through Stop.
+
+| Mode | English input for each confirmed caption span |
+|---|---|
+| Off | No translation requests. |
+| From transcription | Translate the original English as soon as the caption is confirmed. The input remains original English when name checking is also enabled. |
+| After correction | Requires name checking. Wait for the name check and translate corrected English when it accepts a change, or original English when it completes and keeps it. If the check cannot complete, mark the Korean caption unavailable for that span. |
+
+Send text directly to a translation model in local oMLX. Keep translation work bounded and subordinate to recognition so a slow or unavailable translation model cannot prevent English caption startup, stall English captions or extend Stop. Mark skipped or failed work as unavailable for the affected span. Key results by session, span, mode and input revision. Attach each result to its English span in transcript order, including when replies arrive out of order. Ignore stale replies and cancel remaining translation work by terminal snapshot publication. Keep completed Korean captions with the final English transcript.
 
 ## Presentation contract
 
-Send session state, source, ordered stable spans, provisional text, gaps, optional proposals and a terminal outcome to Iced. Render the most recent snapshot on the UI thread. Preserve the raw caption order even when name checks finish out of order.
+Send a self-contained snapshot with the session ID, increasing snapshot revision, session state, audio source, ordered caption spans, the current provisional tail, boundaries, optional name check results and proposals, translation mode and per-span translation state, and the terminal outcome. Present the current provisional tail as a provisional caption. Distinguish confirmed captions from retained unconfirmed captions. The UI can skip intermediate snapshots and render the newest one on the UI thread. Keep the original English accessible. When Korean translation is enabled, distinguish pending, available and unavailable Korean captions. Resolve pending translation states by the terminal snapshot.

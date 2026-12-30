@@ -2,7 +2,7 @@
 
 Status: Done
 
-Comment Smash captures local audio, talks directly to oMLX, and renders a caption history with a revisable tail. Build the rolling Cohere path first. Qualify native streaming with paired replays before it becomes a production option.
+Comment Smash captures local audio, talks directly to oMLX, and renders a caption history with confirmed captions and a provisional caption. Build the rolling Cohere path first. Qualify native streaming with paired replays before it becomes a production option.
 
 [Milestone overview](milestone-17-software-architecture-overview.md)
 
@@ -21,4 +21,8 @@ The owner selected direct local oMLX for new work and approved Cargo, rustfmt, C
 
 The [software architecture](../software-architecture.md) holds the production design and module contracts. The [qualification protocol](../architecture/qualification.md) defines the paced replay, promotion criteria and reference-Mac checks. The archived measurements support the implementation order and leave performance qualification to future work.
 
-P1-M18 designs the UI for those contracts. P1-M20 scaffolds the paced path and direct oMLX integration under the [approved validation gate](../contribution-guide.md#required-validation).
+P1-M18 uses the [presentation contract](../architecture/caption-assembly.md#presentation-contract) and [draft UX terms](../ux-terms.md) to design how viewers distinguish confirmed, provisional and unconfirmed captions, understand an interrupted session, and recover after an audio source or service error. The UX milestone owns the layout, visible labels and interactions.
+
+For Phase 1 v1.0.0, P1-M18 also designs the Korean translation control, including the **From transcription** and **After correction** modes, the name checking prerequisite for **After correction**, and the presentation of Korean captions alongside their English source. Select and qualify a local translation model during implementation. [Translation contract](../architecture/caption-assembly.md#optional-korean-translation) · [Release qualification](../architecture/qualification.md#translation-qualification)
+
+P1-M20 uses the [implementation order](../software-architecture.md#implementation-order) to scaffold the paced replay and direct oMLX path. A stub replay can verify snapshot ordering, loss of overlap, late replies and Stop before the reference-Mac capture check. Use the [approved validation gate](../contribution-guide.md#required-validation) for scaffolding and collect model promotion evidence under the separate [qualification protocol](../architecture/qualification.md).

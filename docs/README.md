@@ -9,7 +9,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Software architecture](software-architecture.md) | Production module boundaries, data flow and implementation order. |
 | [Audio and session lifecycle](architecture/audio-and-session.md) | Capture, paced replay, buffering, Stop and restart. |
 | [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, local service and conditional realtime support. |
-| [Caption assembly and name checking](architecture/caption-assembly.md) | Stable and provisional text, optional name checks and UI updates. |
+| [Caption assembly, name checking and translation](architecture/caption-assembly.md) | Stable and provisional text, optional name checks and Korean captions, and UI updates. |
 | [Caption qualification](architecture/qualification.md) | Paired replays, accuracy and latency measures, and reference-Mac acceptance. |
 | [Archived prototypes](../assets/archive/prototype/README.md) | Setup and commands for the live GUI and file transcription CLI. |
 | [Strategies for accurate live football captions](research/live-commentary-strategies.md) | WER across three recordings, estimated phrase delay, and ways to improve words and names during play. |
@@ -58,5 +58,5 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [product-behavior-for-prototype.md](product-behavior-for-prototype.md) | Product scope: what the app does and what it deliberately does not do. |
 | [UX GUI](ux-gui.md) | Template for GUI layout and behavior. |
 | [UX information architecture](ux-information-architecture.md) | Template for the layout containment model. |
-| [UX terms](ux-terms.md) | Template for component vocabulary and identifiers. |
+| [UX terms](ux-terms.md) | Draft production labels and identifiers for controls, captions, translation and session states. |
 | [ux-gui-for-prototype.md](ux-gui-for-prototype.md) | Control labels, layout, and live caption interactions. |
