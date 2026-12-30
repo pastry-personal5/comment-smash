@@ -6,6 +6,7 @@ Reviewed 2026-12-31 for P1-M22. This compares sources for lineups, scores, match
 
 ## Decision
 
+- **Highlightly Basic** also supplies the match list in Match setup. The owner dropped web search for this in P1-M23.
 - **Highlightly Basic** supplies the match, score, minute, events and lineups. It is free, with 100 requests a day.
 - **Guardian Open Platform** supplies live-blog posts for the **Live text** tab. The owner registered a developer key and chose to use it.
 - **BBC Sport** opens in the viewer's browser from a button.
@@ -25,7 +26,7 @@ The [match info design](../architecture/match-info.md) follows from these facts.
 | Remaining quota | Every response carries [`x-ratelimit-requests-remaining`](https://highlightly.net/football-api/documentation/getting-started/authentication/). |
 | Terms | [Storing and displaying the data in your own app is allowed](https://highlightly.net/terms/). Supplying it to others as data is not. The provider says the data comes from public sources and can be late or wrong. |
 
-A match takes about 85 of the 100 requests: about 72 for the match state, 4 for lineups, 2 to find the match and 4 for the table and form. The free plan therefore covers one match a day.
+A match takes about 85 of the 100 requests: about 72 for the match state, 4 for lineups, 2 to find the match and 4 for the table and form. The free plan therefore covers one match a day. This is a limit on requests, not on matches: listing a whole day costs two.
 
 ### Check with a live match
 
@@ -49,6 +50,17 @@ Seven Premier League matches were watched for 40 minutes the same evening, at on
 - The minute stays at 45 or 90 during added time.
 - 24 new Guardian posts were seen 1 to 53 seconds after their publication time, with a median of 24 seconds.
 - No request failed.
+
+### Check of the match list
+
+Checked on 2026-12-31 with the owner's key, using eight requests.
+
+- Future dates work. The Premier League on 2 January returned all seven matches with kickoff times.
+- One request for England on a date covers the Premier League, FA Cup and League Cup, along with lower leagues and youth competitions. The four dates tried held 4 to 59 matches, within the 100 of one reply.
+- European matches are listed under the country “World”. 20 January returned nine Champions League matches. Europa League and Conference League dates were not tried.
+- So two requests list every match with a Premier League club for a day.
+- The list gives no stadium or home country. A Champions League match three weeks away had an empty venue in its own reply, and the team reply had no country.
+- Each match in the list carries its score field, so the app must remove it.
 
 ### Items for the Info sidebar
 
@@ -97,9 +109,10 @@ The terms are written for registered websites and broadly bar automated tools, w
 | Source | Why |
 |---|---|
 | BBC live pages | The [BBC's rules](https://www.bbc.co.uk/robots.txt) bar scraping, AI search and summaries, including for your own use. Opening the page in a browser is ordinary use. |
-| General web search | Returns links and extracts instead of a live feed, so scores could be old and would need a model to read them. [Brave](https://api-dashboard.search.brave.com/terms-of-service) also bars storing results. |
+| General web search | Reviewed again for the match list in P1-M23. Brave costs [$5 per 1,000 requests with $5 of monthly credit and needs a card](https://api-dashboard.search.brave.com/documentation/pricing), and documents no structured fixtures. Returns links and extracts instead of a live feed, so scores could be old and would need a model to read them. [Brave](https://api-dashboard.search.brave.com/terms-of-service) also bars storing results. |
 | Sportmonks | Documents all the data, including [text commentary](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/commentaries), [updates every 10 seconds](https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/livescores-and-fixtures/livescores) and [period start and end times](https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/includes/periods). Paid, at a reported €29–34 a month. |
-| football-data.org | [Free scores are delayed](https://www.football-data.org/pricing). Lineups need the €29 plan. |
+| openfootball | A [public-domain file](https://github.com/openfootball/football.json) with all 380 matches of 2026/27 and kickoff times. Its latest score was from 20 September, so it may miss rescheduled matches. |
+| football-data.org | [Free scores and schedules are delayed](https://www.football-data.org/pricing). Lineups need the €29 plan. |
 | TheSportsDB | [Live scores need the $9 plan](https://www.thesportsdb.com/pricing). The free lineup is [limited to 5 entries](https://www.thesportsdb.com/documentation). |
 | API-Football | Users report that its free plan covers only past seasons. Not confirmed with the provider. |
 | ESPN and Fantasy Premier League | Ruled out earlier by [their terms](roster-providers.md#comparison). |

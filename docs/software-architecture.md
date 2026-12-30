@@ -24,7 +24,7 @@ flowchart LR
 | Layer | Holds | Must not depend on |
 |---|---|---|
 | `domain` | Caption assembly, session states, roster rules, match info rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
-| `app` | Session coordinator, name checking, Korean translation, roster library, match info service and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
+| `app` | Session coordinator, name checking, Korean translation, roster library, match info service, match list and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
 | `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, roster store, settings store, configuration and log output. | `ui` |
 | `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
 
@@ -51,6 +51,8 @@ flowchart LR
     Rosters <-->|Club pages| Wikipedia["Wikipedia"]
     Highlightly["Highlightly"] -->|Match observations| Info["Match info service"]
     Guardian["Guardian"] -->|Live posts| Info
+    Highlightly -->|Day's matches| List["Match list"]
+    List -->|Matches without scores| UI
     UI -->|Switch, clubs and delay| Info
     Info -->|Match info snapshots| UI
     Info -->|Usable lineup| Rosters
@@ -72,7 +74,8 @@ The UI passes the chosen match roster to the coordinator with Start. During a se
 | Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Roster source, match-sheet reader and roster store | `adapters` | Read squads and Korean names from Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Match info service | `app` | Follow the chosen match while its switch is on, within the request quota and viewing delay. Publish its own snapshots, separate from the session's. [Match info](architecture/match-info.md) |
-| Match info source | `adapters` | Read matches, observations and lineups from Highlightly. [Match info](architecture/match-info.md#components) |
+| Match list | `app` | Fetch the day's matches for Match setup and keep them for the day, whether or not Match info is on. [Match list](architecture/match-info.md#match-list) |
+| Match info source | `adapters` | Read the day's matches, observations and lineups from Highlightly. [Match info](architecture/match-info.md#components) |
 | Live text source | `adapters` | Read live-blog posts from the Guardian. [Live text](architecture/match-info.md#live-text) |
 | Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
@@ -131,7 +134,7 @@ If a change reaches well beyond its row, review the boundary before adding a wor
 2. Set up logging. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
 3. Add the rolling recognizer and its direct HTTP client. Cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
 4. Apply the [approved build and validation gate](contribution-guide.md#required-validation) and record reference-Mac checks for capture, display and shutdown.
-5. Build the [match info](architecture/match-info.md) rules and service with a stub source, and connect the Info panel. Add the club list and the Highlightly and Guardian sources, then make the [whole-match check](architecture/match-info.md#tests). This work must not hold up the caption path.
+5. Build the [match info](architecture/match-info.md) rules and service with a stub source, and connect the Info panel. Build [Match setup](ux-gui.md#match-setup) and its match list. Until then the app opens on the panels. Add the club list and the Highlightly and Guardian sources, then make the [whole-match check](architecture/match-info.md#tests). This work must not hold up the caption path.
 6. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking, including the matchday lineup. Add the settings store with the controls it saves.
 
 The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation. Enable the Voxtral WebSocket path only after it meets that protocol.

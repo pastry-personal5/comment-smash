@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner added P1-M23 Refine UX, for documents only. The Transcribe screen opens on **Match setup**, which lists the day's matches from Highlightly by competition, even with Match info off. Web search was considered and dropped. Dragging a header becomes the main way to move a panel. P1-M33 does not include Match setup. The owner approved the design, and P1-M23 is complete. [Decisions](milestone-23-refine-ux-architecture.md)
 - 2026-12-31 — The owner approved P1-M21, limited P1-M33 to the window and panels, and deferred planning of later milestones. The GUI prototype is no longer updated. The Info delay starts at 60 seconds. [Scope](phase-1.md#milestones)
 - 2026-12-31 — The owner asked for further items, and P1-M22 added **Table** and **Form** to the Info sidebar. The owner's keys allowed a [check during live matches](../research/live-match-info.md#delay-during-live-matches). P1-M22 is complete.
 - 2026-12-31 — The owner asked for a sidebar inside Info's Highlightly tab. Info now has **Match data** and **Live text** tabs, and match statistics are in v1.0.0. [Info](../ux-gui.md#info)

@@ -12,15 +12,16 @@ Captions appear in a normal, resizable window on another display or beside the v
 
 ## What the viewer can do
 
-1. Choose **System audio** or **Microphone**. System audio is the main use, and microphone is secondary.
-2. Choose a transcription model from those oMLX offers, or keep the default.
-3. Optionally choose a match roster and turn on **Name checking**.
-4. Optionally turn on **Korean translation**, from the transcription or after correction.
-5. Optionally turn on **Match info** for the score, events, lineups, statistics and live text.
-6. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
-7. Press **Stop**. The app finishes the captions it can and keeps them on screen.
+1. In **Match setup**, choose a match from today's list, choose two clubs, or go without. The list groups matches by competition and shows each kickoff in the viewer's time and the stadium's.
+2. Choose **System audio** or **Microphone**. System audio is the main use, and microphone is secondary.
+3. Choose a transcription model from those oMLX offers, or keep the default.
+4. Optionally turn on **Name checking**.
+5. Optionally turn on **Korean translation**, from the transcription or after correction.
+6. Optionally turn on **Match info** for the score, events, lineups, statistics and live text.
+7. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
+8. Press **Stop**. The app finishes the captions it can and keeps them on screen.
 
-The app remembers these choices, including the clubs or match-sheet file, the settings and the panel layout, for the next launch. It does not start a session by itself.
+The app remembers these choices and the panel layout for the next launch. The match is chosen again each time, with the last clubs or match-sheet file [offered when the list cannot load](ux-gui.md#match-setup). It does not start a session by itself.
 
 A Settings screen holds [choices that rarely change](ux-information-architecture.md#settings-pages), such as models and translation settings. [UX terms](ux-terms.md) holds the labels.
 
@@ -36,7 +37,8 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 ### Match rosters and name checking
 
 - Name checking is off on first launch and uses the roster chosen before Start.
-- The viewer chooses the two clubs, and the app fetches their current squads and managers from [Wikipedia](research/roster-providers.md#decision). With Match info on, names come from the [matchday lineup](architecture/rosters-and-storage.md#matchday-lineup) once it is published.
+- The viewer chooses a match or two clubs, and the app fetches their current squads and managers from [Wikipedia](research/roster-providers.md#decision). With Match info on, names come from the [matchday lineup](architecture/rosters-and-storage.md#matchday-lineup) once it is published.
+- For cup and European matches, the app looks for the opponent's squad on Wikipedia too. If it finds none, name checking is off for that match.
 - The app credits Wikipedia and links to the source pages and the license.
 - The viewer can load a local match-sheet YAML file instead, for example when the provider is unavailable or its roster is missing or wrong.
 - Without a roster, name checking is unavailable and the app says why. English captions and translation from the transcription still work.
@@ -51,7 +53,7 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 
 ### Match info
 
-- Match info is off on first launch. It covers today's match between the two chosen clubs, from [Highlightly's free plan](research/live-match-info.md#decision).
+- Match info is off on first launch. It covers the chosen match, or today's match between two clubs chosen by hand, from [Highlightly's free plan](research/live-match-info.md#decision).
 - The Info panel shows the score and minute, kickoff and approximate start and end times, events, statistics, league table, recent form, match details, and lineups with the starting formation.
 - The free plan covers about one match a day. The score can be a few minutes old, and the panel shows when it was last updated.
 - The viewer can delay Info so it does not reveal a goal before the video does.
@@ -61,7 +63,7 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 ## Privacy and data
 
 - Audio, captions and translation text go only to the local oMLX service.
-- The app contacts Wikipedia for rosters, and Highlightly and the Guardian for Match info when it is on. It contacts no other external service. Requests never include audio, captions or translations.
+- The app contacts Wikipedia for rosters, Highlightly for the match list whenever Match setup needs it, and Highlightly and the Guardian for Match info when it is on. It contacts no other external service. Requests never include audio, captions or translations.
 - Captions stay in memory until the next Start or until the app quits.
 - Match info stays in memory and is fetched again after a relaunch.
 - Fetched club rosters and the viewer's settings are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).

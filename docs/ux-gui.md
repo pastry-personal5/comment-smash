@@ -10,14 +10,85 @@ None. The main app has no interface yet.
 
 ## Planned behavior for v1.0.0
 
-Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records the owner's review. [P1-M22](phase-1/milestone-22-additional-research-overview.md) added the Info panel.
+Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records the owner's review. [P1-M22](phase-1/milestone-22-additional-research-overview.md) added the Info panel. [P1-M23](phase-1/milestone-23-refine-ux-overview.md) added Match setup and refined moving panels.
 
 ### Main window
 
 - Opens at 1500 × 900, or at the size and position last used. The minimum is 800 × 500.
-- The main sidebar is on the left, with **Transcribe** and **Settings**. Transcribe is selected at launch.
+- The main sidebar is on the left, with **Transcribe** and **Settings**. Transcribe is selected at launch and opens [Match setup](#match-setup).
 - Switching screens never affects a running session.
 - Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**.
+
+### Match setup
+
+```text
+┌ Match setup ─────────────────────────────────────────────────┐
+│ Saturday 2 January · 23:35                       Refresh     │
+│                                                              │
+│                  Your time    Stadium time                   │
+│ PREMIER LEAGUE                                               │
+│ ○ Brighton – Manchester United                               │
+│                  21:30        12:30            Finished      │
+│ ● Arsenal – Ipswich                                          │
+│                  Sun 00:00    15:00            in 25 min     │
+│                                                              │
+│ FA CUP                                                       │
+│ ○ Leeds – Wrexham                                            │
+│                  Sun 02:30    17:30            in 2 h 55     │
+│                                                              │
+│ CHAMPIONS LEAGUE                                             │
+│ ○ Real Madrid – Liverpool                                    │
+│                  Sun 05:00    21:00            in 5 h 25     │
+│                                                              │
+│ Choose clubs…    Load match sheet…    No match               │
+│ Squads ready · fetched today 23:35 · Wikipedia               │
+│ ──────────────────────────────────────────────────────────── │
+│ Audio source         [ System audio ▾ ]                      │
+│ Name checking        [ On  ]                                 │
+│ Korean translation   [ After correction ▾ ]                  │
+│ Match info           [ On  ]                                 │
+│                                                              │
+│ Back to captions                              [ Start ]      │
+└──────────────────────────────────────────────────────────────┘
+```
+
+The matches are made up, and the Mac is set to Seoul time.
+
+Match setup is where the viewer picks the match and checks the session settings before Start. It is a centered pane about 640 points wide, shown in place of the toolbar and panel grid. It is not a separate window. At the minimum window size, the match list scrolls and **Start** stays visible.
+
+**When it shows**
+
+- At launch, and when the viewer clicks **Transcribe** or the toolbar's **Match** button with no session running.
+- During a session, Transcribe shows the captions.
+- After Stop, the captions stay on screen. **Back to captions** or Esc returns to them from Match setup, and is offered only when there are captions.
+- **Start** opens the caption panels. Floating panels stay open throughout.
+
+**Match list**
+
+- It holds every match with a Premier League club, and loads each time Match setup opens unless it already has [that day's list](architecture/match-info.md#match-list). This happens even with Match info off.
+- It covers today's date in the UK, or tomorrow's if no match is left today.
+- Matches are grouped under a heading for each competition, in this order: Premier League, FA Cup, League Cup, Champions League, Europa League, Conference League, then **Other**. The earliest kickoff comes first. A competition without a match is not shown.
+- **Your time** is the kickoff in the Mac's time zone. **Stadium time** is the kickoff where the match is played. A weekday appears when the date differs from today's on the Mac. Stadium time shows “–” when the app does not know the zone.
+- Each match says “in 25 min”, “Playing now”, “Finished” or “Postponed”. Finished matches are dimmed but can be chosen, for watching a recording.
+- The list never shows a score. Choosing a finished match with Match info on warns: “Info can show the final score.”
+
+**Choosing a match**
+
+- If exactly one match is playing now or starts within an hour, it is selected. If several qualify, none is. A list that arrives late never changes the viewer's own choice.
+- The last match's clubs or match sheet are not selected again unless both clubs are playing each other in the list. If the list cannot load, **Last used** offers them.
+- Choosing a match sets both clubs and fetches their squads. The line below the list shows the date and time they were fetched, **Refresh squads**, the names in use (**Full squads** or **Matchday lineup**), and a credit linking to each Wikipedia page and the license.
+- For a club outside the Premier League, the line also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing else was found.
+- If a club has no squad, name checking is off for that match and says why.
+- **Choose clubs…** offers two lists of Premier League clubs, which cannot hold the same club. **Load match sheet…** replaces both clubs. **No match** clears them.
+
+**Session settings**
+
+- Match setup shows Audio source, Name checking, Korean translation and Match info. These are the same settings as in the toolbar and More, so a change in one place shows in the other.
+- Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking or choosing **No match** changes After correction to Off.
+- At launch, before a match is chosen, the saved choices for both are kept and come back once squads are ready. Starting before then runs without them, and Match setup says so.
+- **Start** works at any time, including while the list or squads load.
+
+Match info needs a match from the list, two clubs, or a match sheet whose teams are both in the club list. When a lineup arrives during a session, name checking uses it for later captions.
 
 ### Toolbar
 
@@ -26,7 +97,7 @@ One row, in this order:
 1. **Start**, which becomes **Stop** during a session.
 2. Status: a dot, the state in words and the elapsed time.
 3. **Audio source**: System audio or Microphone.
-4. **Match**: shows the two clubs, the match sheet's name or **Choose match**.
+4. **Match**: shows the two clubs, the match sheet's name or **Choose match**, and opens [Match setup](#match-setup). During a session it only shows the match.
 5. Four panel buttons: **English**, **Corrected**, **Korean**, **Info**. Each shows or hides its panel.
 6. **Layout**.
 7. **More** (⋯): quick settings.
@@ -51,7 +122,14 @@ Session settings are fixed at Start. During a session, Audio source, Match, Name
 
 ### Moving panels
 
-Each panel header has the panel's name and three buttons: **Move to next cell**, **Open in its own window** and **Hide**. Dragging a header onto another cell also moves the panel. If that cell is occupied, the two panels swap.
+Each panel header has the panel's name and three buttons: **Move to next cell**, **Open in its own window** and **Hide**. The main way to move a panel is to drag it by its header.
+
+- The whole header is the drag area, except its buttons. All four panels work this way.
+- The pointer becomes a grabbing hand and the panel follows it. The cell under the pointer is outlined and says “Move here”, or “Swap with Korean” if it holds a panel.
+- Dropping on an empty cell moves the panel. Dropping on an occupied cell swaps the two.
+- Dropping anywhere else, or pressing Esc first, changes nothing. A movement under 10 points counts as a click.
+- Dragging works during a session and never interrupts captions. It stays within the grid. Floating uses the header button.
+- **Move to next cell** does the same without dragging.
 
 A floating panel is an ordinary macOS window. It can go on any display, be resized, and be covered by other windows. Its **Dock** button returns it to the grid. Closing it hides the panel, and showing the panel again reopens it in the same place. If its display is gone, it opens on the main display.
 
@@ -109,20 +187,6 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 - **Open BBC Sport** opens the BBC's scores and fixtures page in the browser. The BBC and Guardian pages have no delay, and each button's tooltip says so.
 - Info follows the caption size. Clicking a caption does not affect it.
 
-### Match
-
-The Match button opens a panel with:
-
-- two club lists, which cannot hold the same club
-- the date and time the squads were fetched, and **Refresh**
-- **Load match sheet…**, which replaces both clubs, and **No match**
-- which names are in use: **Full squads** or **Matchday lineup**
-- a credit linking to each Wikipedia page and the license
-
-Match info needs two clubs, or a match sheet whose teams are both in the club list. When a lineup arrives during a session, name checking uses it for later captions, and the Match panel changes to **Matchday lineup**.
-
-Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking or choosing No match changes After correction to Off.
-
 ### Settings
 
 The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking and Translate. [Contents](ux-information-architecture.md#settings-pages)
@@ -152,8 +216,14 @@ Problems that need attention appear in the message bar under the toolbar. It say
 
 | Situation | What the viewer sees |
 |---|---|
-| First launch | English panel only, Single layout, name checking and translation off. “Play the match, then press Start. Captions appear here.” |
-| Later launch | Restored choices, layout and floating panels. The app waits for Start. |
+| First launch | Match setup, with name checking, translation and Match info off. Start opens the English panel alone in Single layout. |
+| Later launch | Match setup, with restored settings, layout and floating panels. The app waits for Start. |
+| Match list loading | “Finding matches…” |
+| No match in the list | “No matches today or tomorrow.” |
+| Match list failed | “Could not load matches” with **Try again**, and **Last used** if there is one |
+| Match list out of requests | “No more updates today.” |
+| Match list key missing or rejected | Names Highlightly, and says that the key belongs in the local config. |
+| No squad for a club | “No squad found for” and the club, with **Load match sheet…** |
 | Starting | Status “Starting”. Stop cancels. |
 | Listening, no speech | Status stays “Listening” and the time keeps running. |
 | Finishing | Status “Finishing”. The button is disabled until the last captions arrive. |
@@ -177,7 +247,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | Highlightly or the Guardian not reachable | The affected tab keeps its last information, with “Could not update” and the time. The app tries again at the next update. |
 | Today's requests used up | “No more updates today.” The last information stays. |
 | Panel shown while its feature is off | The panel says how to turn the feature on. |
-| Squads loading | “Fetching squads…” in the Match panel. Start still works, without name checking. |
+| Squads loading | “Fetching squads…” in Match setup. Start still works, without name checking. |
 | Fetch failed, older copy kept | “Could not refresh. Using squads from” and the date |
 | Fetch failed, no copy | The reason, and **Load match sheet…** |
 | Match sheet unreadable | The file name and what is wrong with it |
@@ -196,6 +266,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | ⌘1, ⌘2, ⌘3, ⌘4 | Show or hide English, Corrected English, Korean, Info |
 | ⌘+ and ⌘− | Larger or smaller captions |
 | ⌘, | Settings |
-| Esc | Close the open menu |
+| ↑ and ↓ | Choose a match in Match setup |
+| Esc | Close the open menu, cancel a drag, or return from Match setup to the captions |
 
 These work while any app window is active.

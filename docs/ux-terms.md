@@ -2,7 +2,7 @@
 
 Status: Active
 
-This is the UX vocabulary for v1.0.0, extended in P1-M21 and P1-M22. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
+This is the UX vocabulary for v1.0.0, extended in P1-M21, P1-M22 and P1-M23. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
 
 ## Windows and navigation
 
@@ -19,6 +19,24 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 and P1-M22. Use these l
 | More | `more_menu` | The ⋯ button, which opens quick settings. |
 | Message bar | `message_bar` | Appears under the toolbar when something needs attention. |
 
+## Match setup
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Match setup | `match_setup` | The pane for choosing a match and checking settings before Start. Not **Setup**, which is too close to **Settings**. |
+| Match list | `match_list` | The matches found for the day. |
+| Competition | `competition` | A heading in the match list, such as Premier League or FA Cup. |
+| Other | `other_competition` | Heading for any competition without its own. |
+| Your time | `your_time` | Kickoff in the Mac's time zone. |
+| Stadium time | `stadium_time` | Kickoff in the time zone where the match is played. Do not say **local time**, which could mean either. |
+| Playing now, Finished, Postponed | `match_status` | A match's status in the list. Before kickoff it shows the time left. |
+| Refresh | `refresh_matches` | Fetch the match list again. |
+| Choose clubs… | `choose_clubs` | Pick two Premier League clubs by hand. |
+| Change… | `change_opponent_page` | Pick another club found on Wikipedia for an opponent outside the Premier League. |
+| None of these | `no_opponent_page` | None of the clubs found is right, so the opponent has no squad. |
+| Last used | `last_used_match` | The previous clubs or match sheet, offered when the list cannot load. |
+| Back to captions | `back_to_captions` | Leave Match setup for the last session's captions. |
+
 ## Panels and layout
 
 | Proposed UI label or term | Identifier | Meaning |
@@ -34,6 +52,8 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 and P1-M22. Use these l
 | Floating | `floating` | The panel is in its own window. |
 | Hidden | `hidden` | The panel is not shown. Its work continues. |
 | Dock | `dock` | Return a floating panel to the grid. |
+| Move here, Swap with… | `drop_target` | Shown on the cell under a dragged panel. |
+| Move to next cell | `move_to_next_cell` | Move a panel without dragging. |
 | Latest | `latest` | Return to the newest caption. |
 | Caption size | `caption_size` | Text size in every panel. |
 | Show times | `show_times` | Show each caption's elapsed time. |
@@ -47,8 +67,8 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 and P1-M22. Use these l
 | Microphone | `microphone` | Audio captured through a microphone. |
 | System audio | `system_audio` | Audio from supported macOS playback. |
 | Transcription model | `transcription_model` | The speech-to-text model used for English transcription. |
-| Match | `match` | The two clubs or match sheet used for names. |
-| Refresh | `refresh_roster` | Fetch the two squads again. |
+| Match | `match` | The match, two clubs or match sheet in use. The toolbar button opens Match setup. |
+| Refresh squads | `refresh_roster` | Fetch the two squads again. |
 | Load match sheet… | `load_match_sheet` | Use a local YAML file in place of the clubs. |
 | No match | `no_match` | Clear the clubs or match sheet. |
 | Start | `start` | Begin a session with the selected settings. |

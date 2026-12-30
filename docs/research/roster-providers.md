@@ -8,13 +8,23 @@ Reviewed 2026-12-30 for P1-M18. The owner chose Wikipedia for v1.0.0. The compar
 
 v1.0.0 reads each club's current squad and manager from its English Wikipedia page. It needs no account or payment. The [roster design](../architecture/rosters-and-storage.md) follows these constraints:
 
-- **Clubs, not fixtures.** The viewer picks the two clubs. The roster is the full squad, with no matchday lineup. P1-M22 later added [lineups from Highlightly](live-match-info.md#decision), which narrow the squad on match day.
+- **Clubs, not fixtures.** Wikipedia supplies no fixtures. P1-M23 later added a [match list from Highlightly](live-match-info.md#check-of-the-match-list), which sets the two clubs. The roster is the full squad, with no matchday lineup. P1-M22 later added [lineups from Highlightly](live-match-info.md#decision), which narrow the squad on match day.
 - **Two squad templates at least.** Seven of the eight sampled pages use `fs player` and Nottingham Forest uses `football squad player`. A page with no readable squad or manager must report a failure so the viewer can load the local YAML.
 - **First-team section only.** Some pages also list reserve or loaned players. The coverage check below counted every squad entry on the page, so repeat it once the parser selects sections.
 - **Few requests.** Fetch both clubs in one API request, and handle HTTP 429. Separate requests in quick succession were throttled during this review.
 - **Identification.** Wikimedia asks for a User-Agent with contact details. The owner chose the project URL, [kept in the local config](../architecture/rosters-and-storage.md#wikipedia-source).
 - **Attribution.** Credit Wikipedia with links to the source pages and the CC BY-SA license.
 - **Open editing.** Pages can be out of date or wrong, so the local YAML stays available as the correction.
+
+## Opponents outside the Premier League
+
+Checked on 2026-12-31 for P1-M23. English Wikipedia was searched for 15 cup and European opponents by their Highlightly names, limited to pages with the football club infobox.
+
+- The first result was the right club for 13, including “Viking”, “Como” and “York”.
+- For “Lens”, the women's team came first and the right page second.
+- For “Sabah FA”, an Azerbaijani club, the first results were Malaysian clubs, and the right page was not among the four returned.
+- The 14 right pages all had squad entries and a manager. A real parser has not read them.
+- Three requests in quick succession were refused with HTTP 429, and worked when spaced six seconds apart.
 
 ## Original recommendation
 

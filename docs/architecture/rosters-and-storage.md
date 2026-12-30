@@ -24,7 +24,7 @@ A **match roster** combines two different clubs. It has a revision and is fixed 
 
 ## Choosing a roster
 
-1. The viewer picks two clubs from a checked-in list that maps each Premier League club to its Wikipedia page. Update the list each season.
+1. The viewer picks a match in [Match setup](../ux-gui.md#match-setup), or two clubs by hand. A checked-in list maps each Premier League club to its Wikipedia page and its Highlightly team ID. Update the list each season. An opponent outside the list is [found by name](#opponents-outside-the-premier-league).
 2. The library loads both clubs from the store. It uses copies fetched within the last 24 hours without a request.
 3. It fetches the missing or older clubs in one request. The viewer can also ask for a refresh.
 4. If a club's fetch fails, the library uses its stored copy and reports the fetch date. With no stored copy, it returns the reason so the viewer can load a match sheet.
@@ -32,6 +32,18 @@ A **match roster** combines two different clubs. It has a revision and is fixed 
 Name checking needs both clubs. Roster work happens before Start and never delays an English-only session. A newer choice cancels the earlier one, and late results are ignored.
 
 A match sheet replaces both clubs. Accept the [saved match-sheet format](../../assets/archive/prototype/data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml), reading the team names, spoken names, managers, starters and substitutes. Report an unreadable file, an unsupported schema version or a missing team.
+
+## Opponents outside the Premier League
+
+Cup and European opponents are not in the club list, so the library finds their page.
+
+1. Search English Wikipedia for the source's club name and “football club”, limited to pages with the football club infobox.
+2. Skip women's, reserve and youth teams. Take the first remaining page with a readable squad and manager.
+3. Match setup shows the page's title and link, and offers the other remaining pages under **Change…**. The viewer's choice replaces the roster before Start, and is remembered for that club until the app quits. If no page qualifies, or the viewer picks **None of these**, the club has no squad.
+
+In a [check of 15 opponents](../research/roster-providers.md#opponents-outside-the-premier-league), one search returned a different club with the same name. The right club was not among the results either, so **None of these** and a match sheet remain necessary.
+
+Keep these rosters in memory only, because most opponents are met once. Wait between requests, since quick ones were refused with HTTP 429.
 
 ## Matchday lineup
 
@@ -48,7 +60,7 @@ A lineup refines a fetched roster and never replaces a match sheet. Without a ro
 
 ## Wikipedia source
 
-- Request the wikitext of the needed pages from the English Wikipedia API over HTTPS in one call. Send page titles only.
+- Request the wikitext of the needed pages from the English Wikipedia API over HTTPS in one call. Send page titles only, or the opponent's club name when [searching for its page](#opponents-outside-the-premier-league).
 - Set a deadline and a response size limit. On HTTP 429, report the failure and honor `Retry-After` before another request. Do not retry in the background.
 - Read the first-team section and the manager. Support both known squad templates, and skip reserve and loan sections.
 - Treat a page with no readable squad or manager as a failure for that club. Never save a partial roster.
@@ -92,7 +104,7 @@ Use one small YAML file per club and one for settings. The data is a handful of 
 
 ## Saved settings
 
-Save the audio source, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**.
+Save the audio source, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**. The clubs or match sheet are the exception: they are [selected again only if they fit the match list](../ux-gui.md#match-setup), and are otherwise offered as **Last used**.
 
 Also save the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
 

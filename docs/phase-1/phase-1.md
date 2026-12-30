@@ -26,11 +26,12 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M20 | [Translation and UX Research](milestone-20-translation-and-ux-research-overview.md) | Done |
 | P1-M21 | [UX Design](milestone-21-ux-design-overview.md) | Done |
 | P1-M22 | [Additional Research](milestone-22-additional-research-overview.md) ([decisions](milestone-22-additional-research-architecture.md)) | Done |
+| P1-M23 | [Refine UX](milestone-23-refine-ux-overview.md) ([decisions](milestone-23-refine-ux-architecture.md)) | Done |
 | P1-M33 | Scaffolding | Planned |
 
-P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, and P1-M22 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
+P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, and P1-M23 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
 
-P1-M33 delivers the main window and its panels with sample content: docking, floating, hiding and layouts. It has no audio, web or oMLX connection. Later milestones are not planned yet.
+P1-M33 delivers the main window and its panels with sample content: docking, floating, hiding and layouts. It has no audio, web or oMLX connection, and no Match setup, so the app opens on the panels. Later milestones are not planned yet.
 
 P1-M4 was dropped because [caption qualification](../architecture/qualification.md#metrics) covers its remaining name annotation and scoring.
 
