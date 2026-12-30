@@ -18,7 +18,7 @@ The roster library supplies the match roster used by name checking. It fetches t
 
 ## Roster values
 
-A **club roster** holds the club, its players, its manager and its source. Each person has a display name, a role and any supplied spoken names. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
+A **club roster** holds the club, its players, its manager and its source. Each person has a display name, a role, any supplied spoken names and an optional Korean name. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
 
 A **match roster** combines two different clubs. It is fixed once built, and the session keeps the copy it received at Start. Later refreshes affect only later sessions.
 
@@ -43,6 +43,21 @@ A match sheet replaces both clubs. Accept the [saved match-sheet format](../../a
 - Identify the app in the User-Agent with the project URL from `config.roster.wikipedia.contact` in the ignored `config/global_config.yaml`. If it is missing or not valid in a header, report a configuration failure and send no request. Stored rosters and match sheets still work.
 
 Repeat the [coverage check](../research/roster-providers.md#coverage-check) when the section parser exists.
+
+## Korean names
+
+Korean captions use the title of each person's Korean Wikipedia page. After fetching a squad, ask the English Wikipedia API for the Korean language links of its player and manager pages. It accepts up to 50 pages per request and returns the titles, so the app does not contact Korean Wikipedia.
+
+- Remove any note in parentheses, such as “무릴루 (2002년)”.
+- For a surname alone, use the last word of the Korean title. Use the first word for Japanese and Chinese players, whose family name comes first in Korean, as in “스즈키 자이온”. The squad template gives the nationality.
+- If the English and Korean names have different numbers of words, use the Korean title only for the full name. “Morato” links to his full legal name, which should not replace the short one.
+- If two people in the match share a surname, supply only their full names.
+- If there is no Korean page, leave the Korean name empty and let the translation model spell it.
+- If this request fails, keep the roster without Korean names and try again at the next fetch.
+
+Store the Korean names with the club roster, and credit the Korean pages along with the English ones.
+
+A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 managers at Aston Villa, Leeds, Newcastle and Nottingham Forest. The quick parser missed some squad entries, so repeat the count with the real one. Missing players included regulars such as Jacob Murphy and Ryan Yates. Their Korean spelling may vary between captions.
 
 ## Persistent storage
 

@@ -28,11 +28,12 @@ See [README.md](README.md) for the overview and [docs/product-spec.md](docs/prod
 - **External services:** Match roster requests are the only external traffic. Send audio, captions and translation text only to local oMLX. [Privacy and data](docs/product-spec.md#privacy-and-data)
 - **Roster provider:** Use Wikipedia club pages for v1.0.0 squads and managers. Send the project URL from the ignored local config as the User-Agent contact. [Decision and constraints](docs/research/roster-providers.md#decision) · [Wikipedia source](docs/architecture/rosters-and-storage.md#wikipedia-source)
 - **Logging libraries:** Use `tracing`, `tracing-subscriber` and `tracing-appender`. [Traces and logs](docs/architecture/logging.md#libraries)
+- **Translation model:** Use Hy-MT3-7B, 8-bit, through local oMLX for Korean translation. Take Korean player and manager names from Korean Wikipedia titles. [Evidence and remaining checks](docs/research/korean-translation-models.md) · [Korean names](docs/architecture/rosters-and-storage.md#korean-names)
 - **License:** Apache-2.0 for all project code.
 
 ## Undecided — ask before building
 
-- **Translation model:** Select and qualify a local oMLX model before building Korean translation. [Qualification](docs/architecture/qualification.md#translation-qualification)
+None.
 
 ## Environment
 

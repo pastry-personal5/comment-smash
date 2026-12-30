@@ -23,10 +23,11 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M17 | [Software Architecture](milestone-17-software-architecture-overview.md) ([architecture](milestone-17-software-architecture-architecture.md)) | Done |
 | P1-M18 | [Additional Research](milestone-18-additional-research-overview.md) | Done |
 | P1-M19 | [Refine Software Architecture](milestone-19-refine-software-architecture-overview.md) ([architecture](milestone-19-refine-software-architecture-architecture.md)) | Done |
+| P1-M20 | [Translation and UX Research](milestone-20-translation-and-ux-research-overview.md) | Done |
 | P1-M21 | UX Design | Planned |
 | P1-M23 | Scaffolding | Planned |
 
-P1-M1, P1-M17, P1-M18, P1-M19, and P1-M21 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M23) requires the standard gate.
+P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, and P1-M21 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M23) requires the standard gate.
 
 P1-M4 was dropped because [caption qualification](../architecture/qualification.md#metrics) covers its remaining name annotation and scoring.
 

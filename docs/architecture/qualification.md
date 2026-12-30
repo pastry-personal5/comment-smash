@@ -33,6 +33,8 @@ On the reference Mac, use permitted playback and verify **Microphone** and suppo
 
 ## Translation qualification
 
+Qualify the chosen Hy-MT3-7B with its [recommended settings](../research/translation-settings.md), starting with the [remaining checks](../research/korean-translation-models.md#remaining-checks).
+
 Replay identical English commentary with Korean translation set to **Off**, **From transcription** and **After correction**. Verify the text sent for each confirmed caption span, including corrected English after an accepted change, original English after a completed check that keeps it, and the handling of a failed check. In a separate run, keep name checking enabled for both translation modes to isolate the effect of the input choice. Have a bilingual reviewer check Korean meaning, player and team names, scores, negation and football terminology against the audio and the selected English input. Record the translation checkpoint and latency from English caption confirmation to Korean caption display, including time spent waiting for name checking. Compare English caption timing and Stop duration with Korean translation set to **Off**.
 
 Simulate slow, failed and out-of-order responses and restart with requests still outstanding. Verify that Korean captions stay with the right English spans, pending states resolve at Stop, and the English captions continue when translation is unavailable. Exercise both modes on the reference Mac before release. [Translation contract](caption-assembly.md#optional-korean-translation)

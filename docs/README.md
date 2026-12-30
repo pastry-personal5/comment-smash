@@ -29,6 +29,9 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Noisy commentary](research/noisy-commentary-for-prototype.md) | Loudness, speech detection, and runaway-reply measurements. |
 | [Recognizing football names](research/football-names.md) | Vocabulary support, roster data and accuracy comparisons. |
 | [Roster providers](research/roster-providers.md) | Coverage checks, cost, timing and terms for match rosters, and the decision to use Wikipedia. |
+| [Korean translation models](research/korean-translation-models.md) | Local English-to-Korean candidates, licenses, a local test and the next comparison. |
+| [Translation settings](research/translation-settings.md) | Temperature, top-k, penalties, context, prompts and reply checks for live translation. |
+| [Live caption UX](research/live-caption-ux.md) | macOS 27 Live Captions, other products, reading research and suggestions for P1-M21. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
 | [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
 | [Phase 1 follow-ups](phase-1/phase-1-follow-ups.md) | GUI prototype work after P1-M5, with open reference-Mac checks. |
@@ -37,6 +40,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M18 Additional Research](phase-1/milestone-18-additional-research-overview.md) | Scope and completion evidence for the roster provider research. |
 | [P1-M19 Refine Software Architecture](phase-1/milestone-19-refine-software-architecture-overview.md) | Scope and completion evidence for the refined design. |
 | [P1-M19 Architecture decisions](phase-1/milestone-19-refine-software-architecture-architecture.md) | What changed from the P1-M17 design, why, and handoffs. |
+| [P1-M20 Translation and UX Research](phase-1/milestone-20-translation-and-ux-research-overview.md) | Scope, completion evidence and handoffs for the research. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
 | [P1-M10 Voxtral Realtime experiment design](archive/phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |

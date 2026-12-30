@@ -64,7 +64,7 @@ The UI passes the chosen match roster to the coordinator with Start. Every compo
 | Name checking | `app` | Check confirmed caption spans when enabled, keep the original English accessible and bind proposals to the original session and span. [Name checking](architecture/caption-assembly.md#optional-name-checking) |
 | Korean translation | `app` | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
 | Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
-| Roster source, match-sheet reader and roster store | `adapters` | Read Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Roster source, match-sheet reader and roster store | `adapters` | Read squads and Korean names from Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
 | Iced presentation | `ui` | Send user intents and render ordered snapshots in the English and Korean windows on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
@@ -105,7 +105,7 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 | Change window length or cadence | The rolling recognizer |
 | Replace Wikipedia or parse a new squad template | The roster source |
 | Change the stored roster format | The roster store |
-| Choose the Korean translation model | Configuration, and the translation prompt |
+| Change the Korean translation model | Configuration, and the translation prompt |
 | Change log rotation, retention or format | Logging |
 | Reword or lay out the window | `ui` |
 

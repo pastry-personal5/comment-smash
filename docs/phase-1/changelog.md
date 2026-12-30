@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner downloaded Hy-MT3-7B and asked for tests through oMLX. The [results](../research/korean-translation-models.md#local-test) favored it over Qwen4, and the owner chose it for Korean translation, with Korean Wikipedia as the source of [Korean names](../architecture/rosters-and-storage.md#korean-names).
+- 2026-12-31 — The owner added P1-M20 for research on translation models, their settings and live caption UX before P1-M21, and exempted it from tests. [Overview](milestone-20-translation-and-ux-research-overview.md)
 - 2026-12-31 — The owner chose to show Korean captions in a separate window, to [remember the viewer's settings](../architecture/rosters-and-storage.md#saved-settings) between launches, and to work on P1-M21 UX Design next.
 - 2026-12-31 — The owner chose the project URL as the contact in Wikipedia requests, kept in the ignored local config. [Wikipedia source](../architecture/rosters-and-storage.md#wikipedia-source)
 - 2026-12-31 — The owner approved `tracing`, `tracing-subscriber` and `tracing-appender` for [traces and logs](../architecture/logging.md#libraries).

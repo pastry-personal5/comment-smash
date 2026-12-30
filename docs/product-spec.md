@@ -45,6 +45,7 @@ The app remembers these choices, including the clubs or match-sheet file, for th
 
 - Translation is off on first launch. Korean captions keep the order of their English sources, and the viewer can match each one to its source across the two windows.
 - **From transcription** translates the original English. **After correction** requires name checking.
+- With a match roster, Korean captions use the [Korean Wikipedia spelling](architecture/rosters-and-storage.md#korean-names) of a name when there is one. Other names are spelled by the translation model.
 - If a translation fails, the app marks it unavailable and English captions continue.
 
 ## Privacy and data
@@ -70,6 +71,4 @@ The owner decides whether v1.0.0 is ready after watching matches with it. [Quali
 
 ## Undecided
 
-| Question | Needed before |
-|---|---|
-| Which local model translates English to Korean? | Building translation |
+None.
