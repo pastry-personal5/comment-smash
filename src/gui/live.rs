@@ -32,7 +32,9 @@ const MAX_LOST_WORDS: usize = 2;
 #[derive(Debug, Clone)]
 pub enum Update {
     Listening,
-    Caption {
+    Transcribing,
+    Transcribed {
+        /// Empty when the model produced no usable caption.
         text: String,
         /// The text carries on the previous caption's sentence.
         joins: bool,
@@ -80,6 +82,7 @@ pub async fn run(
     let transcribe = async {
         let mut previous = (Vec::new(), String::new());
         while let Some(phrase) = phrases.recv().await {
+            let _ = updates.send(Update::Transcribing);
             let mut text = transcriber
                 .transcribe(&phrase.audio)
                 .await?
@@ -98,9 +101,7 @@ pub async fn run(
                 }
             }
             previous = (phrase.audio, text.clone());
-            if !text.is_empty() {
-                let _ = updates.send(Update::Caption { text, joins });
-            }
+            let _ = updates.send(Update::Transcribed { text, joins });
         }
         Ok::<_, String>(())
     };

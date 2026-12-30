@@ -13,7 +13,7 @@ The model picker reads oMLX's authenticated `/v1/models` catalog and lists entri
 1. Start sends half a second of silence to oMLX. This loads the model and reports server or credential problems before recording begins.
 2. `src/gui/phrase.rs` ends a phrase after 0.7 seconds without speech. By default, speech is audio at least 1.3 times as loud as the background. The **Sensitivity** slider sets this between 2.0 (setting 1) and 1.1 (setting 10). The background is the quietest tenth of the last 30 seconds, so the threshold adapts to input level ([P1-M8](../archive/milestone-08-noisy-commentary-overview-for-prototype.md)). Speech without a pause is cut at its quietest point between 10 and 15 seconds.
 3. `src/gui/live.rs` uploads phrases in order with `Client::transcribe_file`. Recording continues during an upload.
-4. The window receives each caption as it arrives. It does not poll, because Iced redraws the whole window on every message.
+4. The window shows **Transcribing…** at the next caption position while a phrase request is active. The caption replaces the marker when ready. An empty result or a failed session clears it.
 5. Stop releases the selected audio source, then transcribes the audio already recorded.
 
 A failed phrase request ends the session and shows the error. The app cancels a reply longer than 60 bytes plus 40 for each second of audio and skips that caption.

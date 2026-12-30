@@ -123,13 +123,27 @@ enum Column {
 
 struct Caption {
     original: String,
-    corrected: Option<String>,
+    correction: Correction,
     /// Carries on the previous caption's sentence.
     joins: bool,
 }
 
+enum Correction {
+    Skipped,
+    Pending,
+    Ready(String),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Line {
+    Text(String),
+    Transcribing,
+    Correcting,
+}
+
 struct Session {
     stop: Option<oneshot::Sender<()>>,
+    transcribing: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -154,7 +168,10 @@ enum Message {
 
 impl Caption {
     fn text(&self) -> &str {
-        self.corrected.as_deref().unwrap_or(&self.original)
+        match &self.correction {
+            Correction::Ready(text) => text,
+            Correction::Pending | Correction::Skipped => &self.original,
+        }
     }
 }
 
@@ -221,7 +238,10 @@ impl Window {
                 let source = self.source;
                 let model = self.model.clone();
                 let sensitivity = self.sensitivity.clone();
-                self.session = Some(Session { stop: Some(stop) });
+                self.session = Some(Session {
+                    stop: Some(stop),
+                    transcribing: false,
+                });
                 self.captions.clear();
                 self.correction_error = None;
                 self.session_number += 1;
@@ -270,14 +290,14 @@ impl Window {
             } if session_number == self.session_number => match result {
                 Ok(text) => {
                     if let Some(caption) = self.captions.get_mut(index) {
-                        caption.corrected = Some(text);
+                        caption.correction = Correction::Ready(text);
                     }
                     self.correction_error = None;
                 }
                 Err(error) => {
                     // Keep the second column complete when a correction fails.
                     if let Some(caption) = self.captions.get_mut(index) {
-                        caption.corrected = Some(caption.original.clone());
+                        caption.correction = Correction::Ready(caption.original.clone());
                     }
                     self.correction_error = Some(error);
                 }
@@ -296,13 +316,28 @@ impl Window {
                     self.status = "Listening".into();
                 }
             }
-            Update::Caption { text, joins } => {
+            Update::Transcribing => {
+                if let Some(session) = &mut self.session {
+                    session.transcribing = true;
+                }
+            }
+            Update::Transcribed { text, joins } => {
+                if let Some(session) = &mut self.session {
+                    session.transcribing = false;
+                }
+                if text.is_empty() {
+                    return Task::none();
+                }
                 let previous = self.captions.last();
                 let previous = previous.map_or("", Caption::text).to_owned();
                 let index = self.captions.len();
                 self.captions.push(Caption {
                     original: text.clone(),
-                    corrected: None,
+                    correction: if self.correct {
+                        Correction::Pending
+                    } else {
+                        Correction::Skipped
+                    },
                     joins,
                 });
                 if self.correct {
@@ -328,26 +363,40 @@ impl Window {
         Task::none()
     }
 
-    fn lines(&self, column: Column) -> Vec<String> {
-        let mut lines: Vec<String> = Vec::new();
+    fn lines(&self, column: Column) -> Vec<Line> {
+        let mut lines = Vec::new();
         let mut previous_shown = false;
         for caption in &self.captions {
             let text = match column {
                 Column::Transcript => Some(caption.original.as_str()),
-                Column::Corrected if self.correct => caption.corrected.as_deref(),
+                Column::Corrected if self.correct => match &caption.correction {
+                    Correction::Ready(text) => Some(text.as_str()),
+                    Correction::Pending => {
+                        if !matches!(lines.last(), Some(Line::Correcting)) {
+                            lines.push(Line::Correcting);
+                        }
+                        None
+                    }
+                    Correction::Skipped => None,
+                },
                 Column::Corrected | Column::Empty => None,
             };
             if let Some(text) = text.map(str::trim) {
                 match lines.last_mut() {
-                    Some(line) if caption.joins && previous_shown => {
+                    Some(Line::Text(line)) if caption.joins && previous_shown => {
                         line.truncate(line.trim_end_matches(['.', '?', '!', '…']).len());
                         line.push(' ');
                         line.push_str(&match_first_capital(text, &caption.original));
                     }
-                    _ => lines.push(text.to_owned()),
+                    _ => lines.push(Line::Text(text.to_owned())),
                 }
             }
             previous_shown = text.is_some();
+        }
+        if matches!(column, Column::Transcript)
+            && self.session.as_ref().is_some_and(|s| s.transcribing)
+        {
+            lines.push(Line::Transcribing);
         }
         lines
     }
@@ -489,10 +538,12 @@ fn match_first_capital(text: &str, original: &str) -> String {
     }
 }
 
-fn scrolling_lines(lines: Vec<String>, size: Size) -> Element<'static, Message> {
-    let lines = lines
-        .into_iter()
-        .map(|line| text(line).size(22).width(Length::Fill).into());
+fn scrolling_lines(lines: Vec<Line>, size: Size) -> Element<'static, Message> {
+    let lines = lines.into_iter().map(|line| match line {
+        Line::Text(line) => text(line).size(22).width(Length::Fill).into(),
+        Line::Transcribing => activity_marker("Transcribing…"),
+        Line::Correcting => activity_marker("Correcting…"),
+    });
     // Iced hides a scrollbar when the content fits, so keep the content one pixel larger.
     let content = row![
         column(lines).spacing(10).padding(16),
@@ -516,9 +567,27 @@ fn scrolling_lines(lines: Vec<String>, size: Size) -> Element<'static, Message> 
     .into()
 }
 
+fn activity_marker(label: &'static str) -> Element<'static, Message> {
+    container(text(label).size(14))
+        .padding([4, 10])
+        .style(|theme: &Theme| {
+            let background = theme.extended_palette().background.weak;
+            container::Style {
+                background: Some(background.color.into()),
+                text_color: Some(background.text),
+                ..container::rounded_box(theme)
+            }
+        })
+        .into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn line(text: &str) -> Line {
+        Line::Text(text.into())
+    }
 
     #[test]
     fn selects_a_discovered_model_between_sessions() {
@@ -551,7 +620,10 @@ mod tests {
         assert_eq!(window.source, Source::SystemAudio);
 
         let (stop, _stop_rx) = oneshot::channel();
-        window.session = Some(Session { stop: Some(stop) });
+        window.session = Some(Session {
+            stop: Some(stop),
+            transcribing: false,
+        });
         let _ = window.update(Message::Source(Source::Microphone));
         let _ = window.update(Message::Stop);
         let _ = window.update(Message::Source(Source::Microphone));
@@ -560,6 +632,42 @@ mod tests {
         let _ = window.update(Message::Received(Update::Finished(Ok(()))));
         let _ = window.update(Message::Source(Source::Microphone));
         assert_eq!(window.source, Source::Microphone);
+    }
+
+    #[test]
+    fn transcription_marker_is_replaced_by_text_or_removed_when_work_ends() {
+        let mut window = Window::new();
+        let _ = window.update(Message::Start);
+        let _ = window.receive(Update::Listening);
+        assert!(window.lines(Column::Transcript).is_empty());
+
+        let _ = window.receive(Update::Transcribing);
+        assert_eq!(window.lines(Column::Transcript), [Line::Transcribing]);
+        let _ = window.receive(Update::Transcribed {
+            text: "First caption.".into(),
+            joins: false,
+        });
+        assert_eq!(window.lines(Column::Transcript), [line("First caption.")]);
+
+        let _ = window.receive(Update::Transcribing);
+        assert_eq!(
+            window.lines(Column::Transcript),
+            [line("First caption."), Line::Transcribing]
+        );
+        let _ = window.receive(Update::Transcribed {
+            text: String::new(),
+            joins: false,
+        });
+        assert_eq!(window.lines(Column::Transcript), [line("First caption.")]);
+
+        let _ = window.receive(Update::Transcribing);
+        let _ = window.update(Message::Stop);
+        assert_eq!(
+            window.lines(Column::Transcript),
+            [line("First caption."), Line::Transcribing]
+        );
+        let _ = window.receive(Update::Finished(Err("offline".into())));
+        assert_eq!(window.lines(Column::Transcript), [line("First caption.")]);
     }
 
     #[test]
@@ -573,25 +681,38 @@ mod tests {
                 .iter()
                 .any(|name| name == "Bart Verbruggen")
         );
-        window.captions.push(Caption {
-            original: "Bart Verbruggan saves.".into(),
-            corrected: None,
-            joins: false,
-        });
         let corrected = |session_number, result| Message::Corrected {
             session_number,
             index: 0,
             result,
         };
         let _ = window.update(Message::Correct(true));
+        let _ = window.receive(Update::Transcribed {
+            text: "Bart Verbruggan saves.".into(),
+            joins: false,
+        });
+        assert_eq!(window.lines(Column::Corrected), [Line::Correcting]);
+        let _ = window.update(Message::Correct(false));
         assert!(window.lines(Column::Corrected).is_empty());
+        let _ = window.update(Message::Correct(true));
+        assert_eq!(window.lines(Column::Corrected), [Line::Correcting]);
+        let _ = window.update(corrected(7, Ok("Stale.".into())));
+        assert_eq!(window.lines(Column::Corrected), [Line::Correcting]);
         let _ = window.update(corrected(0, Err("offline".into())));
-        assert_eq!(window.lines(Column::Corrected), ["Bart Verbruggan saves."]);
+        assert_eq!(
+            window.lines(Column::Corrected),
+            [line("Bart Verbruggan saves.")]
+        );
         assert!(window.correction_error.is_some());
         let _ = window.update(corrected(0, Ok("Bart Verbruggen saves.".into())));
-        let _ = window.update(corrected(7, Ok("Stale.".into())));
-        assert_eq!(window.lines(Column::Corrected), ["Bart Verbruggen saves."]);
-        assert_eq!(window.lines(Column::Transcript), ["Bart Verbruggan saves."]);
+        assert_eq!(
+            window.lines(Column::Corrected),
+            [line("Bart Verbruggen saves.")]
+        );
+        assert_eq!(
+            window.lines(Column::Transcript),
+            [line("Bart Verbruggan saves.")]
+        );
         assert!(window.lines(Column::Empty).is_empty());
         let _ = window.update(Message::Correct(false));
         assert!(window.lines(Column::Corrected).is_empty());
@@ -599,9 +720,9 @@ mod tests {
 
     #[test]
     fn a_continued_sentence_stays_on_one_line() {
-        let caption = |original: &str, corrected: Option<&str>, joins| Caption {
+        let caption = |original: &str, corrected: &str, joins| Caption {
             original: original.into(),
-            corrected: corrected.map(Into::into),
+            correction: Correction::Ready(corrected.into()),
             joins,
         };
         let mut window = Window::new();
@@ -609,32 +730,39 @@ mod tests {
         window.captions = vec![
             caption(
                 "towards the byline where he.",
-                Some("The byline where he…"),
+                "The byline where he…",
                 false,
             ),
-            caption(
-                "cuts it back for Bümo.",
-                Some("Cuts it back for Mbeumo."),
-                true,
-            ),
-            caption("A goal.", Some("A goal!"), false),
+            caption("cuts it back for Bümo.", "Cuts it back for Mbeumo.", true),
+            caption("A goal.", "A goal!", false),
         ];
         assert_eq!(
             window.lines(Column::Transcript),
             [
-                "towards the byline where he cuts it back for Bümo.",
-                "A goal."
+                line("towards the byline where he cuts it back for Bümo."),
+                line("A goal.")
             ]
         );
         assert_eq!(
             window.lines(Column::Corrected),
-            ["The byline where he cuts it back for Mbeumo.", "A goal!"]
+            [
+                line("The byline where he cuts it back for Mbeumo."),
+                line("A goal!")
+            ]
         );
-        // A correction that is still pending does not attach text to an unrelated line.
-        window.captions[0].corrected = None;
+        window.captions[0].correction = Correction::Pending;
         assert_eq!(
             window.lines(Column::Corrected),
-            ["Cuts it back for Mbeumo.", "A goal!"]
+            [
+                Line::Correcting,
+                line("Cuts it back for Mbeumo."),
+                line("A goal!")
+            ]
+        );
+        window.captions[1].correction = Correction::Pending;
+        assert_eq!(
+            window.lines(Column::Corrected),
+            [Line::Correcting, line("A goal!")]
         );
     }
 

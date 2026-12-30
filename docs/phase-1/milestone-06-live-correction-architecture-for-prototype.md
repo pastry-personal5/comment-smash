@@ -11,6 +11,8 @@ Each transcribed chunk appears in the first column and is then sent to a text mo
 3. `src/gui/correct.rs` sends a one-shot alt-ai text request at temperature 0 and compares the reply with the original word by word.
 4. The window adds the result to the second column in the original order if it still belongs to the current session.
 
+While correction is enabled, the second column shows one **Correcting…** marker for consecutive pending chunks. A result replaces its own pending slot, including when later chunks finish first.
+
 A request has a 15-second limit. If it fails, the second column shows the original chunk and the status shows the reason. Chunks longer than 2,000 bytes are left alone because the recognizer can repeat a phrase thousands of times.
 
 ## Acceptance rules

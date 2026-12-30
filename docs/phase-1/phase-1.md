@@ -48,6 +48,12 @@ P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring
 - [x] Verify live model discovery and the default model with the local oMLX speech smoke test.
 - [ ] Select an alternate model in the GUI and verify captions on the reference Mac.
 
+## P1-M5 GUI prototype caption activity
+
+- [x] Mark the next transcript position while a phrase is being transcribed and remove the mark when the request ends.
+- [x] Mark pending corrections in caption order while correction is enabled and replace the marks with completed text.
+- [x] Pass the automated GUI gate.
+
 ## P1-M1 completion checklist
 
 - [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.
