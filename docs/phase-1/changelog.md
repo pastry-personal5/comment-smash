@@ -4,6 +4,10 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner approved P1-M21, limited P1-M33 to the window and panels, and deferred planning of later milestones. The GUI prototype is no longer updated. The Info delay starts at 60 seconds. [Scope](phase-1.md#milestones)
+- 2026-12-31 — The owner asked for further items, and P1-M22 added **Table** and **Form** to the Info sidebar. The owner's keys allowed a [check during live matches](../research/live-match-info.md#delay-during-live-matches). P1-M22 is complete.
+- 2026-12-31 — The owner asked for a sidebar inside Info's Highlightly tab. Info now has **Match data** and **Live text** tabs, and match statistics are in v1.0.0. [Info](../ux-gui.md#info)
+- 2026-12-31 — The owner added P1-M22 Additional Research and an Info panel to v1.0.0, using free sources only. Name checking will use the matchday lineup, even when it arrives during a session. Guardian posts were first dropped over its terms, then restored when the owner supplied a developer key. [Decisions](milestone-22-additional-research-architecture.md)
 - 2026-12-31 — The owner moved Scaffolding from P1-M23 to P1-M33. Earlier entries keep the numbers used at the time.
 - 2026-12-31 — The owner set the direction for P1-M21: a left sidebar with Transcribe and Settings, a one-row toolbar, and separate English, Corrected English and Korean panels that can be docked in a grid, floated or hidden. Korean is not shown together with English in one panel. Settings has its own sidebar at 1500 × 900, and VoiceOver is not in v1.0.0. This replaces the fixed separate Korean window. [Decisions](milestone-21-ux-design-architecture.md)
 - 2026-12-31 — The owner downloaded Hy-MT3-7B and asked for tests through oMLX. The [results](../research/korean-translation-models.md#local-test) favored it over Qwen4, and the owner chose it for Korean translation, with Korean Wikipedia as the source of [Korean names](../architecture/rosters-and-storage.md#korean-names).

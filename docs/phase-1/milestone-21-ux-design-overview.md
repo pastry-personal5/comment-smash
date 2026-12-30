@@ -1,6 +1,6 @@
 # P1-M21 UX Design
 
-Status: Active
+Status: Done
 
 Design the v1.0.0 windows, caption panels, settings and states before scaffolding, from the owner's initial ideas.
 
@@ -22,10 +22,11 @@ This milestone is exempt from [tests and other automated validation](phase-1.md#
 - [x] Check the design against what Iced provides. [Constraints](milestone-21-ux-design-architecture.md#iced-constraints)
 - [x] Make a clickable prototype and check its main screens as rendered images. It is a private page for the owner: [Comment Smash UX design](https://claude.ai/artifact/L6pgukrdNekMKNGiBaVjpR).
 - [x] Update the product specification, architecture, documentation index, contributor rules and phase records, and check relative links.
-- [ ] The owner reviews the design.
+- [x] The owner approved the design on 2026-12-31, including the Info panel.
 
 ## Handoff
 
-- **P1-M33 Scaffolding** builds the main window, the English panel and Start/Stop first. Try docking and floating early, because they depend most on Iced.
+- **P1-M22** added the [Info panel](../ux-gui.md#info) after this design was drawn, so the clickable prototype does not show it. The owner decided not to update the prototype any more. The UX documents take precedence.
+- **P1-M33 Scaffolding** builds the main window and panels only. Try docking and floating early, because they depend most on Iced.
 - **Name checking work** must choose a default model and measure it. The Settings page has a place for it, but no document has chosen one for the main app.
 - **First live check** should confirm the starting caption size at the real viewing distance.

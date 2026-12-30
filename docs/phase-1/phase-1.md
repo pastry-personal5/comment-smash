@@ -4,7 +4,7 @@ Status: Active
 
 Prepare Comment Smash for implementation through research, file transcription model evaluation, software architecture, UX design, and scaffolding.
 
-The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choice between translating the English transcription directly and translating after correction. [Translation design](../architecture/caption-assembly.md#optional-korean-translation)
+The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choice between translating the English transcription directly and translating after correction. [Translation design](../architecture/caption-assembly.md#optional-korean-translation) It also includes an optional Info panel. [Match info](../architecture/match-info.md)
 
 ## Milestones
 
@@ -24,10 +24,13 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M18 | [Additional Research](milestone-18-additional-research-overview.md) | Done |
 | P1-M19 | [Refine Software Architecture](milestone-19-refine-software-architecture-overview.md) ([architecture](milestone-19-refine-software-architecture-architecture.md)) | Done |
 | P1-M20 | [Translation and UX Research](milestone-20-translation-and-ux-research-overview.md) | Done |
-| P1-M21 | [UX Design](milestone-21-ux-design-overview.md) | Active |
+| P1-M21 | [UX Design](milestone-21-ux-design-overview.md) | Done |
+| P1-M22 | [Additional Research](milestone-22-additional-research-overview.md) ([decisions](milestone-22-additional-research-architecture.md)) | Done |
 | P1-M33 | Scaffolding | Planned |
 
-P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, and P1-M21 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
+P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, and P1-M22 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
+
+P1-M33 delivers the main window and its panels with sample content: docking, floating, hiding and layouts. It has no audio, web or oMLX connection. Later milestones are not planned yet.
 
 P1-M4 was dropped because [caption qualification](../architecture/qualification.md#metrics) covers its remaining name annotation and scoring.
 

@@ -9,7 +9,7 @@ This document lists what each window and screen contains and how the parts are g
 | Window | How many | Contains |
 |---|---|---|
 | Main window | One | Main sidebar and the selected screen |
-| Floating panel | None to three | One caption panel each |
+| Floating panel | None to four | One panel each |
 
 ## Structure
 
@@ -24,7 +24,12 @@ Main window
 │   └── Panel grid, one to four cells
 │       ├── English
 │       ├── Corrected English
-│       └── Korean
+│       ├── Korean
+│       └── Info: match strip
+│           ├── Match data tab, with the Info sidebar:
+│           │   Lineups, Events, Statistics,
+│           │   Table, Form, Match details
+│           └── Live text tab
 └── Settings screen
     ├── Settings sidebar
     │   ├── General
@@ -32,7 +37,7 @@ Main window
     │   ├── Name checking
     │   └── Translate
     └── Selected page
-Floating panel: English, Corrected English or Korean
+Floating panel: English, Corrected English, Korean or Info
 ```
 
 ## Caption panels
@@ -45,14 +50,32 @@ Each panel shows one kind of text. Korean never shares a panel with English, alt
 | Corrected English | Confirmed captions after name checking, with changed names marked |
 | Korean | Korean captions only |
 
-A panel is in one of three places: docked in a grid cell, floating in its own window, or hidden. It is never in two places at once.
+## Info panel
+
+Info shows match information from the web. It is not a caption panel, so web text and captions never share a panel. It has one tab for each source. The Match data tab has its own sidebar.
+
+| Part | Contains |
+|---|---|
+| Match strip | Clubs, score, minute or match state, kickoff, approximate start and end times. Always visible. |
+| Match data › Lineups | Each club's starting formation, starters by row, and substitutes |
+| Match data › Events | Goals, penalties, cards, substitutions and VAR decisions, newest first |
+| Match data › Statistics | Both clubs' figures side by side, such as possession, shots and corners |
+| Match data › Table | The league table, with both clubs marked |
+| Match data › Form | Each club's last five results and the last games between them |
+| Match data › Match details | Competition and round, venue, referee and weather |
+| Live text | The Guardian blog's headline, byline and link, its posts, newest first, the copyright notice and the “Powered by The Guardian” logo |
+| Footer | Last update time, the source's credit and **Open BBC Sport** |
+
+## Panel places
+
+Every panel is in one of three places: docked in a grid cell, floating in its own window, or hidden. It is never in two places at once.
 
 ## Where each choice lives
 
 | Place | Choices | Why there |
 |---|---|---|
 | Toolbar | Start, Stop, Audio source, Match, visible panels, Layout | Used around every match |
-| More menu | Name checking, Korean translation, Caption size, Show times, Reset layout | Changed now and then |
+| More menu | Name checking, Korean translation, Match info, Info delay, Caption size, Show times, Reset layout | Changed now and then |
 | Settings | Models, request and translation settings, appearance, oMLX status, logs | Rarely changed |
 
 Each choice has one home, so no setting appears in two places.

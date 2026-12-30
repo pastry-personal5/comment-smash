@@ -26,6 +26,8 @@ A trace follows one piece of work through spans that share IDs. Traces and logs 
 | Recognition request | Session ID, request sequence, sample interval, scheduled-to-sent time, duration, result category |
 | Name check | Session ID, caption span ID, revision, duration, result category |
 | Translation | Session ID, caption span ID, mode, revision, duration, result category |
+| Match info request | Source, club IDs, request kind, duration, requests left, result category |
+| Lineup applied | Session ID if any, roster revision, matched and unmatched player counts |
 | Roster load | Club IDs, origin (store, Wikipedia or match sheet), duration, result category |
 
 ## Logs
@@ -39,7 +41,7 @@ A trace follows one piece of work through spans that share IDs. Traces and logs 
 
 Write one JSON object per line with a UTC timestamp, level, component, message and fields. Never log per audio frame.
 
-Never record audio, caption or translation text, prompts, model replies, player or manager names, page content, credentials, request headers or full file paths. Log a category, count, ID or duration instead. Do not pass library errors through unchecked, because they can contain these values.
+Never record audio, caption or translation text, prompts, model replies, player or manager names, page content, match events, scores, statistics, live posts, request addresses, credentials, request headers or full file paths. Log a category, count, ID or duration instead. Do not pass library errors through unchecked, because they can contain these values.
 
 ## Rotation and retention
 

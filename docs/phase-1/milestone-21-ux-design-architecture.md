@@ -1,6 +1,6 @@
 # P1-M21 UX decisions
 
-Status: Active
+Status: Done
 
 This plan records the owner's direction for P1-M21, the choices made while designing, and what Iced allows. The design itself is in [UX GUI](../ux-gui.md).
 

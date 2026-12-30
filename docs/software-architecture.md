@@ -2,9 +2,9 @@
 
 Status: Active
 
-This is the production design for Comment Smash ahead of implementation. The planned Rust app captures audio on macOS, submits overlapping audio windows directly to local oMLX, and displays confirmed captions alongside a provisional caption. Rolling Cohere is the first path to implement and qualify.
+This is the production design for Comment Smash ahead of implementation. The planned Rust app captures audio on macOS, submits overlapping audio windows directly to local oMLX, and displays confirmed captions alongside a provisional caption. An optional Info panel shows match information from the web. Rolling Cohere is the first path to implement and qualify.
 
-[Product specification](product-spec.md) · [Draft UX terms](ux-terms.md)
+[Product specification](product-spec.md) · [UX terms](ux-terms.md)
 
 ## Layers
 
@@ -23,9 +23,9 @@ flowchart LR
 
 | Layer | Holds | Must not depend on |
 |---|---|---|
-| `domain` | Caption assembly, session states, roster rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
-| `app` | Session coordinator, name checking, Korean translation, roster library and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
-| `adapters` | Audio capture, replay, oMLX, Wikipedia, match-sheet files, roster store, settings store, configuration and log output. | `ui` |
+| `domain` | Caption assembly, session states, roster rules, match info rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
+| `app` | Session coordinator, name checking, Korean translation, roster library, match info service and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
+| `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, roster store, settings store, configuration and log output. | `ui` |
 | `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
 
 `main` is the only place that chooses concrete adapters and passes them in.
@@ -49,9 +49,15 @@ flowchart LR
     Rosters -->|Match roster or failure| UI
     Rosters <-->|Club rosters| Store["Roster store"]
     Rosters <-->|Club pages| Wikipedia["Wikipedia"]
+    Highlightly["Highlightly"] -->|Match observations| Info["Match info service"]
+    Guardian["Guardian"] -->|Live posts| Info
+    UI -->|Switch, clubs and delay| Info
+    Info -->|Match info snapshots| UI
+    Info -->|Usable lineup| Rosters
+    Rosters -->|Roster revision| Session
 ```
 
-The UI passes the chosen match roster to the coordinator with Start. Every component also emits [traces and logs](architecture/logging.md).
+The UI passes the chosen match roster to the coordinator with Start. During a session, the roster library can send a newer revision of that roster when a [lineup arrives](architecture/rosters-and-storage.md#matchday-lineup). `main` connects these outputs and inputs, so the match info service, roster library and coordinator do not depend on one another. Every component also emits [traces and logs](architecture/logging.md).
 
 ## Module boundaries
 
@@ -65,11 +71,14 @@ The UI passes the chosen match roster to the coordinator with Start. Every compo
 | Korean translation | `app` | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
 | Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Roster source, match-sheet reader and roster store | `adapters` | Read squads and Korean names from Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Match info service | `app` | Follow the chosen match while its switch is on, within the request quota and viewing delay. Publish its own snapshots, separate from the session's. [Match info](architecture/match-info.md) |
+| Match info source | `adapters` | Read matches, observations and lineups from Highlightly. [Match info](architecture/match-info.md#components) |
+| Live text source | `adapters` | Read live-blog posts from the Guardian. [Live text](architecture/match-info.md#live-text) |
 | Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
-| Iced presentation | `ui` | Send user intents and render ordered snapshots in the docked and floating caption panels on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
+| Iced presentation | `ui` | Send user intents and render ordered snapshots in the docked and floating panels on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
 
-Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly, rendering, storage or logging.
+Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state, and the match info service owns its observations. The coordinator publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly, rendering, storage or logging.
 
 ## Ports
 
@@ -82,7 +91,10 @@ A port is a small Rust trait in `app`, named for what the app needs. Add one onl
 | Text model | oMLX text requests for name checking and translation, stub |
 | Roster source | Wikipedia, stub |
 | Roster store | Files, in-memory stub |
+| Match info source | Highlightly, stub |
+| Live text source | Guardian, stub |
 | Settings store | File, in-memory stub |
+| Link opener | macOS, recording stub |
 
 Ports exchange domain values and typed failures. HTTP statuses, JSON, wikitext, file paths and library errors stay inside the adapter.
 
@@ -92,9 +104,9 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 
 - **One owner for each piece of mutable state.** Other components receive values or snapshots.
 - **Decisions apart from effects.** Session transitions, window scheduling, caption agreement and roster freshness are plain functions or state machines that take the time as an input. Thin async code carries out their decisions.
-- **Settings fixed at Start.** Validate configuration once at launch, and pass each component only the values it needs.
+- **Settings fixed at Start.** Validate configuration once at launch, and pass each component only the values it needs. The one exception is a newer revision of the session's own match roster.
 - **Typed failures.** Each port defines the failures its caller can act on. The adapter logs the sanitized cause, and `ui` alone turns a failure into viewer text.
-- **Optional work stays optional.** A failure in rosters, name checking, translation, storage or logging leaves English captions running.
+- **Optional work stays optional.** A failure in rosters, match info, name checking, translation, storage or logging leaves English captions running.
 - **Modules before crates.** Create a module when it gets its first code. Split the package only if layer violations or build times become a real problem.
 
 ## Where changes land
@@ -104,6 +116,8 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 | Enable Voxtral realtime | A new recognizer in `adapters`, and `main` |
 | Change window length or cadence | The rolling recognizer |
 | Replace Wikipedia or parse a new squad template | The roster source |
+| Replace Highlightly or the Guardian | A new source in `adapters`, and `main` |
+| Change how often match info is requested, or the delay | The match info rules in `domain` |
 | Change the stored roster format | The roster store |
 | Change the Korean translation model | Configuration, and the translation prompt |
 | Change log rotation, retention or format | Logging |
@@ -113,10 +127,12 @@ If a change reaches well beyond its row, review the boundary before adding a wor
 
 ## Implementation order
 
-1. Set up logging. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
-2. Add the rolling recognizer and its direct HTTP client. Cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
-3. Apply the [approved build and validation gate](contribution-guide.md#required-validation) and record reference-Mac checks for capture, display and shutdown.
-4. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking. Add the settings store with the controls it saves.
+1. Build the main window and panels with sample content, including docking, floating, hiding and layouts. This is [P1-M33](phase-1/phase-1.md#milestones).
+2. Set up logging. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
+3. Add the rolling recognizer and its direct HTTP client. Cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
+4. Apply the [approved build and validation gate](contribution-guide.md#required-validation) and record reference-Mac checks for capture, display and shutdown.
+5. Build the [match info](architecture/match-info.md) rules and service with a stub source, and connect the Info panel. Add the club list and the Highlightly and Guardian sources, then make the [whole-match check](architecture/match-info.md#tests). This work must not hold up the caption path.
+6. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking, including the matchday lineup. Add the settings store with the controls it saves.
 
 The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation. Enable the Voxtral WebSocket path only after it meets that protocol.
 

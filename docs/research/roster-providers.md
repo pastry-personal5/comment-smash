@@ -8,7 +8,7 @@ Reviewed 2026-12-30 for P1-M18. The owner chose Wikipedia for v1.0.0. The compar
 
 v1.0.0 reads each club's current squad and manager from its English Wikipedia page. It needs no account or payment. The [roster design](../architecture/rosters-and-storage.md) follows these constraints:
 
-- **Clubs, not fixtures.** The viewer picks the two clubs. The roster is the full squad, with no matchday lineup.
+- **Clubs, not fixtures.** The viewer picks the two clubs. The roster is the full squad, with no matchday lineup. P1-M22 later added [lineups from Highlightly](live-match-info.md#decision), which narrow the squad on match day.
 - **Two squad templates at least.** Seven of the eight sampled pages use `fs player` and Nottingham Forest uses `football squad player`. A page with no readable squad or manager must report a failure so the viewer can load the local YAML.
 - **First-team section only.** Some pages also list reserve or loaned players. The coverage check below counted every squad entry on the page, so repeat it once the parser selects sections.
 - **Few requests.** Fetch both clubs in one API request, and handle HTTP 429. Separate requests in quick succession were throttled during this review.

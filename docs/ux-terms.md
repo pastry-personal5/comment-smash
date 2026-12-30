@@ -1,8 +1,8 @@
 # UX terms
 
-Status: Draft
+Status: Active
 
-This is the UX vocabulary for v1.0.0, extended in P1-M21. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
+This is the UX vocabulary for v1.0.0, extended in P1-M21 and P1-M22. Use these labels in UI text and the snake_case names for identifiers in code. Where each item appears is in [ux-information-architecture.md](ux-information-architecture.md).
 
 ## Windows and navigation
 
@@ -27,6 +27,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21. Use these labels in UI
 | English | `english_panel` | Shows original English. |
 | Corrected English | `corrected_english_panel` | Shows captions after name checking. The toolbar button is shortened to **Corrected**. |
 | Korean | `korean_panel` | Shows Korean captions. |
+| Info | `info_panel` | Shows match information from the web. It is a panel, but not a caption panel. |
 | Layout | `layout` | Single, 2 columns, 3 columns, 2 rows, 3 rows or 2 by 2. |
 | Cell | `grid_cell` | A place in the layout that holds one panel. |
 | Docked | `docked` | The panel is in a cell. |
@@ -56,6 +57,31 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21. Use these labels in UI
 | Korean translation | `korean_translation` | Optional English-to-Korean translation. Select a mode before Start. |
 
 [Session lifecycle](architecture/audio-and-session.md#session-lifecycle) · [Name checking](architecture/caption-assembly.md#optional-name-checking)
+
+## Match info
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Match info | `match_info` | The switch for fetching match information. Defaults to off. |
+| Info delay | `info_delay` | How long Info holds back the score, minute, events, statistics, live text and times. |
+| Match strip | `match_strip` | The clubs, score, minute and times at the top of Info. |
+| Match data | `match_data` | Tab with everything from Highlightly. Distinct from **Match**, the toolbar button. |
+| Info sidebar | `info_sidebar` | Chooses what the Match data tab shows. Not shown as a label. |
+| Lineups | `lineups` | Sidebar item with the starting formation, starters and substitutes. |
+| Events | `events` | Sidebar item with goals, penalties, cards, substitutions and VAR decisions. |
+| Statistics | `match_statistics` | Sidebar item comparing the two clubs' figures. |
+| Table | `league_table` | Sidebar item with the league table. |
+| Form | `form` | Sidebar item with recent results and earlier games between the clubs. |
+| Match details | `match_details` | Sidebar item with the competition, venue, referee and weather. |
+| Live text | `live_text` | Tab with posts from the Guardian's live blog. |
+| Read on the Guardian | `open_guardian_blog` | Open the live blog in the browser. |
+| Starting formation | `starting_formation` | The formation at kickoff, such as 4-2-3-1. |
+| Full squads | `full_squads` | Name checking uses every player in both squads. |
+| Matchday lineup | `matchday_lineup` | Name checking uses the starters and substitutes. |
+| Try again | `retry_match_info` | Ask the match information service again. |
+| Open BBC Sport | `open_bbc_sport` | Open the BBC's scores and fixtures page in the browser. |
+
+[Match info design](architecture/match-info.md)
 
 ## Korean translation modes
 

@@ -8,7 +8,7 @@ Comment Smash is a macOS app that turns live English football commentary into ca
 
 v1.0.0 is for the project owner, watching matches on the [reference Mac](../AGENTS.md#environment) with local oMLX and its models already set up. A typical match plays in a browser on the Mac, with picture and sound going to a TV or home theatre. Capture must leave that playback unchanged.
 
-Captions appear in a normal, resizable window on another display or beside the video. English, corrected English and Korean each have their own panel, which can sit in the main window or float as a separate window. [Layout](ux-gui.md)
+Captions appear in a normal, resizable window on another display or beside the video. English, corrected English and Korean each have their own panel, which can sit in the main window or float as a separate window. An optional Info panel shows the score, events, lineups, statistics and live text. [Layout](ux-gui.md)
 
 ## What the viewer can do
 
@@ -16,8 +16,9 @@ Captions appear in a normal, resizable window on another display or beside the v
 2. Choose a transcription model from those oMLX offers, or keep the default.
 3. Optionally choose a match roster and turn on **Name checking**.
 4. Optionally turn on **Korean translation**, from the transcription or after correction.
-5. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
-6. Press **Stop**. The app finishes the captions it can and keeps them on screen.
+5. Optionally turn on **Match info** for the score, events, lineups, statistics and live text.
+6. Press **Start**, read captions as play unfolds, and scroll back through the session's history.
+7. Press **Stop**. The app finishes the captions it can and keeps them on screen.
 
 The app remembers these choices, including the clubs or match-sheet file, the settings and the panel layout, for the next launch. It does not start a session by itself.
 
@@ -35,7 +36,7 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 ### Match rosters and name checking
 
 - Name checking is off on first launch and uses the roster chosen before Start.
-- The viewer chooses the two clubs, and the app fetches their current squads and managers from [Wikipedia](research/roster-providers.md#decision). Fixtures and matchday lineups are not included.
+- The viewer chooses the two clubs, and the app fetches their current squads and managers from [Wikipedia](research/roster-providers.md#decision). With Match info on, names come from the [matchday lineup](architecture/rosters-and-storage.md#matchday-lineup) once it is published.
 - The app credits Wikipedia and links to the source pages and the license.
 - The viewer can load a local match-sheet YAML file instead, for example when the provider is unavailable or its roster is missing or wrong.
 - Without a roster, name checking is unavailable and the app says why. English captions and translation from the transcription still work.
@@ -48,11 +49,21 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 - With a match roster, Korean captions use the [Korean Wikipedia spelling](architecture/rosters-and-storage.md#korean-names) of a name when there is one. Other names are spelled by the translation model.
 - If a translation fails, the app marks it unavailable and English captions continue.
 
+### Match info
+
+- Match info is off on first launch. It covers today's match between the two chosen clubs, from [Highlightly's free plan](research/live-match-info.md#decision).
+- The Info panel shows the score and minute, kickoff and approximate start and end times, events, statistics, league table, recent form, match details, and lineups with the starting formation.
+- The free plan covers about one match a day. The score can be a few minutes old, and the panel shows when it was last updated.
+- The viewer can delay Info so it does not reveal a goal before the video does.
+- Live text shows posts from the Guardian's live blog, when the match has one. They stay in English and are never sent to a model. A button opens BBC Sport in the browser.
+- If Match info fails, captions carry on.
+
 ## Privacy and data
 
 - Audio, captions and translation text go only to the local oMLX service.
-- Roster requests are the only use of an external service. They never include audio or captions.
+- The app contacts Wikipedia for rosters, and Highlightly and the Guardian for Match info when it is on. It contacts no other external service. Requests never include audio, captions or translations.
 - Captions stay in memory until the next Start or until the app quits.
+- Match info stays in memory and is fetched again after a relaunch.
 - Fetched club rosters and the viewer's settings are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).
 - Diagnostic logs stay on the Mac for [about one day](architecture/logging.md#rotation-and-retention) and never contain audio, caption text or player names.
 

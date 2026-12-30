@@ -11,8 +11,8 @@ The roster library supplies the match roster used by name checking. It fetches t
 | Component | Responsibility |
 |---|---|
 | Roster rules (`domain`) | Define a club roster and a match roster. Derive spoken forms, and mark a form shared by several people as ambiguous. |
-| Roster library (`app`) | Handle the viewer's choice, apply the freshness rule and return a match roster or a typed failure. |
-| Wikipedia source (`adapters`) | Fetch and parse club pages. The only component that makes external requests. |
+| Roster library (`app`) | Handle the viewer's choice, apply the freshness rule and return a match roster or a typed failure. Build a new revision when a lineup arrives. |
+| Wikipedia source (`adapters`) | Fetch and parse club pages. [Match info](match-info.md) has its own source. |
 | Match-sheet reader (`adapters`) | Read and validate the viewer's YAML file. It never modifies or copies the file. |
 | Roster store (`adapters`) | Load and save fetched club rosters. |
 
@@ -20,7 +20,7 @@ The roster library supplies the match roster used by name checking. It fetches t
 
 A **club roster** holds the club, its players, its manager and its source. Each person has a display name, a role, any supplied spoken names and an optional Korean name. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
 
-A **match roster** combines two different clubs. It is fixed once built, and the session keeps the copy it received at Start. Later refreshes affect only later sessions.
+A **match roster** combines two different clubs. It has a revision and is fixed once built. The session keeps the copy it received at Start until a [lineup](#matchday-lineup) supplies a newer revision for the same clubs. Later refreshes affect only later sessions.
 
 ## Choosing a roster
 
@@ -32,6 +32,19 @@ A **match roster** combines two different clubs. It is fixed once built, and the
 Name checking needs both clubs. Roster work happens before Start and never delays an English-only session. A newer choice cancels the earlier one, and late results are ignored.
 
 A match sheet replaces both clubs. Accept the [saved match-sheet format](../../assets/archive/prototype/data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml), reading the team names, spoken names, managers, starters and substitutes. Report an unreadable file, an unsupported schema version or a missing team.
+
+## Matchday lineup
+
+When [Match info](match-info.md#lineups) supplies a usable lineup for the chosen clubs, the library builds a new revision of the match roster. A plain function in `domain` does this:
+
+1. Keep only the starters and substitutes of both clubs, and the managers from Wikipedia.
+2. Match each lineup player to that club's squad, ignoring case, accents and extra spaces. Try the full name, then the first initial and surname, because the source [shortens most names](../research/live-match-info.md#check-with-a-live-match). Accept a match only when one squad player and one lineup player fit.
+3. A matched player keeps the squad entry's display name, spoken names and Korean name. An unmatched player keeps the lineup's name without its initial, and has no Korean name.
+4. Derive spoken forms and ambiguous surnames again from the shorter list.
+
+If a lineup is ready before Start, the session starts with it. If it arrives later, the library sends the new revision to the session coordinator. The coordinator accepts it only for the same clubs and only if it is newer. Name checks submitted afterwards use it. Finished and outstanding checks keep the roster they started with, and captions already shown do not change.
+
+A lineup refines a fetched roster and never replaces a match sheet. Without a roster, a lineup alone does not make name checking available. Do not save the lineup revision with the club rosters.
 
 ## Wikipedia source
 
@@ -65,6 +78,7 @@ A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 m
 |---|---|---|
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
 | Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
+| Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
 | Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
 
@@ -78,12 +92,12 @@ Use one small YAML file per club and one for settings. The data is a handful of 
 
 ## Saved settings
 
-Save the audio source, transcription model, two clubs or match-sheet path, name checking setting and Korean translation mode when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**.
+Save the audio source, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**.
 
 Also save the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
 
 - Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults.
-- Save choices only. Keep credentials and the service address in `config/global_config.yaml`, and never save captions.
+- Save choices only. Keep credentials and service addresses in `config/global_config.yaml`, and never save captions.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
 - If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.
 - If the restored roster cannot be loaded, name checking is unavailable and **After correction** cannot run. English captions can still start.
