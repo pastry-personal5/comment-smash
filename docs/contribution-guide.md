@@ -6,9 +6,9 @@ How to set up `Comment Smash`, validate a change, and write commit messages.
 
 ## Setup and development
 
-Comment Smash targets macOS and uses Rust with Iced and Tokio. The CLI and P1-M5 prototype use Cargo. Later GUI build tooling is [undecided](../AGENTS.md#undecided--ask-before-inventing).
+Comment Smash targets macOS and uses Rust with Iced and Tokio. The [archived CLI and P1-M5 prototype](../assets/archive/prototype/README.md) use Cargo. Main app build tooling is [undecided](../AGENTS.md#undecided--ask-before-inventing).
 
-For the CLI on the reference Mac, [Cargo.toml](../Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Use the repository root as the CLI working directory so it can locate the ignored credential config.
+For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Run prototype commands from `assets/archive/prototype/` so they can locate evaluation data and the shared credential config.
 
 ## Required validation
 

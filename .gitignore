@@ -13,3 +13,5 @@ config/
 # Local source recordings
 /data/**/*.[Ww][Aa][Vv]
 /data/**/*.mp4
+/assets/archive/prototype/data/**/*.[Ww][Aa][Vv]
+/assets/archive/prototype/data/**/*.[Mm][Pp]4

@@ -20,7 +20,7 @@ The run config is the sole source for model, language, and chunk settings. The c
 
 ## Run config
 
-Use the [example config](../../examples/transcription-config.yaml) as a starting point. Use one YAML document with the following fields. Reject malformed YAML, duplicate or unknown keys, invalid values, and unsupported schema versions before uploading audio.
+Use the [example config](../../assets/archive/prototype/examples/transcription-config.yaml) as a starting point. Use one YAML document with the following fields. Reject malformed YAML, duplicate or unknown keys, invalid values, and unsupported schema versions before uploading audio.
 
 | Field | Values and behavior |
 |---|---|
@@ -106,4 +106,4 @@ Compute chunk intervals from source frame boundaries as `[start_ms, end_ms)` wit
 
 Start with `Qwen3-ASR-1.7B-bf16`, which the local alt-ai checkout previously verified. Verify model availability through alt-ai's file-transcription path during acceptance. Copy the config and change only the model for the paired run on the same WAV. Compare runs with the same model-load conditions and note any backend defaults that differ. Spot-check football names, omissions, insertions, and words split across chunk boundaries against the audio.
 
-Cover config defaults, rejected decoder overrides, contiguous chunk coverage, and failed-run output behavior with deterministic checks. Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`, plus a separate live acceptance run on the reference system.
+Cover config defaults, rejected decoder overrides, contiguous chunk coverage, and failed-run output behavior with deterministic checks. From the [prototype directory](../../assets/archive/prototype/README.md), run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`, plus a separate live acceptance run on the reference system.

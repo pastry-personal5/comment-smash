@@ -2,7 +2,7 @@
 
 Status: Draft
 
-P1-M1 asks which audio reaches the recognizer and when a displayed word can change. The [prototype](../../README.md#live-captions-prototype) captures the default macOS input or system playback. Capture scoped to a particular browser or process remains a research option.
+P1-M1 asks which audio reaches the recognizer and when a displayed word can change. The [prototype](../../assets/archive/prototype/README.md#live-captions-prototype) captures the default macOS input or system playback. Capture scoped to a particular browser or process remains a research option.
 
 ## Can browser playback reach the recognizer?
 

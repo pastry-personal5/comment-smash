@@ -54,6 +54,12 @@ P1-M5 through P1-M8 were completed while P1-M4 match-name annotation and scoring
 - [x] Mark pending corrections in caption order while correction is enabled and replace the marks with completed text.
 - [x] Pass the automated GUI gate.
 
+## Prototype archive preparation
+
+- [x] Relocate the CLI and GUI prototype, tests, and evaluation data to `assets/archive/prototype/`.
+- [x] Update documentation links and keep the shared credential config and local recordings ignored.
+- [x] Pass the prototype's automated GUI gate from the archive and score a saved transcript with the CLI.
+
 ## P1-M1 completion checklist
 
 - [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.

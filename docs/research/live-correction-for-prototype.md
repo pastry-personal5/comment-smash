@@ -14,7 +14,7 @@ These summaries come from search excerpts. The papers did not test football comm
 
 ## Local measurements
 
-On December 28, 2026, the installed `Qwen4-35B-A3B-oQ6e-mtp` processed 30-second windows from the saved [gain-adjusted realtime transcripts](../../data/epl-0000/output-text/p1-m4-full-recordings/README.md) for `epl-0001` and `epl-0003`. Thinking was off, temperature was 0, and the model was already loaded.
+On December 28, 2026, the installed `Qwen4-35B-A3B-oQ6e-mtp` processed 30-second windows from the saved [gain-adjusted realtime transcripts](../../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/README.md) for `epl-0001` and `epl-0003`. Thinking was off, temperature was 0, and the model was already loaded.
 
 | Method | Requests | Median | Maximum |
 |---|---:|---:|---:|

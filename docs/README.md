@@ -6,6 +6,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 
 | Doc | What it covers |
 |-----|----------------|
+| [Archived prototypes](../assets/archive/prototype/README.md) | Setup and commands for the live GUI and file transcription CLI. |
 | [Strategies for accurate live football captions](research/live-commentary-strategies.md) | WER across three recordings, estimated phrase delay, and ways to improve words and names during play. |
 | [Football commentary model review](research/model-review.md) | Reopened P1-M1 model rankings, evidence and roster settings. |
 | [Alternative models for live football commentary](research/alternative-live-asr-models.md) | Voxtral Realtime, Mac streaming runtimes, roster support, and a paced replay plan. |
@@ -29,14 +30,14 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M3 Transcription evaluation architecture](phase-1/milestone-03-transcription-evaluation-architecture-for-prototype.md) | Validation, comparison, and streaming interfaces. |
 | [P1-M4 Match context for file transcription](phase-1/milestone-04-match-context-overview-for-prototype.md) | Scope and acceptance criteria for evaluating match prompts. |
 | [P1-M4 Match context architecture](phase-1/milestone-04-match-context-architecture-for-prototype.md) | Roster sources, prompt handling, controlled comparison, and CLI integration. |
-| [P1-M4 Full-recording experiments](../data/epl-0000/output-text/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
-| [EPL-0001 comparison](../data/epl-0000/output-text/openai-astra-6.3-high/epl-0001-comparison.md) | All 15 word error rates and the two leading transcripts alongside the ground truth. |
-| [EPL-0001 Cohere](../data/epl-0000/output-text/cohere-test/epl-0001-comparison.md) | Cohere Transcribe 2.0 BF16 compared with the reference. |
-| [EPL-0002 Cohere](../data/epl-0000/output-text/cohere-test/epl-0002-comparison.md) | Cohere Transcribe 2.0 BF16 compared with Astra across 41 windows. |
-| [EPL-0003 Cohere](../data/epl-0000/output-text/cohere-test/epl-0003-comparison.md) | Cohere Transcribe 2.0 BF16 against Astra across 18 windows. |
-| [EPL-0001 initial models](../data/epl-0000/output-text/initial-test/epl-0001-comparison.md) | Qwen 8-bit, Qwen BF16 and Whisper. |
-| [EPL-0001 match prompts](../data/epl-0000/output-text/p1-m4-aston-villa-leeds/epl-0001-comparison.md) | Team names, compact and unrelated rosters, and unprompted runs. |
-| [EPL-0001 file and realtime](../data/epl-0000/output-text/p1-m4-full-recordings/epl-0001-comparison.md) | File prompts, continuous realtime and windowed realtime with and without gain. |
+| [P1-M4 Full-recording experiments](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/README.md) | File and realtime transcripts, window timestamps, and roster comparisons across three recordings. |
+| [EPL-0001 comparison](../assets/archive/prototype/data/epl-0000/output-text/openai-astra-6.3-high/epl-0001-comparison.md) | All 15 word error rates and the two leading transcripts alongside the ground truth. |
+| [EPL-0001 Cohere](../assets/archive/prototype/data/epl-0000/output-text/cohere-test/epl-0001-comparison.md) | Cohere Transcribe 2.0 BF16 compared with the reference. |
+| [EPL-0002 Cohere](../assets/archive/prototype/data/epl-0000/output-text/cohere-test/epl-0002-comparison.md) | Cohere Transcribe 2.0 BF16 compared with Astra across 41 windows. |
+| [EPL-0003 Cohere](../assets/archive/prototype/data/epl-0000/output-text/cohere-test/epl-0003-comparison.md) | Cohere Transcribe 2.0 BF16 against Astra across 18 windows. |
+| [EPL-0001 initial models](../assets/archive/prototype/data/epl-0000/output-text/initial-test/epl-0001-comparison.md) | Qwen 8-bit, Qwen BF16 and Whisper. |
+| [EPL-0001 match prompts](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-aston-villa-leeds/epl-0001-comparison.md) | Team names, compact and unrelated rosters, and unprompted runs. |
+| [EPL-0001 file and realtime](../assets/archive/prototype/data/epl-0000/output-text/p1-m4-full-recordings/epl-0001-comparison.md) | File prompts, continuous realtime and windowed realtime with and without gain. |
 | [P1-M5 Live GUI prototype](archive/milestone-05-live-gui-prototype-overview-for-prototype.md) | Archived scope and acceptance evidence for live macOS captions. |
 | [P1-M5 Live GUI prototype architecture](phase-1/milestone-05-live-gui-prototype-architecture-for-prototype.md) | Original realtime prototype and validation gate. |
 | [P1-M6 Live transcription correction](archive/milestone-06-live-correction-overview-for-prototype.md) | Archived scope and acceptance evidence for correction by a second model and the three-column window. |

@@ -53,4 +53,4 @@ Reuse the [P1-M3 validation and word alignment](milestone-03-transcription-evalu
 
 ### Proper noun comparison
 
-Use the [reference token lists](../../README.md#rank-transcripts-by-word-error-rate) to mask proper nouns after whole-file alignment. This keeps the same edit decisions for both columns. Review each list against its own reference because sentence capitalization and common-word surnames can be ambiguous.
+Use the [reference token lists](../../assets/archive/prototype/README.md#rank-transcripts-by-word-error-rate) to mask proper nouns after whole-file alignment. This keeps the same edit decisions for both columns. Review each list against its own reference because sentence capitalization and common-word surnames can be ambiguous.

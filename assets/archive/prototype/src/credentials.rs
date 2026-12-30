@@ -1,6 +1,6 @@
 use alt_ai::{CredentialError, CredentialRef, CredentialResolver, Secret};
 use serde::Deserialize;
-use std::{fs, future::Future, pin::Pin};
+use std::{fs, future::Future, io::ErrorKind, pin::Pin};
 
 pub const CREDENTIAL_ID: &str = "omlx-inference";
 
@@ -28,8 +28,15 @@ pub struct KeyResolver(String);
 
 impl KeyResolver {
     pub fn load() -> Result<Self, String> {
-        let source = fs::read("config/global_config.yaml")
-            .map_err(|e| format!("cannot read config/global_config.yaml: {e}"))?;
+        let config = "config/global_config.yaml";
+        let source = match fs::read(config) {
+            Err(error) if error.kind() == ErrorKind::NotFound => {
+                let shared_config = "../../../config/global_config.yaml";
+                fs::read(shared_config)
+                    .map_err(|error| format!("cannot read {shared_config}: {error}"))?
+            }
+            result => result.map_err(|error| format!("cannot read {config}: {error}"))?,
+        };
         let settings: GlobalConfig = serde_yaml::from_slice(&source).map_err(
             |_| "config/global_config.yaml must contain config.ai_backend.omlx.api_key as a string",
         )?;

@@ -28,4 +28,4 @@ Recognition of match commentary and long sessions were not tested.
 
 ## Match metadata
 
-The [match sheet](../../data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml) contains 11 starters and nine substitutes per club, plus the published first-team squad lists. The Old Trafford kickoff is December 28 at 01:30 KST, corresponding to December 27 at 16:30 GMT.
+The [match sheet](../../assets/archive/prototype/data/epl-0000/input-text/manchester-united-vs-nottingham-forest.yaml) contains 11 starters and nine substitutes per club, plus the published first-team squad lists. The Old Trafford kickoff is December 28 at 01:30 KST, corresponding to December 27 at 16:30 GMT.

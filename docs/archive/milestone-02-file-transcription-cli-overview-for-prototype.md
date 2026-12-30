@@ -37,7 +37,7 @@ This is the target machine for acceptance and performance measurements. Record t
 - [x] Transcribe a short WAV and a complete local football commentary WAV through oMLX on the reference Mac. Verify the YAML structure and spot-check timed text against the source audio.
 - [x] Run the same passage with at least two available oMLX speech models. Verify that the YAML identifies the model and records comparable runtime and input settings.
 - [x] Verify that invalid input, unavailable models, interrupted runs, and output conflicts leave existing results intact and provide actionable errors without exposing credentials.
-- [x] Pass the agreed validation commands and document [how to repeat an evaluation](../../README.md#file-transcription-cli).
+- [x] Pass the agreed validation commands and document [how to repeat an evaluation](../../assets/archive/prototype/README.md#file-transcription-cli).
 
 ## Verification
 

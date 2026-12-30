@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-30 — The owner requested moving the CLI and GUI prototypes into the [prototype archive](../../assets/archive/prototype/README.md) in preparation for main app development.
 - 2026-12-28 — The owner requested the [P1-M10 Voxtral Realtime experiment](milestone-10-voxtral-realtime-overview.md) for the FP16 and 4-bit checkpoints.
 - 2026-12-28 — The owner chose “Strategies” as the P1-M9 theme and deferred planning.
 - 2026-12-28 — The owner requires [explicit approval](../development-process.md#document-lifecycle) before archiving milestone plans.
