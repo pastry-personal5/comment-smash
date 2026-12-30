@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | `domain` | Caption assembly, session states, roster rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
 | `app` | Session coordinator, name checking, Korean translation, roster library and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
-| `adapters` | Audio capture, replay, oMLX, Wikipedia, match-sheet files, roster store, configuration and log output. | `ui` |
+| `adapters` | Audio capture, replay, oMLX, Wikipedia, match-sheet files, roster store, settings store, configuration and log output. | `ui` |
 | `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
 
 `main` is the only place that chooses concrete adapters and passes them in.
@@ -65,8 +65,9 @@ The UI passes the chosen match roster to the coordinator with Start. Every compo
 | Korean translation | `app` | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
 | Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Roster source, match-sheet reader and roster store | `adapters` | Read Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
-| Iced presentation | `ui` | Send user intents and render ordered snapshots on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
+| Iced presentation | `ui` | Send user intents and render ordered snapshots in the English and Korean windows on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
 
 Use one monotonic clock for elapsed time and use sample positions to identify audio coverage. The coordinator owns mutable session state and publishes snapshots after applying results for the active session. Capture never waits on network requests, caption assembly, rendering, storage or logging.
 
@@ -81,6 +82,7 @@ A port is a small Rust trait in `app`, named for what the app needs. Add one onl
 | Text model | oMLX text requests for name checking and translation, stub |
 | Roster source | Wikipedia, stub |
 | Roster store | Files, in-memory stub |
+| Settings store | File, in-memory stub |
 
 Ports exchange domain values and typed failures. HTTP statuses, JSON, wikitext, file paths and library errors stay inside the adapter.
 
@@ -114,7 +116,7 @@ If a change reaches well beyond its row, review the boundary before adding a wor
 1. Set up logging. Drive the session coordinator with paced replay and a stub recognizer. Exercise overlap, gaps, Stop and restart while observing the same snapshots the UI consumes.
 2. Add the rolling recognizer and its direct HTTP client. Cover discovery, response handling and cancellation against a local stub. Connect Mac capture through the same frame contract.
 3. Apply the [approved build and validation gate](contribution-guide.md#required-validation) and record reference-Mac checks for capture, display and shutdown.
-4. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking.
+4. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking. Add the settings store with the controls it saves.
 
 The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation. Enable the Voxtral WebSocket path only after it meets that protocol.
 

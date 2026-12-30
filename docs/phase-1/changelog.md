@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner chose to show Korean captions in a separate window, to [remember the viewer's settings](../architecture/rosters-and-storage.md#saved-settings) between launches, and to work on P1-M21 UX Design next.
 - 2026-12-31 — The owner chose the project URL as the contact in Wikipedia requests, kept in the ignored local config. [Wikipedia source](../architecture/rosters-and-storage.md#wikipedia-source)
 - 2026-12-31 — The owner approved `tracing`, `tracing-subscriber` and `tracing-appender` for [traces and logs](../architecture/logging.md#libraries).
 - 2026-12-31 — The owner requested P1-M19 Refine Software Architecture, restoring its earlier number from P1-M22, and exempted it from tests. The design adds layers, roster storage, and traces and logs. The owner set one-day log retention with automatic rotation. [Decisions](milestone-19-refine-software-architecture-architecture.md#decisions)

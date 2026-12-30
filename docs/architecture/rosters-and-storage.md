@@ -2,7 +2,7 @@
 
 Status: Active
 
-The roster library supplies the match roster used by name checking. It fetches two clubs from Wikipedia or reads a local match sheet, and keeps fetched clubs on disk for reuse.
+The roster library supplies the match roster used by name checking. It fetches two clubs from Wikipedia or reads a local match sheet, and keeps fetched clubs on disk for reuse. This document also covers the viewer's saved settings.
 
 [Software architecture](../software-architecture.md) · [Product behavior](../product-spec.md#match-rosters-and-name-checking) · [Provider decision](../research/roster-providers.md#decision)
 
@@ -49,13 +49,25 @@ Repeat the [coverage check](../research/roster-providers.md#coverage-check) when
 | Data | Location | Lifetime |
 |---|---|---|
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
+| Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
 | Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
 
-Use one small YAML file per club. The data is a handful of independent records, so v1.0.0 needs no database.
+Use one small YAML file per club and one for settings. The data is a handful of independent records, so v1.0.0 needs no database. These rules apply to club rosters:
 
 - Each file has a `schema_version`. Treat an unknown version or unreadable file as missing and fetch again.
 - Write to a temporary file in the same directory, then rename it over the old one. An interrupted save leaves the previous roster intact.
 - Take file names from the checked-in club list, never from page or viewer text.
 - If a save fails, use the fetched roster for this run and log the failure.
 - Run file access off the UI thread.
+
+## Saved settings
+
+Save the audio source, transcription model, two clubs or match-sheet path, name checking setting and Korean translation mode when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**.
+
+- Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults.
+- Save choices only. Keep credentials and the service address in `config/global_config.yaml`, and never save captions.
+- Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
+- If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.
+- If the restored roster cannot be loaded, name checking is unavailable and **After correction** cannot run. English captions can still start.
+- If a save fails, keep the choice for this run and log the failure.
