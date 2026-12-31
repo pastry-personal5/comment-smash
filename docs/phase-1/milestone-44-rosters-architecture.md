@@ -1,6 +1,6 @@
 # P1-M44 Architecture
 
-Status: Active
+Status: Done
 
 How a match roster is built, saved and offered.
 

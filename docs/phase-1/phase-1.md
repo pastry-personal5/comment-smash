@@ -39,7 +39,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M41 | [Match Setup](milestone-41-match-setup-overview.md) ([architecture](milestone-41-match-setup-architecture.md)): the day's match list and choosing clubs | Active |
 | P1-M42 | [Match Info](milestone-42-match-info-overview.md) ([architecture](milestone-42-match-info-architecture.md)): score, events, lineups, statistics and viewing delay | Active |
 | P1-M43 | [Live Text](milestone-43-live-text-overview.md) ([architecture](milestone-43-live-text-architecture.md)): Guardian posts and the BBC Sport button | Active |
-| P1-M44 | [Rosters](milestone-44-rosters-overview.md) ([architecture](milestone-44-rosters-architecture.md)): Wikipedia squads, Korean names and match-sheet files | Active |
+| P1-M44 | [Rosters](milestone-44-rosters-overview.md) ([architecture](milestone-44-rosters-architecture.md)): Wikipedia squads, Korean names and match-sheet files | Done |
 | P1-M45 | [Name Checking](milestone-45-name-checking-overview.md) ([architecture](milestone-45-name-checking-architecture.md)): model choice and its Settings page, corrected captions and matchday lineups | Planned |
 | P1-M46 | [Korean Translation](milestone-46-korean-translation-overview.md) ([architecture](milestone-46-korean-translation-architecture.md)): both translation modes, the Translate settings page and their qualification | Planned |
 | P1-M47 | [Voxtral Realtime Decision](milestone-47-voxtral-decision-overview.md) ([architecture](milestone-47-voxtral-decision-architecture.md)): compare with Cohere; enable only if it qualifies | Planned |

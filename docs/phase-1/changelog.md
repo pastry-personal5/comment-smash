@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner accepted the P1-M44 results, and P1-M44 is done.
 - 2026-12-31 — Claude reviewed the plans for P1-M44 to P1-M47 at the owner's request. The owner approved limits for [P1-M45](milestone-45-name-checking-overview.md#limits) and [P1-M46](milestone-46-korean-translation-overview.md#limits), moved all full-match runs to P1-M64, and chose to mark unconfirmed captions “(not confirmed)” without checking or translating them. P1-M47 starts with a [first check](milestone-47-voxtral-decision-overview.md#first-check), before the word times, because Voxtral gave no text on noisy audio in P1-M10 and stops after about 5½ minutes. If that check fails, the app stays with Cohere. The limits for P1-M47 stay open until it passes.
 - 2026-12-31 — The owner chose to hide the result of a finished match in Info until the viewer presses **Show**. The app is for the owner only for now, so Live text stays as it is. The live match check waits for a later day. [Info panel](../ux-gui.md#info)
 - 2026-12-31 — The owner deferred the remaining P1-M40 checks and review to P1-M64. [Open checks](milestone-40-settings-overview.md#completion-checklist)

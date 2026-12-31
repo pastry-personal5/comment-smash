@@ -1,6 +1,6 @@
 # P1-M44 Rosters
 
-Status: Active
+Status: Done
 
 Get both clubs' players, managers and Korean names before Start. [Architecture](milestone-44-rosters-architecture.md)
 
@@ -25,8 +25,8 @@ Out of scope: using a roster to correct captions, and matchday lineups. Both are
 - [x] Credits link to each page used and to the license.
 - [x] **Start** never waits for a roster.
 - [x] `make check` passes, and affected docs are updated.
-- [ ] A match sheet was picked in the file chooser. Only opening the chooser was checked.
-- [ ] The owner reviewed the result.
+- [x] A match sheet was picked in the file chooser. The owner confirmed this on 2026-12-31.
+- [x] The owner reviewed the result.
 
 ## Notes
 
