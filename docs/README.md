@@ -69,13 +69,13 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M39 Architecture](phase-1/milestone-39-english-caption-qualification-architecture.md) | Replay settings and scoring rules. |
 | [P1-M40 Settings](phase-1/milestone-40-settings-overview.md) | Scope and completion evidence. |
 | [P1-M40 Architecture](phase-1/milestone-40-settings-architecture.md) | How choices are stored and reach a session. |
-| [P1-M41 Match Setup](phase-1/milestone-41-match-setup-overview.md) | Planned scope and checklist. |
+| [P1-M41 Match Setup](phase-1/milestone-41-match-setup-overview.md) | Scope, checklist and notes. |
 | [P1-M41 Architecture](phase-1/milestone-41-match-setup-architecture.md) | Match list, clubs, time zones and HTTPS. |
-| [P1-M42 Match Info](phase-1/milestone-42-match-info-overview.md) | Planned scope and checklist. |
+| [P1-M42 Match Info](phase-1/milestone-42-match-info-overview.md) | Scope, checklist and notes. |
 | [P1-M42 Architecture](phase-1/milestone-42-match-info-architecture.md) | Request schedule, delay and Info content. |
-| [P1-M43 Live Text](phase-1/milestone-43-live-text-overview.md) | Planned scope and checklist. |
+| [P1-M43 Live Text](phase-1/milestone-43-live-text-overview.md) | Scope, checklist and notes. |
 | [P1-M43 Architecture](phase-1/milestone-43-live-text-architecture.md) | Reading, showing and removing Guardian posts. |
-| [P1-M44 Rosters](phase-1/milestone-44-rosters-overview.md) | Planned scope and checklist. |
+| [P1-M44 Rosters](phase-1/milestone-44-rosters-overview.md) | Scope, checklist and notes. |
 | [P1-M44 Architecture](phase-1/milestone-44-rosters-architecture.md) | Wikipedia parser, saved rosters and match sheets. |
 | [P1-M45 Name Checking](phase-1/milestone-45-name-checking-overview.md) | Planned scope and checklist. |
 | [P1-M45 Architecture](phase-1/milestone-45-name-checking-architecture.md) | Model, acceptance rules and lineups. |

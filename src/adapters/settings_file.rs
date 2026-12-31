@@ -1,4 +1,4 @@
-//! Keeps the settings and the oMLX key in `~/Library/Application Support/Comment Smash/`.
+//! Keeps the settings and the keys typed in the app in `~/Library/Application Support/Comment Smash/`.
 
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
@@ -13,13 +13,13 @@ use crate::app::settings::{Settings, SettingsStore};
 
 const SCHEMA_VERSION: u32 = 1;
 
-fn in_app_folder(name: &str) -> Option<PathBuf> {
+pub fn in_app_folder(name: &str) -> Option<PathBuf> {
     let folder = env::home_dir()?.join("Library/Application Support/Comment Smash");
     Some(folder.join(name))
 }
 
 /// Writes a file that only this account can read.
-fn write(path: Option<&Path>, text: &str) -> io::Result<()> {
+pub fn write(path: Option<&Path>, text: &str) -> io::Result<()> {
     let path = path.ok_or(io::ErrorKind::NotFound)?;
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
@@ -127,8 +127,9 @@ fn leaves(value: &Value, path: String, paths: &mut Vec<String>) {
 pub struct KeyFile(Option<PathBuf>);
 
 impl KeyFile {
-    pub fn new() -> Self {
-        Self(in_app_folder("omlx-key"))
+    /// `name` is the name of the file.
+    pub fn new(name: &str) -> Self {
+        Self(in_app_folder(name))
     }
 }
 
@@ -140,7 +141,7 @@ impl KeyStore for KeyFile {
             Err(_) => None,
         };
         if key.is_none() {
-            tracing::warn!("saved oMLX key unreadable");
+            tracing::warn!("saved key unreadable");
         }
         key
     }
@@ -160,7 +161,7 @@ impl KeyStore for KeyFile {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::settings::{Appearance, Frame, Host, Layout, Place};
+    use crate::app::settings::{Appearance, Frame, Host, InfoItem, InfoTab, Layout, Place};
     use crate::domain::session::AudioSource;
     use std::os::unix::fs::PermissionsExt;
 
@@ -177,6 +178,12 @@ mod tests {
             ask_before_quitting: false,
             appearance: Appearance::Dark,
             audio_source: AudioSource::Microphone,
+            last_match: Some(["Arsenal".into(), "Real: \"Madrid\"".into()]),
+            last_sheet: Some("/a folder/경기: 1.yaml".into()),
+            match_info: true,
+            info_delay: 90,
+            info_tab: InfoTab::LiveText,
+            info_item: InfoItem::MatchDetails,
             caption_size: 24,
             show_times: false,
             ..Settings::default()

@@ -1,14 +1,12 @@
 # P1-M42 Architecture
 
-Status: Planned
+Status: Active
 
 How observations are requested, held back and shown.
 
 [Milestone overview](milestone-42-match-info-overview.md)
 
 ## Modules
-
-New file names are proposals.
 
 | File | Change |
 |---|---|

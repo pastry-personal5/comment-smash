@@ -11,8 +11,9 @@ use super::style::Display;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen, Topic,
-    elapsed, help_id, panels, settings, status, style,
+    elapsed, help_id, panels, settings, setup, status, style,
 };
+use crate::app::settings::INFO_DELAYS;
 use crate::domain::session::{Failure, Outcome, State};
 
 const HELP_WIDTH: f32 = 320.0;
@@ -21,6 +22,7 @@ pub const FIXED: &str = "Can change after Stop.";
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
+        Screen::Transcribe if app.shows_setup() => setup::view(app),
         Screen::Transcribe => column![toolbar(app), message_bar(app), panels::grid(app)].into(),
         Screen::Status => status::view(app),
         Screen::Settings => settings::view(app),
@@ -207,8 +209,9 @@ fn toolbar(app: &App) -> Element<'_, Message> {
         start,
         state,
         source,
-        // Opens Match setup, once that exists.
-        button("Choose match").style(style::outlined(false)),
+        button(text(match_name(app)).wrapping(text::Wrapping::None))
+            .style(style::outlined(false))
+            .on_press_maybe((!running).then_some(Message::OpenSetup)),
         running.then(|| text(FIXED).size(12).style(style::muted)),
         Space::new().width(Fill),
         shown(Panel::English, "English"),
@@ -228,6 +231,20 @@ fn toolbar(app: &App) -> Element<'_, Message> {
     .spacing(8)
     .align_y(Alignment::Center);
     container(bar).padding([8, 10]).width(Fill).into()
+}
+
+/// The match of the session, or of the next one.
+fn match_name(app: &App) -> String {
+    let session = app.session.as_ref().filter(|session| session.is_running());
+    let name = match session {
+        Some(session) => session.match_name.clone(),
+        None => app.matches.choice.as_ref().map(|choice| choice.name()),
+    };
+    match name {
+        Some(name) => name,
+        None if session.is_some() => "No match".into(),
+        None => "Choose match".into(),
+    }
 }
 
 /// A setting that cannot change during a session.
@@ -275,11 +292,15 @@ fn more(app: &App) -> Element<'_, Message> {
         }),
         style::pair(
             help("Match info", Topic::MatchInfo),
-            toggler(app.match_info).on_toggle(Message::MatchInfo)
+            toggler(app.settings.match_info).on_toggle(Message::MatchInfo)
         ),
         style::pair(
             help("Info delay", Topic::InfoDelay),
-            pick_list(Delay::ALL, Some(app.delay), Message::Delay)
+            pick_list(
+                INFO_DELAYS.map(Delay),
+                Some(Delay(app.settings.info_delay)),
+                Message::Delay
+            )
         ),
         style::pair(
             "Caption size",

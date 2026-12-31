@@ -1,16 +1,20 @@
 //! The viewer's choices that last between launches.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
+use crate::domain::clubs::{CLUBS, Side};
 use crate::domain::session::AudioSource;
 
 /// The model that P1-M39 measured.
 pub const MODEL: &str = "cohere-transcribe-2.0-bf16";
 pub const WINDOW_SECONDS: [u32; 2] = [6, 12];
 pub const INTERVAL_SECONDS: [u32; 2] = [1, 2];
+/// Seconds that Info stays behind its source.
+pub const INFO_DELAYS: [u32; 7] = [0, 15, 30, 45, 60, 90, 120];
 pub const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -18,6 +22,14 @@ pub struct Settings {
     pub ask_before_quitting: bool,
     pub appearance: Appearance,
     pub audio_source: AudioSource,
+    /// The names of the two clubs used last.
+    pub last_match: Option<[String; 2]>,
+    /// Where the match sheet used last is, if the clubs came from one.
+    pub last_sheet: Option<PathBuf>,
+    pub match_info: bool,
+    pub info_delay: u32,
+    pub info_tab: InfoTab,
+    pub info_item: InfoItem,
     pub caption_size: u32,
     pub show_times: bool,
     pub transcription: Transcription,
@@ -32,6 +44,12 @@ impl Default for Settings {
             ask_before_quitting: true,
             appearance: Appearance::MatchMacos,
             audio_source: AudioSource::SystemAudio,
+            last_match: None,
+            last_sheet: None,
+            match_info: false,
+            info_delay: 60,
+            info_tab: InfoTab::MatchData,
+            info_item: InfoItem::Lineups,
             caption_size: 18,
             show_times: true,
             transcription: Transcription::default(),
@@ -47,11 +65,22 @@ impl Settings {
     pub fn is_valid(&self) -> bool {
         CAPTION_SIZES.contains(&self.caption_size)
             && self.caption_size.is_multiple_of(2)
+            && INFO_DELAYS.contains(&self.info_delay)
             && WINDOW_SECONDS.contains(&self.transcription.window_seconds)
             && INTERVAL_SECONDS.contains(&self.transcription.interval_seconds)
             && !self.transcription.model.is_empty()
             && self.omlx.port != 0
             && self.workspace.is_valid()
+    }
+
+    pub fn last_clubs(&self) -> Option<(Side, Side)> {
+        let side = |name: &String| {
+            let club = CLUBS.iter().find(|club| club.name == name);
+            club.map_or_else(|| Side::Other(name.clone()), Side::Club)
+        };
+        self.last_match
+            .as_ref()
+            .map(|[home, away]| (side(home), side(away)))
     }
 }
 
@@ -61,6 +90,25 @@ pub enum Appearance {
     MatchMacos,
     Light,
     Dark,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InfoTab {
+    MatchData,
+    LiveText,
+}
+
+/// The items of the Info sidebar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InfoItem {
+    Lineups,
+    Events,
+    Statistics,
+    Table,
+    Form,
+    MatchDetails,
 }
 
 /// How speech is recognized. Fixed at Start.

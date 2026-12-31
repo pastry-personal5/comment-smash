@@ -2,6 +2,12 @@
 
 pub mod audio;
 pub mod captions;
+pub mod clubs;
+pub mod live_text;
+pub mod match_info;
+pub mod matches;
+pub mod roster;
 pub mod session;
 pub mod status;
+pub mod web;
 pub mod windows;

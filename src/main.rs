@@ -10,10 +10,12 @@ use std::sync::Arc;
 
 use adapters::settings_file::{KeyFile, SettingsFile};
 use adapters::{
-    capture::Capture, config, links::MacLinks, logging, omlx::Omlx, replay::Replay,
-    rolling::Rolling,
+    capture::Capture, config, guardian::Guardian, highlightly::Highlightly, links::MacLinks,
+    logging, match_sheet::MatchSheets, omlx::Omlx, replay::Replay, rolling::Rolling,
+    roster_files::RosterFiles, web::Web, wikipedia::Wikipedia,
 };
-use app::connection::Connection;
+use app::connection::{Connection, ServiceKey};
+use app::match_list::MatchSource;
 use app::session::{AudioInputs, Sessions};
 use app::settings::Saver;
 use app::status::Status;
@@ -28,19 +30,34 @@ fn main() -> iced::Result {
     let saver = Arc::new(Saver::new(Arc::new(SettingsFile::new())));
     let settings = saver.load();
     let omlx = Arc::new(Omlx::new(settings.omlx, None));
-    let connection = Connection::new(
-        omlx.clone(),
-        Arc::new(KeyFile::new()),
-        config.unwrap_or_default().omlx_key,
-    );
+    let config = config.unwrap_or_default();
+    let key = |file, config| Arc::new(ServiceKey::new(Arc::new(KeyFile::new(file)), config));
+    let connection = Connection {
+        service: omlx.clone(),
+        key: key("omlx-key", config.omlx_key),
+    };
     connection.connect(settings.omlx);
     let (status, reporter) = Status::new(omlx.clone());
+    let web = Web::new();
+    let highlightly_key = key("highlightly-key", config.highlightly_key);
+    let highlightly = Highlightly::new(web.clone(), reporter.clone());
+    let contact = config.wikipedia_contact.as_deref();
+    let wikipedia = Wikipedia::new(web.clone(), contact, reporter.clone());
+    let guardian = Guardian::new(web, config.guardian_key, reporter.clone());
+    highlightly.set_key(highlightly_key.in_use().as_ref());
     let sessions = Sessions::new(audio_inputs(), Arc::new(Rolling::new(omlx, reporter)));
     let services = ui::Services {
         saver: saver.clone(),
         sessions: Arc::new(sessions),
         connection: Arc::new(connection),
         links: Arc::new(MacLinks),
+        match_source: Arc::new(highlightly.clone()),
+        info_source: Arc::new(highlightly),
+        live_source: Arc::new(guardian),
+        roster_source: Arc::new(wikipedia),
+        roster_store: Arc::new(RosterFiles::new()),
+        sheets: Arc::new(MatchSheets),
+        highlightly_key,
     };
     let before_quit = move || {
         saver.flush();

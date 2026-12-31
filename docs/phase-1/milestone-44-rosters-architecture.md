@@ -1,6 +1,6 @@
 # P1-M44 Architecture
 
-Status: Planned
+Status: Active
 
 How a match roster is built, saved and offered.
 
@@ -8,13 +8,12 @@ How a match roster is built, saved and offered.
 
 ## Modules
 
-New file names are proposals.
-
 | File | Change |
 |---|---|
 | `src/domain/roster.rs` | Club and match rosters, spoken forms, ambiguous names and Korean name rules |
 | `src/app/rosters.rs` | The roster library, with the roster source and store ports |
-| `src/adapters/wikipedia.rs` | Pages, squad templates, managers, Korean links and opponent search |
+| `src/adapters/wikipedia.rs` | Pages, Korean links and opponent search |
+| `src/adapters/wikitext.rs` | Squad templates and managers |
 | `src/adapters/match_sheet.rs` | The match-sheet reader |
 | `src/adapters/roster_files.rs` | One YAML file for each club |
 | `src/ui/setup.rs` | The squad line and its controls |
@@ -23,11 +22,11 @@ New file names are proposals.
 
 | Question | Decision |
 |---|---|
-| How is a match sheet picked? | With the macOS file chooser through the `rfd` library. Confirm its license before adding it. |
+| How is a match sheet picked? | With the macOS file chooser through the `rfd` library. Its license was checked. |
 | How is wikitext read? | By our own small parser for the two known squad templates and the manager field. It handles nothing else on the page. |
 | Where are page titles kept? | In the Wikipedia adapter, keyed by our own club ID. |
 | What if only one club can be read? | The library reports that club. Name checking needs both, and a partial roster is never saved. |
-| How are quick repeated requests avoided? | Both clubs share one request, and opponent searches are spaced. HTTP 429 is honored and never retried in the background. |
+| How are quick repeated requests avoided? | Both clubs share one request, and an opponent search returns its pages in the same reply. HTTP 429 is honored and never retried in the background. |
 | How are files written? | The same way as settings: a temporary file, then a rename. |
 
 ## Order of work

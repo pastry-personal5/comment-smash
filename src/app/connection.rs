@@ -1,4 +1,4 @@
-//! Which address and key the app uses for oMLX.
+//! Which key the app uses for each service, and which address for oMLX.
 
 use std::fmt;
 use std::io;
@@ -47,8 +47,8 @@ pub enum KeySource {
     Missing,
 }
 
-pub struct Connection {
-    pub service: Arc<dyn ModelService>,
+/// The key of one service: the one typed in the app, or else the one from the config file.
+pub struct ServiceKey {
     store: Arc<dyn KeyStore>,
     config: Option<Key>,
     /// The key typed in the app, even if saving it failed.
@@ -56,22 +56,17 @@ pub struct Connection {
     writing: Mutex<()>,
 }
 
-impl Connection {
-    pub fn new(
-        service: Arc<dyn ModelService>,
-        store: Arc<dyn KeyStore>,
-        config: Option<Key>,
-    ) -> Self {
+impl ServiceKey {
+    pub fn new(store: Arc<dyn KeyStore>, config: Option<Key>) -> Self {
         Self {
             typed: Mutex::new(store.load()),
-            service,
             store,
             config,
             writing: Mutex::default(),
         }
     }
 
-    pub fn key_source(&self) -> KeySource {
+    pub fn source(&self) -> KeySource {
         if self.typed().is_some() {
             KeySource::App
         } else if self.config.is_some() {
@@ -81,26 +76,24 @@ impl Connection {
         }
     }
 
-    /// Uses this address from the next request on, with the key in use.
-    pub fn connect(&self, address: Address) {
-        let key = self.typed().or_else(|| self.config.clone());
-        self.service.connect(address, key.as_ref());
+    pub fn in_use(&self) -> Option<Key> {
+        self.typed().or_else(|| self.config.clone())
     }
 
-    /// Takes effect at the next `connect`. `None` goes back to the config key.
-    pub fn set_key(&self, key: Option<Key>) {
+    /// `None` goes back to the config key.
+    pub fn set(&self, key: Option<Key>) {
         *self.typed.lock().unwrap_or_else(PoisonError::into_inner) = key;
     }
 
-    /// Writes or removes the key file to match the newest `set_key`.
-    pub fn save_key(&self) -> io::Result<()> {
+    /// Writes or removes the key file to match the newest `set`.
+    pub fn save(&self) -> io::Result<()> {
         let _writing = self.writing.lock().unwrap_or_else(PoisonError::into_inner);
         let result = match self.typed() {
             Some(key) => self.store.save(&key),
             None => self.store.remove(),
         };
         if let Err(error) = &result {
-            tracing::error!(kind = ?error.kind(), "oMLX key file not changed");
+            tracing::error!(kind = ?error.kind(), "key file not changed");
         }
         result
     }
@@ -110,6 +103,18 @@ impl Connection {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+    }
+}
+
+pub struct Connection {
+    pub service: Arc<dyn ModelService>,
+    pub key: Arc<ServiceKey>,
+}
+
+impl Connection {
+    /// Uses this address from the next request on, with the key in use.
+    pub fn connect(&self, address: Address) {
+        self.service.connect(address, self.key.in_use().as_ref());
     }
 }
 
@@ -148,18 +153,18 @@ pub mod tests {
     #[test]
     fn the_config_key_is_used_until_one_is_typed() {
         let store = Arc::new(Memory::default());
-        let service = Arc::new(crate::app::status::tests::Silent);
-        let connection = Connection::new(service.clone(), store.clone(), Key::new("config"));
-        assert_eq!(connection.key_source(), KeySource::Config);
-        connection.set_key(Key::new("typed"));
-        connection.save_key().unwrap();
-        assert_eq!(connection.key_source(), KeySource::App);
+        let key = ServiceKey::new(store.clone(), Key::new("config"));
+        assert_eq!(key.source(), KeySource::Config);
+        key.set(Key::new("typed"));
+        key.save().unwrap();
+        assert_eq!(key.source(), KeySource::App);
+        assert_eq!(key.in_use(), Key::new("typed"));
         assert_eq!(store.load(), Key::new("typed"));
-        connection.set_key(None);
-        connection.save_key().unwrap();
-        assert_eq!(connection.key_source(), KeySource::Config);
+        key.set(None);
+        key.save().unwrap();
+        assert_eq!(key.source(), KeySource::Config);
+        assert_eq!(key.in_use(), Key::new("config"));
         assert_eq!(store.load(), None);
-        let without = Connection::new(service, store, None);
-        assert_eq!(without.key_source(), KeySource::Missing);
+        assert_eq!(ServiceKey::new(store, None).source(), KeySource::Missing);
     }
 }

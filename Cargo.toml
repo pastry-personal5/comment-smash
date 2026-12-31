@@ -11,9 +11,13 @@ cpal = "0.18"
 iced = { version = "0.14", default-features = false, features = ["advanced", "image-without-codecs", "tiny-skia", "tokio"] }
 # Iced decodes the icons through this crate, so only its PNG decoder is enabled.
 image = { version = "0.25", default-features = false, features = ["png"] }
+jiff = { version = "0.2", features = ["serde"] }
 # The version Iced already uses. Lets the app answer when macOS asks to quit it.
 objc2 = "0.5"
-reqwest = { version = "0.13", default-features = false, features = ["multipart"] }
+# Its `rustls` feature is for web sources. The oMLX client uses plain HTTP to this Mac only.
+reqwest = { version = "0.13", default-features = false, features = ["multipart", "rustls"] }
+# The macOS file chooser for match sheets.
+rfd = { version = "0.18", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = { version = "3", default-features = false, features = ["deserialize", "serialize"] }
 serde_json = "1"

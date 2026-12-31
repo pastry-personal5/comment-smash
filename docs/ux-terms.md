@@ -97,6 +97,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Transcription model | `transcription_model` | The speech-to-text model used for English transcription. |
 | Match | `match` | The match, two clubs or match sheet in use. The toolbar button opens Match setup. |
 | Refresh squads | `refresh_roster` | Fetch the two squads again. |
+| Show Korean pages | `korean_credits` | List the Korean Wikipedia pages that gave the names. |
 | Load match sheet… | `load_match_sheet` | Use a local YAML file in place of the clubs. |
 | No match | `no_match` | Clear the clubs or match sheet. |
 | Start | `start` | Begin a session with the selected settings. |

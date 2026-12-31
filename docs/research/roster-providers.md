@@ -70,6 +70,14 @@ The check looked for each name from the four [saved match sheets](../../assets/a
 
 TheSportsDB's free lists are cut to 10 people per team and gave 14 of the 40 players. Searching by name found another 21 at the correct club. The search for Nico González returned a different player at Juventus. Rico Lewis, Nico O’Reilly, Iliman Ndiaye, Rayan Cherki and manager Matthias Jaissle went unchecked because the free key hit its rate limit. This shows good coverage but does not prove that the Premium squad list is complete.
 
+## Check with the real parser
+
+P1-M44 repeated the check on 2026-12-31 with the app's own parser, which reads the first team only. Every one of the 20 club pages gave a squad and a manager.
+
+- The four match sheets name 160 starters and substitutes. Ignoring accents, 156 are in the squads. The four others are young players: Alfie Cresswell, Callum Mills, Luca Gunter and Reece Munro. All eight managers match.
+- 396 of the 595 players and managers have a Korean page with a usable name. The share runs from 10 of 34 at Hull City to 36 of 39 at Tottenham Hotspur.
+- Searches for Lens, Wrexham, Viking and Real Madrid each put the right club first. A second or third result was usually a reserve team.
+
 ## What was not confirmed
 
 - API-Football and Sportmonks refused automated page reads. Their rows rely on search extracts of their own pages, their public docs where linked, and third-party reports for the API-Football price. Check both sites in a browser before paying.

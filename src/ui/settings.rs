@@ -202,6 +202,7 @@ fn general(app: &App) -> Element<'_, Message> {
             toggler(app.settings.ask_before_quitting).on_toggle(Message::AskBeforeQuitting)
         ),
         omlx(app),
+        highlightly(app),
         style::pair(
             labeled(
                 "Logs",
@@ -218,20 +219,67 @@ fn general(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-fn omlx(app: &App) -> Element<'_, Message> {
-    let can_change = !app.is_running();
-    let source = app.services.connection.key_source();
-    let about_key = match source {
-        _ if app.key_not_saved => "The key file could not be changed. This lasts until you quit.",
+fn about_key(source: KeySource, not_saved: bool) -> &'static str {
+    match source {
+        _ if not_saved => "The key file could not be changed. This lasts until you quit.",
         KeySource::App => "Key saved. Leave this empty to keep it.",
         KeySource::Config => "Using the key from the config file.",
         KeySource::Missing => "No key yet.",
-    };
-    let hint = if source == KeySource::Missing {
+    }
+}
+
+fn key_hint(source: KeySource) -> &'static str {
+    if source == KeySource::Missing {
         "Enter key"
     } else {
         "Enter a new key"
+    }
+}
+
+fn highlightly(app: &App) -> Element<'_, Message> {
+    let source = app.services.highlightly_key.source();
+    let about = about_key(source, app.highlightly_key_not_saved);
+    let key = text_input(key_hint(source), &app.highlightly_draft.0)
+        .secure(true)
+        .width(220)
+        .on_input(|key| Message::HighlightlyKey(Typed(key)))
+        .on_submit(Message::SaveHighlightlyKey);
+    let has_draft = !app.highlightly_draft.0.is_empty();
+    let note = if app.highlightly_key_unusable {
+        Some(
+            text("The key can hold only English letters, digits and symbols.")
+                .size(12)
+                .style(text::danger),
+        )
+    } else {
+        has_draft.then(|| text("Not saved yet.").size(12).style(style::muted))
     };
+    let body = column![
+        text("Finds the day’s matches. Get a free key at highlightly.net.")
+            .size(12)
+            .style(style::muted),
+        style::pair(labeled("API key", about), key),
+        row![
+            container(note).width(Fill),
+            button("Remove key")
+                .style(style::outlined(false))
+                .on_press_maybe(
+                    (source == KeySource::App).then_some(Message::RemoveHighlightlyKey)
+                ),
+            button("Save key").on_press_maybe(has_draft.then_some(Message::SaveHighlightlyKey)),
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center),
+    ]
+    .spacing(12);
+    style::card(text("Highlightly").font(style::BOLD).into(), body).into()
+}
+
+fn omlx(app: &App) -> Element<'_, Message> {
+    let can_change = !app.is_running();
+    let source = app.services.connection.key.source();
+    let about_key = about_key(source, app.key_not_saved);
+    let hint = key_hint(source);
     let host: Element<'_, Message> = if can_change {
         pick_list([Host::V4, Host::V6], Some(app.draft.host), Message::Host)
             .width(220)

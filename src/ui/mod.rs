@@ -7,6 +7,7 @@ mod panels;
 mod quit;
 mod sample;
 mod settings;
+mod setup;
 mod shell;
 mod status;
 mod style;
@@ -14,6 +15,7 @@ mod workspace;
 
 use std::cell::Cell;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -25,17 +27,26 @@ use iced::widget::Id;
 use iced::widget::operation::{scroll_to, snap_to_end};
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, time, window};
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 
 use tokio::sync::oneshot;
 
-use crate::app::connection::{Connection, Key as OmlxKey};
+use crate::app::connection::{Connection, Key as ServiceKeyText, ServiceKey};
 use crate::app::links::Links;
-use crate::app::session::Sessions;
-use crate::app::settings::{Appearance, CAPTION_SIZES, Frame, Host, Saver, Settings};
+use crate::app::live_text::{self, LiveSource, LiveText};
+use crate::app::match_info::{InfoSource, MatchInfo, Received};
+use crate::app::match_list::{Choice, Loaded, MatchList, MatchSource};
+use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, SheetProblem, Sheets};
+use crate::app::session::{Pending, Sessions};
+use crate::app::settings::{
+    Appearance, CAPTION_SIZES, Frame, Host, InfoItem, InfoTab, Saver, Settings,
+};
 use crate::app::status::{ServiceStatus, Status};
+use crate::domain::clubs::{Club, Side};
+use crate::domain::roster::ClubRoster;
 use crate::domain::session::{AudioSource, Failure, Snapshot, State};
 use crate::domain::status::RequestFailure;
-use info::{InfoItem, InfoTab};
 use settings::{Draft, Notice, Typed};
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
@@ -59,6 +70,13 @@ pub struct Services {
     pub sessions: Arc<Sessions>,
     pub connection: Arc<Connection>,
     pub links: Arc<dyn Links>,
+    pub match_source: Arc<dyn MatchSource>,
+    pub info_source: Arc<dyn InfoSource>,
+    pub live_source: Arc<dyn LiveSource>,
+    pub roster_source: Arc<dyn RosterSource>,
+    pub roster_store: Arc<dyn RosterStore>,
+    pub sheets: Arc<dyn Sheets>,
+    pub highlightly_key: Arc<ServiceKey>,
 }
 
 /// `before_quit` also runs when macOS ends the app without returning from here.
@@ -139,18 +157,6 @@ impl std::fmt::Display for KoreanMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Delay(u32);
 
-impl Delay {
-    const ALL: [Self; 7] = [
-        Self(0),
-        Self(15),
-        Self(30),
-        Self(45),
-        Self(60),
-        Self(90),
-        Self(120),
-    ];
-}
-
 impl std::fmt::Display for Delay {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} seconds", self.0)
@@ -182,6 +188,8 @@ struct Session {
     /// Seconds of listening.
     elapsed: u32,
     model: String,
+    /// The clubs, if a match was chosen.
+    match_name: Option<String>,
     name_checking: bool,
     korean: KoreanMode,
 }
@@ -234,6 +242,14 @@ const AT_LATEST: Reading = Reading {
     offset: 0.0,
 };
 
+/// Where Info is scrolled to, and what it held then.
+#[derive(Debug, Clone, Copy, Default)]
+struct InfoScroll {
+    offset: f32,
+    height: f32,
+    lines: usize,
+}
+
 struct App {
     main: window::Id,
     main_size: Size,
@@ -241,14 +257,25 @@ struct App {
     system_mode: Mode,
     display: Display,
     screen: Screen,
+    /// Whether Transcribe shows Match setup when no session is running.
+    setup_open: bool,
+    matches: MatchList,
+    /// The two lists of **Choose clubs…**, while they are open.
+    by_hand: Option<setup::ByHand>,
     status_page: StatusPage,
     settings_page: SettingsPage,
     floating: HashMap<window::Id, Panel>,
     session: Option<Session>,
     name_checking: bool,
     korean: KoreanMode,
-    match_info: bool,
-    delay: Delay,
+    info: MatchInfo,
+    live: LiveText,
+    rosters: Rosters,
+    /// The match sheet that could not be read.
+    sheet_problem: Option<(PathBuf, SheetProblem)>,
+    /// Whether Match setup lists the Korean pages.
+    korean_credits_open: bool,
+    info_scroll: InfoScroll,
     status: Status,
     /// The newest answer about the model service.
     service: Option<Result<ServiceStatus, Failure>>,
@@ -259,6 +286,10 @@ struct App {
     /// Why the values were not saved, or why the last test failed.
     connection_problem: Option<String>,
     key_not_saved: bool,
+    /// What the Highlightly key field holds until **Save key**.
+    highlightly_draft: Typed,
+    highlightly_key_unusable: bool,
+    highlightly_key_not_saved: bool,
     notice: Option<Notice>,
     /// The transcription models oMLX has, once it answered.
     models: Option<Vec<String>>,
@@ -276,8 +307,6 @@ struct App {
     /// The settings last passed on to be saved.
     saved: Settings,
     services: Services,
-    info_tab: InfoTab,
-    info_item: InfoItem,
 }
 
 #[derive(Debug, Clone)]
@@ -285,6 +314,27 @@ enum Message {
     Show(Screen),
     ShowStatus(StatusPage),
     ShowSettings(SettingsPage),
+    OpenSetup,
+    BackToCaptions,
+    RefreshMatches,
+    Matches(Loaded),
+    ChooseMatch(String),
+    ChooseClubs,
+    ChooseClub(usize, &'static Club),
+    NoMatch,
+    UseLast,
+    PickSheet,
+    SheetPicked(Option<PathBuf>),
+    /// Which choice was in use when the sheet was asked for.
+    Sheet(
+        Box<Option<Choice>>,
+        PathBuf,
+        Result<[ClubRoster; 2], SheetProblem>,
+    ),
+    Squads(rosters::Loaded),
+    RefreshSquads,
+    Opponent(usize, Option<usize>),
+    KoreanCredits,
     StartOrStop,
     Snapshot(u64, Snapshot),
     AudioSource(AudioSource),
@@ -318,6 +368,10 @@ enum Message {
     Tested(u32, Result<Vec<String>, RequestFailure>),
     KeySaved(bool),
     RemoveKey,
+    HighlightlyKey(Typed),
+    SaveHighlightlyKey,
+    RemoveHighlightlyKey,
+    HighlightlyKeySaved(bool),
     HideNotice(u32),
     Model(String),
     WindowSeconds(u32),
@@ -333,6 +387,13 @@ enum Message {
     Latest(Panel),
     Highlight(Panel, usize),
     Centered(Panel, f32, f32),
+    Info(Received),
+    TryInfoAgain,
+    LiveText(live_text::Received),
+    TryLiveTextAgain,
+    OpenLink(String),
+    /// The offset and the height of the content.
+    InfoScrolled(f32, f32),
     InfoTab(InfoTab),
     InfoItem(InfoItem),
     Tick,
@@ -345,6 +406,12 @@ enum Message {
     CancelQuit,
     Quit,
     AskBeforeQuitting(bool),
+}
+
+fn squads_task(request: Option<Pending<rosters::Loaded>>) -> Task<Message> {
+    request.map_or_else(Task::none, |request| {
+        Task::perform(request, Message::Squads)
+    })
 }
 
 fn list_id(panel: Panel) -> Id {
@@ -361,6 +428,7 @@ fn help_id(topic: Topic) -> Id {
 
 const GRID_ID: Id = Id::new("grid");
 const LAYOUT_ID: Id = Id::new("layout");
+const INFO_ID: Id = Id::new("info");
 
 impl App {
     fn new(main: window::Id, services: Services, settings: Settings, status: Status) -> Self {
@@ -373,14 +441,24 @@ impl App {
                 scale: 2.0,
             },
             screen: Screen::Transcribe,
+            setup_open: true,
+            matches: MatchList::new(services.match_source.clone(), settings.last_clubs()),
+            by_hand: None,
             status_page: StatusPage::Overall,
             settings_page: SettingsPage::General,
             floating: HashMap::new(),
             session: None,
             name_checking: false,
             korean: KoreanMode::Off,
-            match_info: false,
-            delay: Delay(60),
+            info: MatchInfo::new(services.info_source.clone()),
+            live: LiveText::new(services.live_source.clone()),
+            rosters: Rosters::new(
+                services.roster_source.clone(),
+                services.roster_store.clone(),
+            ),
+            sheet_problem: None,
+            korean_credits_open: false,
+            info_scroll: InfoScroll::default(),
             status,
             service: None,
             checking_service: false,
@@ -388,6 +466,9 @@ impl App {
             draft: Draft::new(settings.omlx),
             connection_problem: None,
             key_not_saved: false,
+            highlightly_draft: Typed::default(),
+            highlightly_key_unusable: false,
+            highlightly_key_not_saved: false,
             notice: None,
             models: None,
             highlighted: None,
@@ -401,9 +482,8 @@ impl App {
             saved: settings.clone(),
             settings,
             services,
-            info_tab: InfoTab::MatchData,
-            info_item: InfoItem::Lineups,
         };
+        app.matches.last_sheet = app.settings.last_sheet.clone();
         app.use_appearance();
         app
     }
@@ -438,7 +518,13 @@ impl App {
         );
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
         let panels = app.placed();
-        let tasks = [ready, iced::system::theme().map(Message::Mode), panels];
+        let matches = app.open_matches();
+        let tasks = [
+            ready,
+            iced::system::theme().map(Message::Mode),
+            panels,
+            matches,
+        ];
         (app, Task::batch(tasks))
     }
 
@@ -470,8 +556,11 @@ impl App {
             Subscription::run(quit::requests).map(|()| Message::AskToQuit),
         ];
         let status_open = self.screen == Screen::Status;
-        if self.is_running() || status_open {
+        if self.is_running() || status_open || self.info.choice().is_some() {
             all.push(time::every(Duration::from_secs(1)).map(|_| Message::Tick));
+        } else if self.shows_setup() {
+            // Keeps the clock and the time left to each kickoff right.
+            all.push(time::every(Duration::from_secs(10)).map(|_| Message::Tick));
         }
         if self.shows_service() {
             all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
@@ -483,8 +572,35 @@ impl App {
         self.session.as_ref().is_some_and(Session::is_running)
     }
 
+    fn read_sheet(&mut self, path: PathBuf) -> Task<Message> {
+        let (sheets, choice) = (self.services.sheets.clone(), self.matches.choice.clone());
+        Task::perform(
+            async move {
+                let file = path.clone();
+                let read = tokio::task::spawn_blocking(move || sheets.read(&file)).await;
+                (path, read.unwrap_or(Err(SheetProblem::Unreadable)))
+            },
+            move |(path, result)| Message::Sheet(Box::new(choice.clone()), path, result),
+        )
+    }
+
+    fn shows_setup(&self) -> bool {
+        self.screen == Screen::Transcribe && self.setup_open && !self.is_running()
+    }
+
     fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
+        let choice = self.matches.choice.as_ref();
+        let squads = self.rosters.follow(choice, Timestamp::now());
+        let task = Task::batch([task, squads_task(squads)]);
+        let name = |side: &Side| side.name().to_owned();
+        let last = self.matches.last.as_ref();
+        self.settings.last_match = last.map(|(home, away)| [name(home), name(away)]);
+        self.settings.last_sheet = self.matches.last_sheet.clone();
+        let followed = self.matches.choice.as_ref();
+        let followed = followed.filter(|_| self.settings.match_info);
+        self.info.follow(followed);
+        self.live.follow(followed);
         if self.settings == self.saved {
             return task;
         }
@@ -508,8 +624,103 @@ impl App {
             Message::Show(screen) => {
                 let entered = self.screen != screen;
                 self.screen = screen;
+                self.setup_open |= screen == Screen::Transcribe && !self.is_running();
                 self.note_problems_seen();
-                return Task::batch([self.restore_scroll(), self.opened(entered)]);
+                return Task::batch([
+                    self.restore_scroll(),
+                    self.opened(entered),
+                    self.open_matches(),
+                ]);
+            }
+            Message::OpenSetup if !self.is_running() => {
+                self.setup_open = true;
+                return self.open_matches();
+            }
+            Message::BackToCaptions => {
+                self.setup_open = false;
+                return self.restore_scroll();
+            }
+            Message::RefreshMatches => {
+                return Task::perform(self.matches.refresh(Timestamp::now()), Message::Matches);
+            }
+            Message::Matches(loaded) => {
+                self.matches.loaded(loaded, Timestamp::now());
+                if let Some(path) = self.matches.sheet_to_restore() {
+                    return self.read_sheet(path);
+                }
+            }
+            Message::PickSheet if !self.is_running() => {
+                return Task::perform(self.services.sheets.pick(), Message::SheetPicked);
+            }
+            Message::SheetPicked(Some(path)) => return self.read_sheet(path),
+            // A newer choice wins, and a session keeps its clubs.
+            Message::Sheet(choice, path, result)
+                if *choice == self.matches.choice && !self.is_running() =>
+            {
+                match result {
+                    Ok(clubs) => {
+                        self.by_hand = None;
+                        self.sheet_problem = None;
+                        self.matches.choose_sheet(Sheet { path, clubs });
+                    }
+                    Err(problem) => self.sheet_problem = Some((path, problem)),
+                }
+            }
+            Message::SheetPicked(None) | Message::Sheet(..) => {}
+            Message::Squads(loaded) => self.rosters.loaded(loaded),
+            Message::RefreshSquads => return squads_task(self.rosters.refresh(Timestamp::now())),
+            Message::Opponent(side, index) if !self.is_running() => {
+                return squads_task(self.rosters.select(side, index));
+            }
+            Message::KoreanCredits => self.korean_credits_open = !self.korean_credits_open,
+            Message::ChooseMatch(id) if !self.is_running() => {
+                self.sheet_problem = None;
+                self.by_hand = None;
+                let day = self.matches.day.as_ref();
+                let game = day.and_then(|day| day.matches.iter().find(|game| game.id == id));
+                if let Some(choice) = game.map(Choice::from_game) {
+                    self.matches.choose(Some(choice));
+                }
+            }
+            Message::ChooseClubs => {
+                self.by_hand = match self.by_hand {
+                    Some(_) => None,
+                    None => Some([None, None]),
+                }
+            }
+            Message::ChooseClub(side, club) if !self.is_running() => {
+                let picked = self.by_hand.get_or_insert_default();
+                picked[side] = Some(club);
+                if let [Some(home), Some(away)] = *picked
+                    && home != away
+                {
+                    self.matches.choose(Some(Choice {
+                        home: Side::Club(home),
+                        away: Side::Club(away),
+                        game: None,
+                        sheet: None,
+                    }));
+                }
+            }
+            Message::NoMatch if !self.is_running() => {
+                self.sheet_problem = None;
+                self.by_hand = None;
+                self.matches.choose(None);
+            }
+            Message::UseLast if !self.is_running() => {
+                self.sheet_problem = None;
+                self.by_hand = None;
+                if let Some(path) = self.matches.last_sheet.clone() {
+                    return self.read_sheet(path);
+                }
+                if let Some((home, away)) = self.matches.last.clone() {
+                    self.matches.choose(Some(Choice {
+                        home,
+                        away,
+                        game: None,
+                        sheet: None,
+                    }));
+                }
             }
             Message::ShowSettings(page) => {
                 let entered = self.settings_page != page;
@@ -585,13 +796,37 @@ impl App {
                 return self.placed();
             }
             // Fixed during a session.
-            Message::AudioSource(_) | Message::NameChecking(_) | Message::Korean(_) => {}
+            Message::AudioSource(_)
+            | Message::NameChecking(_)
+            | Message::Korean(_)
+            | Message::OpenSetup
+            | Message::ChooseMatch(_)
+            | Message::ChooseClub(..)
+            | Message::NoMatch
+            | Message::PickSheet
+            | Message::Opponent(..)
+            | Message::UseLast => {}
             Message::MatchInfo(on) => {
-                self.match_info = on;
+                self.settings.match_info = on;
                 self.show_or_hide(Panel::Info, on);
                 return self.placed();
             }
-            Message::Delay(delay) => self.delay = delay,
+            Message::Delay(Delay(seconds)) => self.settings.info_delay = seconds,
+            Message::Info(received) => {
+                let clock = self.status.now();
+                self.info.received(received, clock, Timestamp::now());
+            }
+            Message::TryInfoAgain => self.info.try_again(),
+            Message::LiveText(received) => {
+                let clock = self.status.now();
+                self.live.received(received, clock, Timestamp::now());
+            }
+            Message::TryLiveTextAgain => self.live.try_again(),
+            Message::OpenLink(address) => {
+                let links = self.services.links.clone();
+                return Task::future(async move { links.open(&address) }).discard();
+            }
+            Message::InfoScrolled(offset, height) => return self.info_scrolled(offset, height),
             Message::CaptionSize(size) => {
                 self.settings.caption_size =
                     size.clamp(*CAPTION_SIZES.start(), *CAPTION_SIZES.end());
@@ -626,6 +861,19 @@ impl App {
                 return Task::future(async move { links.show_logs() }).discard();
             }
             Message::KeySaved(saved) => self.key_not_saved = !saved,
+            Message::HighlightlyKey(key) => {
+                self.highlightly_draft = key;
+                self.highlightly_key_unusable = false;
+            }
+            Message::SaveHighlightlyKey => {
+                let key = ServiceKeyText::new(&self.highlightly_draft.0);
+                self.highlightly_key_unusable = key.is_none();
+                if key.is_some() {
+                    return self.use_highlightly_key(key);
+                }
+            }
+            Message::RemoveHighlightlyKey => return self.use_highlightly_key(None),
+            Message::HighlightlyKeySaved(saved) => self.highlightly_key_not_saved = !saved,
             Message::Tested(attempt, result) if attempt == self.attempt => {
                 return self.tested(result);
             }
@@ -647,7 +895,7 @@ impl App {
             Message::Key(key) => self.draft.key = key,
             Message::SaveAndTest => return self.save_and_test(),
             Message::RemoveKey => {
-                self.services.connection.set_key(None);
+                self.services.connection.key.set(None);
                 return Task::batch([self.save_key(), self.connect()]);
             }
             Message::Model(model) => self.settings.transcription.model = model,
@@ -734,8 +982,14 @@ impl App {
                 };
                 return scroll_to(list_id(panel), AbsoluteOffset { x: 0.0, y: offset });
             }
-            Message::InfoTab(tab) => self.info_tab = tab,
-            Message::InfoItem(item) => self.info_item = item,
+            Message::InfoTab(tab) => {
+                self.settings.info_tab = tab;
+                return self.show_info_top();
+            }
+            Message::InfoItem(item) => {
+                self.settings.info_item = item;
+                return self.show_info_top();
+            }
             Message::Tick => return self.tick(),
             Message::Window(id, event) => return self.window_event(id, event),
             Message::Pressed(key, modifiers) => return self.key(&key, modifiers),
@@ -791,6 +1045,8 @@ impl App {
             }
             return Task::none();
         }
+        self.setup_open = false;
+        self.matches.note_used();
         let transcription = self.settings.transcription.clone();
         let model = transcription.model.clone();
         let started = self
@@ -805,6 +1061,7 @@ impl App {
             listening_since: None,
             elapsed: 0,
             model,
+            match_name: self.matches.choice.as_ref().map(Choice::name),
             name_checking: self.name_checking,
             korean: self.korean,
         });
@@ -867,14 +1124,14 @@ impl App {
         };
         let mut tasks = Vec::new();
         if !self.draft.key.0.is_empty() {
-            let Some(key) = OmlxKey::new(&self.draft.key.0) else {
+            let Some(key) = ServiceKeyText::new(&self.draft.key.0) else {
                 self.connection_problem = Some(
                     "The key can hold only English letters, digits and symbols. Nothing was saved."
                         .into(),
                 );
                 return Task::none();
             };
-            self.services.connection.set_key(Some(key));
+            self.services.connection.key.set(Some(key));
             tasks.push(self.save_key());
         }
         self.settings.omlx = address;
@@ -891,9 +1148,34 @@ impl App {
         Task::batch(tasks)
     }
 
+    /// Asks for the day's matches if Match setup is shown and they are not there yet.
+    fn open_matches(&mut self) -> Task<Message> {
+        if !self.shows_setup() {
+            return Task::none();
+        }
+        let request = self.matches.open(Timestamp::now());
+        request.map_or_else(Task::none, |request| {
+            Task::perform(request, Message::Matches)
+        })
+    }
+
+    /// `None` goes back to the config key.
+    fn use_highlightly_key(&mut self, key: Option<ServiceKeyText>) -> Task<Message> {
+        self.highlightly_draft = Typed::default();
+        self.highlightly_key_unusable = false;
+        let service = self.services.highlightly_key.clone();
+        service.set(key);
+        self.matches.set_key(service.in_use().as_ref());
+        self.info.try_again();
+        Task::perform(
+            async move { service.save().is_ok() },
+            Message::HighlightlyKeySaved,
+        )
+    }
+
     fn save_key(&self) -> Task<Message> {
         let connection = self.services.connection.clone();
-        Task::perform(async move { connection.save_key().is_ok() }, |saved| {
+        Task::perform(async move { connection.key.save().is_ok() }, |saved| {
             Message::KeySaved(saved)
         })
     }
@@ -918,7 +1200,7 @@ impl App {
                 ("Connected to oMLX.".to_owned(), SUCCESS_SHOWN)
             }
             Err(failure) => {
-                let source = self.services.connection.key_source();
+                let source = self.services.connection.key.source();
                 let problem = settings::failure(failure, source, self.settings.omlx);
                 self.connection_problem = Some(problem.clone());
                 (problem, FAILURE_SHOWN)
@@ -943,7 +1225,40 @@ impl App {
         {
             session.elapsed = since.elapsed().as_secs() as u32;
         }
-        self.follow()
+        let delay = Duration::from_secs(self.settings.info_delay.into());
+        let (clock, now) = (self.status.now(), Timestamp::now());
+        self.info.advance(clock, delay);
+        self.live.advance(clock, delay, now);
+        let info = self.info.poll(now);
+        let info = info.map_or_else(Task::none, |request| Task::perform(request, Message::Info));
+        let live = self.live.poll(self.info.times(), now);
+        let live = live.map_or_else(Task::none, |request| {
+            Task::perform(request, Message::LiveText)
+        });
+        Task::batch([self.follow(), self.open_matches(), info, live])
+    }
+
+    /// Keeps the text being read in place when newer lines arrive above it.
+    fn info_scrolled(&mut self, offset: f32, height: f32) -> Task<Message> {
+        let before = self.info_scroll;
+        let lines = info::lines_above(self);
+        self.info_scroll = InfoScroll {
+            offset,
+            height,
+            lines,
+        };
+        // At the top, the viewer follows the newest line.
+        if lines <= before.lines || before.offset <= 1.0 || height <= before.height {
+            return Task::none();
+        }
+        let y = offset + height - before.height;
+        self.info_scroll.offset = y;
+        scroll_to(INFO_ID, AbsoluteOffset { x: 0.0, y })
+    }
+
+    fn show_info_top(&mut self) -> Task<Message> {
+        self.info_scroll = InfoScroll::default();
+        scroll_to(INFO_ID, AbsoluteOffset { x: 0.0, y: 0.0 })
     }
 
     /// Whether the viewer can see how oMLX is.
@@ -1107,8 +1422,10 @@ impl App {
             if self.drag.take().is_none() && self.popup.take().is_none() {
                 if self.quit_asked {
                     self.quit_asked = false;
-                } else {
+                } else if self.more_open {
                     self.more_open = false;
+                } else if self.shows_setup() && self.session.is_some() {
+                    return self.update(Message::BackToCaptions);
                 }
             }
             return Task::none();
@@ -1164,6 +1481,12 @@ fn held_pointer(event: iced::Event, _: event::Status, window: window::Id) -> Opt
     }
 }
 
+/// A time in seconds since 1970, in the time zone of this Mac.
+fn local_time(at: i64, format: &str) -> String {
+    let at = Timestamp::from_second(at).unwrap_or_default();
+    at.to_zoned(TimeZone::system()).strftime(format).to_string()
+}
+
 /// Formats seconds as `m:ss`, or `h:mm:ss` from an hour.
 fn elapsed(seconds: u32) -> String {
     let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
@@ -1178,7 +1501,9 @@ fn elapsed(seconds: u32) -> String {
 mod tests {
     use super::*;
     use crate::app::connection::{KeySource, tests::Memory};
-    use crate::app::session::{AudioInput, AudioInputs, Pending, Recognition, Recognizer};
+    use crate::app::match_info::tests::Stub;
+    use crate::app::match_list::tests::Script;
+    use crate::app::session::{AudioInput, AudioInputs, Recognition, Recognizer};
     use crate::app::settings::{Address, SettingsStore, Transcription};
     use crate::app::status::ModelService;
     use crate::domain::session::Outcome;
@@ -1197,13 +1522,28 @@ mod tests {
     }
 
     fn app() -> App {
+        app_with(Arc::new(Stub::default()))
+    }
+
+    fn app_with(info: Arc<dyn InfoSource>) -> App {
         let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing));
-        let connection = Connection::new(Arc::new(Nothing), Arc::new(Memory::default()), None);
+        let key = || Arc::new(ServiceKey::new(Arc::new(Memory::default()), None));
+        let connection = Connection {
+            service: Arc::new(Nothing),
+            key: key(),
+        };
         let services = Services {
             saver: Arc::new(Saver::new(Arc::new(Unsaved))),
             sessions: Arc::new(sessions),
             connection: Arc::new(connection),
             links: Arc::new(Nothing),
+            match_source: Arc::new(Script::default()),
+            info_source: info,
+            live_source: Arc::new(live_text::tests::Stub::default()),
+            roster_source: Arc::new(rosters::tests::Stub::default()),
+            roster_store: Arc::new(rosters::tests::Stub::default()),
+            sheets: Arc::new(rosters::tests::Stub::default()),
+            highlightly_key: key(),
         };
         let status = Status::new(Arc::new(Nothing)).0;
         App::new(window::Id::unique(), services, Settings::default(), status)
@@ -1214,6 +1554,8 @@ mod tests {
 
     impl Links for Nothing {
         fn show_logs(&self) {}
+
+        fn open(&self, _: &str) {}
     }
 
     impl AudioInputs for Nothing {
@@ -1241,7 +1583,7 @@ mod tests {
             Box::pin(std::future::pending())
         }
 
-        fn connect(&self, _: Address, _: Option<&OmlxKey>) {}
+        fn connect(&self, _: Address, _: Option<&ServiceKeyText>) {}
     }
 
     fn reach(app: &mut App, state: State) {
@@ -1258,6 +1600,98 @@ mod tests {
 
     fn press(app: &mut App, key: Key, modifiers: keyboard::Modifiers) {
         send(app, [Message::Pressed(key, modifiers)]);
+    }
+
+    #[tokio::test]
+    async fn new_live_posts_do_not_move_the_text_being_read() {
+        use crate::domain::live_text::tests::post;
+        let club = |id| Side::Club(crate::domain::clubs::by_id(id).unwrap());
+        let choice = Choice {
+            home: club("arsenal"),
+            away: club("everton"),
+            game: None,
+            sheet: None,
+        };
+        let stub = Arc::new(live_text::tests::Stub::default());
+        *stub.has_blog.lock().unwrap() = true;
+        let mut app = app();
+        app.settings.info_tab = InfoTab::LiveText;
+        app.settings.match_info = true;
+        app.matches.choice = Some(choice.clone());
+        app.live = LiveText::new(stub.clone());
+        app.live.follow(Some(&choice));
+        // Reading 100 below the top, and then again at the top.
+        for (offset, expected) in [(100.0, 150.0), (0.0, 0.0)] {
+            for (second, posts) in [(0, vec!["a"]), (60, vec!["b", "a"])] {
+                let at = |id: &str| i64::from(id.as_bytes()[0]) + 1_800_000_000;
+                let posts = posts.into_iter().map(|id| post(id, at(id), id)).collect();
+                *stub.posts.lock().unwrap() = posts;
+                let now = Timestamp::from_second(1_800_000_100 + second).unwrap();
+                let clock = Duration::from_secs(second as u64);
+                while let Some(request) = app.live.poll(Default::default(), now) {
+                    app.live.received(request.await, clock, now);
+                }
+                app.live.advance(clock, Duration::ZERO, now);
+                // Iced reports the taller content at the old offset.
+                let height = 500.0 + 50.0 * info::lines_above(&app) as f32;
+                send(&mut app, [Message::InfoScrolled(offset, height)]);
+            }
+            assert_eq!(app.info_scroll.offset, expected);
+            app.info_scroll = InfoScroll::default();
+            app.live.follow(None);
+            app.live.follow(Some(&choice));
+        }
+    }
+
+    #[test]
+    fn start_never_waits_for_a_squad_or_a_match_sheet() {
+        let mut app = app();
+        let club = |id| crate::domain::clubs::by_id(id).unwrap();
+        let choose = [
+            Message::ChooseClub(0, club("arsenal")),
+            Message::ChooseClub(1, club("everton")),
+        ];
+        send(&mut app, choose);
+        assert!(app.rosters.is_loading);
+        let asked_for = app.matches.choice.clone();
+        send(&mut app, [Message::StartOrStop]);
+        assert!(app.is_running());
+        // A sheet that arrives now does not change the clubs of the session.
+        let clubs = ["A", "B"].map(|name| crate::domain::roster::tests::roster(name, Vec::new()));
+        let path = PathBuf::from("sheet.yaml");
+        send(
+            &mut app,
+            [Message::Sheet(Box::new(asked_for.clone()), path, Ok(clubs))],
+        );
+        assert_eq!(app.matches.choice, asked_for);
+    }
+
+    #[test]
+    fn a_match_sheet_is_used_unless_a_newer_choice_was_made() {
+        let mut app = app();
+        let clubs = ["Arsenal", "Wrexham"];
+        let clubs = clubs.map(|name| crate::domain::roster::tests::roster(name, Vec::new()));
+        let path = PathBuf::from("sheet.yaml");
+        let sheet = Message::Sheet(Box::new(None), path.clone(), Ok(clubs));
+        send(&mut app, [sheet.clone()]);
+        assert_eq!(
+            app.matches.choice.as_ref().unwrap().name(),
+            "Arsenal – Wrexham"
+        );
+        assert!(app.rosters.roster().is_some());
+        assert_eq!(app.settings.last_sheet, Some(path.clone()));
+        // The answer about an earlier choice comes late.
+        send(&mut app, [Message::UseLast, Message::ChooseClubs, sheet]);
+        let broken = Message::Sheet(
+            Box::new(app.matches.choice.clone()),
+            path,
+            Err(SheetProblem::SameTeam),
+        );
+        send(&mut app, [broken]);
+        assert!(app.sheet_problem.is_some());
+        assert!(app.rosters.roster().is_some(), "the one in use stays");
+        send(&mut app, [Message::NoMatch]);
+        assert!(app.rosters.roster().is_none());
     }
 
     fn drag_english_right(app: &mut App) {
@@ -1308,7 +1742,7 @@ mod tests {
         assert!(!app.name_checking);
         assert_eq!(app.korean, KoreanMode::Off);
         assert_eq!(app.settings.audio_source, AudioSource::SystemAudio);
-        assert!(app.match_info);
+        assert!(app.settings.match_info);
         reach(&mut app, State::Listening);
         send(
             &mut app,
@@ -1516,7 +1950,7 @@ mod tests {
         send(&mut app, [Message::Key(Typed("secret".into()))]);
         send(&mut app, [Message::SaveAndTest]);
         assert_eq!(app.settings.omlx.port, 9000);
-        assert_eq!(app.services.connection.key_source(), KeySource::App);
+        assert_eq!(app.services.connection.key.source(), KeySource::App);
         assert_eq!(app.draft, Draft::new(app.settings.omlx));
         let first = app.attempt;
         send(&mut app, [Message::Tested(first, Ok(vec!["a".into()]))]);
@@ -1557,7 +1991,7 @@ mod tests {
             );
             assert!(app.connection_problem.is_some() && app.notice.is_none());
             assert_eq!(app.settings, Settings::default());
-            assert_eq!(app.services.connection.key_source(), KeySource::Missing);
+            assert_eq!(app.services.connection.key.source(), KeySource::Missing);
         }
     }
 
@@ -1588,6 +2022,134 @@ mod tests {
             ],
         );
         assert_eq!(app.settings, Settings::default());
+    }
+
+    #[test]
+    fn match_setup_shows_until_start_and_returns_on_request() {
+        let mut app = app();
+        assert!(app.shows_setup());
+        press(&mut app, Key::Named(Named::Escape), Default::default());
+        assert!(app.shows_setup(), "there are no captions to go back to");
+        send(&mut app, [Message::StartOrStop, Message::OpenSetup]);
+        assert!(!app.setup_open);
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        assert!(!app.shows_setup());
+        send(&mut app, [Message::Show(Screen::Transcribe)]);
+        assert!(app.shows_setup());
+        press(&mut app, Key::Named(Named::Escape), Default::default());
+        assert!(!app.shows_setup());
+    }
+
+    #[test]
+    fn a_match_is_fixed_during_a_session_and_offered_again_later() {
+        use crate::domain::clubs::by_id;
+        let mut app = app();
+        let club = |id| by_id(id).unwrap();
+        send(
+            &mut app,
+            [
+                Message::ChooseClubs,
+                Message::ChooseClub(0, club("arsenal")),
+                Message::ChooseClub(1, club("arsenal")),
+            ],
+        );
+        assert_eq!(app.matches.choice, None);
+        send(&mut app, [Message::ChooseClub(1, club("everton"))]);
+        send(&mut app, [Message::StartOrStop, Message::NoMatch]);
+        let session = app.session.as_ref().unwrap();
+        assert_eq!(session.match_name.as_deref(), Some("Arsenal – Everton"));
+        assert!(app.matches.choice.is_some());
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        send(&mut app, [Message::NoMatch]);
+        assert_eq!(app.matches.choice, None);
+        let names = ["Arsenal", "Everton"].map(String::from);
+        assert_eq!(app.settings.last_match, Some(names));
+        send(&mut app, [Message::UseLast]);
+        assert_eq!(app.matches.last, app.settings.last_clubs());
+        assert_eq!(app.matches.choice.unwrap().name(), "Arsenal – Everton");
+    }
+
+    #[test]
+    fn a_highlightly_key_is_used_until_it_is_removed() {
+        let mut app = app();
+        let source = |app: &App| app.services.highlightly_key.source();
+        for bad in ["", "키"] {
+            let typed = Message::HighlightlyKey(Typed(bad.into()));
+            send(&mut app, [typed, Message::SaveHighlightlyKey]);
+            assert!(app.highlightly_key_unusable);
+            assert_eq!(source(&app), KeySource::Missing);
+        }
+        let typed = Message::HighlightlyKey(Typed("secret".into()));
+        assert!(!format!("{typed:?}").contains("secret"));
+        send(&mut app, [typed, Message::SaveHighlightlyKey]);
+        assert_eq!(source(&app), KeySource::App);
+        assert_eq!(app.highlightly_draft, Typed::default());
+        send(&mut app, [Message::RemoveHighlightlyKey]);
+        assert_eq!(source(&app), KeySource::Missing);
+    }
+
+    #[test]
+    fn info_follows_the_switch_and_the_match() {
+        use crate::domain::clubs::by_id;
+        let mut app = app();
+        let club = |id| by_id(id).unwrap();
+        send(
+            &mut app,
+            [
+                Message::ChooseClub(0, club("arsenal")),
+                Message::ChooseClub(1, club("everton")),
+            ],
+        );
+        assert!(app.info.choice().is_none());
+        send(&mut app, [Message::MatchInfo(true)]);
+        assert_eq!(app.info.choice().unwrap().name(), "Arsenal – Everton");
+        send(&mut app, [Message::NoMatch]);
+        assert!(app.info.choice().is_none());
+        send(&mut app, [Message::UseLast, Message::MatchInfo(false)]);
+        assert!(app.info.choice().is_none());
+    }
+
+    #[tokio::test]
+    async fn captions_are_the_same_with_match_info_off_working_or_failing() {
+        use crate::app::match_list::Choice;
+        use crate::domain::captions::Caption;
+        use crate::domain::matches::{Competition, tests::game};
+        use crate::domain::web::WebFailure;
+        let mut shown = Vec::new();
+        for info in [None, Some(Ok([1, 0])), Some(Err(WebFailure::Unreachable))] {
+            let stub = Arc::new(Stub::default());
+            if let Some(score) = info {
+                *stub.score.lock().unwrap() = score;
+            }
+            let mut app = app_with(stub.clone());
+            let clubs = ["arsenal", "everton"];
+            let now = Timestamp::now().as_second();
+            let game = game("1", Competition::PremierLeague, clubs, now);
+            app.matches.choose(Some(Choice::from_game(&game)));
+            send(
+                &mut app,
+                [Message::MatchInfo(info.is_some()), Message::StartOrStop],
+            );
+            reach(&mut app, State::Listening);
+            for n in 1..=3 {
+                if let Some(request) = app.info.poll(Timestamp::now()) {
+                    send(&mut app, [Message::Info(request.await), Message::Tick]);
+                }
+                let mut snapshot = app.session.as_ref().unwrap().snapshot.clone();
+                snapshot.captions.push(Caption {
+                    start: n * 1000,
+                    text: format!("Caption {n}").into(),
+                    confirmed: true,
+                    gap_before: None,
+                });
+                send(&mut app, [Message::Snapshot(snapshot.session, snapshot)]);
+            }
+            assert_eq!(stub.asked.lock().unwrap().is_empty(), info.is_none());
+            shown.push(app.session.unwrap().snapshot);
+        }
+        for other in &shown[1..] {
+            assert_eq!(other.captions, shown[0].captions);
+        }
     }
 
     #[test]

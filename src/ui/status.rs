@@ -4,13 +4,12 @@ use std::time::Duration;
 
 use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
 use iced::{Alignment, Element, Fill, FillPortion};
-use objc2::runtime::AnyObject;
-use objc2::{class, msg_send};
 
 use super::shell::{self, session_state};
 use super::{App, KoreanMode, Message, StatusPage, Topic, elapsed, style};
 use crate::domain::session::Failure;
 use crate::domain::status::{Kind, Problem, RequestFailure};
+use crate::domain::web::{WebFailure, WebSource};
 
 /// Fits a title and three lines. Side-by-side cards need a height to be equally tall.
 const PAIR_HEIGHT: f32 = 140.0;
@@ -98,24 +97,45 @@ fn session(app: &App) -> container::Container<'static, Message> {
                 session_state(app),
                 time.unwrap_or_default()
             )),
-            text("No match chosen").style(style::muted),
+            match_name(app),
             text(app.settings.audio_source.to_string()),
         ]
         .spacing(6),
     )
 }
 
-/// Nothing asks the web for anything yet.
+fn match_name(app: &App) -> Element<'static, Message> {
+    let chosen = || app.matches.choice.as_ref().map(|choice| choice.name());
+    let name = match &app.session {
+        Some(session) => session.match_name.clone(),
+        None => chosen(),
+    };
+    name.map_or_else(
+        || text("No match chosen").style(style::muted).into(),
+        |name| text(name).into(),
+    )
+}
+
+/// Only sources that were asked since launch have a value.
 fn web_requests(app: &App) -> container::Container<'static, Message> {
     style::card(
         helped(app, "Web requests", Topic::WebRequests),
         column![
-            style::pair("Highlightly", value(NOTHING)),
-            style::pair("Guardian", value(NOTHING)),
+            style::pair("Highlightly", text(quota(app, WebSource::Highlightly))),
+            style::pair("Guardian", text(quota(app, WebSource::Guardian))),
             style::pair("Wikipedia", value(NOTHING)),
         ]
         .spacing(6),
     )
+}
+
+fn quota(app: &App, source: WebSource) -> String {
+    app.status
+        .quota(source)
+        .map_or(NOTHING.into(), |(at, quota)| {
+            let at = super::local_time(at as i64, "%H:%M");
+            format!("{} of {} at {at}", quota.used, quota.limit)
+        })
 }
 
 /// What to show for the two features that have no measurements yet.
@@ -232,7 +252,6 @@ fn problem_counts(app: &App) -> container::Container<'static, Message> {
 
 fn problem_page(app: &App) -> Element<'_, Message> {
     let problems = &app.status.problems;
-    let offset = utc_offset();
     let list: Element<'_, Message> = if problems.list.is_empty() {
         let since = if problems.cleared {
             "No problems since you cleared the list"
@@ -249,9 +268,7 @@ fn problem_page(app: &App) -> Element<'_, Message> {
                     String::new()
                 };
                 row![
-                    text(time_of_day(problem.at, offset))
-                        .style(style::muted)
-                        .width(80),
+                    text(time_of_day(problem.at)).style(style::muted).width(80),
                     text(source(problem.problem)).width(160),
                     text(format!("{}{times}", message(problem.problem))).width(Fill),
                 ]
@@ -283,6 +300,7 @@ fn source(problem: Problem) -> &'static str {
     match problem {
         Problem::AudioGap(_) => "Audio source",
         Problem::NotTranscribed(_) | Problem::TranscriptionFailed(_) => "Transcription",
+        Problem::WebFailed(source, _) => source.name(),
     }
 }
 
@@ -301,34 +319,23 @@ fn message(problem: Problem) -> String {
             RequestFailure::Unusable => "No usable reply.",
         }
         .to_owned(),
+        Problem::WebFailed(source, failure) => match failure {
+            WebFailure::NotConfigured if source == WebSource::Wikipedia => {
+                "The config file has no usable contact."
+            }
+            WebFailure::NotConfigured => "There is no key.",
+            WebFailure::Busy => "Too many requests. It asked us to wait.",
+            WebFailure::KeyRefused => "The key was not accepted.",
+            WebFailure::QuotaUsedUp => "Today’s requests are used up.",
+            WebFailure::Unreachable => "Could not be reached.",
+            WebFailure::TimedOut => "No reply in time.",
+            WebFailure::Unusable => "No usable reply.",
+        }
+        .to_owned(),
     }
 }
 
-/// Seconds to add to UTC for the time on this Mac.
-fn utc_offset() -> i64 {
-    // SAFETY: both methods take no arguments. The first returns an object that lives as long as
-    // the current autorelease pool, and it is used only here. The second returns an `NSInteger`.
-    let offset: isize = unsafe {
-        let zone: *mut AnyObject = msg_send![class!(NSTimeZone), localTimeZone];
-        msg_send![zone, secondsFromGMT]
-    };
-    offset as i64
-}
-
-fn time_of_day(at: u64, offset: i64) -> String {
-    let seconds = (at as i64 + offset).rem_euclid(24 * 60 * 60);
-    let (hours, minutes) = (seconds / 3600, seconds / 60 % 60);
-    format!("{hours:02}:{minutes:02}:{:02}", seconds % 60)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn times_follow_the_time_zone() {
-        assert_eq!(time_of_day(0, 9 * 3600), "09:00:00");
-        assert_eq!(time_of_day(3599, -3600), "23:59:59");
-        assert!(utc_offset().abs() <= 14 * 3600);
-    }
+/// The time on this Mac.
+fn time_of_day(at: u64) -> String {
+    super::local_time(at as i64, "%H:%M:%S")
 }

@@ -81,7 +81,7 @@ impl Omlx {
             .redirect(redirect::Policy::none())
             .connect_timeout(CONNECT)
             .build()
-            .expect("a client without TLS or proxies has nothing that can fail");
+            .expect("the options are fixed, and macOS always has its certificates");
         Self {
             client,
             target: Arc::new(RwLock::new(Target::new(endpoint, key))),

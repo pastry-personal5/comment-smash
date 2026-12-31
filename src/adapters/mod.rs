@@ -1,9 +1,17 @@
 pub mod capture;
 pub mod config;
+pub mod guardian;
+pub mod highlightly;
 pub mod links;
 pub mod logging;
+mod markup;
+pub mod match_sheet;
 pub mod omlx;
 mod pcm;
 pub mod replay;
 pub mod rolling;
+pub mod roster_files;
 pub mod settings_file;
+pub mod web;
+pub mod wikipedia;
+mod wikitext;

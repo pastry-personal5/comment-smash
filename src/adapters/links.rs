@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-use super::logging;
+use super::{logging, markup};
 use crate::app::links::Links;
 
 pub struct MacLinks;
@@ -13,6 +13,18 @@ impl Links for MacLinks {
             .and_then(|folder| Command::new("/usr/bin/open").arg(folder).status().ok());
         if !opened.is_some_and(|status| status.success()) {
             tracing::warn!("log folder not opened");
+        }
+    }
+
+    fn open(&self, address: &str) {
+        // Some addresses come from the web, and `open` would also run files and apps.
+        if !markup::is_safe(address) {
+            tracing::warn!("unsafe link not opened");
+            return;
+        }
+        let opened = Command::new("/usr/bin/open").arg(address).status();
+        if !opened.is_ok_and(|status| status.success()) {
+            tracing::warn!("page not opened");
         }
     }
 }

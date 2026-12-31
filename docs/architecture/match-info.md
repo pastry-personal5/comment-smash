@@ -11,7 +11,8 @@ Match info supplies the **Info** panel with the score, match times, events, line
 | Component | Responsibility |
 |---|---|
 | Match info rules (`domain`) | Define the match values. Decide the next request, which observation the viewer may see, and whether a lineup is usable. |
-| Match info service (`app`) | Own the switch, the current match, the observations, the live posts and the outstanding requests. Publish match info snapshots and usable lineups. |
+| Match info service (`app`) | Own the current match, the observations and the outstanding request. Publish match info snapshots and usable lineups. |
+| Live text service (`app`) | The same for the live blog and its posts. |
 | Match list (`app`) | Fetch the day's matches for Match setup and keep them for the day. Works with Match info off. |
 | Match info source (port in `app`) | List a day's matches, find a match, read its current state and read its lineups. |
 | Highlightly source (`adapters`) | Implement the port. The only component that knows Highlightly's addresses, JSON, team IDs, state names and quota header. |
@@ -87,7 +88,7 @@ A plain function takes the match state, the time and the requests left, and retu
 
 | Period | Request |
 |---|---|
-| Once the match is found | Table, last five games for each club, and head-to-head: four requests, once for each match |
+| Once the match is found | Match state, then the table, last five games for each club, and head-to-head: four requests, once for each match |
 | From 40 minutes before kickoff | Lineups every 15 minutes, until both are usable or 20 minutes after kickoff |
 | Scheduled kickoff until the end | Match state every 90 seconds, and every 3 minutes at half time |
 | Finished, postponed, cancelled, abandoned or awarded | None |
@@ -100,6 +101,7 @@ A plain function takes the match state, the time and the requests left, and retu
 - After a temporary failure, wait for the next scheduled request. After a rejected key or a used-up quota, stop until the viewer chooses **Try again** or the next day.
 - While the switch is off, send nothing except the [match list](#match-list). Hiding the panel does not stop requests.
 - A match takes about 80 requests from this table. The match list adds two to four, and two for each **Refresh** or relaunch.
+- A match that is already over still gets its state, lineups and background once.
 
 ## Live text
 
@@ -138,7 +140,7 @@ Treat all text from the source as untrusted. Keep plain text only, and bound its
 
 - The match list contacts Highlightly each time Match setup needs a new list, including at launch and with Match info off. It sends the date, time zone, country and key.
 - Send Highlightly only the club IDs, date, country, time zone, match ID and its key. Send the Guardian only club tags, the date, article ID and its key. Never send audio, captions or translations.
-- Read the keys from `config.info.highlightly.api_key` and `config.info.guardian.api_key` in the ignored `config/global_config.yaml`. If one is missing or malformed, report it and send that source no request. The other still works.
+- Read the keys from `config.info.highlightly.api_key` and `config.info.guardian.api_key` in the ignored `config/global_config.yaml`. A Highlightly key saved in Settings comes first. If one is missing or malformed, report it and send that source no request. The other still works.
 - The Guardian key travels in the request address, so never log addresses.
 - Keep match data in memory. After a relaunch, fetch it again. Save only the switch, the delay, and the selected tab and sidebar item with the [viewer's settings](rosters-and-storage.md#saved-settings).
 - Follow the [log rules](logging.md#logs).

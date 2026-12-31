@@ -1,6 +1,6 @@
 # P1-M43 Architecture
 
-Status: Planned
+Status: Active
 
 How posts travel from the Guardian to the screen and nowhere else.
 
@@ -8,13 +8,12 @@ How posts travel from the Guardian to the screen and nowhere else.
 
 ## Modules
 
-New file names are proposals.
-
 | File | Change |
 |---|---|
 | `src/domain/live_text.rs` | Blog, posts, formatted text, merging and removal rules |
-| `src/app/match_info.rs` | The live text source port and its schedule |
-| `src/adapters/guardian.rs` | Search, posts, tags and markup |
+| `src/app/live_text.rs` | The live text source port and its schedule, apart from the match data so either can fail alone |
+| `src/adapters/guardian.rs` | Search, posts and tags |
+| `src/adapters/markup.rs` | Reader for the markup of a post |
 | `src/adapters/config.rs` | The Guardian key |
 | `src/ui/info.rs` | The Live text tab and links |
 
@@ -23,7 +22,7 @@ New file names are proposals.
 | Question | Decision |
 |---|---|
 | How is the markup read? | Into a short list of our own text kinds: paragraph, heading, list, bold, italic and link. Everything else is reported as content the app cannot show. |
-| Is an HTML library needed? | Decide when work starts. Prefer one only if the real markup cannot be read safely with little code, and ask the owner first. |
+| Is an HTML library needed? | No. The real markup needs only a short list of elements, so a small reader of our own is enough. |
 | How are links opened? | With the link opener from P1-M40, for HTTPS addresses only. |
 | How is a post kept out of models and logs? | Post text has its own type, which only the Info snapshot carries and which does not print its content. |
 | Where does the logo come from? | The Guardian's own file, checked in under its terms. |

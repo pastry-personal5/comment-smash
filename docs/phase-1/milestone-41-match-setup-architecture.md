@@ -1,14 +1,12 @@
 # P1-M41 Architecture
 
-Status: Planned
+Status: Active
 
 How the match list is fetched, kept free of scores and shown.
 
 [Milestone overview](milestone-41-match-setup-overview.md)
 
 ## Modules
-
-New file names are proposals.
 
 | File | Change |
 |---|---|
@@ -17,7 +15,8 @@ New file names are proposals.
 | `src/app/match_list.rs` | The list for the day, and the match info source port |
 | `src/adapters/web.rs` | One HTTPS client with deadlines and size limits, for all web sources |
 | `src/adapters/highlightly.rs` | Requests, JSON, team IDs and quota headers |
-| `src/adapters/config.rs` | The Highlightly key |
+| `src/adapters/config.rs` | The Highlightly key from the local config |
+| `src/adapters/settings_file.rs`, `src/ui/settings.rs` | The Highlightly key typed in Settings → General |
 | `src/ui/setup.rs` | The Match setup screen |
 
 ## Decisions
@@ -29,6 +28,7 @@ New file names are proposals.
 | Where do team IDs live? | In the adapter. `domain` knows only our own club IDs, so another provider changes nothing else. |
 | How is stadium time found? | London for home clubs in the list, and a checked-in zone for known European clubs. Otherwise it shows “–”. |
 | Who works out the match status? | A plain function, from kickoff, last known state and the clock. |
+| Where does the Highlightly key come from? | From Settings, or else from the local config, in the same way as the [oMLX key](milestone-40-settings-architecture.md#decisions). It has its own private file. The owner chose this on 2026-12-31. |
 | Are redirects followed? | No. A redirect counts as a failure, so a key is never sent to another address. |
 
 ## Order of work

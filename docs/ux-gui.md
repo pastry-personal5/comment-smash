@@ -6,9 +6,9 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens on the panels. English shows real captions from System audio or Microphone. Corrected English, Korean and Info show sample content and are labeled “Sample”. Status shows real measurements for transcription and oMLX. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
+The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English and Korean show sample content and are labeled “Sample”. Status shows real measurements for transcription and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
 
-Settings has General and Transcribe pages and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, caption size, Show times, the layout, and the places of panels and windows. Not built yet: Match setup, the Name checking and Translate pages, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has General, with the oMLX connection and the Highlightly key, and Transcribe pages and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, the clubs or match sheet used last, the Match info choices, caption size, Show times, the layout, and the places of panels and windows. Not built yet: the Name checking and Translate pages, and smooth scrolling. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -79,8 +79,8 @@ Match setup is where the viewer picks the match and checks the session settings 
 
 - If exactly one match is playing now or starts within an hour, it is selected. If several qualify, none is. A list that arrives late never changes the viewer's own choice.
 - The last match's clubs or match sheet are not selected again unless both clubs are playing each other in the list. If the list cannot load, **Last used** offers them.
-- Choosing a match sets both clubs and fetches their squads. The line below the list shows the date and time they were fetched, **Refresh squads**, the names in use (**Full squads** or **Matchday lineup**), and a credit linking to each Wikipedia page and the license.
-- For a club outside the Premier League, the line also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing else was found.
+- Choosing a match sets both clubs and fetches their squads. The line below the list shows the date and time they were fetched, **Refresh squads**, the names in use (**Full squads** or **Matchday lineup**), and a credit linking to each club’s Wikipedia page and the license. **Show Korean pages** lists the Korean pages behind the Korean names.
+- For a club outside the Premier League, the line also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing was found.
 - If a club has no squad, name checking is off for that match and says why.
 - **Choose clubs…** offers two lists of Premier League clubs, which cannot hold the same club. **Load match sheet…** replaces both clubs. **No match** clears them.
 

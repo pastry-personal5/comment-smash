@@ -33,4 +33,4 @@ Out of scope: remote hosts, HTTPS, several saved servers, showing a saved key, t
 
 Checked on 2026-12-31 on the reference Mac with a temporary home folder and the recorded Hull City–Liverpool match: saved layout, panels and window places, a panel saved off screen, light and dark, a missing model, a refused key, removing a key, oMLX not running at `::1`, and sessions with 1- and 2-second intervals.
 
-Still open, because they need the owner's keyboard and Finder in front: typing a new port and key, and **Show in Finder**.
+On 2026-12-31 the owner deferred the open items to P1-M64, so this milestone stays Active until then. They are typing a new port and key, **Show in Finder**, and the owner's review.

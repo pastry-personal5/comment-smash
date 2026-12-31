@@ -100,7 +100,8 @@ fn header(app: &App, panel: Panel) -> Element<'_, Message> {
 
 /// The panel's name, and a label while its content is made up.
 fn name(panel: Panel) -> Element<'static, Message> {
-    let sample = (panel != Panel::English).then(|| {
+    let is_sample = matches!(panel, Panel::Corrected | Panel::Korean);
+    let sample = is_sample.then(|| {
         text("Sample")
             .size(12)
             .style(style::muted)
@@ -169,12 +170,15 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
         Panel::Korean => {
             (app.korean == KoreanMode::Off).then_some("Turn on Korean translation in More (⋯).")
         }
-        Panel::Info => (!app.match_info).then_some("Turn on Match info in More (⋯)."),
+        Panel::Info => (!app.settings.match_info).then_some("Turn on Match info in More (⋯)."),
     };
     if let Some(how) = off {
         return note(how);
     }
     if panel == Panel::Info {
+        if app.info.choice().is_none() {
+            return note("Choose a match before Start. Info follows it.");
+        }
         return responsive(move |size| info::view(app, size.width)).into();
     }
     let Some(session) = &app.session else {

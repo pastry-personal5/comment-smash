@@ -43,7 +43,7 @@ Cup and European opponents are not in the club list, so the library finds their 
 
 In a [check of 15 opponents](../research/roster-providers.md#opponents-outside-the-premier-league), one search returned a different club with the same name. The right club was not among the results either, so **None of these** and a match sheet remain necessary.
 
-Keep these rosters in memory only, because most opponents are met once. Wait between requests, since quick ones were refused with HTTP 429.
+Keep these rosters in memory only, because most opponents are met once. The search returns the pages it finds in the same reply, so it takes one request.
 
 ## Matchday lineup
 
@@ -67,14 +67,14 @@ A lineup refines a fetched roster and never replaces a match sheet. Without a ro
 - Treat page text as untrusted. Keep plain names only, and bound their length and number.
 - Identify the app in the User-Agent with the project URL from `config.roster.wikipedia.contact` in the ignored `config/global_config.yaml`. If it is missing or not valid in a header, report a configuration failure and send no request. Stored rosters and match sheets still work.
 
-Repeat the [coverage check](../research/roster-providers.md#coverage-check) when the section parser exists.
+The first team is the first section of the page with squad entries. All 20 club pages [were read this way](../research/roster-providers.md#check-with-the-real-parser).
 
 ## Korean names
 
 Korean captions use the title of each person's Korean Wikipedia page. After fetching a squad, ask the English Wikipedia API for the Korean language links of its player and manager pages. It accepts up to 50 pages per request and returns the titles, so the app does not contact Korean Wikipedia.
 
 - Remove any note in parentheses, such as “무릴루 (2002년)”.
-- For a surname alone, use the last word of the Korean title. Use the first word for Japanese and Chinese players, whose family name comes first in Korean, as in “스즈키 자이온”. The squad template gives the nationality.
+- For a surname alone, use the last word of the Korean title. Use the first word for Japanese, Chinese and Hungarian players, whose family name comes first in Korean, as in “스즈키 자이온” and “소보슬러이 도미니크”. A surname of two words, such as “van Dijk”, takes two. The squad template gives the nationality.
 - If the English and Korean names have different numbers of words, use the Korean title only for the full name. “Morato” links to his full legal name, which should not replace the short one.
 - If two people in the match share a surname, supply only their full names.
 - If there is no Korean page, leave the Korean name empty and let the translation model spell it.
@@ -82,7 +82,7 @@ Korean captions use the title of each person's Korean Wikipedia page. After fetc
 
 Store the Korean names with the club roster, and credit the Korean pages along with the English ones.
 
-A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 managers at Aston Villa, Leeds, Newcastle and Nottingham Forest. The quick parser missed some squad entries, so repeat the count with the real one. Missing players included regulars such as Jacob Murphy and Ryan Yates. Their Korean spelling may vary between captions.
+On 2026-12-31, 396 of 595 players and managers of the 20 clubs [had a Korean name](../research/roster-providers.md#check-with-the-real-parser). The Korean spelling of the others may vary between captions.
 
 ## Persistent storage
 
@@ -91,6 +91,7 @@ A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 m
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
 | Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
 | oMLX key | `~/Library/Application Support/Comment Smash/omlx-key` | Until removed in Settings |
+| Highlightly key | `~/Library/Application Support/Comment Smash/highlightly-key` | Until removed in Settings |
 | Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
 | Status measurements and problem list | Memory only | [15 minutes, and until quit](status.md) |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
@@ -112,7 +113,7 @@ Also save whether to [ask before quitting](../ux-gui.md#main-window), the [Setti
 
 - Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults. If one value is invalid, reset only that value.
 - Save choices only, including the oMLX host and port. Never save captions.
-- Keep the oMLX key in its own file that only this account can read, and out of `settings.yaml`. Never edit `config/global_config.yaml`, which holds the other keys.
+- Keep the oMLX and Highlightly keys in files of their own that only this account can read, and out of `settings.yaml`. Never edit `config/global_config.yaml`, which holds the other keys.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
 - If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.
 - If the restored roster cannot be loaded, name checking is unavailable and **After correction** cannot run. English captions can still start.

@@ -188,6 +188,18 @@ pub fn icon<'a, Message: 'a>(icon: Icon, display: Display) -> Element<'a, Messag
         .into()
 }
 
+/// The Guardian's own “Powered by” files, which its terms require beside its posts. Do not edit them.
+pub fn guardian_logo<'a, Message: 'a>(mode: Mode) -> Element<'a, Message> {
+    let file = match mode {
+        Mode::Dark => include_bytes!("../../assets/guardian/powered-by-white.png").as_slice(),
+        _ => include_bytes!("../../assets/guardian/powered-by-black.png"),
+    };
+    image(image::Handle::from_bytes(file))
+        .width(140)
+        .height(45)
+        .into()
+}
+
 /// A titled group of values.
 pub fn card<'a, Message: 'a>(
     title: Element<'a, Message>,

@@ -11,6 +11,10 @@ const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/config/global_config.ya
 #[derive(Default)]
 pub struct Config {
     pub omlx_key: Option<Key>,
+    pub highlightly_key: Option<Key>,
+    pub guardian_key: Option<Key>,
+    /// How Wikipedia can reach the project.
+    pub wikipedia_contact: Option<String>,
     /// Adds per-window detail to the logs.
     pub debug_logs: bool,
 }
@@ -26,19 +30,40 @@ struct File {
 struct Sections {
     // A section can be there without anything in it.
     ai_backend: Option<AiBackend>,
+    info: Option<Info>,
+    roster: Option<Roster>,
     logging: Option<Logging>,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct AiBackend {
-    omlx: Option<Omlx>,
+    omlx: Option<Service>,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
-struct Omlx {
+struct Service {
     api_key: Option<String>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Info {
+    highlightly: Option<Service>,
+    guardian: Option<Service>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Roster {
+    wikipedia: Option<Contact>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Contact {
+    contact: Option<String>,
 }
 
 #[derive(Default, Deserialize)]
@@ -55,11 +80,13 @@ pub fn load() -> Option<Config> {
 
 fn parse(yaml: &str) -> Option<Config> {
     let File { config } = serde_saphyr::from_str(yaml).ok()?;
+    let key = |service: Option<Service>| Key::new(&service?.api_key?);
+    let info = config.info.unwrap_or_default();
     Some(Config {
-        omlx_key: config
-            .ai_backend
-            .and_then(|backend| backend.omlx)
-            .and_then(|omlx| Key::new(&omlx.api_key?)),
+        omlx_key: key(config.ai_backend.and_then(|backend| backend.omlx)),
+        highlightly_key: key(info.highlightly),
+        guardian_key: key(info.guardian),
+        wikipedia_contact: config.roster.and_then(|roster| roster.wikipedia?.contact),
         debug_logs: config.logging.is_some_and(|logging| logging.debug),
     })
 }
@@ -80,6 +107,8 @@ mod tests {
         assert!(config.debug_logs && config.omlx_key.is_none());
         let empty = "config:\n  logging:\n  ai_backend:\n    omlx:\n      api_key: k\n";
         assert_eq!(parse(empty).unwrap().omlx_key, Key::new("k"));
+        let info = "config:\n  info:\n    guardian:\n    highlightly:\n      api_key: h\n";
+        assert_eq!(parse(info).unwrap().highlightly_key, Key::new("h"));
         assert!(parse("config: [").is_none());
     }
 }

@@ -1,5 +1,6 @@
 //! Collects measurements and problems for the Status screen.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::time::{Duration, Instant, SystemTime};
@@ -9,6 +10,7 @@ use super::session::Pending;
 use super::settings::Address;
 use crate::domain::session::Failure;
 use crate::domain::status::{Problem, Problems, RequestFailure, Response, Responses};
+use crate::domain::web::{Quota, WebSource};
 
 /// Several minutes of reports, in case the UI is busy.
 const WAITING: usize = 1024;
@@ -16,6 +18,7 @@ const WAITING: usize = 1024;
 enum Report {
     Response(Response),
     Problem(Problem),
+    Quota(WebSource, Quota),
 }
 
 /// Sends measurements without ever waiting. They are dropped if too many are unread.
@@ -29,6 +32,10 @@ impl Reporter {
 
     pub fn problem(&self, problem: Problem) {
         self.send(Report::Problem(problem));
+    }
+
+    pub fn quota(&self, source: WebSource, quota: Quota) {
+        self.send(Report::Quota(source, quota));
     }
 
     fn send(&self, report: Report) {
@@ -61,6 +68,8 @@ pub struct Status {
     reports: Receiver<(Instant, SystemTime, Report)>,
     pub transcription: Responses,
     pub problems: Problems,
+    /// The newest report of each source, with its time in seconds since 1970.
+    quotas: HashMap<WebSource, (u64, Quota)>,
     pub service: Arc<dyn ModelService>,
 }
 
@@ -72,6 +81,7 @@ impl Status {
             reports,
             transcription: Responses::default(),
             problems: Problems::default(),
+            quotas: HashMap::new(),
             service,
         };
         (status, Reporter(sender))
@@ -83,6 +93,11 @@ impl Status {
         self.transcription = Responses::default();
     }
 
+    /// Today's use of a web source, and when it said so.
+    pub fn quota(&self, source: WebSource) -> Option<(u64, Quota)> {
+        self.quotas.get(&source).copied()
+    }
+
     /// Time on the clock that the averages use.
     pub fn now(&self) -> Duration {
         self.began.elapsed()
@@ -92,13 +107,12 @@ impl Status {
     pub fn collect(&mut self) {
         for (when, wall, report) in self.reports.try_iter() {
             let now = when.saturating_duration_since(self.began);
+            let at = wall.duration_since(SystemTime::UNIX_EPOCH);
+            let at = at.unwrap_or_default().as_secs();
             match report {
                 Report::Response(response) => self.transcription.add(now, response),
-                Report::Problem(problem) => {
-                    let at = wall.duration_since(SystemTime::UNIX_EPOCH);
-                    let at = at.unwrap_or_default().as_secs();
-                    self.problems.record(now, at, problem);
-                }
+                Report::Problem(problem) => self.problems.record(now, at, problem),
+                Report::Quota(source, quota) => _ = self.quotas.insert(source, (at, quota)),
             }
         }
         let now = self.now();

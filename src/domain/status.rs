@@ -3,6 +3,8 @@
 use std::collections::VecDeque;
 use std::time::Duration;
 
+use super::web::{WebFailure, WebSource};
+
 const KEEP: Duration = Duration::from_secs(15 * 60);
 const MOST_LINES: usize = 200;
 
@@ -77,6 +79,7 @@ pub enum Problem {
     /// Audio arrived but was never transcribed.
     NotTranscribed(Duration),
     TranscriptionFailed(RequestFailure),
+    WebFailed(WebSource, WebFailure),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,7 +97,7 @@ impl Problem {
     pub fn kind(self) -> Kind {
         match self {
             Self::AudioGap(_) | Self::NotTranscribed(_) => Kind::MissedAudio,
-            Self::TranscriptionFailed(_) => Kind::Failed,
+            Self::TranscriptionFailed(_) | Self::WebFailed(..) => Kind::Failed,
         }
     }
 
