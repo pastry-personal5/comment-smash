@@ -1,6 +1,6 @@
 # P1-M47 Architecture
 
-Status: Dropped — see the [overview](milestone-47-voxtral-decision-overview.md)
+Status: Archived. Dropped — see the [overview](milestone-47-voxtral-decision-overview.md)
 
 How the two paths are compared before any app code is written.
 
@@ -45,7 +45,7 @@ Only if it passes:
 
 ## Proposed limits
 
-On 2026-12-31 the owner left these open until the first check passes. They must be approved before scoring. They follow the [P1-M39 limits](milestone-39-english-caption-qualification-overview.md#limits), and hold for all four recordings together and for Hull City–Liverpool alone.
+On 2026-12-31 the owner left these open until the first check passes. They must be approved before scoring. They follow the [P1-M39 limits](../../phase-1/milestone-39-english-caption-qualification-overview.md#limits), and hold for all four recordings together and for Hull City–Liverpool alone.
 
 | Measure | Proposed limit against rolling 12 seconds |
 |---|---|
@@ -68,7 +68,7 @@ On 2026-12-31 the owner left these open until the first check passes. They must 
 
 ## Risks and open points
 
-- In P1-M64, sending commentary audio to ChatGPT leaves the Mac. The [privacy rules](../product-spec.md#privacy-and-data) cover the app, not this one-off test, but the owner decides which recording is sent.
+- In P1-M64, sending commentary audio to ChatGPT leaves the Mac. The [privacy rules](../../product-spec.md#privacy-and-data) cover the app, not this one-off test, but the owner decides which recording is sent.
 - The time between a word and its caption stays unknown until P1-M64. If the word times then show that neither path meets the P1-M39 limits, bring that to the release decision.
 - Voxtral adds text without revising it, so its first text is also its final text. Compare it with Cohere's confirmed words, not provisional ones.
 - The token limit was read from the source of the installed oMLX 0.8.9 and has not been seen in a run. Check it again after an oMLX update.

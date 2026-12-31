@@ -1,10 +1,10 @@
 # P1-M47 Voxtral Realtime Decision
 
-Status: Dropped — on 2026-12-31 the owner chose to stay with Cohere without testing Voxtral further. Nothing below was run or built.
+Status: Archived. Dropped — on 2026-12-31 the owner chose to stay with Cohere without testing Voxtral further. Nothing below was run or built.
 
 Find out whether Voxtral gives better live captions than Cohere, and enable it only if it does. [Architecture](milestone-47-voxtral-decision-architecture.md)
 
-Design: [Caption qualification](../architecture/qualification.md)
+Design: [Caption qualification](../../architecture/qualification.md)
 
 ## Scope
 
@@ -16,7 +16,7 @@ Out of scope: word times, which need the owner and are in P1-M64 ([moved checks]
 
 Two known problems could settle the question early:
 
-- **No text on noisy audio.** In [P1-M10](../archive/phase-1/milestone-10-voxtral-realtime-overview.md), Voxtral returned nothing for two minutes of EPL-0003, even with more gain. The cause was not found. One possible cause is in the source of oMLX 0.8.9: a single end-of-text token ends decoding for good, while the connection stays open and says nothing.
+- **No text on noisy audio.** In [P1-M10](milestone-10-voxtral-realtime-overview.md), Voxtral returned nothing for two minutes of EPL-0003, even with more gain. The cause was not found. One possible cause is in the source of oMLX 0.8.9: a single end-of-text token ends decoding for good, while the connection stays open and says nothing.
 - **It stops after about 5½ minutes.** The installed oMLX 0.8.9 starts Voxtral with a limit of 4,096 tokens and offers no way to raise it over the live connection. Voxtral uses one token for every 80 ms of audio, also in silence. A match needs a new connection at least every 5 minutes.
 
 Voxtral goes on to the comparison only if it gives text for that passage of EPL-0003, with new connections after silence if needed, and can change connections during Hull City–Liverpool without losing words. Otherwise the work stops there and the app stays with Cohere, as the owner decided on 2026-12-31. The word times are then not made in P1-M64 either, and the P1-M39 delay limits stay unchecked.
@@ -51,4 +51,4 @@ Only if the first check passes. These need the owner, so they do not hold up thi
 
 - [ ] Review the word-time prompts, choose the recording that may be sent to ChatGPT, and run them in ChatGPT Astra.
 - [ ] Check at least 20 word times by ear, and record the size of the errors found.
-- [ ] Check the delay limits left open in [P1-M39](milestone-39-english-caption-qualification-overview.md#limits) with these times, on the saved runs.
+- [ ] Check the delay limits left open in [P1-M39](../../phase-1/milestone-39-english-caption-qualification-overview.md#limits) with these times, on the saved runs.
