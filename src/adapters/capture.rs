@@ -81,6 +81,8 @@ fn run(
     }
     let mut timeline = Timeline::new(open.rate, open.channels);
     let mut stream = Some(open.stream);
+    let began = Instant::now();
+    let mut heard = false;
     let mut output_checked = Instant::now();
     loop {
         // Anything but "not yet" means Stop, or that the session is gone.
@@ -103,7 +105,13 @@ fn run(
             }
         }
         let audio = match open.chunks.recv_timeout(CHECK_STOP) {
-            Ok(chunk) => timeline.add(&chunk),
+            Ok(chunk) => {
+                if !heard {
+                    heard = true;
+                    timeline.wait(began.elapsed());
+                }
+                timeline.add(&chunk)
+            }
             Err(sync::RecvTimeoutError::Timeout) => continue,
             Err(sync::RecvTimeoutError::Disconnected) => break,
         };
@@ -217,6 +225,11 @@ impl Timeline {
         }
     }
 
+    /// Counts the time before the first samples. System audio sends none until something plays.
+    fn wait(&mut self, waited: Duration) {
+        self.position = waited.as_millis() as u64 * SAMPLE_RATE / 1000;
+    }
+
     fn add(&mut self, chunk: &Chunk) -> Vec<Audio> {
         let gap = self.lose(chunk.lost);
         let samples = self.converter.convert(&chunk.samples, self.channels);
@@ -277,5 +290,17 @@ mod tests {
             Some(Audio::Gap(Interval::new(40_000, 56_000)))
         );
         assert_eq!(timeline.lose(0), None);
+    }
+
+    #[test]
+    fn audio_after_a_quiet_start_keeps_its_time() {
+        let mut timeline = Timeline::new(48_000, 1);
+        timeline.wait(Duration::from_secs(40));
+        let audio = timeline.add(&Chunk {
+            lost: 0,
+            samples: vec![0.5; 48_000],
+        });
+        assert_eq!(audio.len(), 1);
+        assert_eq!(audio[0].interval(), Interval::new(640_000, 656_000));
     }
 }

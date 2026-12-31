@@ -69,7 +69,10 @@ impl Windows {
     }
 
     pub fn push(&mut self, start: u64, samples: &[i16]) {
-        if start > self.end {
+        if self.end == 0 {
+            // Nothing was missed before the first audio.
+            (self.segment, self.end, self.last_due, self.covered) = (start, start, start, start);
+        } else if start > self.end {
             self.gap(Interval::new(self.end, start));
         }
         self.recent.extend(samples);
@@ -210,6 +213,15 @@ mod tests {
         }
         hear(&mut windows, 2, 9);
         assert_eq!(sent(&mut windows), span(3, 9));
+        assert_eq!(windows.next(), None);
+    }
+
+    #[test]
+    fn a_quiet_start_is_not_missed() {
+        let mut windows = windows();
+        hear(&mut windows, 40, 41);
+        assert_eq!(sent(&mut windows), span(40, 41));
+        assert_eq!(windows.recognized(span(40, 41)), None);
         assert_eq!(windows.next(), None);
     }
 
