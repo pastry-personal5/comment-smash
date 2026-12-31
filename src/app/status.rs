@@ -40,7 +40,8 @@ pub struct ServiceStatus {
     pub version: String,
     pub models_loaded: u32,
     pub memory_used: u64,
-    pub memory_max: u64,
+    /// `None` if there is no limit.
+    pub memory_max: Option<u64>,
 }
 
 pub trait ModelService: Send + Sync {

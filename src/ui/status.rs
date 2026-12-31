@@ -192,11 +192,11 @@ fn omlx(app: &App) -> container::Container<'static, Message> {
     let loaded = service.map_or(NOTHING.into(), |service| service.models_loaded.to_string());
     let memory = service.map_or(NOTHING.into(), |service| {
         let gigabytes = |bytes: u64| bytes / 1_000_000_000;
-        format!(
-            "{} of {} GB",
-            gigabytes(service.memory_used),
-            gigabytes(service.memory_max)
-        )
+        let used = gigabytes(service.memory_used);
+        match service.memory_max {
+            Some(max) => format!("{used} of {} GB", gigabytes(max)),
+            None => format!("{used} GB"),
+        }
     });
     style::card(
         helped(app, "oMLX", Topic::Omlx),

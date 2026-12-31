@@ -395,11 +395,19 @@ mod tests {
                 r#"{"version":"0.8.9","models_loaded":3,"model_memory_used":5,"model_memory_max":9,"x":0}"#
                     .into(),
             ),
+            2 | 3 => {
+                let max = if count == 2 { "0" } else { "null" };
+                (200, format!(r#"{{"version":"1","models_loaded":0,"model_memory_used":5,"model_memory_max":{max}}}"#))
+            }
             _ => (500, "secret detail".into()),
         }
         }));
         let omlx = Omlx::at(service.endpoint.clone(), Some("secret"));
         let status = omlx.status().await.unwrap();
+        assert_eq!(status.memory_max, Some(9));
+        for _ in 0..2 {
+            assert_eq!(omlx.status().await.unwrap().memory_max, None);
+        }
         assert_eq!(
             (status.version.as_str(), status.models_loaded),
             ("0.8.9", 3)

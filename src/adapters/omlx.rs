@@ -132,7 +132,7 @@ struct ServerStatus {
     version: String,
     models_loaded: u32,
     model_memory_used: u64,
-    model_memory_max: u64,
+    model_memory_max: Option<u64>,
 }
 
 impl ModelService for Omlx {
@@ -146,7 +146,8 @@ impl ModelService for Omlx {
                 version: status.version,
                 models_loaded: status.models_loaded,
                 memory_used: status.model_memory_used,
-                memory_max: status.model_memory_max,
+                // oMLX gives 0 or null when it has no limit.
+                memory_max: status.model_memory_max.filter(|max| *max > 0),
             })
         })
     }

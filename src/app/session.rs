@@ -166,6 +166,8 @@ impl Running {
         let mut stopped = Some(stopped);
         // Set when finishing starts. Until then nothing has a deadline.
         let mut deadline: Option<Instant> = None;
+        // Whether the newest audio had no captions, which no later caption can show.
+        let mut ends_missed = false;
         self.publish(State::Listening);
         tracing::info!("listening");
 
@@ -183,6 +185,7 @@ impl Running {
                 }
                 result = results.recv() => match result {
                     Some(result) => {
+                        ends_missed = matches!(result, Recognized::Missed(_));
                         if let Some(failure) = self.apply(result) {
                             return if deadline.is_some() {
                                 Outcome::Incomplete
@@ -192,6 +195,7 @@ impl Running {
                         }
                         self.publish(self.state(deadline));
                     }
+                    None if audio.is_none() && ends_missed => return Outcome::Incomplete,
                     None if audio.is_none() => return Outcome::Stopped,
                     None => return Outcome::Interrupted(Failure::RecognitionFailing),
                 },
@@ -505,6 +509,16 @@ mod tests {
         );
         assert_eq!(texts(&last), [("The corner", false)]);
         assert_eq!(began.elapsed().as_secs(), 3 + FINALIZATION.as_secs());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_missed_end_is_incomplete() {
+        let mut script = ready(vec![reading(1, "The corner")]);
+        script.last = vec![Recognized::Missed(second(1))];
+        let sessions = Sessions::new(Arc::new(Input::seconds(2)), Arc::new(script));
+        let (states, last) = run(&sessions, Some(4)).await;
+        assert_eq!(states.last(), Some(&State::Ended(Outcome::Incomplete)));
+        assert_eq!(texts(&last), [("The corner", false)]);
     }
 
     #[tokio::test(start_paused = true)]

@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc as sync};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{Device, ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
@@ -18,6 +18,7 @@ use crate::domain::session::{AudioSource, Failure};
 /// Callbacks that can wait for conversion. This is most of a second at usual sizes.
 const WAITING: usize = 64;
 const CHECK_STOP: Duration = Duration::from_millis(50);
+const CHECK_OUTPUT: Duration = Duration::from_secs(1);
 
 pub struct Capture;
 
@@ -46,6 +47,8 @@ struct Chunk {
 
 struct Open {
     stream: Stream,
+    /// The device whose sound is captured, for System audio.
+    output: Option<Device>,
     chunks: sync::Receiver<Chunk>,
     errors: sync::Receiver<ErrorKind>,
     /// Frames lost since the last chunk that arrived.
@@ -78,6 +81,7 @@ fn run(
     }
     let mut timeline = Timeline::new(open.rate, open.channels);
     let mut stream = Some(open.stream);
+    let mut output_checked = Instant::now();
     loop {
         // Anything but "not yet" means Stop, or that the session is gone.
         if stream.is_some() && stopped.try_recv() != Err(TryRecvError::Empty) {
@@ -88,6 +92,15 @@ fn run(
             tracing::warn!(?kind, "capture failed");
             let _ = events.blocking_send(AudioEvent::Failed(failure(kind)));
             return;
+        }
+        // The audio library does not report this. The old device would just stay silent.
+        if stream.is_some() && open.output.is_some() && output_checked.elapsed() >= CHECK_OUTPUT {
+            output_checked = Instant::now();
+            if cpal::default_host().default_output_device() != open.output {
+                tracing::warn!("output device changed");
+                let _ = events.blocking_send(AudioEvent::Failed(Failure::AudioLost));
+                return;
+            }
         }
         let audio = match open.chunks.recv_timeout(CHECK_STOP) {
             Ok(chunk) => timeline.add(&chunk),
@@ -143,6 +156,7 @@ fn open(source: AudioSource) -> Result<Open, Failure> {
         .map_err(|error| failure(error.kind()))?;
     Ok(Open {
         stream,
+        output: (source == AudioSource::SystemAudio).then_some(device),
         chunks,
         errors,
         lost,

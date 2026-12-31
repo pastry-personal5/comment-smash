@@ -82,9 +82,14 @@ impl Assembly {
             self.silent_from = Some(interval.start);
             return;
         }
+        let silent = self
+            .silent_from
+            .take()
+            .is_some_and(|from| interval.start >= from);
+        // An empty reading was a mistake if the text goes on as before. One word could be a repeat.
         let apart = interval.start >= self.last_end
-            || self.silent_from.is_some_and(|from| interval.start >= from);
-        self.silent_from = None;
+            || (silent
+                && !matches!(self.locate(&words), Place::After { score, .. } if score >= 2 * MATCH));
         self.last_end = interval.end;
         if apart {
             self.close();
@@ -98,6 +103,7 @@ impl Assembly {
                 aged_out,
                 next,
                 clear,
+                ..
             } => {
                 self.lost = false;
                 if aged_out > 0 {
@@ -243,6 +249,7 @@ impl Assembly {
             aged_out,
             next,
             clear: places.all(|place| place == first),
+            score: scores[best],
         }
     }
 }
@@ -255,6 +262,8 @@ enum Place {
         next: usize,
         /// Repeated words can fit in more than one place. Then nothing is confirmed.
         clear: bool,
+        /// How well the texts fit. Each shared word adds [`MATCH`].
+        score: i32,
     },
     Unknown,
 }
@@ -455,6 +464,28 @@ mod tests {
         let assembly = read_all(&["Good hands", "Good hands", "Corner now", "Corner now taken"]);
         assert_eq!(shown(&assembly).0, [("Good hands", true)]);
         assert_eq!(shown(&assembly).2, "Corner now taken");
+    }
+
+    #[test]
+    fn an_empty_reading_during_speech_repeats_nothing() {
+        let assembly = read_all(&[
+            "Saka finds Rice in",
+            "Saka finds Rice in space",
+            "",
+            "Rice in space and shoots",
+        ]);
+        assert_eq!(
+            shown(&assembly),
+            (
+                vec![],
+                "Saka finds Rice in space".into(),
+                "and shoots".into()
+            )
+        );
+        // After silence, a single matching word is a new one.
+        let assembly = read_all(&["Rice", "Rice", "", "Rice"]);
+        assert_eq!(shown(&assembly).0, [("Rice", true)]);
+        assert_eq!(shown(&assembly).2, "Rice");
     }
 
     #[test]

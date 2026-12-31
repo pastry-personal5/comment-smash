@@ -22,14 +22,15 @@ struct File {
 #[serde(default)]
 #[derive(Default)]
 struct Sections {
-    ai_backend: AiBackend,
-    logging: Logging,
+    // A section can be there without anything in it.
+    ai_backend: Option<AiBackend>,
+    logging: Option<Logging>,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct AiBackend {
-    omlx: Omlx,
+    omlx: Option<Omlx>,
 }
 
 #[derive(Default, Deserialize)]
@@ -53,8 +54,11 @@ pub fn load() -> Option<Config> {
 fn parse(yaml: &str) -> Option<Config> {
     let File { config } = serde_saphyr::from_str(yaml).ok()?;
     Some(Config {
-        omlx_key: config.ai_backend.omlx.api_key,
-        debug_logs: config.logging.debug,
+        omlx_key: config
+            .ai_backend
+            .and_then(|backend| backend.omlx)
+            .and_then(|omlx| omlx.api_key),
+        debug_logs: config.logging.is_some_and(|logging| logging.debug),
     })
 }
 
@@ -72,6 +76,8 @@ mod tests {
         assert!(!config.debug_logs);
         let config = parse("config:\n  logging:\n    debug: true\n").unwrap();
         assert!(config.debug_logs && config.omlx_key.is_none());
+        let empty = "config:\n  logging:\n  ai_backend:\n    omlx:\n      api_key: k\n";
+        assert_eq!(parse(empty).unwrap().omlx_key.as_deref(), Some("k"));
         assert!(parse("config: [").is_none());
     }
 }
