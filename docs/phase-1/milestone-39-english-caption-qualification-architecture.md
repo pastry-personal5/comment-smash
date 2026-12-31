@@ -13,7 +13,7 @@ How the recordings are replayed and scored. Settings and scoring rules were fixe
 | `src/qualify.rs` | Replays one recording at normal speed through one recognizer and saves the run. Runs only on request. |
 | `src/qualify/phrases.rs` | The prototype's phrase approach behind the recognizer port. It compiles the archived phrase detector unchanged. |
 | `src/qualify/score.rs` | Scores saved runs against the references |
-| `src/adapters/rolling.rs` | Window length and interval become fields. The app keeps 6 seconds every second. |
+| `src/adapters/rolling.rs` | Window length and interval become fields. The app used 6 seconds every second during the runs, and now uses 12. |
 | `data/p1-m39/` | One JSON file per run: captions, every change on screen with its time, and request times |
 
 ## Settings
@@ -46,7 +46,6 @@ A limit passes only if it holds both for all four recordings together and for Hu
 1. Build the replay and the scorer, and check them on a short run.
 2. Replay the four recordings through the four runs, and Stop in mid-sentence.
 3. Score, compare with the limits and record the default window.
-4. Follow one live match with the owner.
 
 ## Risks and open points
 

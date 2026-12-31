@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner exempted P1-M39 from following a live match and moved it to P1-M49, the last milestone. [Milestones](phase-1.md#milestones)
+- 2026-12-31 — The owner chose to see words as soon as possible, even if some then change, so the default window is now 12 seconds. This accepts that the P1-M39 rule for 12 over 6 seconds is only partly met. [Results](milestone-39-english-caption-qualification-overview.md#results)
 - 2026-12-31 — The owner approved the `serialize` feature of `serde-saphyr`, to save settings in P1-M40. [Decisions](milestone-40-settings-architecture.md#decisions)
 - 2026-12-31 — The owner approved plans for P1-M40 to P1-M47, in number order, ahead of the earlier rule of planning one milestone at a time. Libraries: `rustls` through `reqwest`, `jiff`, `rfd`, and `tokio-tungstenite` for the Voxtral test only, each after a license check. Name checking starts with Qwen4-35B-A3B. ChatGPT Astra marks the word times for P1-M47, and the owner sees the prompts first. The owner does the blind Korean review. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner deferred the remaining live checks of P1-M37 to P1-M49. [Open checks](milestone-37-audio-capture-overview.md#completion-checklist)

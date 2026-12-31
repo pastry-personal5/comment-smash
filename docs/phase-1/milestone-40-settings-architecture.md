@@ -25,7 +25,7 @@ New file names are proposals.
 |---|---|
 | How is the file written? | With `serde-saphyr`, which the app already uses for reading. Writing needs its `serialize` feature, which the owner approved on 2026-12-31. The current code marks its own line format as too small for more settings. |
 | What if one value is invalid? | Only that value returns to its first-launch value. An unknown schema version resets the whole file, as designed. |
-| Which window length is the default? | The one P1-M39 chooses. Until then it stays at 6 seconds. |
+| Which window length is the default? | 12 seconds, [chosen in P1-M39](milestone-39-english-caption-qualification-overview.md#results). |
 | How do settings reach a session? | As one value passed at Start. The recognizer keeps no settings of its own. |
 | How are Finder and links opened? | With the macOS `open` command, so no library is needed. Only fixed addresses and paths from our own code are passed in P1-M40. |
 | What happens to averages when the model changes? | Status discards that feature's samples, as [designed](../architecture/status.md#averages). |
@@ -40,5 +40,4 @@ New file names are proposals.
 
 ## Risks and open points
 
-- P1-M39 must finish before the default window length and its “Recommended” label are final.
 - Iced may not report which display a window is on. Check this first, because restoring window places depends on it.

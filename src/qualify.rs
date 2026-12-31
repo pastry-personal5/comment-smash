@@ -57,8 +57,8 @@ fn recognizer(name: &str, omlx: Arc<Omlx>, reporter: Reporter) -> Arc<dyn Recogn
                 check: rolling,
             });
         }
-        "fixed-6" => rolling.every = rolling.length,
-        "rolling-6" => {}
+        "fixed-6" => (rolling.length, rolling.every) = (6 * SAMPLE_RATE, 6 * SAMPLE_RATE),
+        "rolling-6" => rolling.length = 6 * SAMPLE_RATE,
         "rolling-12" => rolling.length = 12 * SAMPLE_RATE,
         _ => panic!("unknown run {name}"),
     }
@@ -83,7 +83,7 @@ impl io::Write for Log {
 #[ignore = "needs oMLX and a recording"]
 async fn replay() {
     let path = PathBuf::from(env::var_os("COMMENT_SMASH_WAV").expect("COMMENT_SMASH_WAV not set"));
-    let name = env::var("COMMENT_SMASH_RUN").unwrap_or("rolling-6".into());
+    let name = env::var("COMMENT_SMASH_RUN").unwrap_or("rolling-12".into());
     let stop_after = env::var("COMMENT_SMASH_STOP").ok();
     let log = Log::default();
     let writer = log.clone();

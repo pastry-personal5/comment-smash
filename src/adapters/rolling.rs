@@ -17,7 +17,7 @@ use crate::domain::status::{Problem, Response};
 use crate::domain::windows::{Step, Window, Windows};
 
 pub const MODEL: &str = "cohere-transcribe-2.0-bf16";
-const LENGTH: u64 = 6 * SAMPLE_RATE;
+const LENGTH: u64 = 12 * SAMPLE_RATE;
 const EVERY: u64 = SAMPLE_RATE;
 const LIST_DEADLINE: Duration = Duration::from_secs(5);
 /// The first request can wait for the model to load.

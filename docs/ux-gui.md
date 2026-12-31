@@ -316,7 +316,7 @@ The Settings screen fills the same 1500 × 900 window and has its own sidebar: G
 
 | Setting | Choices | Recommended |
 |---|---|---|
-| Audio in each request | 6 or 12 seconds | 6 seconds |
+| Audio in each request | 6 or 12 seconds | 12 seconds |
 | Send a request every | 1 or 2 seconds | 1 second |
 | Earlier captions sent | 0, 1, 2, 3 | 3 |
 | Temperature | 0, 0.3, 0.7 | 0 |

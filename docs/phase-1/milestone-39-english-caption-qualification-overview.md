@@ -2,13 +2,13 @@
 
 Status: Active
 
-Measure accuracy and delay on recordings, choose the default window, and follow one live match. [Architecture](milestone-39-english-caption-qualification-architecture.md) · [Protocol](../architecture/qualification.md)
+Measure accuracy and delay on recordings, and choose the default window. [Architecture](milestone-39-english-caption-qualification-architecture.md) · [Protocol](../architecture/qualification.md)
 
 ## Scope
 
 In scope: the three scored recordings and the unseen Hull City–Liverpool recording, each through phrases, fixed windows, and rolling 6 and 12 seconds.
 
-Out of scope: Voxtral, which is P1-M47.
+Out of scope: Voxtral, which is P1-M47, and following a live match, which the owner moved to P1-M49.
 
 ## Limits
 
@@ -26,7 +26,6 @@ The owner approved these on 2026-12-31, before scoring. WER is the share of wron
 - [x] Approve or change the limits.
 - [x] A [reference transcript](../../data/epl-0006/output-text/epl-0006-hull-city-vs-liverpool-astra-6.3-high.yaml) of Hull City–Liverpool, made like the other three.
 - [ ] Word times for a short sample. Deferred by the owner, so accuracy is scored first and the delay limits stay unchecked.
-- [ ] Follow one live match.
 
 ## Results
 
@@ -60,6 +59,8 @@ The rule for choosing 12 seconds over 6 is only partly met:
 - **At least 1 point better WER:** 3.1 points better on all recordings, but 0.9 on the unseen one.
 - **Confirmed at most half a second later:** the median word is confirmed 0.03 seconds later. The mean is 1.2 seconds, and 36% of words are more than half a second later, often by about 6. On the unseen recording the mean is 0.3 seconds, and 10% are later. These figures come from matching the words that both runs confirmed, in a one-time check outside the scorer.
 
+The owner chose 12 seconds on 2026-12-31, although the rule is only partly met, because seeing words soon matters more than words that never change. Both windows show new words at about the same time: with 12 seconds they appear 0.02 seconds later at the median and 0.27 on average.
+
 What the runs also show:
 
 - On noisy audio, the start of a 12-second window keeps changing between readings. Nothing after it is confirmed until it settles or leaves the window. The words are still on screen, but as provisional text.
@@ -73,7 +74,6 @@ What the runs also show:
 - [x] All four recordings were replayed at normal speed through all four runs.
 - [x] Stop in mid-sentence was measured for both rolling windows, three times each.
 - [x] Each limit that can be checked without word times has a recorded result.
-- [ ] The owner chose the default window.
-- [ ] One live match was followed with the owner.
+- [x] The owner chose the default window: 12 seconds.
 - [x] The formatting, Clippy, test and build gate passes.
 - [ ] The owner reviewed the result.
