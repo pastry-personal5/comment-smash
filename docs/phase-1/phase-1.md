@@ -52,7 +52,7 @@ P1-M64 is a theme only. It gets its overview and architecture plan before work o
 
 On 2026-12-31 the owner moved every check in P1-M46 to P1-M48 that the owner must run to P1-M64. Those milestones can be done without them. Approving limits and reviewing results stay where they are.
 
-- [P1-M46](milestone-46-korean-translation-overview.md#moved-to-p1-m64): the blind Korean review was done on 2027-01-01 and [missed its limit](milestone-46-korean-translation-overview.md#blind-review). Hy-MT3 stays, with a fix that needs a [second review](milestone-46-korean-translation-overview.md#second-review).
+- [P1-M46](milestone-46-korean-translation-overview.md#moved-to-p1-m64): the blind Korean review was done on 2027-01-01 and [missed its limit](milestone-46-korean-translation-overview.md#blind-review). Hy-MT3 stays, with a fix. The owner exempted a [second review](milestone-46-korean-translation-overview.md#second-review).
 - [P1-M48](milestone-48-ux-finish-overview.md#moved-to-p1-m64): shortcuts, clicks, quitting, Reduce Motion and scrolling by hand.
 
 Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).

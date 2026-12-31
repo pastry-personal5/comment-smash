@@ -4,7 +4,7 @@ Status: Active
 
 The blind review sheet and the replays used to qualify [Korean translation](../../docs/phase-1/milestone-46-korean-translation-overview.md).
 
-**Reviewer: open only `review-2.csv`.** `key-2.csv` tells which column is the new version. Open it only after the sheet is filled in.
+The owner exempted the second review on 2027-01-01, so `review-2.csv` is not filled in. If it is ever used, open `key-2.csv`, which tells which column is the new version, only afterwards.
 
 - `review-2.csv` has the 107 confirmed captions of Newcastle United–Manchester City, translated by Hy-MT3 before and after the [football terms](../../docs/phase-1/milestone-46-korean-translation-overview.md#second-review). Where B says “(same as A)”, fill in only the boxes for A.
 - `review.csv` is the first review, filled in on 2027-01-01. `key.csv` tells which model wrote which column, and `counts.md` holds the counts made before it.
