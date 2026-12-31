@@ -107,7 +107,7 @@ A plain function takes the match state, the time and the requests left, and retu
 
 1. Search today's Guardian minute-by-minute pages for both club tags. If there is none, or a club has no tag, look for a football blog whose title names both clubs. Search every 10 minutes until one is found.
 2. Ask for the 20 newest posts every 60 seconds. Merge them by post ID, so an edited post replaces its earlier version.
-3. Stop 10 minutes after the match finishes, or after 60 minutes without a new post.
+3. Stop 10 minutes after the match finishes, or after 60 minutes without a new post. Silence before kickoff does not count.
 
 A match uses about 200 of the 500 daily requests. If the match info source fails, live text carries on by itself.
 

@@ -54,10 +54,13 @@ enum Found {
 struct Followed {
     blog: Option<Blog>,
     posts: Vec<Arc<Post>>,
-    shown: Delayed<Vec<Arc<Post>>>,
+    /// The headline is held back too, because it can hold the score.
+    shown: Delayed<(Blog, Vec<Arc<Post>>)>,
     asked: Option<i64>,
     first_posts: Option<i64>,
     has_searched: bool,
+    /// Its posts were dropped because of their age.
+    has_expired: bool,
     problem: Option<WebFailure>,
     /// No request is sent on this date in the UK after a lasting problem.
     blocked: Option<Date>,
@@ -119,7 +122,9 @@ impl LiveText {
         let (source, attempt) = (self.source.clone(), self.attempt);
         let Some(blog) = &followed.blog else {
             let is_early = times.kickoff.is_some_and(|at| wall < at - SEARCH_FROM);
-            let is_late = followed.has_searched && is_finished(times.over_since, None, wall);
+            // A known kickoff would lead back to the blog that has expired.
+            let is_late = followed.has_expired && times.kickoff.is_some()
+                || followed.has_searched && is_finished(times.over_since, None, wall);
             if is_early || is_late || !since(SEARCH_EVERY) {
                 return None;
             }
@@ -136,7 +141,10 @@ impl LiveText {
                 }
             }));
         };
-        let newest = followed.posts.first().map(|post| post.published);
+        // A blog can be quiet for long before the match, so silence counts from kickoff on.
+        let kickoff = times.kickoff.unwrap_or(i64::MIN);
+        let newest = followed.posts.first();
+        let newest = newest.map(|post| post.published.max(kickoff));
         // A blog that is over is still read once.
         let is_over = followed.first_posts.is_some() && is_finished(times.over_since, newest, wall);
         if is_over || !since(POSTS_EVERY) {
@@ -173,9 +181,9 @@ impl LiveText {
             }
             Ok(Found::Posts(blog, posts)) => {
                 followed.first_posts.get_or_insert(now.as_second());
-                followed.blog = Some(blog);
+                followed.blog = Some(blog.clone());
                 followed.posts = merge(&followed.posts, posts);
-                followed.shown.push(clock, followed.posts.clone());
+                followed.shown.push(clock, (blog, followed.posts.clone()));
             }
             Err(failure) => {
                 followed.problem = Some(failure);
@@ -193,18 +201,21 @@ impl LiveText {
             self.start_again();
             // Do not fetch the same old blog again.
             self.followed.asked = Some(now.as_second());
+            self.followed.has_searched = true;
+            self.followed.has_expired = true;
         }
         self.followed.shown.advance(clock, delay);
     }
 
-    /// Only with posts that may be seen, because a headline can hold the score.
+    /// As it was when the posts that may be seen arrived.
     pub fn blog(&self) -> Option<&Blog> {
-        self.followed.shown.shown().and(self.followed.blog.as_ref())
+        self.followed.shown.shown().map(|(blog, _)| blog)
     }
 
     /// The newest post first.
     pub fn posts(&self) -> &[Arc<Post>] {
-        self.followed.shown.shown().map_or(&[], Vec::as_slice)
+        let shown = self.followed.shown.shown();
+        shown.map_or(&[], |(_, posts)| posts)
     }
 
     pub fn is_holding_back(&self) -> bool {
@@ -258,7 +269,11 @@ pub mod tests {
             self.asked.lock().unwrap().push(id.into());
             let failure = *self.failure.lock().unwrap();
             let posts = self.posts.lock().unwrap().clone();
-            Box::pin(async move { failure.map_or(Ok((blog(), posts)), Err) })
+            let blog = Blog {
+                headline: format!("Posts: {}", posts.len()),
+                ..blog()
+            };
+            Box::pin(async move { failure.map_or(Ok((blog, posts)), Err) })
         }
     }
 
@@ -335,9 +350,10 @@ pub mod tests {
         *test.stub.posts.lock().unwrap() = newest;
         test.run(60, 119, 60).await;
         assert_eq!(test.live.posts().len(), 1);
-        assert!(test.live.blog().is_some());
+        assert_eq!(test.live.blog().unwrap().headline, "Posts: 1");
         test.run(120, 120, 60).await;
         assert_eq!(test.live.posts().len(), 2);
+        assert_eq!(test.live.blog().unwrap().headline, "Posts: 2");
     }
 
     #[tokio::test]
@@ -350,6 +366,16 @@ pub mod tests {
         let mut late = Test::new(true);
         late.over_since = Some(KICKOFF);
         assert_eq!(late.run(7200, 9000, 0).await, 2);
+    }
+
+    #[tokio::test]
+    async fn a_quiet_blog_is_followed_until_an_hour_after_kickoff() {
+        let mut test = Test::new(true);
+        *test.stub.posts.lock().unwrap() = vec![post("a", KICKOFF - 7200, "one")];
+        // One search, and posts each minute.
+        assert_eq!(test.run(-600, -1, 0).await, 11);
+        assert_eq!(test.run(0, 3599, 0).await, 60);
+        assert_eq!(test.run(3600, 5000, 0).await, 0);
     }
 
     #[tokio::test]
@@ -366,7 +392,9 @@ pub mod tests {
         test.run(0, 1, 0).await;
         test.run(KEEP - 1, KEEP - 1, 0).await;
         assert_eq!(test.live.posts().len(), 1);
-        test.run(KEEP, KEEP + 1, 0).await;
+        // The match data may never have told that the match is over.
+        test.over_since = None;
+        assert_eq!(test.run(KEEP, KEEP + 2 * SEARCH_EVERY, 0).await, 0);
         assert!(test.live.posts().is_empty() && test.live.blog().is_none());
     }
 

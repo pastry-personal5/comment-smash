@@ -141,7 +141,8 @@ impl MatchList {
         self.failure = None;
     }
 
-    pub fn loaded(&mut self, Loaded { attempt, result }: Loaded, now: Timestamp) {
+    /// During a session the match is fixed, so the list selects none.
+    pub fn loaded(&mut self, Loaded { attempt, result }: Loaded, now: Timestamp, is_running: bool) {
         if attempt != self.attempt {
             return;
         }
@@ -153,7 +154,7 @@ impl MatchList {
                 return;
             }
         };
-        if !self.is_chosen {
+        if !self.is_chosen && !is_running {
             let game = suggested(&day.matches, self.last.as_ref(), now.as_second());
             self.choice = game.map(Choice::from_game);
         } else if let Some(game) = self.choice.as_mut().and_then(|choice| choice.game.as_mut())
@@ -316,7 +317,7 @@ pub mod tests {
 
     async fn open(list: &mut MatchList, now: &str) {
         let answer = list.open(at(now)).expect("nothing was asked").await;
-        list.loaded(answer, at(now));
+        list.loaded(answer, at(now), false);
     }
 
     fn ids(list: &MatchList) -> String {
@@ -368,7 +369,7 @@ pub mod tests {
         open(&mut list, "2027-01-02T13:00:00Z").await;
         assert_eq!(ids(&list), "ba");
         let answer = list.refresh(at("2027-01-02T18:00:00Z")).await;
-        list.loaded(answer, at("2027-01-02T18:00:00Z"));
+        list.loaded(answer, at("2027-01-02T18:00:00Z"), false);
         assert_eq!(ids(&list), "c");
         assert!(list.day.as_ref().unwrap().is_tomorrow);
     }
@@ -418,6 +419,11 @@ pub mod tests {
         open(&mut untouched, now).await;
         assert_eq!(untouched.choice, Some(Choice::from_game(&near)));
 
+        let mut during_session = list(answers.clone());
+        let request = during_session.open(at(now)).unwrap();
+        during_session.loaded(request.await, at(now), true);
+        assert!(during_session.day.is_some() && during_session.choice.is_none());
+
         let by_hand = league("", ["chelsea", "fulham"], now);
         for choice in [
             None,
@@ -430,7 +436,7 @@ pub mod tests {
             let mut chosen = list(answers.clone());
             let request = chosen.open(at(now)).unwrap();
             chosen.choose(choice.clone());
-            chosen.loaded(request.await, at(now));
+            chosen.loaded(request.await, at(now), false);
             assert_eq!(chosen.choice, choice);
         }
     }
@@ -441,9 +447,9 @@ pub mod tests {
         let now = at("2027-01-02T14:30:00Z");
         let old = list.open(now).unwrap();
         let new = list.refresh(now);
-        list.loaded(old.await, now);
+        list.loaded(old.await, now, false);
         assert!(list.is_loading && list.day.is_none());
-        list.loaded(new.await, now);
+        list.loaded(new.await, now, false);
         assert!(!list.is_loading && list.day.as_ref().unwrap().matches.is_empty());
     }
 
@@ -466,13 +472,13 @@ pub mod tests {
                 is_partial: false,
             }),
         };
-        list.loaded(answer, now);
+        list.loaded(answer, now, false);
         assert_eq!(list.choice, Some(Choice::from_game(&game)));
         let failed = Loaded {
             attempt: list.attempt,
             result: Err(WebFailure::TimedOut),
         };
-        list.loaded(failed, now);
+        list.loaded(failed, now, false);
         assert!(list.day.is_some() && list.failure.is_some());
         assert_eq!(list.last, Some((game.home, game.away)));
     }

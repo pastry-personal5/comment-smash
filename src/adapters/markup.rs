@@ -85,8 +85,11 @@ impl Reader {
 
     fn end(&mut self, name: &str) {
         match name {
-            "p" | "div" | "aside" | "section" | "ul" | "ol" | "li" | "h1" | "h2" | "h3" | "h4"
-            | "h5" | "h6" => self.end_block(),
+            "p" | "div" | "aside" | "section" => self.end_block(),
+            "ul" | "ol" | "li" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
+                self.end_block();
+                self.kind = None;
+            }
             "blockquote" => {
                 self.end_block();
                 self.quote = self.quote.saturating_sub(1);
@@ -110,11 +113,12 @@ impl Reader {
         } else {
             BlockKind::Paragraph
         };
-        let kind = self.kind.take().unwrap_or(usual);
         if let Some(last) = spans.last_mut() {
             last.text.truncate(last.text.trim_end().len());
         }
         if spans.iter().any(|span| !span.text.trim().is_empty()) {
+            // Kept until there is text, because a list item can hold it in a paragraph.
+            let kind = self.kind.take().unwrap_or(usual);
             self.blocks.push(Block { kind, spans });
         }
     }
@@ -347,6 +351,12 @@ mod tests {
         ];
         assert_eq!(lines, expected);
         assert!(!is_partial);
+    }
+
+    #[test]
+    fn a_paragraph_in_a_list_item_keeps_its_bullet() {
+        let markup = "<ul> <li><p>One</p></li> <li></li></ul><p>After</p>";
+        assert_eq!(shown(markup).0, ["- One", "After"]);
     }
 
     #[test]

@@ -546,12 +546,7 @@ impl App {
     fn subscription(&self) -> Subscription<Message> {
         let mut all = vec![
             window::events().map(|(id, event)| Message::Window(id, event)),
-            keyboard::listen().filter_map(|event| match event {
-                keyboard::Event::KeyPressed { key, modifiers, .. } => {
-                    Some(Message::Pressed(key, modifiers))
-                }
-                _ => None,
-            }),
+            keyboard::listen().filter_map(pressed),
             iced::system::theme_changes().map(Message::Mode),
             event::listen_with(held_pointer),
             Subscription::run(quit::requests).map(|()| Message::AskToQuit),
@@ -645,7 +640,8 @@ impl App {
                 return Task::perform(self.matches.refresh(Timestamp::now()), Message::Matches);
             }
             Message::Matches(loaded) => {
-                self.matches.loaded(loaded, Timestamp::now());
+                let is_running = self.is_running();
+                self.matches.loaded(loaded, Timestamp::now(), is_running);
                 if let Some(path) = self.matches.sheet_to_restore() {
                     return self.read_sheet(path);
                 }
@@ -1460,6 +1456,26 @@ fn size_of(frame: Frame, first: Size, least: Size) -> Size {
     Size::new(width.max(least.width), height.max(least.height))
 }
 
+/// A held key repeats only for the caption size. Otherwise holding ⌘R would stop the session that
+/// it just started.
+fn pressed(event: keyboard::Event) -> Option<Message> {
+    let keyboard::Event::KeyPressed {
+        key,
+        physical_key,
+        modifiers,
+        repeat,
+        ..
+    } = event
+    else {
+        return None;
+    };
+    // While typing Korean, the R key gives “ㄱ”, but ⌘R must still work.
+    let latin = key.to_latin(physical_key);
+    let key = latin.map_or(key, |latin| Key::Character(latin.to_string().into()));
+    let can_repeat = matches!(key.as_ref(), Key::Character("+" | "=" | "-"));
+    (!repeat || can_repeat).then_some(Message::Pressed(key, modifiers))
+}
+
 /// Reports the pointer while the left button is down. It listens all the time, because a
 /// subscription that starts with the drag would miss a quick movement or release.
 fn held_pointer(event: iced::Event, _: event::Status, window: window::Id) -> Option<Message> {
@@ -1922,6 +1938,43 @@ mod tests {
         press(&mut app, number("2"), both);
         assert!(app.settings.workspace.is_visible(Panel::Corrected));
         assert_eq!(app.screen, Screen::Transcribe);
+    }
+
+    #[test]
+    fn shortcuts_work_while_typing_korean() {
+        let sent = pressed(keyboard::Event::KeyPressed {
+            key: Key::Character("ㄱ".into()),
+            modified_key: Key::Character("ㄱ".into()),
+            physical_key: keyboard::key::Physical::Code(keyboard::key::Code::KeyR),
+            location: keyboard::Location::Standard,
+            modifiers: keyboard::Modifiers::COMMAND,
+            text: None,
+            repeat: false,
+        });
+        let mut app = app();
+        send(&mut app, sent);
+        assert!(app.is_running());
+    }
+
+    #[test]
+    fn a_held_key_repeats_only_for_the_caption_size() {
+        let is_sent = |key: &str, repeat| {
+            let key = Key::Character(key.into());
+            pressed(keyboard::Event::KeyPressed {
+                modified_key: key.clone(),
+                key,
+                physical_key: keyboard::key::Physical::Unidentified(
+                    keyboard::key::NativeCode::Unidentified,
+                ),
+                location: keyboard::Location::Standard,
+                modifiers: keyboard::Modifiers::COMMAND,
+                text: None,
+                repeat,
+            })
+            .is_some()
+        };
+        assert!(is_sent("r", false) && !is_sent("r", true));
+        assert!(is_sent("=", true) && is_sent("-", true));
     }
 
     #[test]

@@ -841,6 +841,8 @@ impl MatchSource for Highlightly {
             Some(value)
         });
         *self.key.write().unwrap_or_else(PoisonError::into_inner) = key;
+        // Another key has its own quota, so the old one must not slow down its requests.
+        *self.quota.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 }
 
@@ -928,6 +930,9 @@ mod tests {
         status.collect();
         let (_, quota) = status.quota(WebSource::Highlightly).unwrap();
         assert_eq!((quota.used, quota.limit), (37, 100));
+        assert_eq!(source.requests_left(), Some(63));
+        source.set_key(Key::new("another").as_ref());
+        assert_eq!(source.requests_left(), None);
     }
 
     #[tokio::test]

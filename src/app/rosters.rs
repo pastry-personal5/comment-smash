@@ -257,20 +257,34 @@ async fn load(
         let Side::Other(name) = &sides[side] else {
             continue;
         };
-        if let Some(known) = known.filter(|known| !must_fetch || known.selected.is_none()) {
-            squads[side] = known;
+        // With clubs found but none selected, the viewer said that none of them is right.
+        let is_settled =
+            |known: &Squad| !must_fetch || (known.selected.is_none() && !known.found.is_empty());
+        if known.as_ref().is_some_and(is_settled) {
+            squads[side] = known.unwrap_or_default();
             continue;
         }
+        let known = known.unwrap_or_default();
         match source.search(name).await {
             Ok(found) => {
-                fetched.extend(found.first().map(|first| (side, first.clone())));
+                // Fetching again keeps the club that the viewer chose.
+                let is_used = |roster: &ClubRoster| {
+                    known.roster().is_some_and(|used| used.club == roster.club)
+                };
+                let selected = found.iter().position(is_used).unwrap_or(0);
+                fetched.extend(found.get(selected).map(|roster| (side, roster.clone())));
                 squads[side] = Squad {
-                    selected: (!found.is_empty()).then_some(0),
+                    selected: (!found.is_empty()).then_some(selected),
                     found: found.into_iter().map(Arc::new).collect(),
                     failure: None,
                 };
             }
-            Err(failure) => squads[side].failure = Some(failure),
+            Err(failure) => {
+                squads[side] = Squad {
+                    failure: Some(failure),
+                    ..known
+                };
+            }
         }
     }
     if !fetched.is_empty() {
@@ -278,7 +292,8 @@ async fn load(
         let rosters = source.with_korean(rosters).await;
         for (side, roster) in owners.into_iter().zip(rosters) {
             let Some(club) = clubs[side] else {
-                squads[side].found[0] = Arc::new(roster);
+                let selected = squads[side].selected.unwrap_or(0);
+                squads[side].found[selected] = Arc::new(roster);
                 continue;
             };
             squads[side] = Squad::one(roster.clone());
@@ -506,6 +521,41 @@ pub mod tests {
         assert_eq!(stub.saved.lock().unwrap().len(), 2);
         follow(&mut rosters, "arsenal", "Unknown", NOW).await;
         assert!(rosters.squads[1].found.is_empty() && rosters.squads[1].failure.is_none());
+    }
+
+    #[tokio::test]
+    async fn fetching_an_opponent_again_keeps_the_choice_and_the_older_copy() {
+        async fn refresh(rosters: &mut Rosters) {
+            let request = rosters.refresh(at(NOW)).unwrap();
+            rosters.loaded(request.await);
+        }
+        let (stub, mut rosters) = library();
+        follow(&mut rosters, "arsenal", "Lens", NOW).await;
+        let request = rosters.select(1, Some(1)).unwrap();
+        rosters.loaded(request.await);
+        asked(&stub);
+        refresh(&mut rosters).await;
+        assert_eq!(asked(&stub), ["arsenal", "search Lens"]);
+        let second = rosters.squads[1].roster().unwrap();
+        assert_eq!(second.club, "Second");
+        assert!(second.people[0].korean.is_some());
+
+        *stub.failure.lock().unwrap() = Some(WebFailure::TimedOut);
+        refresh(&mut rosters).await;
+        assert_eq!(rosters.squads[1].failure, Some(WebFailure::TimedOut));
+        assert_eq!(rosters.squads[1].roster().unwrap().club, "Second");
+        *stub.failure.lock().unwrap() = None;
+
+        // A club that was not found is searched for again, but “None of these” stays.
+        follow(&mut rosters, "arsenal", "Unknown", NOW).await;
+        asked(&stub);
+        refresh(&mut rosters).await;
+        assert_eq!(asked(&stub), ["arsenal", "search Unknown"]);
+        follow(&mut rosters, "arsenal", "Lens", NOW).await;
+        rosters.select(1, None);
+        asked(&stub);
+        refresh(&mut rosters).await;
+        assert_eq!(asked(&stub), ["arsenal"]);
     }
 
     #[tokio::test]

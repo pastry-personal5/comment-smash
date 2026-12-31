@@ -175,7 +175,7 @@ fn strip(app: &App, size: f32) -> Element<'_, Message> {
         (None, None) => "–".into(),
     };
     let state = match shown {
-        Some(shown) => state(shown),
+        Some(shown) => state(shown, hides_result(app)),
         None if app.info.problem().is_some() => None,
         None if game.is_none() => Some("Finding the match…".into()),
         None if app.info.is_holding_back() => Some(format!(
@@ -238,7 +238,8 @@ fn score(shown: &Shown) -> Option<String> {
     Some(format!("{home} – {away}"))
 }
 
-fn state(shown: &Shown) -> Option<String> {
+/// Penalties tell who won, so a covered result leaves them out.
+fn state(shown: &Shown, is_covered: bool) -> Option<String> {
     let seen = &shown.observation;
     let name = match seen.phase {
         Phase::NotStarted => "Not started",
@@ -265,7 +266,8 @@ fn state(shown: &Shown) -> Option<String> {
     );
     let minute = seen.minute.filter(|_| is_running);
     let minute = minute.map_or(String::new(), |minute| format!("{minute}′ · "));
-    let penalties = seen.penalties.map_or(String::new(), |[home, away]| {
+    let penalties = seen.penalties.filter(|_| !is_covered);
+    let penalties = penalties.map_or(String::new(), |[home, away]| {
         format!(" · {home} – {away} on penalties")
     });
     Some(format!("{minute}{name}{penalties}"))
@@ -679,6 +681,29 @@ fn post<'a>(post: &'a Post, blog: &'a Blog, size: f32) -> Element<'a, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::match_info::{Observation, Times};
+
+    #[test]
+    fn a_covered_result_does_not_show_the_penalties() {
+        let shown = Shown {
+            observation: Observation {
+                phase: Phase::AfterPenalties,
+                minute: None,
+                score: Some([1, 1]),
+                penalties: Some([4, 3]),
+                events: Vec::new(),
+                statistics: Vec::new(),
+            },
+            times: Times::default(),
+            at: 0,
+        };
+        let words = |is_covered| state(&shown, is_covered).unwrap();
+        assert_eq!(words(true), "Finished after penalties");
+        assert_eq!(
+            words(false),
+            "Finished after penalties · 4 – 3 on penalties"
+        );
+    }
 
     #[test]
     fn the_one_who_comes_on_is_named_first() {

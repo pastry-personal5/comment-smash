@@ -100,6 +100,27 @@ struct Followed {
     blocked: Option<Date>,
 }
 
+impl Followed {
+    /// Which of [`BACKGROUND_ITEMS`] are here.
+    fn arrived(&self) -> [bool; BACKGROUND_ITEMS.len()] {
+        [
+            self.table.is_some(),
+            self.last_five[0].is_some(),
+            self.last_five[1].is_some(),
+            self.meetings.is_some(),
+        ]
+    }
+
+    /// Whether something that was asked for never came. Call it only between requests.
+    fn lacks_an_answer(&self) -> bool {
+        self.progress.as_ref().is_some_and(|progress| {
+            let asked = self.arrived().into_iter().take(progress.background_asked);
+            self.details.is_none() && progress.state_asked.is_some()
+                || asked.into_iter().any(|arrived| !arrived)
+        })
+    }
+}
+
 pub struct MatchInfo {
     source: Arc<dyn InfoSource>,
     /// `None` while the switch is off or no match is chosen.
@@ -151,17 +172,13 @@ impl MatchInfo {
     pub fn try_again(&mut self) {
         self.followed.problem = None;
         self.followed.blocked = None;
+        let arrived = self.followed.arrived();
         if let Some(progress) = &mut self.followed.progress {
             // Ask again for what never came.
-            if self.followed.details.is_none() {
+            // With a new key, only another reply tells how many requests are left.
+            if self.followed.details.is_none() || self.source.requests_left().is_none() {
                 progress.state_asked = None;
             }
-            let arrived = [
-                self.followed.table.is_some(),
-                self.followed.last_five[0].is_some(),
-                self.followed.last_five[1].is_some(),
-                self.followed.meetings.is_some(),
-            ];
             let missing = arrived.iter().position(|arrived| !arrived);
             progress.background_asked = missing.unwrap_or(arrived.len());
         }
@@ -256,7 +273,6 @@ impl MatchInfo {
             }
         };
         let followed = &mut self.followed;
-        followed.problem = None;
         match reply {
             Reply::State(observation, details) => {
                 let (phase, at) = (observation.phase, now.as_second());
@@ -285,6 +301,10 @@ impl MatchInfo {
             Reply::Table(table) => followed.table = Some(table),
             Reply::LastFive(side, results) => followed.last_five[side] = Some(results),
             Reply::Meetings(games) => followed.meetings = Some(games),
+        }
+        // Without the problem, an item that never came would say “Loading…” for good.
+        if !followed.lacks_an_answer() {
+            followed.problem = None;
         }
     }
 
@@ -408,6 +428,7 @@ pub mod tests {
         pub score: Mutex<Result<[u32; 2], WebFailure>>,
         pub phase: Mutex<Phase>,
         pub games: Vec<Match>,
+        pub left: Mutex<Option<u32>>,
         pub asked: Mutex<Vec<String>>,
     }
 
@@ -417,6 +438,7 @@ pub mod tests {
                 score: Mutex::new(Ok([0, 0])),
                 phase: Mutex::new(Phase::FirstHalf),
                 games: Vec::new(),
+                left: Mutex::new(Some(100)),
                 asked: Mutex::default(),
             }
         }
@@ -472,7 +494,7 @@ pub mod tests {
         }
 
         fn requests_left(&self) -> Option<u32> {
-            Some(100)
+            *self.left.lock().unwrap()
         }
     }
 
@@ -646,6 +668,46 @@ pub mod tests {
         info.try_again();
         run(&mut info, 280).await;
         assert_eq!(info.problem(), None);
+    }
+
+    #[tokio::test]
+    async fn a_missing_item_stays_a_problem_until_it_is_asked_for_again() {
+        let stub = Arc::new(Stub::default());
+        let mut info = MatchInfo::new(stub.clone());
+        info.follow(Some(&Choice::from_game(&arsenal_game("1"))));
+        // The state and lineups arrive, the table does not, and a form does.
+        let answered = Ok([0, 0]);
+        for reply in [answered, answered, Err(WebFailure::TimedOut), answered] {
+            *stub.score.lock().unwrap() = reply;
+            let received = info.poll(at(0)).unwrap().await;
+            info.received(received, Duration::ZERO, at(0));
+        }
+        assert!(info.table().is_none() && info.last_five(0).is_some());
+        let problem = InfoProblem::Failed(WebFailure::TimedOut);
+        assert_eq!(info.problem(), Some(problem));
+        info.try_again();
+        run(&mut info, 1).await;
+        assert!(info.table().is_some());
+        assert_eq!(info.problem(), None);
+    }
+
+    #[tokio::test]
+    async fn a_new_key_brings_what_the_old_one_left_out() {
+        let stub = Arc::new(Stub::default());
+        *stub.phase.lock().unwrap() = Phase::Finished;
+        *stub.left.lock().unwrap() = Some(0);
+        let mut info = MatchInfo::new(stub.clone());
+        info.follow(Some(&Choice::from_game(&arsenal_game("1"))));
+        run(&mut info, 9000).await;
+        assert!(info.table().is_none());
+        // Nothing is known about the new key until a reply arrives.
+        *stub.left.lock().unwrap() = None;
+        info.try_again();
+        let received = info.poll(at(9001)).unwrap().await;
+        info.received(received, Duration::ZERO, at(9001));
+        *stub.left.lock().unwrap() = Some(100);
+        run(&mut info, 9002).await;
+        assert!(info.table().is_some());
     }
 
     #[tokio::test]
