@@ -14,7 +14,7 @@ use crate::domain::match_info::{
     BACKGROUND_ITEMS, Delayed, Game, GameResult, Item, Lineup, MatchDetails, Observation, Phase,
     Progress, TableRow, Times, are_usable,
 };
-use crate::domain::matches::{Competition, Match};
+use crate::domain::matches::{Competition, Match, MatchStatus};
 use crate::domain::web::WebFailure;
 
 pub trait InfoSource: Send + Sync {
@@ -91,6 +91,10 @@ struct Followed {
     times: Times,
     /// When the match was first seen to be over.
     over_since: Option<i64>,
+    /// The match was seen before its end, so the viewer is following it.
+    seen_before_end: bool,
+    /// The viewer asked for the result.
+    is_revealed: bool,
     problem: Option<InfoProblem>,
     /// No request is sent on this date in the UK after a lasting problem.
     blocked: Option<Date>,
@@ -258,6 +262,7 @@ impl MatchInfo {
                 let (phase, at) = (observation.phase, now.as_second());
                 followed.times.observe(followed.newest, phase, at);
                 followed.newest = Some(phase);
+                followed.seen_before_end |= !phase.is_over();
                 followed.over_since = followed.over_since.or(Some(at)).filter(|_| phase.is_over());
                 if let Some(progress) = &mut followed.progress {
                     progress.phase = Some(phase);
@@ -294,6 +299,22 @@ impl MatchInfo {
             kickoff: self.followed.game.as_ref().map(|game| game.kickoff),
             over_since: self.followed.over_since,
         }
+    }
+
+    /// Whether to cover Info, because the match was already over when the viewer chose it.
+    pub fn hides_result(&self, now: Timestamp) -> bool {
+        let followed = &self.followed;
+        if followed.is_revealed || followed.seen_before_end {
+            return false;
+        }
+        let was_over = followed.newest.is_some_and(Phase::is_over);
+        let game = followed.game.as_ref();
+        // Until the match is found it could be over, and live text can come first.
+        was_over || game.is_none_or(|game| game.status(now.as_second()) == MatchStatus::Finished)
+    }
+
+    pub fn reveal(&mut self) {
+        self.followed.is_revealed = true;
     }
 
     pub fn choice(&self) -> Option<&Choice> {
@@ -515,6 +536,30 @@ pub mod tests {
             (count("State"), count("Table"), count("Meetings")),
             (3, 1, 1)
         );
+    }
+
+    #[tokio::test]
+    async fn the_result_of_a_match_that_was_over_waits_for_the_viewer() {
+        let stub = Arc::new(Stub::default());
+        let mut info = MatchInfo::new(stub.clone());
+        info.follow(Some(&Choice::from_game(&arsenal_game("1"))));
+        // The match was playing, so its end hides nothing.
+        run(&mut info, 0).await;
+        *stub.phase.lock().unwrap() = Phase::Finished;
+        run(&mut info, 90).await;
+        assert!(!info.hides_result(at(9000)));
+        // Another one was over from the start.
+        info.follow(Some(&Choice::from_game(&arsenal_game("2"))));
+        assert!(!info.hides_result(at(100)), "the list says it is playing");
+        run(&mut info, 100).await;
+        assert!(info.hides_result(at(100)));
+        info.reveal();
+        assert!(!info.hides_result(at(100)));
+        // The list alone tells it too, and a match not found yet could be over.
+        info.follow(Some(&Choice::from_game(&arsenal_game("3"))));
+        assert!(info.hides_result(at(9000)));
+        info.follow(None);
+        assert!(info.hides_result(at(9000)));
     }
 
     #[tokio::test]

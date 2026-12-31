@@ -389,6 +389,7 @@ enum Message {
     Centered(Panel, f32, f32),
     Info(Received),
     TryInfoAgain,
+    ShowResult,
     LiveText(live_text::Received),
     TryLiveTextAgain,
     OpenLink(String),
@@ -817,6 +818,7 @@ impl App {
                 self.info.received(received, clock, Timestamp::now());
             }
             Message::TryInfoAgain => self.info.try_again(),
+            Message::ShowResult => self.info.reveal(),
             Message::LiveText(received) => {
                 let clock = self.status.now();
                 self.live.received(received, clock, Timestamp::now());

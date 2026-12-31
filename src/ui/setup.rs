@@ -213,8 +213,8 @@ fn line<'a>(
         .into()
 }
 
-/// Whether the match is over and Info is on.
-fn reveals_score(app: &App) -> bool {
+/// Whether Info covers the result of the chosen match.
+fn hides_result(app: &App) -> bool {
     let choice = app.matches.choice.as_ref();
     let game = choice.and_then(|choice| choice.game.as_ref());
     let status = game.map(|game| game.status(Timestamp::now().as_second()));
@@ -527,8 +527,8 @@ fn session_settings(app: &App) -> Element<'_, Message> {
             "Match info",
             toggler(app.settings.match_info).on_toggle(Message::MatchInfo),
         ),
-        reveals_score(app).then(|| {
-            text("Info can show the final score.")
+        hides_result(app).then(|| {
+            text("Info hides the result until you press Show.")
                 .size(12)
                 .style(style::muted)
         }),

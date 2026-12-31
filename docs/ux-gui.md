@@ -73,7 +73,7 @@ Match setup is where the viewer picks the match and checks the session settings 
 - Matches are grouped under a heading for each competition, in this order: Premier League, FA Cup, League Cup, Champions League, Europa League, Conference League, then **Other**. The earliest kickoff comes first. A competition without a match is not shown.
 - **Your time** is the kickoff in the Mac's time zone. **Stadium time** is the kickoff where the match is played. A weekday appears when the date differs from today's on the Mac. Stadium time shows “–” when the app does not know the zone.
 - Each match says “in 25 min”, “Playing now”, “Finished” or “Postponed”. Finished matches are dimmed but can be chosen, for watching a recording.
-- The list never shows a score. Choosing a finished match with Match info on warns: “Info can show the final score.”
+- The list never shows a score. Choosing a finished match with Match info on says: “Info hides the result until you press Show.”
 
 **Choosing a match**
 
@@ -216,6 +216,7 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 ```
 
 - The match strip stays visible above both tabs. Before kickoff it shows the kickoff time in place of a score. Times use the Mac's time zone. The minute stays at 45 or 90 during added time, because the source gives no more.
+- If the match was already over when it was chosen, Info covers the score, Match data and Live text until the viewer presses **Show**. It does the same with live text while the match itself is not found yet. A match seen before its end is never covered. Choosing another match or relaunching covers a finished one again.
 - Start and end times say “about”, because they come from the [first update after the change](architecture/match-info.md#start-and-end-times). A time the app did not see is left out.
 - **Match data** holds everything from Highlightly. Its **Info sidebar** on the left lists Lineups, Events, Statistics, Table, Form and Match details. Selecting an item shows it on the right.
 - **Live text** holds the Guardian's posts and has no sidebar.

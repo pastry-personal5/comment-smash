@@ -67,6 +67,12 @@ pub fn view(app: &App, width: f32) -> Element<'_, Message> {
             InfoItem::MatchDetails => details(app, size),
         },
     };
+    let is_covered = hides_result(app);
+    let content = if is_covered {
+        cover(app, size)
+    } else {
+        content
+    };
     let content = scrollable(container(content).padding(10).width(Fill))
         .id(INFO_ID)
         .height(Fill)
@@ -74,6 +80,7 @@ pub fn view(app: &App, width: f32) -> Element<'_, Message> {
             Message::InfoScrolled(view.absolute_offset().y, view.content_bounds().height)
         });
     let main: Element<'_, Message> = match open_tab {
+        _ if is_covered => content.into(),
         InfoTab::LiveText => content.into(),
         InfoTab::MatchData if narrow => column![
             container(pick_list(ITEMS, Some(open_item), Message::InfoItem)).padding([0, 10]),
@@ -128,6 +135,28 @@ pub fn view(app: &App, width: f32) -> Element<'_, Message> {
     .into()
 }
 
+/// Only when there is a result to cover.
+fn hides_result(app: &App) -> bool {
+    let has_content = app.info.game().is_some() || app.live.blog().is_some();
+    has_content && app.info.hides_result(Timestamp::now())
+}
+
+fn cover(app: &App, size: f32) -> Element<'_, Message> {
+    let why = if app.info.game().is_some() {
+        "This match is over. Info would show the result."
+    } else {
+        "This match may be over. Info could show the result."
+    };
+    column![
+        note(why, size),
+        button("Show")
+            .style(style::outlined(false))
+            .on_press(Message::ShowResult),
+    ]
+    .spacing(8)
+    .into()
+}
+
 fn strip(app: &App, size: f32) -> Element<'_, Message> {
     let small = size * 0.75;
     let tab = |tab, name| {
@@ -139,7 +168,7 @@ fn strip(app: &App, size: f32) -> Element<'_, Message> {
     let shown = app.info.shown();
     let game = app.info.game();
     let [home, away] = names(app);
-    let score = shown.and_then(score);
+    let score = shown.filter(|_| !hides_result(app)).and_then(score);
     let middle = match (&score, game) {
         (Some(score), _) => score.clone(),
         (None, Some(game)) => local_time(game.kickoff, "%H:%M"),
