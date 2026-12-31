@@ -60,6 +60,7 @@ Send only confirmed captions as context, from the same session. Leave out their 
 - Ask for one sentence ending. Requesting polite “-습니다” endings reduced other endings from 5 of 48 to none.
 - Say that the text is live commentary, and name the two clubs. Hy-MT3 misread football phrases without this.
 - **Send only the names that appear in the caption.** With a full list of 16 names, Hy-MT3 put the wrong player in 2 of 48 captions. In one, Calvert-Lewin became Barkley. With only the names present, it made no such mistake in 48 captions and got all 37 names right.
+- **Send the Korean of football phrases the same way**, and only those in the caption. This corrected phrases such as “swings it in” and “near post”. Instructions such as “never add a goal” made no clear difference. A verb needs its finished form, because the model copies “올리다” as it is. Leave out phrases the model already knows: “booked” became worse. [Results](../phase-1/milestone-46-korean-translation-overview.md#second-review)
 - Match names after any name correction. A misheard name will not match the list.
 - Take Korean spellings from [Korean Wikipedia titles](../architecture/rosters-and-storage.md#korean-names).
 
@@ -78,7 +79,7 @@ Please translate the following text into Korean, taking the provided background 
 <caption>
 ```
 
-Leave out the first section when the caption has no known names.
+Leave out the first section when the caption has no known names or football phrases.
 
 ## Check every reply
 

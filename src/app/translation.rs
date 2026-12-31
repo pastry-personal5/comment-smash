@@ -19,7 +19,7 @@ use crate::domain::captions::Caption;
 use crate::domain::roster::MatchRoster;
 use crate::domain::session::{Check, Checks, Translation, Translations};
 use crate::domain::status::{Feature, Problem, RequestFailure, Response};
-use crate::domain::translation::{Named, Rejection, checked, named};
+use crate::domain::translation::{Named, Rejection, checked, named, terms};
 
 /// Long enough for oMLX to load the model.
 const FIRST_DEADLINE: Duration = Duration::from_secs(60);
@@ -60,7 +60,7 @@ pub struct Reply {
     pub generating: Duration,
 }
 
-/// The prompt that worked best with Hy-MT3 in P1-M20.
+/// The prompt that worked best with Hy-MT3 in P1-M20. The spellings are of names and football terms.
 pub fn prompt(
     caption: &str,
     earlier: &[Arc<str>],
@@ -238,9 +238,11 @@ impl Translator {
 
     fn ask(&mut self, caption: Option<usize>, text: &str, named: &Named, earlier: &[Arc<str>]) {
         let game = self.options.game.as_ref();
+        let names = named.spellings.iter().copied();
+        let spellings: Vec<_> = names.chain(terms(text)).collect();
         let answer = self.model.translate(Question {
             model: TRANSLATION_MODEL,
-            prompt: prompt(text, earlier, &named.spellings, game),
+            prompt: prompt(text, earlier, &spellings, game),
             settings: self.options.settings.clone(),
         });
         let deadline = caption.map_or(FIRST_DEADLINE, |_| DEADLINE);
@@ -420,7 +422,7 @@ pub mod tests {
             "Unclear?",
             "Three",
             "Four",
-            "Rice shoots",
+            "Rice swings it in",
         ]);
         // The checks do not matter in this mode.
         let waiting = checks(&vec![Check::Waiting; 6]);
@@ -429,7 +431,7 @@ pub mod tests {
         assert_eq!(translator.translations.list[2], Translation::NotConfirmed);
         assert_eq!(
             sources(&script),
-            ["One", "Saka runs", "Three", "Four", "Rice shoots"]
+            ["One", "Saka runs", "Three", "Four", "Rice swings it in"]
         );
         let last = script.translated.lock().unwrap().last().unwrap().clone();
         assert!(
@@ -437,12 +439,16 @@ pub mod tests {
                 .contains("a FA Cup football match, Arsenal against Everton.")
         );
         assert!(last.prompt.contains("Rice translates to 라이스"));
+        assert!(
+            last.prompt
+                .contains("swings it in translates to 크로스를 올립니다")
+        );
         // Three earlier captions, in order, in English only and without their names.
         assert!(
             last.prompt
                 .contains("Earlier commentary: Saka runs Three Four\n")
         );
-        assert!(!last.prompt.contains("사카") && !last.prompt.contains("골입니다"));
+        assert!(!last.prompt.contains("사카") && !last.prompt.contains("골이 들어갑니다"));
         assert_eq!(last.settings, settings::Translation::default());
         status.collect();
         assert_eq!(status.problems.new, 0);
@@ -462,7 +468,7 @@ pub mod tests {
         let mut done = checks(&[Check::Waiting, Check::Waiting, Check::Waiting, Check::Kept]);
         translator.note(&list, Some(&done));
         run(&mut translator, 1000).await;
-        let korean = "골입니다.";
+        let korean = "골이 들어갑니다.";
         assert_eq!(
             shown(&translator),
             ["Waiting", "Waiting", "Waiting", korean]
@@ -497,7 +503,7 @@ pub mod tests {
         translator.note(&captions(&["One", "Two", "Three", "Four", "Rice"]), None);
         run(&mut translator, 10_000).await;
         let no = "Unavailable";
-        assert_eq!(shown(&translator), [no, no, no, no, "라이스입니다"]);
+        assert_eq!(shown(&translator), [no, no, no, no, "라이스"]);
         status.collect();
         assert_eq!(status.problems.count(Kind::NoKorean), 4);
         assert_eq!(status.problems.count(Kind::Failed), 4);
@@ -519,7 +525,7 @@ pub mod tests {
             ["Unavailable", "Unavailable", "Waiting"]
         );
         run(&mut translator, 3_000).await;
-        assert_eq!(shown(&translator)[2..], ["골입니다."; 5]);
+        assert_eq!(shown(&translator)[2..], ["골이 들어갑니다."; 5]);
         assert_eq!(sources(&script), texts[2..]);
         status.collect();
         assert_eq!(status.problems.count(Kind::NoKorean), 2);
@@ -535,7 +541,7 @@ pub mod tests {
         let (mut translator, _status) = translator(&script, options);
         translator.note(&captions(&["Rice shoots"]), None);
         run(&mut translator, 1000).await;
-        assert_eq!(shown(&translator), ["골입니다."]);
+        assert_eq!(shown(&translator), ["골이 들어갑니다."]);
         // A match sheet has names, but no Korean ones.
         let mut options = translating(false);
         for person in options.roster.iter_mut().flat_map(|r| &mut r.clubs) {
@@ -547,7 +553,7 @@ pub mod tests {
         let (mut translator, _status) = self::translator(&script, options);
         translator.note(&captions(&["Rice shoots"]), None);
         run(&mut translator, 1000).await;
-        assert_eq!(shown(&translator), ["골입니다."]);
+        assert_eq!(shown(&translator), ["골이 들어갑니다."]);
         for question in &*script.translated.lock().unwrap() {
             assert!(!question.prompt.contains("translates to"));
         }

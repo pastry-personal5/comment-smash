@@ -301,7 +301,7 @@ pub mod tests {
             } else {
                 self.translated.lock().unwrap().push(question);
                 let reply = self.korean.lock().unwrap().pop_front();
-                reply.unwrap_or((100, Ok("골입니다.".into())))
+                reply.unwrap_or((100, Ok("골이 들어갑니다.".into())))
             };
             let reply = if self.is_missing {
                 Err(RequestFailure::ModelMissing)

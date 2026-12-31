@@ -52,7 +52,7 @@ Measured on 2026-12-31 on the reference Mac with oMLX 0.8.9, with name checking 
 
 | Limit | Result |
 |---|---|
-| Serious mistakes, at most 10% | **Missed:** 14 of 104 (13.5%) in the owner's [blind review](#blind-review) on 2027-01-01. The owner has yet to decide whether Hy-MT3 stays. |
+| Serious mistakes, at most 10% | **Missed:** 14 of 104 (13.5%) in the owner's [blind review](#blind-review) on 2027-01-01. The owner keeps Hy-MT3, with a [fix and a second review](#second-review). |
 | Captions without Korean, at most 2% | Passed after a fix: at most 2 of 106 (1.9%) in any replay |
 | From transcription, p95 at most 3 s | Passed: 1.6 s |
 | After correction, p95 at most 4 s | Passed: 1.6 s |
@@ -81,7 +81,17 @@ The owner filled in the sheet without the key. A caption counts once, however ma
 
 For Hy-MT3, 13 marks are for meaning and 1, row 51, is for names. Of its 14 captions, 4 are among the 16 with three words or fewer. Rows 105 to 126, which compare corrected with original English, have no marks. Claude's provisional reading had found 6 to 10, and only rows 14, 23, 51, 66 and 90 are in both.
 
-**The fix:** at first, From transcription on EPL-0003 lost 4 of 106 captions (3.8%) and missed the limit. The wrong-name check had rejected right names: the recognizer writes “Dan Byrne” for Dan Burn, and the model spells both the same way in Korean. A player whose surname sounds like another capitalized word of the caption now passes. That replay was repeated and lost none. The other three replays that translated to the end were not, because the new check only accepts more.
+### Second review
+
+On 2027-01-01 the owner chose to keep Hy-MT3 and to try a fix, tested on another match. The first limit stays recorded as missed.
+
+- **Football terms:** a caption with one of 33 phrases, such as “swings it in”, is sent with its Korean, as names are. This applied to 17 captions of the three tuning recordings. It corrected wrong events, such as a cross that became a shot, and Claude saw none that became clearly worse. Instructions in the prompt, such as never to add a goal, made no clear difference and were left out.
+- **Captions that are only a name:** the app removes “입니다” from “아이작입니다.” The prompt could not do this. “Isaac again.” is not covered.
+- **Not covered:** misheard English, cut-off sentences and idioms outside the list.
+
+The second sheet, `review-2.csv`, has the 107 confirmed captions of Newcastle United–Manchester City. No prompt was tuned on them, and nobody read the new translations before the review. Only 9 captions differ between the old and the new version, so the result mostly shows how often Hy-MT3 is wrong on another match, and less what the fix changed. The limit is the same: at most 10%, so at most 10 captions.
+
+**The wrong-name fix:** at first, From transcription on EPL-0003 lost 4 of 106 captions (3.8%) and missed the limit. The wrong-name check had rejected right names: the recognizer writes “Dan Byrne” for Dan Burn, and the model spells both the same way in Korean. A player whose surname sounds like another capitalized word of the caption now passes. That replay was repeated and lost none. The other three replays that translated to the end were not, because the new check only accepts more.
 
 **Live session:** both modes worked with System audio, one after the other in the same run of the app, with corrected names, Korean spellings from the squads, Stop and a restart. No problem was counted.
 
@@ -97,4 +107,6 @@ These need the owner, so they do not hold up this milestone.
 
 - [x] Fill in the blind review sheet, about 126 rows, without opening the key or the provisional counts.
 - [x] Record the result against the 10% limit: [missed](#blind-review).
-- [ ] The limit was missed, so the owner decides whether Hy-MT3 stays.
+- [x] The limit was missed, so the owner decides whether Hy-MT3 stays: it stays, with a fix.
+- [ ] Fill in the [second blind review sheet](#second-review), 107 rows, without opening its key.
+- [ ] Record the second result against the 10% limit.

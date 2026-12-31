@@ -48,6 +48,47 @@ const ENDINGS: &[&str] = &[
     "씨",
 ];
 
+/// Football phrases that Hy-MT3 got wrong in P1-M46, with the Korean to send. Those it knows are
+/// left out, because a needless one can make the sentence worse.
+const TERMS: &[(&str, &str)] = &[
+    ("swings it in", "크로스를 올립니다"),
+    ("swing it in", "크로스를 올립니다"),
+    ("swung in", "크로스로 올라온"),
+    ("whips it in", "강한 크로스를 올립니다"),
+    ("whipped in", "강하게 올라온"),
+    ("cuts it back", "컷백을 내줍니다"),
+    ("cutback", "컷백"),
+    ("long ball", "롱볼"),
+    ("through ball", "스루패스"),
+    ("the flick on", "머리로 살짝 넘겨주는 패스"),
+    ("flicked on", "머리로 살짝 넘겨준"),
+    ("flicks it on", "머리로 살짝 넘겨줍니다"),
+    ("curl", "감아차기"),
+    ("far post", "먼 쪽 골대"),
+    ("back post", "먼 쪽 골대"),
+    ("near post", "가까운 쪽 골대"),
+    ("against the bar", "크로스바를 맞았습니다"),
+    ("off the bar", "크로스바를 맞고 나옵니다"),
+    ("against the post", "골대를 맞았습니다"),
+    ("off the post", "골대를 맞고 나옵니다"),
+    ("punches clear", "펀칭으로 걷어냅니다"),
+    ("punches it clear", "펀칭으로 걷어냅니다"),
+    ("punched clear", "펀칭으로 걷어냈습니다"),
+    ("to beat", "앞에 제쳐야 할 상대"),
+    ("give it away", "공을 빼앗깁니다"),
+    ("gives it away", "공을 빼앗깁니다"),
+    ("given it away", "공을 빼앗겼습니다"),
+    ("gave it away", "공을 빼앗겼습니다"),
+    ("chance had gone", "기회가 날아갔습니다"),
+    ("chance has gone", "기회가 날아갔습니다"),
+    (
+        "told to come off",
+        "경기장 밖으로 나가라는 지시를 받았습니다",
+    ),
+    ("tails are up", "기세가 올랐습니다"),
+    ("never know when they're beaten", "포기할 줄 모릅니다"),
+];
+
 /// Why a reply cannot be shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rejection {
@@ -66,6 +107,18 @@ pub struct Named<'a> {
     people: Vec<&'a Person>,
     /// The other words with a capital, which can be misheard names.
     unknown: Vec<&'a str>,
+    /// The caption is a name and nothing else, such as “Mac Allister.”
+    is_only_name: bool,
+}
+
+/// The football terms in a caption, and their Korean.
+pub fn terms<'a>(caption: &str) -> impl Iterator<Item = (&'a str, &'a str)> {
+    let words = caption.split_whitespace();
+    let words = words.map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()));
+    let spaced = words.collect::<Vec<_>>().join(" ").to_lowercase();
+    let spaced = format!(" {} ", spaced.replace('’', "'"));
+    let terms = TERMS.iter().copied();
+    terms.filter(move |(english, _)| spaced.contains(&format!(" {english} ")))
 }
 
 /// Finds whole names, longest first, so a full name also covers its surname.
@@ -105,6 +158,9 @@ pub fn named<'a>(caption: &'a str, roster: &'a MatchRoster) -> Named<'a> {
             }
         }
     }
+    let mut said = spoken.iter().map(|word| &caption[word.at.clone()]);
+    named.is_only_name =
+        (1..=3).contains(&spoken.len()) && said.all(|word| word.starts_with(char::is_uppercase));
     let unknown = spoken
         .iter()
         .zip(&taken)
@@ -172,10 +228,15 @@ pub fn checked(
         })
     });
     if wrong {
-        Err(Rejection::WrongName)
-    } else {
-        Ok(reply)
+        return Err(Rejection::WrongName);
     }
+    // The model turns “Saka.” into “This is Saka.”, whatever the prompt says.
+    let text = reply.trim_end_matches(['.', '!']);
+    let name = text.strip_suffix("입니다").filter(|_| named.is_only_name);
+    Ok(match name {
+        Some(name) if !name.is_empty() => format!("{name}{}", &reply[text.len()..]),
+        _ => reply,
+    })
 }
 
 /// Whether a Korean text has this name as whole words, with or without an ending.
@@ -268,6 +329,33 @@ pub mod tests {
         ] {
             assert_eq!(check("Rice shoots", reply), Err(rejection), "{reply}");
         }
+    }
+
+    #[test]
+    fn only_the_football_terms_in_the_caption_are_found() {
+        let found = |caption| terms(caption).map(|(term, _)| term).collect::<Vec<_>>();
+        assert_eq!(
+            found("Thomas swings it in, near post!"),
+            ["swings it in", "near post"]
+        );
+        assert_eq!(
+            found("They never know when they’re beaten."),
+            ["never know when they're beaten"]
+        );
+        assert!(found("The curling ball is off the poster").is_empty());
+    }
+
+    #[test]
+    fn a_caption_that_is_only_a_name_stays_one() {
+        let squads = squads();
+        let check = |caption: &str, reply: &str| {
+            checked(reply, &named(caption, &squads), Some(&squads)).unwrap()
+        };
+        assert_eq!(check("Saka.", "사카입니다."), "사카.");
+        // Also a name that is on no list.
+        assert_eq!(check("Isaac!", "아이작입니다!"), "아이작!");
+        assert_eq!(check("This is Saka.", "사카입니다."), "사카입니다.");
+        assert_eq!(check("Saka", "입니다"), "입니다");
     }
 
     #[test]
