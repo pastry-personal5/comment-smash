@@ -25,6 +25,7 @@ Out of scope: using a roster to correct captions, and matchday lineups. Both are
 - [x] Credits link to each page used and to the license.
 - [x] **Start** never waits for a roster.
 - [x] `make check` passes, and affected docs are updated.
+- [ ] A match sheet was picked in the file chooser. Only opening the chooser was checked.
 - [ ] The owner reviewed the result.
 
 ## Notes
@@ -34,4 +35,4 @@ Out of scope: using a roster to correct captions, and matchday lineups. Both are
 - A search request also returns the pages it finds, so an opponent takes one request and needs no waiting between requests. Four requests in quick succession were accepted with the contact set.
 - **Change…** is shown whenever a page was found, even if it is the only one, because that page can be the wrong club.
 - The Korean pages showed that Hungarian names put the family name first too, so they follow the rule for Japanese and Chinese names.
-- Checked in the app: a league match, a cup opponent, the Korean page list, a saved match sheet through **Last used**, a broken sheet, and a 1200 × 700 window. The file chooser opened, but no file was picked in it.
+- Checked in the app: a league match, a cup opponent, the Korean page list, a saved match sheet through **Last used**, a broken sheet, and a 1200 × 700 window.

@@ -8,26 +8,44 @@ Design: [Caption qualification](../architecture/qualification.md) · [Conditiona
 
 ## Scope
 
-In scope: word times for a sample, a paced replay test of Voxtral 4-bit against the best Cohere setup, the decision, and the app adapter only if Voxtral passes.
+In scope: a first check that Voxtral 4-bit works at all on match audio, word times for a sample, a paced comparison with the best Cohere setup, the decision, and the app adapter only if Voxtral passes.
 
-Out of scope: other speech models, and prompts with player names.
+Out of scope: other speech models, the FP16 version of Voxtral, changes to oMLX, and prompts with player names.
+
+## First check
+
+Two known problems could settle the question before the owner does any work:
+
+- **No text on noisy audio.** In [P1-M10](../archive/phase-1/milestone-10-voxtral-realtime-overview.md), Voxtral returned nothing for two minutes of EPL-0003, even with more gain. The cause was not found.
+- **It stops after about 5½ minutes.** The installed oMLX 0.8.9 starts Voxtral with a limit of 4,096 tokens and offers no way to raise it over the live connection. Voxtral uses one token for every 80 ms of audio, also in silence. A match needs a new connection at least every 5 minutes.
+
+Voxtral goes on to the comparison only if it gives text for that passage of EPL-0003, and can change connections during Hull City–Liverpool without losing words. Otherwise the work stops there and the app stays with Cohere, as the owner decided on 2026-12-31. The word times are then not made, and the P1-M39 delay limits stay unchecked.
 
 ## Completion checklist
 
-- [ ] The owner saw the word-time prompts before they were used.
-- [ ] Word times exist for the sample, and some were checked by ear. The size of the errors found is recorded.
-- [ ] The owner approved the limits and the run settings were fixed before scoring.
-- [ ] Both paths ran on the same recordings at normal speed, with accuracy, delay, names and continuity recorded.
-- [ ] A full-match run shows whether Voxtral keeps going past its duration and token limits.
-- [ ] The delay limits left open in [P1-M39](milestone-39-english-caption-qualification-overview.md#limits) are checked with the same word times.
-- [ ] The owner made the decision, and it is recorded with the result for each limit.
-- [ ] If Voxtral passes: the adapter has stub tests for readiness, stalls, conflicts in the final text and Stop, and a live session works.
-- [ ] If it does not: no Voxtral code or library is left in the app.
+- [ ] Both parts of the first check have a recorded result, with the oMLX version.
 - [ ] `make check` passes, and affected docs are updated.
+- [ ] The decision is recorded with the result for each limit that was checked.
 - [ ] The owner reviewed the result.
+
+Only if the first check passes:
+
+- [ ] The owner saw the word-time prompts before they were used.
+- [ ] Word times exist for the sample, and at least 20 were checked by ear. The size of the errors found is recorded.
+- [ ] The owner approved the limits and the run settings were fixed before scoring.
+- [ ] Voxtral ran on the four recordings at normal speed, with accuracy, delay, names and continuity recorded beside the saved Cohere runs.
+- [ ] Words lost at each change of connection, and memory, are recorded for those runs. The full match is in P1-M64.
+- [ ] The delay limits left open in [P1-M39](milestone-39-english-caption-qualification-overview.md#limits) are checked with the same word times.
+- [ ] If Voxtral passes: the adapter has stub tests for readiness, stalls, a change of connection, conflicts in the final text and Stop, and a live session works.
+- [ ] If it does not: no Voxtral code or WebSocket library is left in the repository. The saved runs and results stay.
 
 ## Needed from the owner
 
+- [x] Decide what happens if the first check fails: stop, and stay with Cohere.
+
+Only if it passes:
+
+- [ ] Choose the recording that may be sent to ChatGPT.
 - [ ] Run the word-time prompts in ChatGPT Astra, after reviewing them.
-- [ ] Check a few word times by ear.
+- [ ] Check at least 20 word times by ear.
 - [ ] Approve the limits, then make the decision.

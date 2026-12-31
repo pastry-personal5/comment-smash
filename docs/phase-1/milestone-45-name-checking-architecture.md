@@ -12,33 +12,60 @@ New file names are proposals.
 
 | File | Change |
 |---|---|
-| `src/domain/names.rs` | Acceptance rules, and the lineup roster |
+| `src/domain/names.rs` | Acceptance rules, with the prototype's [similarity measure](../../assets/archive/prototype/src/gui/correct.rs) |
+| `src/domain/roster.rs` | A revision number for the match roster, and the lineup roster |
+| `src/domain/session.rs` | A check result for each caption in the snapshot |
 | `src/app/name_checking.rs` | The queue of checks and the text model port |
-| `src/app/session.rs` | Sends confirmed captions and takes back results |
-| `src/adapters/omlx.rs` | Chat requests, with token counts for Status |
-| `src/ui/panels.rs`, `src/ui/settings.rs` | The Corrected English panel and the settings page |
+| `src/app/session.rs` | Takes the roster and model at Start and newer rosters later, sends confirmed captions and takes back results |
+| `src/app/rosters.rs` | Builds the new revision from a lineup |
+| `src/app/settings.rs`, `src/adapters/settings_file.rs` | The switch, the model and the Korean translation mode. The switch and mode exist only in `ui` today and are not saved. |
+| `src/domain/status.rs`, `src/app/status.rs` | Response times and tokens for name checking, and its problems |
+| `src/adapters/omlx.rs` | Chat requests with token counts, and the list of text models |
+| `src/ui/mod.rs` | Passes usable lineups from Match info to the roster library, and new rosters to the session |
+| `src/ui/panels.rs`, `src/ui/settings.rs`, `src/ui/status.rs`, `src/ui/sample.rs` | The Corrected English panel, the settings page and the Status rows. Its sample content is removed. |
+| `src/qualify.rs`, `src/qualify/score.rs` | Replays with name checking, and scores for fixed and spoiled names |
 
 ## Decisions
 
 | Question | Decision |
 |---|---|
-| Which model? | Qwen4-35B-A3B as the default, with thinking off and temperature 0. It is the only one [measured for this](../research/live-correction-for-prototype.md#local-measurements). The settings page offers the text models oMLX lists. |
-| What does the model return? | A short list of fixes: the words heard and the roster name. Code applies them. In earlier tests this took 0.24 seconds against 0.5 for rewriting the caption, and it cannot change other words. |
-| When is a fix accepted? | When the heard words are in the caption, the name is in the match roster and belongs to one person, and the two are similar enough. Otherwise the original stays. |
-| What if checks fall behind? | One runs at a time and the queue is short. The oldest waiting caption is marked “Not checked”. |
-| What happens on Stop? | Checks may finish while the last captions do. Any left then are marked “Not checked”, so Stop takes no longer. |
-| How does a lineup arrive? | `main` passes usable lineups from Match info to the roster library, and new roster revisions to the session. |
+| Which model? | `Qwen4-35B-A3B-oQ6e-mtp` as the default. It is the only one [measured for this](../research/live-correction-for-prototype.md#local-measurements). |
+| Which request settings? | Thinking off, temperature 0, no penalties, and a limit on tokens. Send all of them, because the [defaults saved in oMLX](../research/translation-settings.md#why-the-defaults-are-wrong) are slow and wrong for this. |
+| Which models does the page offer? | Those oMLX lists as `llm` or `vlm`. Qwen4 is listed as `vlm`. The list can hold models that cannot chat, such as SpeechBrain, so a failed request must be harmless. |
+| What does the model return? | A short JSON list of fixes: the words heard and the roster name. Code applies them. In earlier tests this took 0.24 seconds against 0.5 for rewriting the caption, and it cannot change other words. |
+| When is a fix accepted? | When the heard words are in the caption exactly once, the name is a form in the match roster that belongs to one person, and the two are similar enough. Otherwise the original words stay. |
+| What if the model's fix uses a shared surname? | It is rejected, because the text does not tell who it is. |
+| What if one fix is rejected? | The others still count. If none is accepted, the check is complete and keeps the original. An unreadable reply means the check could not complete. |
+| How is a caption identified? | By session and its place in the caption list. Finished captions are only added, never changed or moved. |
+| Are unconfirmed captions checked? | No. The panel shows the original in its place, marked “(not confirmed)”. |
+| What if checks fall behind? | One runs at a time, with a deadline of 5 seconds, and up to 5 captions wait. The oldest waiting caption is marked “Not checked”. In P1-M39 a caption came every 3 to 5 seconds on average, so this should be rare. |
+| What about the first request? | oMLX may have to load the model, so one short request goes out at Start with a deadline of 60 seconds. It never holds up listening. |
+| What happens on Stop? | Checks may finish while the last captions do, and the rest are marked “Not checked”. Finishing took at most 0.23 seconds in P1-M39 and the last sentence closes at its very end, so the last caption is usually not checked. This is not a problem in Status. |
+| How does a lineup arrive? | `ui` owns Match info and the roster library, so it passes the lineup from one to the other, and the new roster to the session. A lineup must pass `are_usable`, because Match info also keeps incomplete ones for display. |
+
+## Recordings
+
+| Use | Recording |
+|---|---|
+| Setting the similarity limit and the prompt | EPL-0001, EPL-0002 and EPL-0003 |
+| Scoring against the limits | Hull City–Liverpool. P1-M39 already quotes two of its mistakes, “Isaac” and “Sobers lie”, so do not use them in the prompt or as test cases that set the limit. |
+
+Save the Wikipedia squads used for scoring with their revision IDs and credits, so a later run has the same names.
 
 ## Order of work
 
-1. Write the acceptance rules with tests, using the known mistakes from the earlier measurements.
-2. Add chat requests and the queue.
-3. Connect the panel, settings and Status.
-4. Add lineups.
-5. Agree the limits, then score.
+1. Write the acceptance rules with tests, using the known mistakes from the [earlier measurements](../research/live-correction-for-prototype.md#local-measurements).
+2. Add chat requests and the queue, tested with a stub.
+3. Connect the session, saved settings, panel, settings page and Status.
+4. Add roster revisions and lineups.
+5. Set the similarity limit on the first three recordings, and fix every setting.
+6. Score against the limits, and do the live check.
 
 ## Risks and open points
 
 - Text alone cannot prove what was said. A plausible fix can still be wrong, so results are scored against the reference transcripts.
-- Qwen4 uses about 49 GB. If it slows captions, bring the figures and a smaller model to the owner.
-- The similarity limit must be set on some recordings and scored on others.
+- The earlier rules changed one name with an unrelated roster, “Suzuki” to “Isak”. The limit is none, so the rules must be stricter.
+- Hull City–Liverpool has only 81 spoken names in 9 minutes, so one name moves the result by more than a point. Report counts beside percentages.
+- The scorer counts players only. Check fixes to managers' names by reading them.
+- The longest replay is 20 minutes, so slow growth in delay or memory may show only in the full match of P1-M64.
+- Qwen4 and Cohere use about 52 GB of the 91 GB that oMLX allowed on 2026-12-31. If Qwen4 slows captions, bring the figures and a smaller model to the owner.

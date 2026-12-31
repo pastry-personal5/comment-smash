@@ -18,7 +18,7 @@ The roster library supplies the match roster used by name checking. It fetches t
 
 ## Roster values
 
-A **club roster** holds the club, its players, its manager and its source. Each person has a display name, a role, any supplied spoken names and an optional Korean name. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
+A **club roster** holds the club, its players, its manager and its source. The club can have other spoken names. Each person has a display name, a surname, a role and an optional Korean name. A Wikipedia source records the page title, page link, revision ID, fetch time and license for attribution.
 
 A **match roster** combines two different clubs. It has a revision and is fixed once built. The session keeps the copy it received at Start until a [lineup](#matchday-lineup) supplies a newer revision for the same clubs. Later refreshes affect only later sessions.
 
@@ -31,7 +31,7 @@ A **match roster** combines two different clubs. It has a revision and is fixed 
 
 Name checking needs both clubs. Roster work happens before Start and never delays an English-only session. A newer choice cancels the earlier one, and late results are ignored.
 
-A match sheet replaces both clubs. Accept the [saved match-sheet format](../../assets/archive/prototype/data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml), reading the team names, spoken names, managers, starters and substitutes. Report an unreadable file, an unsupported schema version or a missing team.
+A match sheet replaces both clubs. Accept the [saved match-sheet format](../../assets/archive/prototype/data/epl-0000/input-text/aston-villa-vs-leeds-united.yaml), reading the team names, spoken names, managers, starters and substitutes. It has no Korean names, so the translation model spells them. Report an unreadable file, an unsupported schema version or a missing team.
 
 ## Opponents outside the Premier League
 
@@ -51,7 +51,7 @@ When [Match info](match-info.md#lineups) supplies a usable lineup for the chosen
 
 1. Keep only the starters and substitutes of both clubs, and the managers from Wikipedia.
 2. Match each lineup player to that club's squad, ignoring case, accents and extra spaces. Try the full name, then the first initial and surname, because the source [shortens most names](../research/live-match-info.md#check-with-a-live-match). Accept a match only when one squad player and one lineup player fit.
-3. A matched player keeps the squad entry's display name, spoken names and Korean name. An unmatched player keeps the lineup's name without its initial, and has no Korean name.
+3. A matched player keeps the squad entry's display name, surname and Korean name. An unmatched player keeps the lineup's name without its initial, and has no Korean name.
 4. Derive spoken forms and ambiguous surnames again from the shorter list.
 
 If a lineup is ready before Start, the session starts with it. If it arrives later, the library sends the new revision to the session coordinator. The coordinator accepts it only for the same clubs and only if it is newer. Name checks submitted afterwards use it. Finished and outstanding checks keep the roster they started with, and captions already shown do not change.

@@ -191,9 +191,9 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 - Korean lines break between words.
 - Scrolling is short and smooth. With Reduce Motion on in macOS, it jumps instead.
 
-**Corrected English** adds a caption when its name check finishes, in transcript order. Changed names are underlined. If a check cannot complete, the original English appears with “Not checked”.
+**Corrected English** adds a caption when its name check finishes, in transcript order. Changed names are underlined. If a check cannot complete, the original English appears with “Not checked”. An unconfirmed caption is not checked, and appears unchanged with “(not confirmed)”.
 
-**Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. If translation fails, that place says “Translation unavailable”.
+**Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. If translation fails, that place says “Translation unavailable”. An unconfirmed caption is not translated, and its place says “(not confirmed)”.
 
 ### Info
 

@@ -59,7 +59,7 @@ flowchart LR
     Rosters -->|Roster revision| Session
 ```
 
-The UI passes the chosen match roster to the coordinator with Start. During a session, the roster library can send a newer revision of that roster when a [lineup arrives](architecture/rosters-and-storage.md#matchday-lineup). `main` connects these outputs and inputs, so the match info service, roster library and coordinator do not depend on one another. Every component also emits [traces and logs](architecture/logging.md).
+The UI passes the chosen match roster to the coordinator with Start. During a session, the roster library can send a newer revision of that roster when a [lineup arrives](architecture/rosters-and-storage.md#matchday-lineup). `ui` holds these parts and passes the values between them, so the match info service, roster library and coordinator do not depend on one another. Every component also emits [traces and logs](architecture/logging.md).
 
 ## Module boundaries
 
@@ -118,7 +118,7 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 
 | Change | Expected to touch |
 |---|---|
-| Enable Voxtral realtime | A new recognizer in `adapters`, and `main` |
+| Enable Voxtral realtime | A new recognizer in `adapters`, `main`, and committed text in the recognizer port and caption assembly. [Plan](phase-1/milestone-47-voxtral-decision-architecture.md#modules) |
 | Change the choices of window length or cadence | The settings values in `app` |
 | Add a saved setting | The settings values in `app`, and `ui` |
 | Replace Wikipedia or parse a new squad template | The roster source |
