@@ -40,13 +40,20 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M42 | [Match Info](milestone-42-match-info-overview.md) ([architecture](milestone-42-match-info-architecture.md)): score, events, lineups, statistics and viewing delay | Active |
 | P1-M43 | [Live Text](milestone-43-live-text-overview.md) ([architecture](milestone-43-live-text-architecture.md)): Guardian posts and the BBC Sport button | Active |
 | P1-M44 | [Rosters](milestone-44-rosters-overview.md) ([architecture](milestone-44-rosters-architecture.md)): Wikipedia squads, Korean names and match-sheet files | Done |
-| P1-M45 | [Name Checking](milestone-45-name-checking-overview.md) ([architecture](milestone-45-name-checking-architecture.md)): model choice and its Settings page, corrected captions and matchday lineups | In progress |
-| P1-M46 | [Korean Translation](milestone-46-korean-translation-overview.md) ([architecture](milestone-46-korean-translation-architecture.md)): both translation modes, the Translate settings page and their qualification | Planned |
-| P1-M47 | [Voxtral Realtime Decision](milestone-47-voxtral-decision-overview.md) ([architecture](milestone-47-voxtral-decision-architecture.md)): compare with Cohere; enable only if it qualifies | Planned |
-| P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
-| P1-M64 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), finish the [deferred Settings checks](milestone-40-settings-overview.md#completion-checklist), follow the live match moved from P1-M39, run a full match with [name checking](milestone-45-name-checking-overview.md) and [Korean translation](milestone-46-korean-translation-overview.md) on and record delay and memory, watch full matches, then the owner decides on release | Planned |
+| P1-M45 | [Name Checking](milestone-45-name-checking-overview.md) ([architecture](milestone-45-name-checking-architecture.md)): model choice and its Settings page, corrected captions and matchday lineups | Done |
+| P1-M46 | [Korean Translation](milestone-46-korean-translation-overview.md) ([architecture](milestone-46-korean-translation-architecture.md)): both translation modes, the Translate settings page and their qualification | Active |
+| P1-M47 | [Voxtral Realtime Decision](milestone-47-voxtral-decision-overview.md): the owner chose to stay with Cohere without testing it further | Dropped |
+| P1-M48 | [UX Finish](milestone-48-ux-finish-overview.md) ([architecture](milestone-48-ux-finish-architecture.md)): final shortcuts, smooth scrolling and leftover window issues | Active |
+| P1-M64 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), finish the [deferred Settings checks](milestone-40-settings-overview.md#completion-checklist), follow the live match moved from P1-M39, run a full match with [name checking](milestone-45-name-checking-overview.md) and [Korean translation](milestone-46-korean-translation-overview.md) on and record delay and memory, finish the [checks moved from P1-M46 and P1-M48](#checks-that-need-the-owner), watch full matches, then the owner decides on release | Planned |
 
-P1-M48 and P1-M64 are themes only. Each gets its overview and architecture plan before work on it starts.
+P1-M64 is a theme only. It gets its overview and architecture plan before work on it starts.
+
+### Checks that need the owner
+
+On 2026-12-31 the owner moved every check in P1-M46 to P1-M48 that the owner must run to P1-M64. Those milestones can be done without them. Approving limits and reviewing results stay where they are.
+
+- [P1-M46](milestone-46-korean-translation-overview.md#moved-to-p1-m64): the blind Korean review. Do it first, because a failure can mean a new translation model.
+- [P1-M48](milestone-48-ux-finish-overview.md#moved-to-p1-m64): shortcuts, clicks, quitting, Reduce Motion and scrolling by hand.
 
 Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).
 

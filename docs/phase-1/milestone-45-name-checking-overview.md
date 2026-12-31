@@ -1,6 +1,6 @@
 # P1-M45 Name Checking
 
-Status: In progress, awaiting the owner’s review
+Status: Done
 
 Correct misheard player and manager names in their own panel, without touching or slowing the original English. [Architecture](milestone-45-name-checking-architecture.md)
 
@@ -42,7 +42,7 @@ The owner approved these on 2026-12-31, before scoring. In P1-M39, rolling 12 se
 - [x] A live session showed corrected names underlined, and “Not checked” where a check could not finish.
 - [x] Corrected English no longer shows sample content.
 - [x] `make check` passes, and affected docs are updated.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.
 
 ## Results
 

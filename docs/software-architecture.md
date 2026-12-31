@@ -91,7 +91,7 @@ A port is a small Rust trait in `app`, named for what the app needs. Add one onl
 | Port | Implementations |
 |---|---|
 | Audio source | Microphone, system audio, paced replay |
-| Recognizer | Rolling Cohere, stub, and Voxtral once [qualified](architecture/qualification.md) |
+| Recognizer | Rolling Cohere and stub |
 | Text model | oMLX text requests for name checking and translation, stub |
 | Roster source | Wikipedia, stub |
 | Roster store | Files, in-memory stub |
@@ -118,7 +118,7 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 
 | Change | Expected to touch |
 |---|---|
-| Enable Voxtral realtime | A new recognizer in `adapters`, `main`, and committed text in the recognizer port and caption assembly. [Plan](phase-1/milestone-47-voxtral-decision-architecture.md#modules) |
+| Enable Voxtral realtime (not in v1.0.0) | A new recognizer in `adapters`, `main`, and committed text in the recognizer port and caption assembly. [Plan](phase-1/milestone-47-voxtral-decision-architecture.md#modules) |
 | Change the choices of window length or cadence | The settings values in `app` |
 | Add a saved setting | The settings values in `app`, and `ui` |
 | Replace Wikipedia or parse a new squad template | The roster source |
@@ -140,6 +140,6 @@ If a change reaches well beyond its row, review the boundary before adding a wor
 5. Build the [match info](architecture/match-info.md) rules and service with a stub source, and connect the Info panel. Build [Match setup](ux-gui.md#match-setup) and its match list. Until then the app opens on the panels. Add the club list and the Highlightly and Guardian sources, then make the [whole-match check](architecture/match-info.md#tests). This work must not hold up the caption path.
 6. Add the roster library with its store, match-sheet reader and Wikipedia source, then name checking, including the matchday lineup. Add the settings store with the controls it saves.
 
-The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation. Enable the Voxtral WebSocket path only after it meets that protocol.
+The [qualification protocol](architecture/qualification.md) measures whether rolling recognition improves caption accuracy and time to confirmation.
 
 Build opt-in Korean translation on the confirmed-span contract after the English caption path is in place. Qualify both translation modes for v1.0.0. [Translation qualification](architecture/qualification.md#translation-qualification)

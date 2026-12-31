@@ -77,7 +77,7 @@ Foreign text was counted automatically as any Chinese, Japanese or Cyrillic char
 
 ## Remaining checks
 
-1. Have a Korean speaker compare both models without knowing which wrote which, for meaning, names, scores and negation.
+1. Have a Korean speaker compare both models without knowing which wrote which, for meaning, names, scores and negation. P1-M46 prepares the sheet, and the review is in [P1-M64](../phase-1/milestone-46-korean-translation-overview.md#moved-to-p1-m64).
 2. Run Hy-MT3 beside transcription for a full match and check caption delay and memory. This is in P1-M64.
 3. Repeat the name check with Korean Wikipedia spellings. The test used a list written by hand, with some different spellings.
 

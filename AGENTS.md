@@ -21,7 +21,7 @@ See [README.md](README.md) for the overview and [docs/product-spec.md](docs/prod
 
 ## Decided — ask before changing
 
-- **AI connector:** Connect directly to local oMLX for new work. Use direct file requests for rolling Cohere. Qualify Voxtral with paced replay before enabling a direct realtime WebSocket adapter. The viewer sets the host, port and key in Settings, and the host can only be this Mac. When no key is saved there, use `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml`. Keep credentials out of logs and version control. [Production architecture](docs/software-architecture.md)
+- **AI connector:** Connect directly to local oMLX for new work. Use direct file requests for rolling Cohere. Voxtral and a realtime WebSocket adapter are not part of v1.0.0. The viewer sets the host, port and key in Settings, and the host can only be this Mac. When no key is saved there, use `config.ai_backend.omlx.api_key` from the ignored `config/global_config.yaml`. Keep credentials out of logs and version control. [Production architecture](docs/software-architecture.md)
 - **Build and validation:** Use Cargo, rustfmt, Clippy, tests and a debug build, plus a separate reference-Mac live check for applicable work. The `Makefile` wraps these commands. [Commands and exemptions](docs/contribution-guide.md#required-validation)
 - **Technical stack:** Rust with Iced for the GUI and Tokio for async work. Enable Iced's `tokio` feature.
 - **Product scope:** [product-spec.md](docs/product-spec.md) defines v1.0.0.

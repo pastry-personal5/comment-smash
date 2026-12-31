@@ -22,6 +22,8 @@ Use individual request deadlines and separate startup from steady-state timings.
 
 ## Conditional realtime adapter
 
+The owner chose on 2026-12-31 to stay with Cohere, so v1.0.0 does not build this. It is kept in case the question comes back.
+
 Qualify Voxtral 4-bit against the [paced replay protocol](qualification.md) before enabling it. Connect directly to `/v1/audio/transcriptions/realtime`, wait for `ready` and send paced 16 kHz mono signed PCM16 in little-endian order. Consume committed deltas in order. Use `transcript.done` to reconcile any unambiguous unseen suffix while preserving text already committed. Record a discrepancy if the final transcript conflicts with the committed text. During Stop, drain through `transcript.done` while the finalization deadline permits. Bound readiness, stalls and final drain independently. The installed oMLX 0.8.9 ends a Voxtral session after about 5½ minutes, so full-match use needs [regular changes of connection](../phase-1/milestone-47-voxtral-decision-architecture.md#decisions). Verify that they lose no words. Send unprompted audio using the [inspected realtime route](../research/omlx-and-models.md#what-reaches-the-model).
 
 ## Configuration and diagnostics
