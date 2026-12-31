@@ -14,7 +14,7 @@ use crate::app::settings::Transcription;
 use crate::app::status::Reporter;
 use crate::domain::audio::{Audio, Interval, SAMPLE_RATE};
 use crate::domain::session::Failure;
-use crate::domain::status::{Problem, Response};
+use crate::domain::status::{Feature, Problem, Response};
 use crate::domain::windows::{Step, Window, Windows};
 
 /// The first request can wait for the model to load.
@@ -158,7 +158,7 @@ impl Running {
             let took = sent.elapsed();
             if text.is_ok() {
                 let audio = Duration::from_millis(interval.millis());
-                status.response(Response { took, audio });
+                status.response(Feature::Transcription, Response::audio(took, audio));
             }
             let result = text.as_ref().map_or_else(
                 |error| format!("{error:?}"),
@@ -395,6 +395,49 @@ mod tests {
         assert_eq!(used.speech_models().await.unwrap(), [MODEL, "other"]);
         let requests = service.requests.lock().unwrap();
         assert!(requests.last().unwrap().contains("Bearer secret"));
+    }
+
+    #[tokio::test]
+    async fn names_are_asked_for_in_a_fixed_form() {
+        use crate::app::name_checking::TextModel;
+        let chat = |content: &str, reason: &str| {
+            let message = serde_json::json!({"content": content});
+            let choice = serde_json::json!({"message": message, "finish_reason": reason});
+            let usage = r#"{"completion_tokens":12,"generation_duration":0.25}"#;
+            (200, format!(r#"{{"choices":[{choice}],"usage":{usage}}}"#))
+        };
+        let good = r#"[{"heard":"Harland","name":"Haaland"}]"#;
+        let service = Service::start(Box::new(move |count| match count {
+            1 => chat(good, "stop"),
+            2 => chat("Nothing was misheard.", "stop"),
+            3 => chat(r#"{"heard":"a"}"#, "stop"),
+            4 => chat(good, "length"),
+            5 => (200, r#"{"choices":[]}"#.into()),
+            _ => (404, String::new()),
+        }));
+        let omlx = Omlx::at(service.endpoint.clone(), key().as_ref());
+        let ask = || TextModel::find_names(&omlx, "chosen", "Names: \"A\"", "Harland shoots");
+        let answer = ask().await.unwrap();
+        assert_eq!(answer.fixes[0].name, "Haaland");
+        assert_eq!(answer.tokens, 12);
+        assert_eq!(answer.generating, Duration::from_millis(250));
+        for expected in [
+            Error::Unusable,
+            Error::Unusable,
+            Error::Suppressed,
+            Error::Unusable,
+            Error::ModelMissing,
+        ] {
+            assert_eq!(ask().await.err(), Some(expected));
+        }
+        assert_eq!(omlx.text_models().await.unwrap(), [MODEL, "chat"]);
+        let sent = service.requests.lock().unwrap()[0].clone();
+        let body = sent.split_once("\r\n\r\n").unwrap().1;
+        let body: serde_json::Value = serde_json::from_str(body).unwrap();
+        assert_eq!(body["model"], "chosen");
+        assert_eq!(body["temperature"], 0);
+        assert_eq!(body["chat_template_kwargs"]["enable_thinking"], false);
+        assert_eq!(body["messages"][1]["content"], "Caption: Harland shoots");
     }
 
     #[tokio::test]

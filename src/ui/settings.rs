@@ -141,6 +141,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let sidebar = column![
         item(SettingsPage::General, "General"),
         item(SettingsPage::Transcribe, "Transcribe"),
+        item(SettingsPage::NameChecking, "Name checking"),
         item(SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
     ]
     .spacing(4)
@@ -149,6 +150,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let page = match app.settings_page {
         SettingsPage::General => general(app),
         SettingsPage::Transcribe => transcribe(app),
+        SettingsPage::NameChecking => name_checking(app),
         SettingsPage::KeyboardShortcuts => column![
             text("Keyboard Shortcuts").size(17).font(style::BOLD),
             text("Nothing here yet.").style(style::muted),
@@ -336,25 +338,70 @@ fn omlx(app: &App) -> Element<'_, Message> {
     style::card(text("oMLX").font(style::BOLD).into(), body).into()
 }
 
+/// The choice of a model, and what is wrong with it.
+fn model_choice<'a>(
+    app: &'a App,
+    label: Element<'a, Message>,
+    chosen: &'a str,
+    listed: Option<&[String]>,
+    message: fn(String) -> Message,
+) -> Element<'a, Message> {
+    let models = models(chosen, listed);
+    let selected = models.iter().find(|model| model.id == chosen).cloned();
+    let missing = selected.as_ref().is_some_and(|model| model.missing);
+    let control = if app.is_running() {
+        super::shell::fixed(chosen)
+    } else {
+        pick_list(models, selected, move |model: Model| message(model.id))
+            .width(330)
+            .into()
+    };
+    column![
+        style::pair(label, control),
+        missing.then(|| {
+            text("oMLX does not have this model. Add it there, or choose another.")
+                .size(12)
+                .style(text::danger)
+        }),
+        listed.is_none().then(|| {
+            text("The other models appear once oMLX answers.")
+                .size(12)
+                .style(style::muted)
+        }),
+    ]
+    .spacing(16)
+    .into()
+}
+
+fn name_checking(app: &App) -> Element<'_, Message> {
+    column![
+        text("Name checking").size(17).font(style::BOLD),
+        fixed_note(app),
+        model_choice(
+            app,
+            labeled(
+                "Name checking model",
+                "Finds misheard names. Pick a model that can chat."
+            ),
+            &app.settings.name_checking.model,
+            app.text_models.as_deref(),
+            Message::NameModel,
+        ),
+        restore(SettingsPage::NameChecking, app),
+    ]
+    .spacing(16)
+    .max_width(PAGE_WIDTH)
+    .into()
+}
+
 fn transcribe(app: &App) -> Element<'_, Message> {
     let chosen = &app.settings.transcription;
-    let models = models(&chosen.model, app.models.as_deref());
-    let selected = models
-        .iter()
-        .find(|model| model.id == chosen.model)
-        .cloned();
-    let missing = selected.as_ref().is_some_and(|model| model.missing);
     let window = Seconds(chosen.window_seconds);
     let interval = Seconds(chosen.interval_seconds);
-    let controls: [Element<'_, Message>; 3] = if app.is_running() {
-        [
-            super::shell::fixed(&chosen.model),
-            super::shell::fixed(window),
-            super::shell::fixed(interval),
-        ]
+    let controls: [Element<'_, Message>; 2] = if app.is_running() {
+        [super::shell::fixed(window), super::shell::fixed(interval)]
     } else {
         [
-            pick_list(models, selected, |model| Message::Model(model.id)).into(),
             pick_list(WINDOW_SECONDS.map(Seconds), Some(window), |seconds| {
                 Message::WindowSeconds(seconds.0)
             })
@@ -365,24 +412,17 @@ fn transcribe(app: &App) -> Element<'_, Message> {
             .into(),
         ]
     };
-    let [model, window, interval] = controls;
+    let [window, interval] = controls;
     column![
         text("Transcribe").size(17).font(style::BOLD),
         fixed_note(app),
-        style::pair(
+        model_choice(
+            app,
             labeled("Transcription model", "Turns speech into English text."),
-            model
+            &chosen.model,
+            app.models.as_deref(),
+            Message::Model,
         ),
-        missing.then(|| {
-            text("oMLX does not have this model. Add it there, or choose another.")
-                .size(12)
-                .style(text::danger)
-        }),
-        app.models.is_none().then(|| {
-            text("The other models appear once oMLX answers.")
-                .size(12)
-                .style(style::muted)
-        }),
         style::pair(
             labeled(
                 "Audio in each request",
@@ -431,6 +471,7 @@ pub fn restored(page: SettingsPage, settings: &mut Settings) {
             settings.omlx = first.omlx;
         }
         SettingsPage::Transcribe => settings.transcription = first.transcription,
+        SettingsPage::NameChecking => settings.name_checking.model = first.name_checking.model,
         SettingsPage::KeyboardShortcuts => {}
     }
 }

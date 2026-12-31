@@ -1,7 +1,7 @@
 //! Runs one session: opens the audio, passes it to the recognizer and publishes snapshots.
 
 use std::future::Future;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -10,9 +10,12 @@ use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, timeout, timeout_at};
 use tracing::Instrument;
 
+use super::name_checking::{Checker, NameChecking, TextModel};
 use super::settings::Transcription;
+use super::status::Reporter;
 use crate::domain::audio::{Audio, Interval};
 use crate::domain::captions::Assembly;
+use crate::domain::roster::MatchRoster;
 use crate::domain::session::{AudioSource, Failure, Outcome, Snapshot, State};
 
 /// Long enough for oMLX to load the model.
@@ -66,6 +69,8 @@ pub trait Recognizer: Send + Sync {
 pub struct Sessions {
     inputs: Arc<dyn AudioInputs>,
     recognizer: Arc<dyn Recognizer>,
+    names: Arc<dyn TextModel>,
+    status: Reporter,
     started: AtomicU64,
 }
 
@@ -73,33 +78,55 @@ pub struct Sessions {
 pub struct Session {
     pub stop: oneshot::Sender<()>,
     pub snapshots: watch::Receiver<Snapshot>,
+    /// Takes newer rosters of the same match for name checking.
+    pub rosters: mpsc::UnboundedSender<MatchRoster>,
     /// Does the work. The snapshots end with it.
     pub work: Pending<()>,
 }
 
 impl Sessions {
-    pub fn new(inputs: Arc<dyn AudioInputs>, recognizer: Arc<dyn Recognizer>) -> Self {
+    pub fn new(
+        inputs: Arc<dyn AudioInputs>,
+        recognizer: Arc<dyn Recognizer>,
+        names: Arc<dyn TextModel>,
+        status: Reporter,
+    ) -> Self {
         Self {
             inputs,
             recognizer,
+            names,
+            status,
             started: AtomicU64::new(0),
         }
     }
 
-    pub fn start(&self, source: AudioSource, settings: Transcription) -> Session {
+    /// Without `names`, no names are checked.
+    pub fn start(
+        &self,
+        source: AudioSource,
+        settings: Transcription,
+        names: Option<NameChecking>,
+    ) -> Session {
         let session = self.started.fetch_add(1, Ordering::Relaxed) + 1;
         let (stop, stopped) = oneshot::channel();
+        let (rosters, newer_rosters) = mpsc::unbounded_channel();
+        let checks_names = names.is_some();
+        let names = names
+            .map(|names| Checker::new(self.names.clone(), self.status.clone(), session, names));
         let (publisher, snapshots) = watch::channel(Snapshot {
             session,
             state: State::Starting,
             source,
             captions: Vec::new(),
             tail: None,
+            checks: names.as_ref().map(|names| names.checks().clone()),
         });
         let running = Running {
             inputs: self.inputs.clone(),
             recognizer: self.recognizer.clone(),
             captions: Assembly::default(),
+            names,
+            newer_rosters,
             publisher,
             source,
             settings,
@@ -109,11 +136,13 @@ impl Sessions {
             "session",
             session_id = session,
             audio_source = ?source,
+            name_checking = checks_names,
             outcome = tracing::field::Empty
         );
         Session {
             stop,
             snapshots,
+            rosters,
             work: Box::pin(running.run(stopped).instrument(span)),
         }
     }
@@ -123,6 +152,8 @@ struct Running {
     inputs: Arc<dyn AudioInputs>,
     recognizer: Arc<dyn Recognizer>,
     captions: Assembly,
+    names: Option<Checker>,
+    newer_rosters: mpsc::UnboundedReceiver<MatchRoster>,
     publisher: watch::Sender<Snapshot>,
     source: AudioSource,
     settings: Transcription,
@@ -132,16 +163,29 @@ struct Running {
 impl Running {
     async fn run(mut self, mut stopped: oneshot::Receiver<()>) {
         tracing::info!("starting");
-        let started = tokio::select! {
-            biased;
-            _ = &mut stopped => Err(Outcome::Cancelled),
-            input = self.open() => input.map_err(Outcome::Interrupted),
+        // Loads its model meanwhile.
+        let mut names = self.names.take();
+        let started = {
+            let mut opening = pin!(self.open());
+            loop {
+                tokio::select! {
+                    biased;
+                    _ = &mut stopped => break Err(Outcome::Cancelled),
+                    input = &mut opening => break input.map_err(Outcome::Interrupted),
+                    () = checked(&mut names) => {}
+                }
+            }
         };
+        self.names = names;
         let outcome = match started {
             Ok(input) => self.listen(input, stopped).await,
             Err(outcome) => outcome,
         };
         self.captions.close();
+        if let Some(names) = &mut self.names {
+            names.note(self.captions.captions());
+            names.finish();
+        }
         tracing::Span::current().record("outcome", tracing::field::debug(outcome));
         match outcome {
             Outcome::Interrupted(reason) => tracing::error!(?reason, "session interrupted"),
@@ -151,11 +195,14 @@ impl Running {
         self.publish(State::Ended(outcome));
     }
 
-    async fn open(&self) -> Result<AudioInput, Failure> {
-        timeout(STARTUP, self.recognizer.check(&self.settings))
-            .await
-            .unwrap_or(Err(Failure::RecognitionFailing))?;
-        self.inputs.open(self.source).await
+    fn open(&self) -> impl Future<Output = Result<AudioInput, Failure>> + use<> {
+        let check = timeout(STARTUP, self.recognizer.check(&self.settings));
+        let (inputs, source) = (self.inputs.clone(), self.source);
+        async move {
+            let ready = check.await;
+            ready.unwrap_or(Err(Failure::RecognitionFailing))?;
+            inputs.open(source).await
+        }
     }
 
     async fn listen(&mut self, input: AudioInput, stopped: oneshot::Receiver<()>) -> Outcome {
@@ -225,6 +272,12 @@ impl Running {
                         }
                     }
                 },
+                Some(roster) = self.newer_rosters.recv() => {
+                    if let Some(names) = &mut self.names {
+                        names.use_roster(roster);
+                    }
+                }
+                () = checked(&mut self.names) => self.publish(self.state(deadline)),
             }
             debug_assert!(stop_input.is_some() || deadline.is_some());
         }
@@ -247,6 +300,9 @@ impl Running {
             }
             Recognized::Failed(failure) => return Some(failure),
         }
+        if let Some(names) = &mut self.names {
+            names.note(self.captions.captions());
+        }
         None
     }
 
@@ -257,7 +313,16 @@ impl Running {
             source: self.source,
             captions: self.captions.captions().to_vec(),
             tail: self.captions.tail(),
+            checks: self.names.as_ref().map(|names| names.checks().clone()),
         });
+    }
+}
+
+/// Waits for the next finished name check. Forever, if names are not checked.
+async fn checked(names: &mut Option<Checker>) {
+    match names {
+        Some(names) => names.next().await,
+        None => std::future::pending().await,
     }
 }
 
@@ -283,8 +348,24 @@ async fn requested(stopped: &mut Option<oneshot::Receiver<()>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::name_checking::tests::{Script as Names, checking, haaland};
+    use crate::app::status::{Status, tests::Silent};
     use crate::domain::audio::SAMPLE_RATE;
+    use crate::domain::session::Check;
     use std::sync::Mutex;
+
+    fn sessions(inputs: Arc<dyn AudioInputs>, recognizer: Arc<dyn Recognizer>) -> Sessions {
+        sessions_with(inputs, recognizer, Arc::new(Names::default()))
+    }
+
+    fn sessions_with(
+        inputs: Arc<dyn AudioInputs>,
+        recognizer: Arc<dyn Recognizer>,
+        names: Arc<Names>,
+    ) -> Sessions {
+        let reporter = Status::new(Arc::new(Silent)).1;
+        Sessions::new(inputs, recognizer, names, reporter)
+    }
 
     fn second(start: u64) -> Interval {
         Interval::new(start * SAMPLE_RATE, (start + 1) * SAMPLE_RATE)
@@ -415,11 +496,20 @@ mod tests {
     /// Runs a session, pressing Stop after some seconds, and returns every distinct state and
     /// the last snapshot.
     async fn run(sessions: &Sessions, stop_after: Option<u64>) -> (Vec<State>, Snapshot) {
+        run_with(sessions, stop_after, None).await
+    }
+
+    async fn run_with(
+        sessions: &Sessions,
+        stop_after: Option<u64>,
+        names: Option<NameChecking>,
+    ) -> (Vec<State>, Snapshot) {
         let Session {
             stop,
             mut snapshots,
             work,
-        } = sessions.start(AudioSource::SystemAudio, chosen());
+            rosters: _rosters,
+        } = sessions.start(AudioSource::SystemAudio, chosen(), names);
         let work = tokio::spawn(work);
         let mut states = vec![snapshots.borrow().state];
         let stopping = tokio::spawn(async move {
@@ -453,7 +543,7 @@ mod tests {
             reading(2, "Saka finds Rice"),
         ]);
         script.last = vec![reading(3, "Saka finds Rice wide")];
-        let sessions = Sessions::new(Arc::new(Input::seconds(2)), Arc::new(script));
+        let sessions = sessions(Arc::new(Input::seconds(2)), Arc::new(script));
         let (states, last) = run(&sessions, Some(5)).await;
         assert_eq!(states[..2], [State::Starting, State::Listening]);
         assert_eq!(states.last(), Some(&State::Ended(Outcome::Stopped)));
@@ -464,7 +554,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn the_recognizer_gets_the_settings_chosen_before_start() {
         let script = Arc::new(ready(vec![]));
-        let sessions = Sessions::new(Arc::new(Input::seconds(1)), script.clone());
+        let sessions = sessions(Arc::new(Input::seconds(1)), script.clone());
         run(&sessions, Some(2)).await;
         assert_eq!(*script.given.lock().unwrap(), [chosen(), chosen()]);
     }
@@ -472,7 +562,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn stop_during_startup_opens_no_audio() {
         let input = Arc::new(Input::seconds(1));
-        let sessions = Sessions::new(input.clone(), Arc::new(Script::default()));
+        let sessions = sessions(input.clone(), Arc::new(Script::default()));
         let (states, _) = run(&sessions, Some(2)).await;
         assert_eq!(states, [State::Starting, State::Ended(Outcome::Cancelled)]);
         assert_eq!(input.opened.load(Ordering::Relaxed), 0);
@@ -488,7 +578,7 @@ mod tests {
                 check,
                 ..Script::default()
             };
-            let sessions = Sessions::new(Arc::new(Input::seconds(1)), Arc::new(script));
+            let sessions = sessions(Arc::new(Input::seconds(1)), Arc::new(script));
             let (states, _) = run(&sessions, None).await;
             assert_eq!(
                 states,
@@ -503,7 +593,7 @@ mod tests {
         let lost = AudioEvent::Failed(Failure::AudioLost);
         input.events.lock().unwrap().push(lost);
         let script = ready(vec![reading(1, "Good hands"), reading(2, "Good hands")]);
-        let sessions = Sessions::new(Arc::new(input), Arc::new(script));
+        let sessions = sessions(Arc::new(input), Arc::new(script));
         let (states, last) = run(&sessions, None).await;
         assert_eq!(
             states.last(),
@@ -516,7 +606,7 @@ mod tests {
     async fn a_replay_finishes_by_itself() {
         let mut input = Input::seconds(1);
         input.never_ends = false;
-        let sessions = Sessions::new(Arc::new(input), Arc::new(ready(vec![])));
+        let sessions = sessions(Arc::new(input), Arc::new(ready(vec![])));
         let (states, _) = run(&sessions, None).await;
         assert_eq!(states.last(), Some(&State::Ended(Outcome::Stopped)));
     }
@@ -525,7 +615,7 @@ mod tests {
     async fn finishing_has_a_deadline() {
         let mut script = ready(vec![reading(1, "The corner")]);
         script.hangs = true;
-        let sessions = Sessions::new(Arc::new(Input::seconds(1)), Arc::new(script));
+        let sessions = sessions(Arc::new(Input::seconds(1)), Arc::new(script));
         let began = Instant::now();
         let (states, last) = run(&sessions, Some(3)).await;
         assert_eq!(
@@ -540,7 +630,7 @@ mod tests {
     async fn a_missed_end_is_incomplete() {
         let mut script = ready(vec![reading(1, "The corner")]);
         script.last = vec![Recognized::Missed(second(1))];
-        let sessions = Sessions::new(Arc::new(Input::seconds(2)), Arc::new(script));
+        let sessions = sessions(Arc::new(Input::seconds(2)), Arc::new(script));
         let (states, last) = run(&sessions, Some(4)).await;
         assert_eq!(states.last(), Some(&State::Ended(Outcome::Incomplete)));
         assert_eq!(texts(&last), [("The corner", false)]);
@@ -556,7 +646,7 @@ mod tests {
                 text: "comes in".into(),
             },
         ]);
-        let sessions = Sessions::new(Arc::new(Input::seconds(3)), Arc::new(script));
+        let sessions = sessions(Arc::new(Input::seconds(3)), Arc::new(script));
         let (_, last) = run(&sessions, Some(4)).await;
         assert_eq!(texts(&last), [("The corner", false), ("comes in", false)]);
         assert_eq!(last.captions[1].gap_before, Some(1000));
@@ -565,11 +655,87 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_restart_has_a_new_id_and_no_old_captions() {
         let script = ready(vec![reading(1, "Good hands")]);
-        let sessions = Sessions::new(Arc::new(Input::seconds(1)), Arc::new(script));
+        let sessions = sessions(Arc::new(Input::seconds(1)), Arc::new(script));
         let (_, first) = run(&sessions, Some(2)).await;
         // The input has no more frames, so the second session hears nothing.
         let (_, second) = run(&sessions, Some(2)).await;
         assert_eq!(first.captions.len(), 1);
         assert!(second.session > first.session && second.captions.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn captions_are_the_same_with_name_checking_off_working_or_failing() {
+        let mut shown = Vec::new();
+        for (names, checks) in [
+            (Names::default(), false),
+            (Names::default(), true),
+            (
+                Names {
+                    is_missing: true,
+                    ..Names::default()
+                },
+                true,
+            ),
+            // Slower than everything else in the session.
+            (
+                Names {
+                    loads_in: 50_000,
+                    ..Names::default()
+                },
+                true,
+            ),
+        ] {
+            names
+                .replies
+                .lock()
+                .unwrap()
+                .push_back((300, Ok(haaland())));
+            let mut script = ready(vec![
+                reading(1, "Harland shoots. Over"),
+                reading(2, "Harland shoots. Over it goes"),
+            ]);
+            script.last = vec![reading(3, "Harland shoots. Over it goes now")];
+            let input = Arc::new(Input::seconds(2));
+            let sessions = sessions_with(input, Arc::new(script), Arc::new(names));
+            let began = Instant::now();
+            let (states, last) = run_with(&sessions, Some(5), checks.then(checking)).await;
+            shown.push((states, last, began.elapsed()));
+        }
+        let (states, off, took) = shown[0].clone();
+        assert_eq!(off.checks, None);
+        for (other_states, other, other_took) in &shown[1..] {
+            assert_eq!((other_states, other_took), (&states, &took));
+            assert_eq!(other.captions, off.captions);
+        }
+        let list = |run: usize| shown[run].1.checks.clone().unwrap().list;
+        let Check::Corrected(first) = &list(1)[0] else {
+            panic!("not corrected")
+        };
+        assert_eq!(&*first.text, "Haaland shoots.");
+        assert_eq!(list(1)[1..], [Check::Kept, Check::NotConfirmed]);
+        for run in [2, 3] {
+            assert_eq!(list(run)[0], Check::NotChecked);
+        }
+        assert!(shown[2].1.checks.as_ref().unwrap().model_missing);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_check_from_an_earlier_session_never_reaches_the_next_one() {
+        let names = Arc::new(Names::default());
+        names
+            .replies
+            .lock()
+            .unwrap()
+            .push_back((4_000, Ok(haaland())));
+        let script = ready(vec![
+            reading(1, "Harland shoots. Over"),
+            reading(1, "Harland shoots. Over"),
+        ]);
+        let input = Arc::new(Input::seconds(2));
+        let sessions = sessions_with(input, Arc::new(script), names);
+        let (_, first) = run_with(&sessions, Some(3), Some(checking())).await;
+        assert_eq!(first.checks.unwrap().list[0], Check::NotChecked);
+        let (_, second) = run_with(&sessions, Some(9), Some(checking())).await;
+        assert!(second.captions.is_empty() && second.checks.unwrap().list.is_empty());
     }
 }

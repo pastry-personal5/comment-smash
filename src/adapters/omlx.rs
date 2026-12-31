@@ -3,13 +3,15 @@
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
-use reqwest::header::{AUTHORIZATION, HeaderValue};
+use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderValue};
 use reqwest::multipart::{Form, Part};
 use reqwest::{Client, Method, RequestBuilder, StatusCode, redirect};
 use serde::Deserialize;
+use serde_json::json;
 
 use super::pcm;
 use crate::app::connection::Key;
+use crate::app::name_checking::{Answer, TextModel};
 use crate::app::session::Pending;
 use crate::app::settings::Address;
 use crate::app::status::{ModelService, ServiceStatus};
@@ -21,6 +23,8 @@ pub use crate::domain::status::RequestFailure as Error;
 const LARGEST_REPLY: usize = 1 << 20;
 const MODELS_DEADLINE: Duration = Duration::from_secs(5);
 const STATUS_DEADLINE: Duration = Duration::from_secs(3);
+/// Enough for six names. A caption never holds more.
+const NAME_TOKENS: u32 = 200;
 const CONNECT: Duration = Duration::from_secs(2);
 /// Fast speech stays well below this. Longer replies are the model repeating itself.
 const BYTES_PER_SECOND: usize = 40;
@@ -70,6 +74,32 @@ struct Transcription {
     text: String,
 }
 
+#[derive(Deserialize)]
+struct Chat {
+    choices: Vec<Choice>,
+    #[serde(default)]
+    usage: Usage,
+}
+
+#[derive(Deserialize)]
+struct Choice {
+    message: Message,
+    finish_reason: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Message {
+    content: String,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Usage {
+    completion_tokens: u32,
+    /// Seconds. oMLX adds this.
+    generation_duration: f32,
+}
+
 impl Omlx {
     pub fn new(address: Address, key: Option<&Key>) -> Self {
         Self::at(endpoint(address), key)
@@ -97,15 +127,71 @@ impl Omlx {
         Ok(request.header(AUTHORIZATION, key))
     }
 
-    /// Leaves out models that oMLX says do something else.
     pub async fn models(&self) -> Result<Vec<String>, Error> {
+        self.models_for(&["audio_stt"]).await
+    }
+
+    /// Leaves out models that oMLX says do something else.
+    async fn models_for(&self, kinds: &[&str]) -> Result<Vec<String>, Error> {
         let request = self.request(Method::GET, "/v1/models")?;
         let models: Models = self.send(request, MODELS_DEADLINE).await?;
-        let speech = models.data.into_iter().filter(|model| {
+        let fitting = models.data.into_iter().filter(|model| {
             let kind = model.model_type.as_deref();
-            kind.is_none_or(|kind| kind == "audio_stt")
+            kind.is_none_or(|kind| kinds.contains(&kind))
         });
-        Ok(speech.map(|model| model.id).collect())
+        Ok(fitting.map(|model| model.id).collect())
+    }
+
+    async fn find_names(
+        &self,
+        model: &str,
+        instructions: &str,
+        caption: &str,
+    ) -> Result<Answer, Error> {
+        let text = json!({"type": "string", "maxLength": 60});
+        let fix = json!({
+            "type": "object",
+            "properties": {"heard": text, "name": text},
+            "required": ["heard", "name"],
+            "additionalProperties": false,
+        });
+        let schema = json!({"type": "array", "maxItems": 6, "items": fix});
+        // Every setting is sent, because those saved in oMLX are for other uses.
+        let body = json!({
+            "model": model,
+            "messages": [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": format!("Caption: {caption}")},
+            ],
+            "temperature": 0,
+            "top_p": 1,
+            "repetition_penalty": 1,
+            "presence_penalty": 0,
+            "frequency_penalty": 0,
+            "max_tokens": NAME_TOKENS,
+            "chat_template_kwargs": {"enable_thinking": false},
+            // Without it, Qwen4 explains itself at length.
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "fixes", "strict": true, "schema": schema},
+            },
+        });
+        let request = self
+            .request(Method::POST, "/v1/chat/completions")?
+            .header(CONTENT_TYPE, "application/json")
+            .body(body.to_string());
+        let chat: Chat = self.receive(request).await?;
+        let choice = chat.choices.first().ok_or(Error::Unusable)?;
+        if choice.finish_reason.as_deref() == Some("length") {
+            return Err(Error::Suppressed);
+        }
+        let fixes = serde_json::from_str(&choice.message.content);
+        let generating = Duration::try_from_secs_f32(chat.usage.generation_duration);
+        Ok(Answer {
+            fixes: fixes.map_err(|_| Error::Unusable)?,
+            tokens: chat.usage.completion_tokens,
+            generating: generating.unwrap_or_default(),
+        })
     }
 
     pub async fn transcribe(
@@ -138,7 +224,14 @@ impl Omlx {
         request: RequestBuilder,
         deadline: Duration,
     ) -> Result<T, Error> {
-        let mut reply = request.timeout(deadline).send().await.map_err(category)?;
+        self.receive(request.timeout(deadline)).await
+    }
+
+    async fn receive<T: serde::de::DeserializeOwned>(
+        &self,
+        request: RequestBuilder,
+    ) -> Result<T, Error> {
+        let mut reply = request.send().await.map_err(category)?;
         match reply.status() {
             StatusCode::OK => {}
             StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => return Err(Error::KeyRefused),
@@ -186,9 +279,28 @@ impl ModelService for Omlx {
         Box::pin(async move { omlx.models().await })
     }
 
+    fn text_models(&self) -> Pending<Result<Vec<String>, Error>> {
+        let omlx = self.clone();
+        // Qwen4 is listed as a vision model.
+        Box::pin(async move { omlx.models_for(&["llm", "vlm"]).await })
+    }
+
     fn connect(&self, address: Address, key: Option<&Key>) {
         let target = Target::new(endpoint(address), key);
         *self.target.write().unwrap_or_else(PoisonError::into_inner) = target;
+    }
+}
+
+impl TextModel for Omlx {
+    fn find_names(
+        &self,
+        model: &str,
+        instructions: &str,
+        caption: &str,
+    ) -> Pending<Result<Answer, Error>> {
+        let (omlx, model) = (self.clone(), model.to_owned());
+        let (instructions, caption) = (instructions.to_owned(), caption.to_owned());
+        Box::pin(async move { Omlx::find_names(&omlx, &model, &instructions, &caption).await })
     }
 }
 

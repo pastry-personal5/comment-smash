@@ -43,4 +43,3 @@ How a match roster is built, saved and offered.
 - Page layouts can change at any time. A failure must name the club, and match sheets remain the way around it.
 - 396 of 595 people have a Korean name, so the translation model spells about one name in three.
 - A match sheet has no Korean names and no nationalities. The translation model spells every name, and a family name written first, as in “Hwang Hee-chan”, is taken for a first name.
-- `MatchRoster` has no revision number yet. P1-M45 adds it with the lineups, which are its first use.

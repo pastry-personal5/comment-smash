@@ -8,12 +8,44 @@ use super::web::{WebFailure, WebSource};
 const KEEP: Duration = Duration::from_secs(15 * 60);
 const MOST_LINES: usize = 200;
 
-/// One completed transcription request.
+/// What the requests to a model are for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Feature {
+    Transcription,
+    NameChecking,
+}
+
+/// One completed request to a model.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Response {
-    pub took: Duration,
-    /// How much audio it transcribed.
-    pub audio: Duration,
+    took: Duration,
+    /// Seconds of audio, or tokens.
+    amount: f32,
+    /// How long the model worked on them.
+    work: Duration,
+}
+
+impl Response {
+    pub fn audio(took: Duration, audio: Duration) -> Self {
+        Self {
+            took,
+            amount: audio.as_secs_f32(),
+            work: took,
+        }
+    }
+
+    pub fn text(took: Duration, tokens: u32, generating: Duration) -> Self {
+        Self {
+            took,
+            // Without a time, the tokens would make the others look faster.
+            amount: if generating.is_zero() {
+                0.0
+            } else {
+                tokens as f32
+            },
+            work: generating,
+        }
+    }
 }
 
 /// Completed requests of the last 15 minutes, oldest first.
@@ -39,13 +71,14 @@ impl Responses {
         (count > 0).then(|| total / count)
     }
 
-    /// Seconds of audio transcribed in each second of work.
+    /// Seconds of audio, or tokens, for each second of work.
     pub fn speed(&self, now: Duration, period: Duration) -> Option<f32> {
-        let (audio, took) = self.within(now, period).fold(
-            (Duration::ZERO, Duration::ZERO),
-            |(audio, took), response| (audio + response.audio, took + response.took),
-        );
-        (!took.is_zero()).then(|| audio.as_secs_f32() / took.as_secs_f32())
+        let (amount, work) = self
+            .within(now, period)
+            .fold((0.0, Duration::ZERO), |(amount, work), response| {
+                (amount + response.amount, work + response.work)
+            });
+        (!work.is_zero()).then(|| amount / work.as_secs_f32())
     }
 
     pub fn expire(&mut self, now: Duration) {
@@ -79,6 +112,11 @@ pub enum Problem {
     /// Audio arrived but was never transcribed.
     NotTranscribed(Duration),
     TranscriptionFailed(RequestFailure),
+    /// The first request, which loads the model.
+    NameCheckingNotReady(RequestFailure),
+    NameCheckFailed(RequestFailure),
+    /// A caption was given up on, because checks took too long.
+    NameChecksBehind,
     WebFailed(WebSource, WebFailure),
 }
 
@@ -88,16 +126,21 @@ pub enum RequestFailure {
     KeyRefused,
     ModelMissing,
     TimedOut,
-    /// The reply was too long to be speech.
+    /// The reply was too long.
     Suppressed,
     Unusable,
 }
 
 impl Problem {
-    pub fn kind(self) -> Kind {
+    /// The counts it adds to.
+    pub fn kinds(self) -> &'static [Kind] {
         match self {
-            Self::AudioGap(_) | Self::NotTranscribed(_) => Kind::MissedAudio,
-            Self::TranscriptionFailed(_) | Self::WebFailed(..) => Kind::Failed,
+            Self::AudioGap(_) | Self::NotTranscribed(_) => &[Kind::MissedAudio],
+            Self::TranscriptionFailed(_) | Self::NameCheckingNotReady(_) | Self::WebFailed(..) => {
+                &[Kind::Failed]
+            }
+            Self::NameCheckFailed(_) => &[Kind::Failed, Kind::NotChecked],
+            Self::NameChecksBehind => &[Kind::NotChecked],
         }
     }
 
@@ -131,7 +174,8 @@ pub struct Problems {
 impl Problems {
     /// `now` is on the same clock as the other methods, and `at` is the time of day.
     pub fn record(&mut self, now: Duration, at: u64, problem: Problem) {
-        self.recent.push_back((now, problem.kind()));
+        let kinds = problem.kinds().iter();
+        self.recent.extend(kinds.map(|kind| (now, *kind)));
         self.expire(now);
         self.new += 1;
         if let Some(latest) = self.list.front_mut()
@@ -178,10 +222,7 @@ mod tests {
     const MINUTE: Duration = Duration::from_secs(60);
 
     fn response(took: u64) -> Response {
-        Response {
-            took: Duration::from_millis(took),
-            audio: Duration::from_secs(6),
-        }
+        Response::audio(Duration::from_millis(took), Duration::from_secs(6))
     }
 
     #[test]
@@ -203,6 +244,17 @@ mod tests {
         assert_eq!(responses.0.len(), 2);
         responses.expire(MINUTE * 19);
         assert_eq!(responses.latest(), None);
+    }
+
+    #[test]
+    fn tokens_are_compared_with_the_time_the_model_wrote() {
+        let mut responses = Responses::default();
+        let second = Duration::from_secs(1);
+        responses.add(MINUTE, Response::text(second, 10, Duration::ZERO));
+        assert_eq!(responses.speed(MINUTE, MINUTE), None);
+        responses.add(MINUTE, Response::text(second, 30, second / 2));
+        assert_eq!(responses.speed(MINUTE, MINUTE), Some(60.0));
+        assert_eq!(responses.average(MINUTE, MINUTE), Some(second));
     }
 
     #[test]

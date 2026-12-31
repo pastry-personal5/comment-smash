@@ -15,6 +15,7 @@ Run the main app with `make run` at the repository root, or `make rel-run-mac` f
 - `make replay WAV=<file.wav>` plays a 16-bit recording instead of capturing audio.
 - `COMMENT_SMASH_WAV=<file.wav> cargo test -- --ignored --nocapture qualify::replay` prints the captions of a recording as they appear. It takes as long as the recording. [`src/qualify.rs`](../src/qualify.rs) lists the settings for other windows and for saving a run.
 - `cargo test -- --ignored --nocapture qualify::score` scores the runs saved in `data/p1-m39/`.
+- `cargo test -- --ignored --nocapture qualify::names::score` checks the names in those captions with four or more rosters, and lists each change. It takes about a minute. `COMMENT_SMASH_NAMES=working` or `failing` adds name checking to a replay.
 - `config.logging.debug: true` adds detail to the [logs](architecture/logging.md).
 
 ## Required validation

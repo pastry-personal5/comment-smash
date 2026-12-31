@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::captions::{Caption, Tail};
+use super::names::Corrected;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,6 +46,27 @@ pub enum State {
     Ended(Outcome),
 }
 
+/// What name checking did with one caption.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Check {
+    Waiting,
+    /// The original English stays.
+    Kept,
+    Corrected(Corrected),
+    /// It could not be completed.
+    NotChecked,
+    /// Only confirmed captions are checked.
+    NotConfirmed,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Checks {
+    /// One for each caption, in the same order.
+    pub list: Vec<Check>,
+    /// The newest request found no such model.
+    pub model_missing: bool,
+}
+
 /// Everything the panels need, so the UI can skip to the newest one.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
@@ -53,4 +75,6 @@ pub struct Snapshot {
     pub source: AudioSource,
     pub captions: Vec<Caption>,
     pub tail: Option<Tail>,
+    /// `None` if this session does not check names.
+    pub checks: Option<Checks>,
 }

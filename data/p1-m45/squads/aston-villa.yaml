@@ -1,0 +1,289 @@
+schema_version: 1
+roster:
+  club: Aston Villa
+  spoken: []
+  people:
+  - name: Zion Suzuki
+    role: player
+    surname: Suzuki
+    nation: JPN
+    page: Zion Suzuki
+    korean:
+      title: 스즈키 자이온
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%8A%A4%EC%A6%88%ED%82%A4_%EC%9E%90%EC%9D%B4%EC%98%A8
+      full: 스즈키 자이온
+      surname: 스즈키
+  - name: Matty Cash
+    role: player
+    surname: Cash
+    nation: POL
+    page: Matty Cash
+    korean:
+      title: 매티 캐시
+      link: https://ko.wikipedia.org/wiki/%EB%A7%A4%ED%8B%B0_%EC%BA%90%EC%8B%9C
+      full: 매티 캐시
+      surname: 캐시
+  - name: Victor Lindelöf
+    role: player
+    surname: Lindelöf
+    nation: SWE
+    page: Victor Lindelöf
+    korean:
+      title: 빅토르 린델뢰프
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%B9%85%ED%86%A0%EB%A5%B4_%EB%A6%B0%EB%8D%B8%EB%A2%B0%ED%94%84
+      full: 빅토르 린델뢰프
+      surname: 린델뢰프
+  - name: Taylor Harwood-Bellis
+    role: player
+    surname: Harwood-Bellis
+    nation: ENG
+    page: Taylor Harwood-Bellis
+    korean: null
+  - name: Tyrone Mings
+    role: player
+    surname: Mings
+    nation: ENG
+    page: Tyrone Mings
+    korean:
+      title: 타이론 밍스
+      link: https://ko.wikipedia.org/wiki/%ED%83%80%EC%9D%B4%EB%A1%A0_%EB%B0%8D%EC%8A%A4
+      full: 타이론 밍스
+      surname: 밍스
+  - name: Ross Barkley
+    role: player
+    surname: Barkley
+    nation: ENG
+    page: Ross Barkley
+    korean:
+      title: 로스 바클리
+      link: https://ko.wikipedia.org/wiki/%EB%A1%9C%EC%8A%A4_%EB%B0%94%ED%81%B4%EB%A6%AC
+      full: 로스 바클리
+      surname: 바클리
+  - name: John McGinn
+    role: player
+    surname: McGinn
+    nation: SCO
+    page: John McGinn
+    korean:
+      title: 존 맥긴
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B4_%EB%A7%A5%EA%B8%B4
+      full: 존 맥긴
+      surname: 맥긴
+  - name: Boubacar Kamara
+    role: player
+    surname: Kamara
+    nation: FRA
+    page: Boubacar Kamara
+    korean:
+      title: 부바카르 카마라
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%B6%80%EB%B0%94%EC%B9%B4%EB%A5%B4_%EC%B9%B4%EB%A7%88%EB%9D%BC
+      full: 부바카르 카마라
+      surname: 카마라
+  - name: Emiliano Buendía
+    role: player
+    surname: Buendía
+    nation: ARG
+    page: Emiliano Buendía
+    korean:
+      title: 에밀리아노 부엔디아
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%97%90%EB%B0%80%EB%A6%AC%EC%95%84%EB%85%B8_%EB%B6%80%EC%97%94%EB%94%94%EC%95%84
+      full: 에밀리아노 부엔디아
+      surname: 부엔디아
+  - name: Nicolas Jackson
+    role: player
+    surname: Jackson
+    nation: SEN
+    page: Nicolas Jackson
+    korean:
+      title: 니콜라 작송
+      link: https://ko.wikipedia.org/wiki/%EB%8B%88%EC%BD%9C%EB%9D%BC_%EC%9E%91%EC%86%A1
+      full: 니콜라 작송
+      surname: 작송
+  - name: Matteo Ruggeri
+    role: player
+    surname: Ruggeri
+    nation: ITA
+    page: Matteo Ruggeri
+    korean:
+      title: 마테오 루게리
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%ED%85%8C%EC%98%A4_%EB%A3%A8%EA%B2%8C%EB%A6%AC
+      full: 마테오 루게리
+      surname: 루게리
+  - name: Pau Torres
+    role: player
+    surname: Torres
+    nation: ESP
+    page: Pau Torres
+    korean:
+      title: 파우 토레스
+      link: https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%9A%B0_%ED%86%A0%EB%A0%88%EC%8A%A4
+      full: 파우 토레스
+      surname: 토레스
+  - name: Alejandro Garnacho
+    role: player
+    surname: Garnacho
+    nation: ARG
+    page: Alejandro Garnacho
+    korean:
+      title: 알레한드로 가르나초
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%8C%EB%A0%88%ED%95%9C%EB%93%9C%EB%A1%9C_%EA%B0%80%EB%A5%B4%EB%82%98%EC%B4%88
+      full: 알레한드로 가르나초
+      surname: 가르나초
+  - name: Tammy Abraham
+    role: player
+    surname: Abraham
+    nation: ENG
+    page: Tammy Abraham
+    korean:
+      title: 태미 에이브러햄
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%83%9C%EB%AF%B8_%EC%97%90%EC%9D%B4%EB%B8%8C%EB%9F%AC%ED%96%84
+      full: 태미 에이브러햄
+      surname: 에이브러햄
+  - name: Ibrahim Mbaye
+    role: player
+    surname: Mbaye
+    nation: SEN
+    page: Ibrahim Mbaye
+    korean:
+      title: 이브라힘 음바예
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%9D%B4%EB%B8%8C%EB%9D%BC%ED%9E%98_%EC%9D%8C%EB%B0%94%EC%98%88
+      full: 이브라힘 음바예
+      surname: 음바예
+  - name: Ian Maatsen
+    role: player
+    surname: Maatsen
+    nation: NED
+    page: Ian Maatsen
+    korean:
+      title: 이안 마트센
+      link: https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%95%88_%EB%A7%88%ED%8A%B8%EC%84%BC
+      full: 이안 마트센
+      surname: 마트센
+  - name: Amadou Onana
+    role: player
+    surname: Onana
+    nation: BEL
+    page: Amadou Onana
+    korean:
+      title: 아마두 오나나
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%84%EB%A7%88%EB%91%90_%EC%98%A4%EB%82%98%EB%82%98
+      full: 아마두 오나나
+      surname: 오나나
+  - name: Lamare Bogarde
+    role: player
+    surname: Bogarde
+    nation: NED
+    page: Lamare Bogarde
+    korean: null
+  - name: Leon Goretzka
+    role: player
+    surname: Goretzka
+    nation: GER
+    page: Leon Goretzka
+    korean:
+      title: 레온 고레츠카
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A0%88%EC%98%A8_%EA%B3%A0%EB%A0%88%EC%B8%A0%EC%B9%B4
+      full: 레온 고레츠카
+      surname: 고레츠카
+  - name: Aaron Wan-Bissaka
+    role: player
+    surname: Wan-Bissaka
+    nation: COD
+    page: Aaron Wan-Bissaka
+    korean:
+      title: 아론 완비사카
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%84%EB%A1%A0_%EC%99%84%EB%B9%84%EC%82%AC%EC%B9%B4
+      full: 아론 완비사카
+      surname: 완비사카
+  - name: João Gomes
+    role: player
+    surname: Gomes
+    nation: BRA
+    page: João Gomes (footballer, born 2001)
+    korean:
+      title: 주앙 고메스
+      link: https://ko.wikipedia.org/wiki/%EC%A3%BC%EC%95%99_%EA%B3%A0%EB%A9%94%EC%8A%A4
+      full: 주앙 고메스
+      surname: 고메스
+  - name: Brian Madjo
+    role: player
+    surname: Madjo
+    nation: ENG
+    page: Brian Madjo
+    korean: null
+  - name: Marco Bizot
+    role: player
+    surname: Bizot
+    nation: NED
+    page: Marco Bizot
+    korean:
+      title: 마르코 비조트
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%EB%A5%B4%EC%BD%94_%EB%B9%84%EC%A1%B0%ED%8A%B8
+      full: 마르코 비조트
+      surname: 비조트
+  - name: James Wright
+    role: player
+    surname: Wright
+    nation: ENG
+    page: James Wright (footballer)
+    korean: null
+  - name: Johan Manzambi
+    role: player
+    surname: Manzambi
+    nation: SUI
+    page: Johan Manzambi
+    korean:
+      title: 조안 망장비
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B0%EC%95%88_%EB%A7%9D%EC%9E%A5%EB%B9%84
+      full: 조안 망장비
+      surname: 망장비
+  - name: Alysson
+    role: player
+    surname: Alysson
+    nation: BRA
+    page: Alysson (footballer, born 2006)
+    korean:
+      title: 알리송 (2006년)
+      link: https://ko.wikipedia.org/wiki/%EC%95%8C%EB%A6%AC%EC%86%A1_(2006%EB%85%84)
+      full: 알리송
+      surname: 알리송
+  - name: Modou Kéba Cissé
+    role: player
+    surname: Cissé
+    nation: SEN
+    page: Modou Kéba Cissé
+    korean: null
+  - name: George Hemmings
+    role: player
+    surname: Hemmings
+    nation: ENG
+    page: George Hemmings
+    korean: null
+  - name: Unai Emery
+    role: manager
+    surname: Emery
+    nation: null
+    page: Unai Emery
+    korean:
+      title: 우나이 에메리
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%9A%B0%EB%82%98%EC%9D%B4_%EC%97%90%EB%A9%94%EB%A6%AC
+      full: 우나이 에메리
+      surname: 에메리
+  source:
+    title: Aston Villa F.C.
+    link: https://en.wikipedia.org/wiki/Aston_Villa_F.C.
+    revision: 1394121436
+    fetched: 1798717864

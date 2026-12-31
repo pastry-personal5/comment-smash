@@ -10,7 +10,9 @@ use jiff::Timestamp;
 use super::match_list::Choice;
 use super::session::Pending;
 use crate::domain::clubs::{Club, Side};
-use crate::domain::roster::{ClubRoster, MatchRoster};
+use crate::domain::match_info::{Lineup, are_usable};
+use crate::domain::matches::Match;
+use crate::domain::roster::{ClubRoster, MatchRoster, Role};
 use crate::domain::web::WebFailure;
 
 const FRESH: i64 = 24 * 60 * 60;
@@ -99,6 +101,10 @@ pub struct Rosters {
     attempt: u32,
     pub is_loading: bool,
     pub squads: [Squad; 2],
+    /// The players of the match in the order of the clubs, once they are known.
+    lineups: Option<[Lineup; 2]>,
+    /// Grows with each lineup.
+    revision: u32,
     /// Opponents outside the league, kept until the app quits.
     opponents: HashMap<String, Squad>,
 }
@@ -113,6 +119,8 @@ impl Rosters {
             attempt: 0,
             is_loading: false,
             squads: Default::default(),
+            lineups: None,
+            revision: 0,
             opponents: HashMap::new(),
         }
     }
@@ -126,6 +134,7 @@ impl Rosters {
         }
         self.sides = sides;
         self.sheet = sheet;
+        self.lineups = None;
         self.attempt += 1;
         self.is_loading = false;
         self.squads = match &self.sheet {
@@ -202,8 +211,62 @@ impl Rosters {
         }))
     }
 
-    /// Both squads, if there are two.
+    /// Narrows the roster to the players of the match. Returns whether that changed anything.
+    /// A match sheet is never changed.
+    pub fn use_lineups(&mut self, game: &Match, lineups: &[Lineup; 2]) -> bool {
+        let Some([home, away]) = self.sides.as_ref().filter(|_| self.sheet.is_none()) else {
+            return false;
+        };
+        if !game.is_between(home, away) {
+            return false;
+        }
+        // Clubs chosen by hand can be the other way round.
+        let [first, second] = lineups;
+        let ordered = if *home == game.home {
+            [first, second]
+        } else {
+            [second, first]
+        };
+        if self
+            .lineups
+            .as_ref()
+            .is_some_and(|used| used.each_ref() == ordered)
+            || !are_usable(lineups)
+        {
+            return false;
+        }
+        self.lineups = Some(ordered.map(Clone::clone));
+        self.revision += 1;
+        true
+    }
+
+    pub fn has_lineups(&self) -> bool {
+        self.lineups.is_some()
+    }
+
+    /// Both squads, if there are two, or their players in this match.
     pub fn roster(&self) -> Option<MatchRoster> {
+        let mut roster = self.full()?;
+        if let Some(lineups) = &self.lineups {
+            let matched;
+            (roster, matched) = roster.with_lineups(lineups);
+            let players = roster.people().filter(|p| p.role == Role::Player).count();
+            tracing::info!(
+                revision = self.revision,
+                matched,
+                unmatched = players - matched,
+                "lineup applied"
+            );
+        }
+        roster.revision = self.revision;
+        Some(roster)
+    }
+
+    pub fn is_ready(&self) -> bool {
+        self.full().is_some()
+    }
+
+    fn full(&self) -> Option<MatchRoster> {
         let [home, away] = self.squads.each_ref().map(Squad::roster);
         MatchRoster::new(home?.clone(), away?.clone())
     }
@@ -572,5 +635,44 @@ pub mod tests {
         assert!(rosters.roster().is_some());
         assert!(rosters.refresh(at(NOW)).is_none());
         assert!(asked(&stub).is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_usable_lineup_of_the_same_clubs_narrows_the_roster() {
+        use crate::domain::matches::{Competition, tests::game};
+        let mut rosters = Rosters::new(Arc::new(Stub::default()), Arc::new(Stub::default()));
+        let now = Timestamp::from_second(NOW).unwrap();
+        let choice = choice("arsenal", "everton");
+        let request = rosters.follow(Some(&choice), now).unwrap();
+        rosters.loaded(request.await);
+        let lineup = |club: &str| Lineup {
+            formation: None,
+            rows: vec![(0..11).map(|n| format!("{club} {n}")).collect()],
+            substitutes: Vec::new(),
+        };
+        let lineups = [lineup("Everton"), lineup("Arsenal")];
+        let game = |clubs| game("1", Competition::PremierLeague, clubs, NOW);
+        let same = game(["everton", "arsenal"]);
+        assert!(!rosters.use_lineups(&game(["arsenal", "chelsea"]), &lineups));
+        let mut short = lineups.clone();
+        short[0].rows[0].pop();
+        assert!(!rosters.use_lineups(&same, &short));
+        assert_eq!(rosters.roster().unwrap().revision, 0);
+
+        assert!(rosters.use_lineups(&same, &lineups));
+        assert!(!rosters.use_lineups(&same, &lineups), "nothing new");
+        let roster = rosters.roster().unwrap();
+        assert_eq!(roster.revision, 1);
+        assert_eq!(roster.clubs[0].club, "Arsenal");
+        assert_eq!(roster.clubs[0].people[0].name, "Arsenal 0");
+        // A squad without a lineup stays as it was.
+        assert_eq!(
+            rosters.squads[0].roster().unwrap().people[0].name,
+            "One Name"
+        );
+
+        rosters.follow(None, now);
+        let _ = rosters.follow(Some(&choice), now);
+        assert!(!rosters.has_lineups());
     }
 }

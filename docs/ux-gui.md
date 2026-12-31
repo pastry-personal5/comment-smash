@@ -6,9 +6,9 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English and Korean show sample content and are labeled “Sample”. Status shows real measurements for transcription and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
+The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows sample content and is labeled “Sample”. Status shows real measurements for transcription, name checking and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
 
-Settings has General, with the oMLX connection and the Highlightly key, and Transcribe pages and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, the clubs or match sheet used last, the Match info choices, caption size, Show times, the layout, and the places of panels and windows. Not built yet: the Name checking and Translate pages, and smooth scrolling. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has General, with the oMLX connection and the Highlightly key, Transcribe and Name checking pages, and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. Not built yet: the Translate page, and smooth scrolling. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -87,7 +87,7 @@ Match setup is where the viewer picks the match and checks the session settings 
 **Session settings**
 
 - Match setup shows Audio source, Name checking, Korean translation and Match info. These are the same settings as in the toolbar and More, so a change in one place shows in the other.
-- Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking or choosing **No match** changes After correction to Off.
+- Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking or choosing **No match** changes After correction to Off. The Name checking choice itself is kept for the next match.
 - At launch, before a match is chosen, the saved choices for both are kept and come back once squads are ready. Starting before then runs without them, and Match setup says so.
 - **Start** works at any time, including while the list or squads load.
 

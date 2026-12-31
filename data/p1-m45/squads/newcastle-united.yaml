@@ -1,0 +1,246 @@
+schema_version: 1
+roster:
+  club: Newcastle United
+  spoken: []
+  people:
+  - name: Nick Pope
+    role: player
+    surname: Pope
+    nation: ENG
+    page: Nick Pope (footballer)
+    korean:
+      title: 닉 포프
+      link: https://ko.wikipedia.org/wiki/%EB%8B%89_%ED%8F%AC%ED%94%84
+      full: 닉 포프
+      surname: 포프
+  - name: Tino Livramento
+    role: player
+    surname: Livramento
+    nation: ENG
+    page: Tino Livramento
+    korean:
+      title: 티노 리브라멘토
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%8B%B0%EB%85%B8_%EB%A6%AC%EB%B8%8C%EB%9D%BC%EB%A9%98%ED%86%A0
+      full: 티노 리브라멘토
+      surname: 리브라멘토
+  - name: Lewis Hall
+    role: player
+    surname: Hall
+    nation: ENG
+    page: Lewis Hall (footballer)
+    korean:
+      title: 루이스 홀
+      link: https://ko.wikipedia.org/wiki/%EB%A3%A8%EC%9D%B4%EC%8A%A4_%ED%99%80
+      full: 루이스 홀
+      surname: 홀
+  - name: Sven Botman
+    role: player
+    surname: Botman
+    nation: NED
+    page: Sven Botman
+    korean:
+      title: 스벤 보트만
+      link: https://ko.wikipedia.org/wiki/%EC%8A%A4%EB%B2%A4_%EB%B3%B4%ED%8A%B8%EB%A7%8C
+      full: 스벤 보트만
+      surname: 보트만
+  - name: Fabian Schär
+    role: player
+    surname: Schär
+    nation: SUI
+    page: Fabian Schär
+    korean:
+      title: 파비안 셰어
+      link: https://ko.wikipedia.org/wiki/%ED%8C%8C%EB%B9%84%EC%95%88_%EC%85%B0%EC%96%B4
+      full: 파비안 셰어
+      surname: 셰어
+  - name: Nico González
+    role: player
+    surname: González
+    nation: ESP
+    page: Nico González (footballer, born 2002)
+    korean:
+      title: 니코 곤살레스
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%8B%88%EC%BD%94_%EA%B3%A4%EC%82%B4%EB%A0%88%EC%8A%A4
+      full: 니코 곤살레스
+      surname: 곤살레스
+  - name: Joelinton
+    role: player
+    surname: Joelinton
+    nation: BRA
+    page: Joelinton
+    korean:
+      title: 조엘린통
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B0%EC%97%98%EB%A6%B0%ED%86%B5
+      full: 조엘린통
+      surname: 조엘린통
+  - name: Aladji Bamba
+    role: player
+    surname: Bamba
+    nation: FRA
+    page: Aladji Bamba
+    korean: null
+  - name: Yoane Wissa
+    role: player
+    surname: Wissa
+    nation: COD
+    page: Yoane Wissa
+    korean:
+      title: 요안 위사
+      link: https://ko.wikipedia.org/wiki/%EC%9A%94%EC%95%88_%EC%9C%84%EC%82%AC
+      full: 요안 위사
+      surname: 위사
+  - name: William Osula
+    role: player
+    surname: Osula
+    nation: DEN
+    page: William Osula
+    korean: null
+  - name: Harvey Barnes
+    role: player
+    surname: Barnes
+    nation: ENG
+    page: Harvey Barnes
+    korean:
+      title: 하비 반스
+      link: https://ko.wikipedia.org/wiki/%ED%95%98%EB%B9%84_%EB%B0%98%EC%8A%A4
+      full: 하비 반스
+      surname: 반스
+  - name: Malick Thiaw
+    role: player
+    surname: Thiaw
+    nation: GER
+    page: Malick Thiaw
+    korean:
+      title: 말릭 티아우
+      link: https://ko.wikipedia.org/wiki/%EB%A7%90%EB%A6%AD_%ED%8B%B0%EC%95%84%EC%9A%B0
+      full: 말릭 티아우
+      surname: 티아우
+  - name: Sean Steur
+    role: player
+    surname: Steur
+    nation: NED
+    page: Sean Steur
+    korean: null
+  - name: Bazoumana Touré
+    role: player
+    surname: Touré
+    nation: CIV
+    page: Bazoumana Touré
+    korean:
+      title: 바주마나 투레
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%B0%94%EC%A3%BC%EB%A7%88%EB%82%98_%ED%88%AC%EB%A0%88
+      full: 바주마나 투레
+      surname: 투레
+  - name: Anthony Elanga
+    role: player
+    surname: Elanga
+    nation: SWE
+    page: Anthony Elanga
+    korean:
+      title: 안토니 엘랑가
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%88%ED%86%A0%EB%8B%88_%EC%97%98%EB%9E%91%EA%B0%80
+      full: 안토니 엘랑가
+      surname: 엘랑가
+  - name: Matias Fernandez-Pardo
+    role: player
+    surname: Fernandez-Pardo
+    nation: BEL
+    page: Matias Fernandez-Pardo
+    korean:
+      title: 마티아스 페르난데스파르도
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%ED%8B%B0%EC%95%84%EC%8A%A4_%ED%8E%98%EB%A5%B4%EB%82%9C%EB%8D%B0%EC%8A%A4%ED%8C%8C%EB%A5%B4%EB%8F%84
+      full: 마티아스 페르난데스파르도
+      surname: 페르난데스파르도
+  - name: Lukáš Horníček
+    role: player
+    surname: Horníček
+    nation: CZE
+    page: Lukáš Horníček
+    korean: null
+  - name: Jacob Murphy
+    role: player
+    surname: Murphy
+    nation: ENG
+    page: Jacob Murphy
+    korean: null
+  - name: Ewen Jaouen
+    role: player
+    surname: Jaouen
+    nation: FRA
+    page: Ewen Jaouen
+    korean: null
+  - name: Joe Willock
+    role: player
+    surname: Willock
+    nation: ENG
+    page: Joe Willock
+    korean:
+      title: 조 윌록
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B0_%EC%9C%8C%EB%A1%9D
+      full: 조 윌록
+      surname: 윌록
+  - name: Mark Gillespie
+    role: player
+    surname: Gillespie
+    nation: ENG
+    page: Mark Gillespie (footballer)
+    korean: null
+  - name: Aidan Harris
+    role: player
+    surname: Harris
+    nation: ENG
+    page: null
+    korean: null
+  - name: Dan Burn
+    role: player
+    surname: Burn
+    nation: ENG
+    page: Dan Burn
+    korean:
+      title: 댄 번
+      link: https://ko.wikipedia.org/wiki/%EB%8C%84_%EB%B2%88
+      full: 댄 번
+      surname: 번
+  - name: Amar Dedić
+    role: player
+    surname: Dedić
+    nation: BIH
+    page: Amar Dedić
+    korean:
+      title: 아마르 데디치
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%84%EB%A7%88%EB%A5%B4_%EB%8D%B0%EB%94%94%EC%B9%98
+      full: 아마르 데디치
+      surname: 데디치
+  - name: Jacob Ramsey
+    role: player
+    surname: Ramsey
+    nation: ENG
+    page: Jacob Ramsey
+    korean:
+      title: 제이콥 램지
+      link: https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%9D%B4%EC%BD%A5_%EB%9E%A8%EC%A7%80
+      full: 제이콥 램지
+      surname: 램지
+  - name: Lewis Miley
+    role: player
+    surname: Miley
+    nation: ENG
+    page: Lewis Miley
+    korean: null
+  - name: Matthias Jaissle
+    role: manager
+    surname: Jaissle
+    nation: null
+    page: Matthias Jaissle
+    korean: null
+  source:
+    title: Newcastle United F.C.
+    link: https://en.wikipedia.org/wiki/Newcastle_United_F.C.
+    revision: 1393970332
+    fetched: 1798717864

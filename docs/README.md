@@ -77,8 +77,9 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M43 Architecture](phase-1/milestone-43-live-text-architecture.md) | Reading, showing and removing Guardian posts. |
 | [P1-M44 Rosters](phase-1/milestone-44-rosters-overview.md) | Scope, checklist and notes. |
 | [P1-M44 Architecture](phase-1/milestone-44-rosters-architecture.md) | Wikipedia parser, saved rosters and match sheets. |
-| [P1-M45 Name Checking](phase-1/milestone-45-name-checking-overview.md) | Planned scope and checklist. |
+| [P1-M45 Name Checking](phase-1/milestone-45-name-checking-overview.md) | Scope, limits, checklist and results. |
 | [P1-M45 Architecture](phase-1/milestone-45-name-checking-architecture.md) | Model, acceptance rules and lineups. |
+| [P1-M45 Name checking data](../data/p1-m45/README.md) | Saved Wikipedia squads and paired replays. |
 | [P1-M46 Korean Translation](phase-1/milestone-46-korean-translation-overview.md) | Planned scope and checklist. |
 | [P1-M46 Architecture](phase-1/milestone-46-korean-translation-architecture.md) | Modes, reply checks and the blind review. |
 | [P1-M47 Voxtral Realtime Decision](phase-1/milestone-47-voxtral-decision-overview.md) | Planned scope and checklist. |

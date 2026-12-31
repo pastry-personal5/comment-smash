@@ -10,10 +10,10 @@ use iced::{Alignment, Color, Element, Fill, FillPortion, Point, Rectangle, Size,
 use super::style::Display;
 use super::workspace::{Layout, Panel};
 use super::{
-    App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen, Topic,
-    elapsed, help_id, panels, settings, setup, status, style,
+    App, AudioSource, CAPTION_SIZES, Delay, LAYOUT_ID, Message, Popup, Screen, Topic, elapsed,
+    help_id, panels, settings, setup, status, style,
 };
-use crate::app::settings::INFO_DELAYS;
+use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
 
 const HELP_WIDTH: f32 = 320.0;
@@ -266,7 +266,7 @@ fn more(app: &App) -> Element<'_, Message> {
     let running = app.is_running();
     let help = |name, topic| with_help(text(name).into(), topic, app.display);
     let korean: Element<'_, Message> = if running {
-        fixed(app.korean)
+        fixed(app.settings.korean_translation)
     } else {
         // After correction needs Name checking, and a pick list cannot dim one choice.
         let modes = [
@@ -274,16 +274,15 @@ fn more(app: &App) -> Element<'_, Message> {
             KoreanMode::FromTranscription,
             KoreanMode::AfterCorrection,
         ];
-        let modes = &modes[..if app.name_checking { 3 } else { 2 }];
-        pick_list(modes.to_vec(), Some(app.korean), Message::Korean).into()
+        let modes = &modes[..if app.checks_names() { 3 } else { 2 }];
+        let chosen = app.settings.korean_translation;
+        pick_list(modes.to_vec(), Some(chosen), Message::Korean).into()
     };
     let sizes: Vec<u32> = CAPTION_SIZES.step_by(2).collect();
     column![
         text("More").size(17).font(style::BOLD),
-        style::pair(
-            help("Name checking", Topic::NameChecking),
-            toggler(app.name_checking).on_toggle_maybe((!running).then_some(Message::NameChecking))
-        ),
+        style::pair(help("Name checking", Topic::NameChecking), name_switch(app)),
+        needs_match(app),
         style::pair(help("Korean translation", Topic::KoreanTranslation), korean),
         running.then(|| {
             text("Name checking and Korean translation can change after Stop.")
@@ -320,6 +319,19 @@ fn more(app: &App) -> Element<'_, Message> {
     ]
     .spacing(14)
     .into()
+}
+
+/// The saved choice stays while no match is chosen, but the switch shows that nothing is checked.
+pub fn name_switch(app: &App) -> Element<'_, Message> {
+    let can_change = !app.is_running() && app.matches.choice.is_some();
+    toggler(app.checks_names())
+        .on_toggle_maybe(can_change.then_some(Message::NameChecking))
+        .into()
+}
+
+pub fn needs_match(app: &App) -> Option<Element<'_, Message>> {
+    let note = || text("Choose a match first.").size(12).style(style::muted);
+    app.matches.choice.is_none().then(|| note().into())
 }
 
 fn quit(app: &App) -> Element<'_, Message> {

@@ -45,7 +45,8 @@ fn main() -> iced::Result {
     let wikipedia = Wikipedia::new(web.clone(), contact, reporter.clone());
     let guardian = Guardian::new(web, config.guardian_key, reporter.clone());
     highlightly.set_key(highlightly_key.in_use().as_ref());
-    let sessions = Sessions::new(audio_inputs(), Arc::new(Rolling::new(omlx, reporter)));
+    let recognizer = Rolling::new(omlx.clone(), reporter.clone());
+    let sessions = Sessions::new(audio_inputs(), Arc::new(recognizer), omlx, reporter);
     let services = ui::Services {
         saver: saver.clone(),
         sessions: Arc::new(sessions),

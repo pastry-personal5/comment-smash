@@ -6,6 +6,7 @@ pub mod clubs;
 pub mod live_text;
 pub mod match_info;
 pub mod matches;
+pub mod names;
 pub mod roster;
 pub mod session;
 pub mod status;

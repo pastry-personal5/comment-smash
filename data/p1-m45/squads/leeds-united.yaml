@@ -1,0 +1,233 @@
+schema_version: 1
+roster:
+  club: Leeds United
+  spoken: []
+  people:
+  - name: James Trafford
+    role: player
+    surname: Trafford
+    nation: ENG
+    page: James Trafford
+    korean:
+      title: 제임스 트래퍼드
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%9E%84%EC%8A%A4_%ED%8A%B8%EB%9E%98%ED%8D%BC%EB%93%9C
+      full: 제임스 트래퍼드
+      surname: 트래퍼드
+  - name: Jayden Bogle
+    role: player
+    surname: Bogle
+    nation: ENG
+    page: Jayden Bogle
+    korean: null
+  - name: Gabriel Gudmundsson
+    role: player
+    surname: Gudmundsson
+    nation: SWE
+    page: Gabriel Gudmundsson
+    korean:
+      title: 가브리엘 구드문드손
+      link: >-
+        https://ko.wikipedia.org/wiki/%EA%B0%80%EB%B8%8C%EB%A6%AC%EC%97%98_%EA%B5%AC%EB%93%9C%EB%AC%B8%EB%93%9C%EC%86%90
+      full: 가브리엘 구드문드손
+      surname: 구드문드손
+  - name: Ethan Ampadu
+    role: player
+    surname: Ampadu
+    nation: WAL
+    page: Ethan Ampadu
+    korean:
+      title: 이선 암파두
+      link: https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%84%A0_%EC%95%94%ED%8C%8C%EB%91%90
+      full: 이선 암파두
+      surname: 암파두
+  - name: Tarik Muharemović
+    role: player
+    surname: Muharemović
+    nation: BIH
+    page: Tarik Muharemović
+    korean:
+      title: 타리크 무하레모비치
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%83%80%EB%A6%AC%ED%81%AC_%EB%AC%B4%ED%95%98%EB%A0%88%EB%AA%A8%EB%B9%84%EC%B9%98
+      full: 타리크 무하레모비치
+      surname: 무하레모비치
+  - name: Joe Rodon
+    role: player
+    surname: Rodon
+    nation: WAL
+    page: Joe Rodon
+    korean:
+      title: 조 로던
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B0_%EB%A1%9C%EB%8D%98
+      full: 조 로던
+      surname: 로던
+  - name: Daniel James
+    role: player
+    surname: James
+    nation: WAL
+    page: Daniel James (footballer)
+    korean:
+      title: 대니얼 제임스
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%8C%80%EB%8B%88%EC%96%BC_%EC%A0%9C%EC%9E%84%EC%8A%A4
+      full: 대니얼 제임스
+      surname: 제임스
+  - name: Sean Longstaff
+    role: player
+    surname: Longstaff
+    nation: ENG
+    page: Sean Longstaff
+    korean: null
+  - name: Dominic Calvert-Lewin
+    role: player
+    surname: Calvert-Lewin
+    nation: ENG
+    page: Dominic Calvert-Lewin
+    korean:
+      title: 도미닉 캘버트루인
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%8F%84%EB%AF%B8%EB%8B%89_%EC%BA%98%EB%B2%84%ED%8A%B8%EB%A3%A8%EC%9D%B8
+      full: 도미닉 캘버트루인
+      surname: 캘버트루인
+  - name: Harry Wilson
+    role: player
+    surname: Wilson
+    nation: WAL
+    page: Harry Wilson (footballer, born 1997)
+    korean:
+      title: 해리 윌슨
+      link: https://ko.wikipedia.org/wiki/%ED%95%B4%EB%A6%AC_%EC%9C%8C%EC%8A%A8
+      full: 해리 윌슨
+      surname: 윌슨
+  - name: Brenden Aaronson
+    role: player
+    surname: Aaronson
+    nation: USA
+    page: Brenden Aaronson
+    korean:
+      title: 브렌든 에런슨
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%B8%8C%EB%A0%8C%EB%93%A0_%EC%97%90%EB%9F%B0%EC%8A%A8
+      full: 브렌든 에런슨
+      surname: 에런슨
+  - name: Lukas Nmecha
+    role: player
+    surname: Nmecha
+    nation: GER
+    page: Lukas Nmecha
+    korean:
+      title: 루카스 은메차
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A3%A8%EC%B9%B4%EC%8A%A4_%EC%9D%80%EB%A9%94%EC%B0%A8
+      full: 루카스 은메차
+      surname: 은메차
+  - name: Jaka Bijol
+    role: player
+    surname: Bijol
+    nation: SVN
+    page: Jaka Bijol
+    korean:
+      title: 야카 비욜
+      link: https://ko.wikipedia.org/wiki/%EC%95%BC%EC%B9%B4_%EB%B9%84%EC%9A%9C
+      full: 야카 비욜
+      surname: 비욜
+  - name: Michael Zetterer
+    role: player
+    surname: Zetterer
+    nation: GER
+    page: Michael Zetterer
+    korean: null
+  - name: Anton Stach
+    role: player
+    surname: Stach
+    nation: GER
+    page: Anton Stach
+    korean: null
+  - name: Noah Okafor
+    role: player
+    surname: Okafor
+    nation: SUI
+    page: Noah Okafor
+    korean:
+      title: 노아 오카포르
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%85%B8%EC%95%84_%EC%98%A4%EC%B9%B4%ED%8F%AC%EB%A5%B4
+      full: 노아 오카포르
+      surname: 오카포르
+  - name: Alex Cairns
+    role: player
+    surname: Cairns
+    nation: ENG
+    page: Alex Cairns
+    korean: null
+  - name: Ao Tanaka
+    role: player
+    surname: Tanaka
+    nation: JPN
+    page: Ao Tanaka
+    korean:
+      title: 다나카 아오
+      link: https://ko.wikipedia.org/wiki/%EB%8B%A4%EB%82%98%EC%B9%B4_%EC%95%84%EC%98%A4
+      full: 다나카 아오
+      surname: 다나카
+  - name: Jean-Mattéo Bahoya
+    role: player
+    surname: Bahoya
+    nation: FRA
+    page: Jean-Mattéo Bahoya
+    korean: null
+  - name: James Justin
+    role: player
+    surname: Justin
+    nation: ENG
+    page: James Justin
+    korean: null
+  - name: Melvin Bard
+    role: player
+    surname: Bard
+    nation: FRA
+    page: Melvin Bard
+    korean:
+      title: 멜뱅 바르
+      link: https://ko.wikipedia.org/wiki/%EB%A9%9C%EB%B1%85_%EB%B0%94%EB%A5%B4
+      full: 멜뱅 바르
+      surname: 바르
+  - name: Nico Elvedi
+    role: player
+    surname: Elvedi
+    nation: SUI
+    page: Nico Elvedi
+    korean:
+      title: 니코 엘베디
+      link: https://ko.wikipedia.org/wiki/%EB%8B%88%EC%BD%94_%EC%97%98%EB%B2%A0%EB%94%94
+      full: 니코 엘베디
+      surname: 엘베디
+  - name: Ilia Gruev
+    role: player
+    surname: Gruev
+    nation: BUL
+    page: Ilia Gruev (footballer, born 2000)
+    korean: null
+  - name: Jayden Lienou
+    role: player
+    surname: Lienou
+    nation: WAL
+    page: Jayden Lienou
+    korean: null
+  - name: Daniel Farke
+    role: manager
+    surname: Farke
+    nation: null
+    page: Daniel Farke
+    korean:
+      title: 다니엘 파르케
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%8B%A4%EB%8B%88%EC%97%98_%ED%8C%8C%EB%A5%B4%EC%BC%80
+      full: 다니엘 파르케
+      surname: 파르케
+  source:
+    title: Leeds United F.C.
+    link: https://en.wikipedia.org/wiki/Leeds_United_F.C.
+    revision: 1394042666
+    fetched: 1798717864

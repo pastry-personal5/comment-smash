@@ -6,11 +6,13 @@ Version 1.0.0 is planned to offer opt-in Korean captions translated from English
 
 Before a session, you can pick the match from a list of the day's games. The list needs a free [Highlightly](https://highlightly.net) key, entered in Settings. The app then gets both squads from Wikipedia, or reads a match sheet of your own. [Match setup design](docs/ux-gui.md#match-setup)
 
+Optional name checking corrects misheard player and manager names in a panel of its own, and leaves the original English as it is. [Name checking design](docs/architecture/caption-assembly.md#optional-name-checking)
+
 An optional Info panel shows the score, match events, lineups and statistics from Highlightly, and live text from the Guardian. It can stay behind the web by up to two minutes, so it does not give goals away. [Match info design](docs/architecture/match-info.md)
 
 A Status screen shows response times, transcription speed and recent problems. [Status design](docs/ux-gui.md#status)
 
-The app shows live English captions using oMLX on the same Mac. Corrected English and Korean still show sample content. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)
+The app shows live English captions using oMLX on the same Mac. Korean still shows sample content. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)
 
 - [Product specification](docs/product-spec.md) for v1.0.0
 - [Roadmap](docs/roadmap.md), [production architecture](docs/software-architecture.md) and [design documentation](docs/README.md)

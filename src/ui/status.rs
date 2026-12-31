@@ -6,9 +6,10 @@ use iced::widget::{Column, Row, button, column, container, row, scrollable, text
 use iced::{Alignment, Element, Fill, FillPortion};
 
 use super::shell::{self, session_state};
-use super::{App, KoreanMode, Message, StatusPage, Topic, elapsed, style};
+use super::{App, Message, StatusPage, Topic, elapsed, style};
+use crate::app::settings::KoreanMode;
 use crate::domain::session::Failure;
-use crate::domain::status::{Kind, Problem, RequestFailure};
+use crate::domain::status::{Kind, Problem, RequestFailure, Responses};
 use crate::domain::web::{WebFailure, WebSource};
 
 /// Fits a title and three lines. Side-by-side cards need a height to be equally tall.
@@ -138,12 +139,20 @@ fn quota(app: &App, source: WebSource) -> String {
         })
 }
 
-/// What to show for the two features that have no measurements yet.
-fn unmeasured(app: &App) -> [(&'static str, &'static str); 2] {
-    let state = |on| if on { NOTHING } else { "Off" };
+/// The features that a model works for, and what was measured. `Err` holds what to show instead.
+fn features(app: &App) -> [(&'static str, Result<&Responses, &'static str>); 3] {
+    let is_on = app.settings.korean_translation != KoreanMode::Off;
     [
-        ("Name checking", state(app.name_checking)),
-        ("Korean translation", state(app.korean != KoreanMode::Off)),
+        ("Transcription", Ok(&app.status.transcription)),
+        (
+            "Name checking",
+            app.checks_names().then_some(&app.status.names).ok_or("Off"),
+        ),
+        // P1-M46 measures it.
+        (
+            "Korean translation",
+            Err(if is_on { NOTHING } else { "Off" }),
+        ),
     ]
 }
 
@@ -158,23 +167,29 @@ fn response_time(app: &App) -> container::Container<'static, Message> {
             }))
             .into()
     };
-    let responses = &app.status.transcription;
     let now = app.status.now();
-    let average = |minutes| seconds(responses.average(now, MINUTE * minutes));
-    let times = [
-        seconds(responses.latest()),
-        average(1),
-        average(3),
-        average(15),
-    ];
-    let others = unmeasured(app).map(|(name, state)| line(name, [state; 4].map(String::from)));
+    let lines = features(app).map(|(name, responses)| {
+        let times = match responses {
+            Ok(responses) => {
+                let average = |minutes| seconds(responses.average(now, MINUTE * minutes));
+                [
+                    seconds(responses.latest()),
+                    average(1),
+                    average(3),
+                    average(15),
+                ]
+            }
+            Err(state) => [state; 4].map(String::from),
+        };
+        line(name, times)
+    });
     style::card(
         helped(app, "Response time", Topic::ResponseTime),
-        column![
-            line("", ["Latest", "1 min", "3 min", "15 min"].map(String::from)),
-            line("Transcription", times),
-        ]
-        .extend(others)
+        column![line(
+            "",
+            ["Latest", "1 min", "3 min", "15 min"].map(String::from)
+        )]
+        .extend(lines)
         .spacing(6),
     )
 }
@@ -186,14 +201,22 @@ fn seconds(time: Option<Duration>) -> String {
 }
 
 fn speed(app: &App) -> container::Container<'static, Message> {
-    let speed = app.status.transcription.speed(app.status.now(), MINUTE);
-    let speed = speed.map_or(NOTHING.into(), |speed| format!("{speed:.0}× real"));
-    let others = unmeasured(app).map(|(name, state)| style::pair(name, value(state)));
+    let lines = features(app).map(|(name, responses)| {
+        let unit = match name {
+            "Transcription" => "× real",
+            _ => " tok/s",
+        };
+        let speed = responses.map(|responses| responses.speed(app.status.now(), MINUTE));
+        let speed = match speed {
+            Ok(Some(speed)) => format!("{speed:.0}{unit}"),
+            Ok(None) => NOTHING.into(),
+            Err(state) => state.into(),
+        };
+        style::pair(name, text(speed))
+    });
     style::card(
         helped(app, "Speed, last 1 min", Topic::Speed),
-        column![style::pair("Transcription", text(speed))]
-            .extend(others)
-            .spacing(6),
+        Column::with_children(lines).spacing(6),
     )
 }
 
@@ -300,6 +323,9 @@ fn source(problem: Problem) -> &'static str {
     match problem {
         Problem::AudioGap(_) => "Audio source",
         Problem::NotTranscribed(_) | Problem::TranscriptionFailed(_) => "Transcription",
+        Problem::NameCheckingNotReady(_)
+        | Problem::NameCheckFailed(_)
+        | Problem::NameChecksBehind => "Name checking",
         Problem::WebFailed(source, _) => source.name(),
     }
 }
@@ -310,12 +336,21 @@ fn message(problem: Problem) -> String {
         Problem::NotTranscribed(time) => {
             format!("{:.1} s of audio was missed.", time.as_secs_f32())
         }
-        Problem::TranscriptionFailed(failure) => match failure {
+        Problem::NameCheckingNotReady(RequestFailure::TimedOut) => {
+            "The model did not load in time.".into()
+        }
+        Problem::NameChecksBehind => "Checks took too long, so a caption was skipped.".into(),
+        Problem::TranscriptionFailed(RequestFailure::Suppressed) => {
+            "The reply was too long to be speech.".into()
+        }
+        Problem::TranscriptionFailed(failure)
+        | Problem::NameCheckingNotReady(failure)
+        | Problem::NameCheckFailed(failure) => match failure {
             RequestFailure::Unreachable => "oMLX is not running.",
             RequestFailure::KeyRefused => "oMLX did not accept the key.",
             RequestFailure::ModelMissing => "oMLX does not have the model.",
             RequestFailure::TimedOut => "No reply in time.",
-            RequestFailure::Suppressed => "The reply was too long to be speech.",
+            RequestFailure::Suppressed => "The reply was too long.",
             RequestFailure::Unusable => "No usable reply.",
         }
         .to_owned(),

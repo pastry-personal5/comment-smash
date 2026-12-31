@@ -428,6 +428,7 @@ pub mod tests {
         pub score: Mutex<Result<[u32; 2], WebFailure>>,
         pub phase: Mutex<Phase>,
         pub games: Vec<Match>,
+        pub lineups: Option<[Lineup; 2]>,
         pub left: Mutex<Option<u32>>,
         pub asked: Mutex<Vec<String>>,
     }
@@ -438,6 +439,7 @@ pub mod tests {
                 score: Mutex::new(Ok([0, 0])),
                 phase: Mutex::new(Phase::FirstHalf),
                 games: Vec::new(),
+                lineups: None,
                 left: Mutex::new(Some(100)),
                 asked: Mutex::default(),
             }
@@ -467,6 +469,7 @@ pub mod tests {
         fn read(&self, id: &str, item: Item) -> Pending<Result<Reply, WebFailure>> {
             self.asked.lock().unwrap().push(format!("{id} {item:?}"));
             let phase = *self.phase.lock().unwrap();
+            let lineups = self.lineups.clone();
             let reply = self.score.lock().unwrap().map(|score| match item {
                 Item::State => Reply::State(
                     Observation {
@@ -485,7 +488,7 @@ pub mod tests {
                         weather: None,
                     },
                 ),
-                Item::Lineups => Reply::Lineups(None),
+                Item::Lineups => Reply::Lineups(lineups),
                 Item::Table => Reply::Table(Vec::new()),
                 Item::LastFive(side) => Reply::LastFive(side, Vec::new()),
                 Item::Meetings => Reply::Meetings(Vec::new()),

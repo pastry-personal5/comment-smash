@@ -9,7 +9,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::app::connection::{Key, KeyStore};
-use crate::app::settings::{Settings, SettingsStore};
+use crate::app::settings::{KoreanMode, Settings, SettingsStore};
 
 const SCHEMA_VERSION: u32 = 1;
 
@@ -108,6 +108,10 @@ fn parse(yaml: &str) -> Option<Settings> {
             }
         }
     }
+    // Only a file edited by hand can say this.
+    if !settings.name_checking.is_on && settings.korean_translation == KoreanMode::AfterCorrection {
+        settings.korean_translation = KoreanMode::Off;
+    }
     Some(settings)
 }
 
@@ -186,8 +190,11 @@ mod tests {
             info_item: InfoItem::MatchDetails,
             caption_size: 24,
             show_times: false,
+            korean_translation: KoreanMode::AfterCorrection,
             ..Settings::default()
         };
+        settings.name_checking.is_on = true;
+        settings.name_checking.model = "another".into();
         settings.transcription.model = "true: \"odd\" # name".into();
         settings.transcription.window_seconds = 6;
         settings.transcription.interval_seconds = 2;
@@ -228,6 +235,7 @@ mod tests {
         let settings = parse(
             "schema_version: 1\nask_before_quitting: maybe\ncaption_size: 900\nshow_times: false\n\
              unknown: 1\nomlx:\n  host: example.com\n  port: 9000\n\
+             korean_translation: after_correction\nname_checking:\n  is_on: maybe\n\
              transcription:\n  window_seconds: 7\n  interval_seconds: 2\n\
              workspace:\n  layout: rows2\n  places: [floating]\n",
         )

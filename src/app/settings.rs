@@ -11,6 +11,8 @@ use crate::domain::session::AudioSource;
 
 /// The model that P1-M39 measured.
 pub const MODEL: &str = "cohere-transcribe-2.0-bf16";
+/// The model that P1-M45 measured.
+pub const NAME_MODEL: &str = "Qwen4-35B-A3B-oQ6e-mtp";
 pub const WINDOW_SECONDS: [u32; 2] = [6, 12];
 pub const INTERVAL_SECONDS: [u32; 2] = [1, 2];
 /// Seconds that Info stays behind its source.
@@ -33,6 +35,8 @@ pub struct Settings {
     pub caption_size: u32,
     pub show_times: bool,
     pub transcription: Transcription,
+    pub name_checking: NameChecking,
+    pub korean_translation: KoreanMode,
     pub omlx: Address,
     pub workspace: Workspace,
     pub windows: Windows,
@@ -53,6 +57,8 @@ impl Default for Settings {
             caption_size: 18,
             show_times: true,
             transcription: Transcription::default(),
+            name_checking: NameChecking::default(),
+            korean_translation: KoreanMode::Off,
             omlx: Address::default(),
             workspace: Workspace::default(),
             windows: Windows::default(),
@@ -69,6 +75,7 @@ impl Settings {
             && WINDOW_SECONDS.contains(&self.transcription.window_seconds)
             && INTERVAL_SECONDS.contains(&self.transcription.interval_seconds)
             && !self.transcription.model.is_empty()
+            && !self.name_checking.model.is_empty()
             && self.omlx.port != 0
             && self.workspace.is_valid()
     }
@@ -129,6 +136,31 @@ impl Default for Transcription {
             interval_seconds: 1,
         }
     }
+}
+
+/// The names in captions are checked only when a match is chosen too.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NameChecking {
+    pub is_on: bool,
+    pub model: String,
+}
+
+impl Default for NameChecking {
+    fn default() -> Self {
+        Self {
+            is_on: false,
+            model: NAME_MODEL.into(),
+        }
+    }
+}
+
+/// Which English text is translated. After correction needs name checking.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum KoreanMode {
+    Off,
+    FromTranscription,
+    AfterCorrection,
 }
 
 /// Where oMLX listens. The key and captions go there, so it can only be this Mac.

@@ -1,0 +1,259 @@
+schema_version: 1
+roster:
+  club: Hull City
+  spoken: []
+  people:
+  - name: Jack Butland
+    role: player
+    surname: Butland
+    nation: ENG
+    page: Jack Butland
+    korean:
+      title: 잭 버틀런드
+      link: https://ko.wikipedia.org/wiki/%EC%9E%AD_%EB%B2%84%ED%8B%80%EB%9F%B0%EB%93%9C
+      full: 잭 버틀런드
+      surname: 버틀런드
+  - name: Lewie Coyle
+    role: player
+    surname: Coyle
+    nation: ENG
+    page: Lewie Coyle
+    korean: null
+  - name: Ryan Giles
+    role: player
+    surname: Giles
+    nation: ENG
+    page: Ryan Giles
+    korean: null
+  - name: Charlie Hughes
+    role: player
+    surname: Hughes
+    nation: ENG
+    page: Charlie Hughes (footballer, born 2003)
+    korean: null
+  - name: Hidemasa Morita
+    role: player
+    surname: Morita
+    nation: JPN
+    page: Hidemasa Morita
+    korean:
+      title: 모리타 히데마사
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%AA%A8%EB%A6%AC%ED%83%80_%ED%9E%88%EB%8D%B0%EB%A7%88%EC%82%AC
+      full: 모리타 히데마사
+      surname: 모리타
+  - name: Semi Ajayi
+    role: player
+    surname: Ajayi
+    nation: NGA
+    page: Semi Ajayi
+    korean:
+      title: 세미 아자이
+      link: https://ko.wikipedia.org/wiki/%EC%84%B8%EB%AF%B8_%EC%95%84%EC%9E%90%EC%9D%B4
+      full: 세미 아자이
+      surname: 아자이
+  - name: Sorba Thomas
+    role: player
+    surname: Thomas
+    nation: WAL
+    page: Sorba Thomas
+    korean:
+      title: 소바 토마스
+      link: https://ko.wikipedia.org/wiki/%EC%86%8C%EB%B0%94_%ED%86%A0%EB%A7%88%EC%8A%A4
+      full: 소바 토마스
+      surname: 토마스
+  - name: Eliot Matazo
+    role: player
+    surname: Matazo
+    nation: BEL
+    page: Eliot Matazo
+    korean: null
+  - name: Oli McBurnie
+    role: player
+    surname: McBurnie
+    nation: SCO
+    page: Oli McBurnie
+    korean:
+      title: 올리버 맥버니
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%98%AC%EB%A6%AC%EB%B2%84_%EB%A7%A5%EB%B2%84%EB%8B%88
+      full: 올리버 맥버니
+      surname: 맥버니
+  - name: Mohamed Belloumi
+    role: player
+    surname: Belloumi
+    nation: ALG
+    page: Mohamed Belloumi
+    korean: null
+  - name: Joe Gelhardt
+    role: player
+    surname: Gelhardt
+    nation: ENG
+    page: Joe Gelhardt
+    korean:
+      title: 조 겔하트
+      link: https://ko.wikipedia.org/wiki/%EC%A1%B0_%EA%B2%94%ED%95%98%ED%8A%B8
+      full: 조 겔하트
+      surname: 겔하트
+  - name: Dillon Phillips
+    role: player
+    surname: Phillips
+    nation: ENG
+    page: Dillon Phillips
+    korean: null
+  - name: Jens Hjertø-Dahl
+    role: player
+    surname: Hjertø-Dahl
+    nation: NOR
+    page: Jens Hjertø-Dahl
+    korean: null
+  - name: John Egan
+    role: player
+    surname: Egan
+    nation: IRL
+    page: John Egan (footballer, born 1992)
+    korean: null
+  - name: Paddy McNair
+    role: player
+    surname: McNair
+    nation: NIR
+    page: Paddy McNair
+    korean:
+      title: 패트릭 맥네어
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%8C%A8%ED%8A%B8%EB%A6%AD_%EB%A7%A5%EB%84%A4%EC%96%B4
+      full: 패트릭 맥네어
+      surname: 맥네어
+  - name: Brooke Norton-Cuffy
+    role: player
+    surname: Norton-Cuffy
+    nation: ENG
+    page: Brooke Norton-Cuffy
+    korean: null
+  - name: Konstantinos Tzolakis
+    role: player
+    surname: Tzolakis
+    nation: GRE
+    page: Konstantinos Tzolakis
+    korean: null
+  - name: Óscar Zambrano
+    role: player
+    surname: Zambrano
+    nation: ECU
+    page: Óscar Zambrano
+    korean: null
+  - name: Elliot Stroud
+    role: player
+    surname: Stroud
+    nation: SWE
+    page: Elliot Stroud
+    korean: null
+  - name: Lucas Herrington
+    role: player
+    surname: Herrington
+    nation: AUS
+    page: Lucas Herrington
+    korean: null
+  - name: Matt Targett
+    role: player
+    surname: Targett
+    nation: ENG
+    page: Matt Targett
+    korean:
+      title: 맷 타겟
+      link: https://ko.wikipedia.org/wiki/%EB%A7%B7_%ED%83%80%EA%B2%9F
+      full: 맷 타겟
+      surname: 타겟
+  - name: Darko Gyabi
+    role: player
+    surname: Gyabi
+    nation: ENG
+    page: Darko Gyabi
+    korean: null
+  - name: Matt Crooks
+    role: player
+    surname: Crooks
+    nation: ENG
+    page: Matt Crooks
+    korean: null
+  - name: Kieran Dowell
+    role: player
+    surname: Dowell
+    nation: ENG
+    page: Kieran Dowell
+    korean: null
+  - name: Regan Slater
+    role: player
+    surname: Slater
+    nation: ENG
+    page: Regan Slater
+    korean: null
+  - name: Ilyas Ansah
+    role: player
+    surname: Ansah
+    nation: GER
+    page: Ilyas Ansah
+    korean: null
+  - name: Lucas Gourna-Douath
+    role: player
+    surname: Gourna-Douath
+    nation: FRA
+    page: Lucas Gourna-Douath
+    korean: null
+  - name: Nobel Mendy
+    role: player
+    surname: Mendy
+    nation: SEN
+    page: Nobel Mendy
+    korean: null
+  - name: Abdülkadir Ömür
+    role: player
+    surname: Ömür
+    nation: TUR
+    page: Abdülkadir Ömür
+    korean:
+      title: 압뒬카디르 외뮈르
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%95%EB%92%AC%EC%B9%B4%EB%94%94%EB%A5%B4_%EC%99%B8%EB%AE%88%EB%A5%B4
+      full: 압뒬카디르 외뮈르
+      surname: 외뮈르
+  - name: Christos Mouzakitis
+    role: player
+    surname: Mouzakitis
+    nation: GRE
+    page: Christos Mouzakitis
+    korean: null
+  - name: Tim Iroegbunam
+    role: player
+    surname: Iroegbunam
+    nation: ENG
+    page: Tim Iroegbunam
+    korean: null
+  - name: Robinio Vaz
+    role: player
+    surname: Vaz
+    nation: FRA
+    page: Robinio Vaz
+    korean:
+      title: 로비니오 바즈
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A1%9C%EB%B9%84%EB%8B%88%EC%98%A4_%EB%B0%94%EC%A6%88
+      full: 로비니오 바즈
+      surname: 바즈
+  - name: Mohamed-Ali Cho
+    role: player
+    surname: Cho
+    nation: FRA
+    page: Mohamed-Ali Cho
+    korean: null
+  - name: Sergej Jakirović
+    role: manager
+    surname: Jakirović
+    nation: null
+    page: Sergej Jakirović
+    korean: null
+  source:
+    title: Hull City A.F.C.
+    link: https://en.wikipedia.org/wiki/Hull_City_A.F.C.
+    revision: 1393425542
+    fetched: 1798717864

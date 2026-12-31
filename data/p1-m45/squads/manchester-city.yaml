@@ -1,0 +1,341 @@
+schema_version: 1
+roster:
+  club: Manchester City
+  spoken: []
+  people:
+  - name: Gianluigi Donnarumma
+    role: player
+    surname: Donnarumma
+    nation: ITA
+    page: Gianluigi Donnarumma
+    korean:
+      title: 잔루이지 돈나룸마
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%9E%94%EB%A3%A8%EC%9D%B4%EC%A7%80_%EB%8F%88%EB%82%98%EB%A3%B8%EB%A7%88
+      full: 잔루이지 돈나룸마
+      surname: 돈나룸마
+  - name: Rúben Dias
+    role: player
+    surname: Dias
+    nation: POR
+    page: Rúben Dias
+    korean:
+      title: 후벵 디아스
+      link: https://ko.wikipedia.org/wiki/%ED%9B%84%EB%B2%B5_%EB%94%94%EC%95%84%EC%8A%A4
+      full: 후벵 디아스
+      surname: 디아스
+  - name: Elliot Anderson
+    role: player
+    surname: Anderson
+    nation: ENG
+    page: Elliot Anderson
+    korean:
+      title: 엘리엇 앤더슨
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%97%98%EB%A6%AC%EC%97%87_%EC%95%A4%EB%8D%94%EC%8A%A8
+      full: 엘리엇 앤더슨
+      surname: 앤더슨
+  - name: Marc Guéhi
+    role: player
+    surname: Guéhi
+    nation: ENG
+    page: Marc Guéhi
+    korean:
+      title: 마크 게이
+      link: https://ko.wikipedia.org/wiki/%EB%A7%88%ED%81%AC_%EA%B2%8C%EC%9D%B4
+      full: 마크 게이
+      surname: 게이
+  - name: Iliman Ndiaye
+    role: player
+    surname: Ndiaye
+    nation: SEN
+    page: Iliman Ndiaye
+    korean:
+      title: 일리만 은디아예
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%9D%BC%EB%A6%AC%EB%A7%8C_%EC%9D%80%EB%94%94%EC%95%84%EC%98%88
+      full: 일리만 은디아예
+      surname: 은디아예
+  - name: Mateo Kovačić
+    role: player
+    surname: Kovačić
+    nation: CRO
+    page: Mateo Kovačić
+    korean:
+      title: 마테오 코바치치
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%ED%85%8C%EC%98%A4_%EC%BD%94%EB%B0%94%EC%B9%98%EC%B9%98
+      full: 마테오 코바치치
+      surname: 코바치치
+  - name: Erling Haaland
+    role: player
+    surname: Haaland
+    nation: NOR
+    page: Erling Haaland
+    korean:
+      title: 엘링 홀란
+      link: https://ko.wikipedia.org/wiki/%EC%97%98%EB%A7%81_%ED%99%80%EB%9E%80
+      full: 엘링 홀란
+      surname: 홀란
+  - name: Rayan Cherki
+    role: player
+    surname: Cherki
+    nation: FRA
+    page: Rayan Cherki
+    korean:
+      title: 라얀 셰르키
+      link: https://ko.wikipedia.org/wiki/%EB%9D%BC%EC%96%80_%EC%85%B0%EB%A5%B4%ED%82%A4
+      full: 라얀 셰르키
+      surname: 셰르키
+  - name: Jérémy Doku
+    role: player
+    surname: Doku
+    nation: BEL
+    page: Jérémy Doku
+    korean:
+      title: 제레미 도쿠
+      link: https://ko.wikipedia.org/wiki/%EC%A0%9C%EB%A0%88%EB%AF%B8_%EB%8F%84%EC%BF%A0
+      full: 제레미 도쿠
+      surname: 도쿠
+  - name: Marcus Bettinelli
+    role: player
+    surname: Bettinelli
+    nation: ENG
+    page: Marcus Bettinelli
+    korean:
+      title: 마커스 베티넬리
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%EC%BB%A4%EC%8A%A4_%EB%B2%A0%ED%8B%B0%EB%84%AC%EB%A6%AC
+      full: 마커스 베티넬리
+      surname: 베티넬리
+  - name: Enzo Fernández
+    role: player
+    surname: Fernández
+    nation: ARG
+    page: Enzo Fernández
+    korean:
+      title: 엔소 페르난데스
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%97%94%EC%86%8C_%ED%8E%98%EB%A5%B4%EB%82%9C%EB%8D%B0%EC%8A%A4
+      full: 엔소 페르난데스
+      surname: 페르난데스
+  - name: Rayan Aït-Nouri
+    role: player
+    surname: Aït-Nouri
+    nation: ALG
+    page: Rayan Aït-Nouri
+    korean:
+      title: 라얀 아이트누리
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%9D%BC%EC%96%80_%EC%95%84%EC%9D%B4%ED%8A%B8%EB%88%84%EB%A6%AC
+      full: 라얀 아이트누리
+      surname: 아이트누리
+  - name: Vitor Reis
+    role: player
+    surname: Reis
+    nation: BRA
+    page: Vitor Reis
+    korean: null
+  - name: Joško Gvardiol
+    role: player
+    surname: Gvardiol
+    nation: CRO
+    page: Joško Gvardiol
+    korean:
+      title: 요슈코 그바르디올
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%9A%94%EC%8A%88%EC%BD%94_%EA%B7%B8%EB%B0%94%EB%A5%B4%EB%94%94%EC%98%AC
+      full: 요슈코 그바르디올
+      surname: 그바르디올
+  - name: Matheus Nunes
+    role: player
+    surname: Nunes
+    nation: POR
+    page: Matheus Nunes
+    korean:
+      title: 마테우스 누네스
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%A7%88%ED%85%8C%EC%9A%B0%EC%8A%A4_%EB%88%84%EB%84%A4%EC%8A%A4
+      full: 마테우스 누네스
+      surname: 누네스
+  - name: Gerónimo Rulli
+    role: player
+    surname: Rulli
+    nation: ARG
+    page: Gerónimo Rulli
+    korean:
+      title: 헤로니모 룰리
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%97%A4%EB%A1%9C%EB%8B%88%EB%AA%A8_%EB%A3%B0%EB%A6%AC
+      full: 헤로니모 룰리
+      surname: 룰리
+  - name: Ayyoub Bouaddi
+    role: player
+    surname: Bouaddi
+    nation: MAR
+    page: Ayyoub Bouaddi
+    korean:
+      title: 아유브 부아디
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%84%EC%9C%A0%EB%B8%8C_%EB%B6%80%EC%95%84%EB%94%94
+      full: 아유브 부아디
+      surname: 부아디
+  - name: Nico O'Reilly
+    role: player
+    surname: O'Reilly
+    nation: ENG
+    page: Nico O'Reilly
+    korean:
+      title: 니코 오라일리
+      link: >-
+        https://ko.wikipedia.org/wiki/%EB%8B%88%EC%BD%94_%EC%98%A4%EB%9D%BC%EC%9D%BC%EB%A6%AC
+      full: 니코 오라일리
+      surname: 오라일리
+  - name: Allan
+    role: player
+    surname: Allan
+    nation: BRA
+    page: Allan (footballer, born 2004)
+    korean: null
+  - name: Antoine Semenyo
+    role: player
+    surname: Semenyo
+    nation: GHA
+    page: Antoine Semenyo
+    korean:
+      title: 앙투안 세메뇨
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%99%ED%88%AC%EC%95%88_%EC%84%B8%EB%A9%94%EB%87%A8
+      full: 앙투안 세메뇨
+      surname: 세메뇨
+  - name: Abdukodir Khusanov
+    role: player
+    surname: Khusanov
+    nation: UZB
+    page: Abdukodir Khusanov
+    korean:
+      title: 압두코디르 후사노프
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%95%95%EB%91%90%EC%BD%94%EB%94%94%EB%A5%B4_%ED%9B%84%EC%82%AC%EB%85%B8%ED%94%84
+      full: 압두코디르 후사노프
+      surname: 후사노프
+  - name: Phil Foden
+    role: player
+    surname: Foden
+    nation: ENG
+    page: Phil Foden
+    korean:
+      title: 필 포든
+      link: https://ko.wikipedia.org/wiki/%ED%95%84_%ED%8F%AC%EB%93%A0
+      full: 필 포든
+      surname: 포든
+  - name: Ryan McAidoo
+    role: player
+    surname: McAidoo
+    nation: ENG
+    page: Ryan McAidoo
+    korean: null
+  - name: Kaden Braithwaite
+    role: player
+    surname: Braithwaite
+    nation: ENG
+    page: Kaden Braithwaite
+    korean: null
+  - name: Floyd Samba
+    role: player
+    surname: Samba
+    nation: GER
+    page: Floyd Samba
+    korean: null
+  - name: Rico Lewis
+    role: player
+    surname: Lewis
+    nation: ENG
+    page: Rico Lewis
+    korean:
+      title: 리코 루이스
+      link: https://ko.wikipedia.org/wiki/%EB%A6%AC%EC%BD%94_%EB%A3%A8%EC%9D%B4%EC%8A%A4
+      full: 리코 루이스
+      surname: 루이스
+  - name: Jack Grealish
+    role: player
+    surname: Grealish
+    nation: ENG
+    page: Jack Grealish
+    korean:
+      title: 잭 그릴리시
+      link: https://ko.wikipedia.org/wiki/%EC%9E%AD_%EA%B7%B8%EB%A6%B4%EB%A6%AC%EC%8B%9C
+      full: 잭 그릴리시
+      surname: 그릴리시
+  - name: Claudio Echeverri
+    role: player
+    surname: Echeverri
+    nation: ARG
+    page: Claudio Echeverri
+    korean:
+      title: 클라우디오 에체베리
+      link: >-
+        https://ko.wikipedia.org/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%94%94%EC%98%A4_%EC%97%90%EC%B2%B4%EB%B2%A0%EB%A6%AC
+      full: 클라우디오 에체베리
+      surname: 에체베리
+  - name: Jeremy Monga
+    role: player
+    surname: Monga
+    nation: ENG
+    page: Jeremy Monga
+    korean: null
+  - name: Sverre Nypan
+    role: player
+    surname: Nypan
+    nation: NOR
+    page: Sverre Nypan
+    korean: null
+  - name: Kalvin Phillips
+    role: player
+    surname: Phillips
+    nation: ENG
+    page: Kalvin Phillips
+    korean:
+      title: 캘빈 필립스
+      link: https://ko.wikipedia.org/wiki/%EC%BA%98%EB%B9%88_%ED%95%84%EB%A6%BD%EC%8A%A4
+      full: 캘빈 필립스
+      surname: 필립스
+  - name: Max Alleyne
+    role: player
+    surname: Alleyne
+    nation: ENG
+    page: Max Alleyne
+    korean: null
+  - name: Pierce Charles
+    role: player
+    surname: Charles
+    nation: NIR
+    page: Pierce Charles
+    korean: null
+  - name: Omar Marmoush
+    role: player
+    surname: Marmoush
+    nation: EGY
+    page: Omar Marmoush
+    korean:
+      title: 오마르 마르무시
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%98%A4%EB%A7%88%EB%A5%B4_%EB%A7%88%EB%A5%B4%EB%AC%B4%EC%8B%9C
+      full: 오마르 마르무시
+      surname: 마르무시
+  - name: Enzo Maresca
+    role: manager
+    surname: Maresca
+    nation: null
+    page: Enzo Maresca
+    korean:
+      title: 엔초 마레스카
+      link: >-
+        https://ko.wikipedia.org/wiki/%EC%97%94%EC%B4%88_%EB%A7%88%EB%A0%88%EC%8A%A4%EC%B9%B4
+      full: 엔초 마레스카
+      surname: 마레스카
+  source:
+    title: Manchester City F.C.
+    link: https://en.wikipedia.org/wiki/Manchester_City_F.C.
+    revision: 1393370026
+    fetched: 1798717864

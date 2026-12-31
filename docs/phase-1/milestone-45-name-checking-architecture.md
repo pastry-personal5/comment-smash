@@ -1,14 +1,12 @@
 # P1-M45 Architecture
 
-Status: Planned
+Status: In progress
 
 How a confirmed caption is checked, and why code has the last word.
 
 [Milestone overview](milestone-45-name-checking-overview.md)
 
 ## Modules
-
-New file names are proposals.
 
 | File | Change |
 |---|---|
@@ -23,7 +21,7 @@ New file names are proposals.
 | `src/adapters/omlx.rs` | Chat requests with token counts, and the list of text models |
 | `src/ui/mod.rs` | Passes usable lineups from Match info to the roster library, and new rosters to the session |
 | `src/ui/panels.rs`, `src/ui/settings.rs`, `src/ui/status.rs`, `src/ui/sample.rs` | The Corrected English panel, the settings page and the Status rows. Its sample content is removed. |
-| `src/qualify.rs`, `src/qualify/score.rs` | Replays with name checking, and scores for fixed and spoiled names |
+| `src/qualify.rs`, `src/qualify/names.rs`, `src/qualify/score.rs` | Replays with name checking, saved squads, and scores for fixed and spoiled names |
 
 ## Decisions
 
@@ -33,7 +31,14 @@ New file names are proposals.
 | Which request settings? | Thinking off, temperature 0, no penalties, and a limit on tokens. Send all of them, because the [defaults saved in oMLX](../research/translation-settings.md#why-the-defaults-are-wrong) are slow and wrong for this. |
 | Which models does the page offer? | Those oMLX lists as `llm` or `vlm`. Qwen4 is listed as `vlm`. The list can hold models that cannot chat, such as SpeechBrain, so a failed request must be harmless. |
 | What does the model return? | A short JSON list of fixes: the words heard and the roster name. Code applies them. In earlier tests this took 0.24 seconds against 0.5 for rewriting the caption, and it cannot change other words. |
-| When is a fix accepted? | When the heard words are in the caption exactly once, the name is a form in the match roster that belongs to one person, and the two are similar enough. Otherwise the original words stay. |
+| When is a fix accepted? | When the heard words are in the caption exactly once, the name is a form in the match roster that belongs to one person, and the two are similar enough. Otherwise the original words stay. [All rules](../architecture/caption-assembly.md#optional-name-checking) |
+| Which form is shown? | The form of that person's name that sounds closest to the heard words. The model often gives the full name when only the surname was said. |
+| Why is a single word held to 0.68? | At 0.6, tuning with another match's squads changed “Barnett” to “Barnes” and “Rodio” to “Rodon”. The higher limit loses one right fix, “Zambi” to “Manzambi”. |
+| Why is “Fernandez” never changed to “Fernandes”? | They sound the same, so text cannot tell a spelling mistake from another player. |
+| Is every confirmed caption sent? | No. Code first checks whether any words in it could pass the rules. If not, it counts as checked and kept. On Hull City–Liverpool 36 captions were sent. |
+| What if the squads are not ready at Start? | That session runs without name checking, and the panel says so. |
+| What if no match is chosen? | The switch shows off and cannot be used, but the saved choice stays for the next match. |
+| Does a match sheet take a lineup? | No. The viewer's own file is used as it is. |
 | What if the model's fix uses a shared surname? | It is rejected, because the text does not tell who it is. |
 | What if one fix is rejected? | The others still count. If none is accepted, the check is complete and keeps the original. An unreadable reply means the check could not complete. |
 | How is a caption identified? | By session and its place in the caption list. Finished captions are only added, never changed or moved. |
@@ -64,8 +69,7 @@ Save the Wikipedia squads used for scoring with their revision IDs and credits, 
 ## Risks and open points
 
 - Text alone cannot prove what was said. A plausible fix can still be wrong, so results are scored against the reference transcripts.
-- The earlier rules changed one name with an unrelated roster, “Suzuki” to “Isak”. The limit is none, so the rules must be stricter.
 - Hull City–Liverpool has only 81 spoken names in 9 minutes, so one name moves the result by more than a point. Report counts beside percentages.
 - The scorer counts players only. Check fixes to managers' names by reading them.
 - The longest replay is 20 minutes, so slow growth in delay or memory may show only in the full match of P1-M64.
-- Qwen4 and Cohere use about 52 GB of the 91 GB that oMLX allowed on 2026-12-31. If Qwen4 slows captions, bring the figures and a smaller model to the owner.
+- Qwen4 and Cohere use 55.7 GB of the 95.7 GB that oMLX allowed on 2026-12-31. Qwen4 did not slow captions in the [paired replays](milestone-45-name-checking-overview.md#results).

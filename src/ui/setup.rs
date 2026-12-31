@@ -7,7 +7,7 @@ use jiff::tz::TimeZone;
 use jiff::{Timestamp, civil::Date};
 use std::path::Path;
 
-use super::{App, AudioSource, Message, local_time, style};
+use super::{App, AudioSource, Message, local_time, shell, style};
 use crate::app::match_list::MatchList;
 use crate::app::rosters::{SheetProblem, Squad};
 use crate::domain::clubs::{CLUBS, Club, Side};
@@ -355,8 +355,15 @@ fn squads(app: &App) -> Option<Element<'_, Message>> {
         rosters.filter_map(|roster| roster.source.as_ref())
     };
     let oldest = pages().map(|page| page.fetched).min();
-    let state = match oldest.filter(|_| rosters.roster().is_some()) {
-        Some(at) => format!("Full squads, fetched {}", local_time(at, "%-d %b %H:%M")),
+    let state = match oldest.filter(|_| rosters.is_ready()) {
+        Some(at) => {
+            let names = if rosters.has_lineups() {
+                "Matchday lineup, squads"
+            } else {
+                "Full squads,"
+            };
+            format!("{names} fetched {}", local_time(at, "%-d %b %H:%M"))
+        }
         None => "Without both squads, names cannot be checked.".into(),
     };
     let mut lines = column![
@@ -521,7 +528,8 @@ fn session_settings(app: &App) -> Element<'_, Message> {
                 Message::AudioSource,
             )
         ),
-        later("Name checking"),
+        style::pair("Name checking", shell::name_switch(app)),
+        shell::needs_match(app),
         later("Korean translation"),
         style::pair(
             "Match info",

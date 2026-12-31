@@ -6,12 +6,12 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 
-use super::score::fold;
 use crate::adapters::omlx::{Error, Omlx, failure};
 use crate::adapters::rolling::Rolling;
 use crate::app::session::{Pending, Recognition, Recognized, Recognizer};
 use crate::app::settings::{MODEL, Transcription};
 use crate::domain::audio::{Audio, Interval};
+use crate::domain::names::fold;
 use crate::domain::session::Failure;
 
 #[allow(dead_code)]

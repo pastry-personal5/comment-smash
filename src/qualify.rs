@@ -3,9 +3,12 @@
 //! `COMMENT_SMASH_WAV=<file.wav> cargo test -- --ignored --nocapture qualify::replay`
 //!
 //! `COMMENT_SMASH_RUN` picks `phrases`, `fixed-6`, `rolling-6` or `rolling-12`.
+//! `COMMENT_SMASH_NAMES` checks names too, with `working` or `failing`. `COMMENT_SMASH_LINEUP`
+//! narrows the squads to the team sheet after that many seconds.
 //! `COMMENT_SMASH_STOP` stops after that many seconds. `COMMENT_SMASH_SAVE` names a folder to
 //! save the run in, for `qualify::score::score`.
 
+mod names;
 mod phrases;
 mod score;
 
@@ -13,6 +16,7 @@ use std::env;
 use std::fs;
 use std::io;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -22,11 +26,12 @@ use tokio::time::{Instant, sleep};
 
 use crate::adapters::rolling::Rolling;
 use crate::adapters::{config, omlx::Omlx, replay::Replay};
+use crate::app::name_checking::NameChecking;
 use crate::app::session::{Recognizer, Session, Sessions};
-use crate::app::settings::{Address, MODEL, Transcription};
+use crate::app::settings::{Address, MODEL, NAME_MODEL, Transcription};
 use crate::app::status::{ModelService, Reporter, Status};
 use crate::domain::audio::SAMPLE_RATE;
-use crate::domain::session::{AudioSource, Outcome, State};
+use crate::domain::session::{AudioSource, Check, Outcome, State};
 use phrases::Phrases;
 
 #[derive(Serialize, Deserialize)]
@@ -47,6 +52,18 @@ struct Run {
     /// Milliseconds since the audio began, then the text on screen: how many finished captions,
     /// and the confirmed and provisional parts of the open one.
     changes: Vec<(u64, usize, String, String)>,
+    /// `off`, `working` or `failing`.
+    #[serde(default)]
+    names: String,
+    /// How long each name check took, its roster revision and its result.
+    #[serde(default)]
+    checks: Vec<(u64, u64, String)>,
+    /// What name checking did with each caption.
+    #[serde(default)]
+    checked: Vec<String>,
+    /// The most memory oMLX used, in bytes.
+    #[serde(default)]
+    memory: u64,
 }
 
 fn recognizer(
@@ -106,14 +123,46 @@ async fn replay() {
     let (_status, reporter) = Status::new(omlx.clone());
     let version = omlx.status().await.expect("no answer from oMLX").version;
     let recording = path.file_stem().unwrap().to_string_lossy().into_owned();
-    let (recognizer, settings) = recognizer(&name, omlx, reporter);
-    let sessions = Sessions::new(Arc::new(Replay { path }), recognizer);
+    let checking = env::var("COMMENT_SMASH_NAMES").unwrap_or("off".into());
+    let model = match checking.as_str() {
+        "off" => None,
+        "working" => Some(NAME_MODEL),
+        "failing" => Some("no-such-model"),
+        _ => panic!("unknown name checking {checking}"),
+    };
+    let checks_names = model.map(|model| NameChecking {
+        model: model.into(),
+        roster: names::full(&recording),
+    });
+    let lineup_after = env::var("COMMENT_SMASH_LINEUP").ok();
+    let mut lineup = lineup_after.map(|at| {
+        let at = Duration::from_secs(at.parse().unwrap());
+        (at, names::matchday(&recording))
+    });
+    let (recognizer, settings) = recognizer(&name, omlx.clone(), reporter.clone());
+    let sessions = Sessions::new(
+        Arc::new(Replay { path }),
+        recognizer,
+        omlx.clone(),
+        reporter,
+    );
     let Session {
         stop,
         mut snapshots,
+        rosters,
         work,
-    } = sessions.start(AudioSource::SystemAudio, settings);
+    } = sessions.start(AudioSource::SystemAudio, settings, checks_names);
     tokio::spawn(work);
+    let memory = Arc::new(AtomicU64::new(0));
+    let most = memory.clone();
+    let watching = tokio::spawn(async move {
+        loop {
+            if let Ok(status) = omlx.status().await {
+                most.fetch_max(status.memory_used, Ordering::Relaxed);
+            }
+            sleep(Duration::from_secs(10)).await;
+        }
+    });
 
     let limit = stop_after.as_ref().map_or(Duration::MAX, |seconds| {
         Duration::from_secs_f32(seconds.parse().unwrap())
@@ -139,6 +188,10 @@ async fn replay() {
             _ => {}
         }
         let Some(began) = began else { continue };
+        if let Some((_, roster)) = lineup.take_if(|(at, _)| began.elapsed() >= *at) {
+            println!("lineup after {} ms", began.elapsed().as_millis());
+            rosters.send(roster).unwrap();
+        }
         let (confirmed, provisional) = snapshot
             .tail
             .as_ref()
@@ -165,6 +218,7 @@ async fn replay() {
     let log = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
     let mut requests = Vec::new();
     let mut missed_ms = 0;
+    let mut checks = Vec::new();
     for line in log.lines() {
         let line: Value = serde_json::from_str(line).unwrap();
         let fields = &line["fields"];
@@ -174,6 +228,10 @@ async fn replay() {
                 let result = fields["result"].as_str().unwrap().to_owned();
                 requests.push((number("behind_ms"), number("duration_ms"), result));
             }
+            Some("name check") => {
+                let result = fields["result"].as_str().unwrap().to_owned();
+                checks.push((number("duration_ms"), number("revision"), result));
+            }
             Some("audio missed") => missed_ms += number("missed_ms"),
             _ => {}
         }
@@ -181,6 +239,11 @@ async fn replay() {
     let captions = last.captions.iter().map(|caption| {
         let start = caption.start * 1000 / SAMPLE_RATE;
         (start, caption.text.to_string(), caption.confirmed)
+    });
+    let checked = last.checks.iter().flat_map(|checks| &checks.list);
+    let checked = checked.map(|check| match check {
+        Check::Corrected(corrected) => corrected.text.to_string(),
+        other => format!("{other:?}"),
     });
     let run = Run {
         recording,
@@ -194,16 +257,31 @@ async fn replay() {
         requests,
         captions: captions.collect(),
         changes,
+        names: checking,
+        checks,
+        checked: checked.collect(),
+        memory: memory.load(Ordering::Relaxed),
     };
+    watching.abort();
     println!("\n{:?}, finished in {} ms", last.state, run.finish_ms);
     println!("missed {missed_ms} ms in {} requests", run.requests.len());
     for (start, text, confirmed) in &run.captions {
         let mark = if *confirmed { ' ' } else { '?' };
         println!("{start:7} {mark} {text}");
     }
+    for (caption, check) in run.captions.iter().zip(&run.checked) {
+        if !matches!(check.as_str(), "Kept" | "NotConfirmed") {
+            println!("{:7} = {check}", caption.0);
+        }
+    }
+    println!("checks {:?}, {} bytes used", run.checks, run.memory);
     if let Some(folder) = env::var_os("COMMENT_SMASH_SAVE") {
         let stop = stop_after.map_or(String::new(), |at| format!("--stop-{at}"));
-        let file = format!("{}--{}{stop}.json", run.recording, run.recognizer);
+        let names = match run.names.as_str() {
+            "off" => String::new(),
+            names => format!("--names-{names}"),
+        };
+        let file = format!("{}--{}{names}{stop}.json", run.recording, run.recognizer);
         // One line for each change keeps the file readable.
         let text = serde_json::to_string(&run).unwrap();
         let text = text.replace("],[", "],\n[") + "\n";

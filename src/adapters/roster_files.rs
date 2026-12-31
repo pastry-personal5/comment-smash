@@ -26,6 +26,11 @@ impl RosterFiles {
         Self(in_app_folder("rosters"))
     }
 
+    #[cfg(test)]
+    pub fn in_folder(folder: PathBuf) -> Self {
+        Self(Some(folder))
+    }
+
     fn path(&self, club: &Club) -> Option<PathBuf> {
         Some(self.0.as_ref()?.join(format!("{}.yaml", club.id)))
     }

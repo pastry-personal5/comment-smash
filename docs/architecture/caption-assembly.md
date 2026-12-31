@@ -21,6 +21,17 @@ Start with name checking off. Snapshot the selected match roster at Start and us
 
 Keep the original English when a proposal is ambiguous or changes a score, negation, actor or action. The [prototype's text similarity rules](../research/live-correction-for-prototype.md#local-measurements) can reject suspicious spellings, but acoustic evidence is needed to show what was actually said. Keep the original English accessible and evaluate checked names separately. Compare no roster, matching roster and unrelated roster, including one-word calls and crowd-only audio. Base Cohere and Voxtral requests remain unprompted. [Name-recognition evidence](../research/live-commentary-strategies.md#3-use-the-roster-to-check-a-disputed-name)
 
+The model proposes pairs of heard words and a roster name, in a fixed JSON form. Code in `src/domain/names.rs` decides, and accepts a pair only if all of these hold:
+
+- The heard words are in the caption exactly once, are at most four, start with a capital, and have no digit or sentence mark between them.
+- They are not a roster name already, and none of them is part of another person's name.
+- None of them is a word for a score, a negation, an action or one of the clubs.
+- The proposed name belongs to one person, and of all names in the roster, the words sound most like that person's. The form that sounds closest is shown, so a surname stays a surname.
+- The likeness is at least 0.6 of 1, or 0.68 for a single word. A single word that sounds exactly the same, like “Fernandez” for “Fernandes”, is left alone.
+- Leaving out the first or last word does not make the likeness as good or better, and no other accepted pair shares a word with it.
+
+A caption with no words that could pass these rules is not sent, and counts as checked and kept.
+
 ## Optional Korean translation
 
 Phase 1 v1.0.0 supports English-to-Korean text translation. Korean translation defaults to **Off**. The viewer selects a [translation mode](../ux-terms.md#korean-translation-modes) before Start, and the session keeps that choice through Stop.

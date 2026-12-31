@@ -6,12 +6,14 @@ use iced::widget::{
 };
 use iced::{Alignment, Element, Fill, FillPortion, mouse, padding};
 
-use super::sample::{self, Corrected};
+use super::sample;
 use super::workspace::Panel;
-use super::{
-    App, GRID_ID, KoreanMode, Message, Session, caption_id, elapsed, info, list_id, style,
-};
+use super::{App, GRID_ID, Message, Session, caption_id, elapsed, info, list_id, style};
+use crate::app::settings::KoreanMode;
 use crate::domain::audio::SAMPLE_RATE;
+use crate::domain::captions::Caption;
+use crate::domain::names::Corrected;
+use crate::domain::session::{Check, Checks};
 
 const GAP: f32 = 4.0;
 
@@ -100,8 +102,7 @@ fn header(app: &App, panel: Panel) -> Element<'_, Message> {
 
 /// The panel's name, and a label while its content is made up.
 fn name(panel: Panel) -> Element<'static, Message> {
-    let is_sample = matches!(panel, Panel::Corrected | Panel::Korean);
-    let sample = is_sample.then(|| {
+    let sample = (panel == Panel::Korean).then(|| {
         text("Sample")
             .size(12)
             .style(style::muted)
@@ -166,10 +167,14 @@ pub fn floating(app: &App, panel: Panel) -> Element<'_, Message> {
 fn body(app: &App, panel: Panel) -> Element<'_, Message> {
     let off = match panel {
         Panel::English => None,
-        Panel::Corrected => (!app.name_checking).then_some("Turn on Name checking in More (⋯)."),
-        Panel::Korean => {
-            (app.korean == KoreanMode::Off).then_some("Turn on Korean translation in More (⋯).")
+        Panel::Corrected if app.matches.choice.is_none() => {
+            Some("Choose a match before Start. Names are checked against its squads.")
         }
+        Panel::Corrected => {
+            (!app.settings.name_checking.is_on).then_some("Turn on Name checking in More (⋯).")
+        }
+        Panel::Korean => (app.settings.korean_translation == KoreanMode::Off)
+            .then_some("Turn on Korean translation in More (⋯)."),
         Panel::Info => (!app.settings.match_info).then_some("Turn on Match info in More (⋯)."),
     };
     if let Some(how) = off {
@@ -192,6 +197,11 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
     if !ran {
         return note("This was off in the last session. Captions appear here after Start.");
     }
+    if panel == Panel::Corrected && session.snapshot.checks.is_none() {
+        return note(
+            "The squads were not ready at Start, so names are not checked in this session.",
+        );
+    }
     captions(app, panel)
 }
 
@@ -206,10 +216,10 @@ fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
         return Space::new().into();
     };
     let list = Column::new().spacing(6).padding(padding::all(10).right(18));
-    let list = if panel == Panel::English {
-        english(app, session, list)
-    } else {
-        samples(app, session, panel, list)
+    let list = match (panel, &session.snapshot.checks) {
+        (Panel::English, _) => english(app, session, list),
+        (Panel::Corrected, Some(checks)) => corrected(app, session, checks, list),
+        _ => samples(app, session, panel, list),
     };
 
     let list = scrollable(list.width(Fill))
@@ -242,7 +252,7 @@ fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Ca
         let content = if caption.confirmed {
             text(&*caption.text).size(app.settings.caption_size).into()
         } else {
-            quiet(app, format!("{} (not confirmed)", caption.text))
+            not_confirmed(app, caption)
         };
         list = list.push(caption.gap_before.map(missing));
         list = list.push(line(
@@ -277,6 +287,56 @@ fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Ca
     list
 }
 
+fn not_confirmed<'a>(app: &App, caption: &Caption) -> Element<'a, Message> {
+    quiet(app, format!("{} (not confirmed)", caption.text))
+}
+
+/// Captions in transcript order, up to the first one whose check is not finished.
+fn corrected<'a>(
+    app: &'a App,
+    session: &'a Session,
+    checks: &'a Checks,
+    mut list: Captions<'a>,
+) -> Captions<'a> {
+    let size = app.settings.caption_size;
+    if checks.model_missing {
+        let message = "oMLX does not have the name checking model. Choose another in Settings.";
+        list = list.push(text(message).size(12).style(text::danger));
+    }
+    let captions = session.snapshot.captions.iter().zip(&checks.list);
+    let finished = captions.take_while(|(_, check)| **check != Check::Waiting);
+    for (index, (caption, check)) in finished.enumerate() {
+        let content = match check {
+            Check::Kept | Check::Waiting => text(&*caption.text).size(size).into(),
+            Check::Corrected(corrected) => underlined(corrected).size(size).into(),
+            Check::NotConfirmed => not_confirmed(app, caption),
+            Check::NotChecked => column![
+                text(&*caption.text).size(size),
+                text("Not checked")
+                    .size(size as f32 * 0.75)
+                    .style(style::muted)
+            ]
+            .into(),
+        };
+        list = list.push(caption.gap_before.map(missing));
+        let start = seconds(caption.start);
+        list = list.push(line(app, Panel::Corrected, index, start, content));
+    }
+    list
+}
+
+fn underlined(corrected: &Corrected) -> text::Rich<'_, (), Message> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    for name in &*corrected.names {
+        spans.push(span(&corrected.text[from..name.start]));
+        spans.push(span(&corrected.text[name.clone()]).underline(true));
+        from = name.end;
+    }
+    spans.push(span(&corrected.text[from..]));
+    rich_text(spans)
+}
+
 fn seconds(samples: u64) -> u32 {
     (samples / SAMPLE_RATE) as u32
 }
@@ -287,23 +347,15 @@ fn missing<'a>(millis: u64) -> Element<'a, Message> {
 
 fn samples<'a>(app: &App, session: &Session, panel: Panel, mut list: Captions<'a>) -> Captions<'a> {
     let confirmed = sample::confirmed_after(session.elapsed);
-    // Name checking takes a moment, so its newest caption is still on the way.
-    let shown = match panel {
-        Panel::Corrected if session.is_running() => confirmed.saturating_sub(1),
-        _ => confirmed,
-    };
-    for index in 0..shown {
+    for index in 0..confirmed {
         let caption = sample::caption(index);
         list = list.push(caption.gap_before.map(gap));
-        let content: Element<'_, Message> = match panel {
-            Panel::Corrected => corrected(app, caption),
+        let content: Element<'_, Message> = match caption.korean {
             _ if session.is_running() && index + 1 == confirmed => quiet(app, "Translating…"),
-            _ => match caption.korean {
-                Some(korean) => text(unbroken_words(korean))
-                    .size(app.settings.caption_size)
-                    .into(),
-                None => quiet(app, "Translation unavailable"),
-            },
+            Some(korean) => text(unbroken_words(korean))
+                .size(app.settings.caption_size)
+                .into(),
+            None => quiet(app, "Translation unavailable"),
         };
         list = list.push(line(app, panel, index, sample::started_at(index), content));
     }
@@ -341,27 +393,6 @@ fn quiet<'a>(app: &App, words: impl text::IntoFragment<'a>) -> Element<'a, Messa
         .size(app.settings.caption_size)
         .style(style::muted)
         .into()
-}
-
-fn corrected<'a>(app: &App, caption: &'static sample::Sample) -> Element<'a, Message> {
-    match caption.corrected {
-        Corrected::Unchanged => text(caption.english).size(app.settings.caption_size).into(),
-        Corrected::Changed(marked) => {
-            let parts: Vec<_> = marked
-                .split('*')
-                .enumerate()
-                .map(|(index, part)| span::<(), _>(part).underline(index % 2 == 1))
-                .collect();
-            rich_text(parts).size(app.settings.caption_size).into()
-        }
-        Corrected::NotChecked => column![
-            text(caption.english).size(app.settings.caption_size),
-            text("Not checked")
-                .size(app.settings.caption_size as f32 * 0.75)
-                .style(style::muted)
-        ]
-        .into(),
-    }
 }
 
 fn gap<'a>(label: impl text::IntoFragment<'a>) -> Element<'a, Message> {

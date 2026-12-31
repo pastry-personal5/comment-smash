@@ -9,14 +9,14 @@ use super::connection::Key;
 use super::session::Pending;
 use super::settings::Address;
 use crate::domain::session::Failure;
-use crate::domain::status::{Problem, Problems, RequestFailure, Response, Responses};
+use crate::domain::status::{Feature, Problem, Problems, RequestFailure, Response, Responses};
 use crate::domain::web::{Quota, WebSource};
 
 /// Several minutes of reports, in case the UI is busy.
 const WAITING: usize = 1024;
 
 enum Report {
-    Response(Response),
+    Response(Feature, Response),
     Problem(Problem),
     Quota(WebSource, Quota),
 }
@@ -26,8 +26,8 @@ enum Report {
 pub struct Reporter(SyncSender<(Instant, SystemTime, Report)>);
 
 impl Reporter {
-    pub fn response(&self, response: Response) {
-        self.send(Report::Response(response));
+    pub fn response(&self, feature: Feature, response: Response) {
+        self.send(Report::Response(feature, response));
     }
 
     pub fn problem(&self, problem: Problem) {
@@ -59,6 +59,9 @@ pub trait ModelService: Send + Sync {
     /// The models that can transcribe. Asking also proves that the address and key work.
     fn speech_models(&self) -> Pending<Result<Vec<String>, RequestFailure>>;
 
+    /// The models that can be asked questions, and maybe some that cannot.
+    fn text_models(&self) -> Pending<Result<Vec<String>, RequestFailure>>;
+
     /// Uses this address and key from the next request on.
     fn connect(&self, address: Address, key: Option<&Key>);
 }
@@ -67,6 +70,7 @@ pub struct Status {
     began: Instant,
     reports: Receiver<(Instant, SystemTime, Report)>,
     pub transcription: Responses,
+    pub names: Responses,
     pub problems: Problems,
     /// The newest report of each source, with its time in seconds since 1970.
     quotas: HashMap<WebSource, (u64, Quota)>,
@@ -80,6 +84,7 @@ impl Status {
             began: Instant::now(),
             reports,
             transcription: Responses::default(),
+            names: Responses::default(),
             problems: Problems::default(),
             quotas: HashMap::new(),
             service,
@@ -87,10 +92,17 @@ impl Status {
         (status, Reporter(sender))
     }
 
-    /// Forgets how fast transcription was, because another model does it now.
-    pub fn transcription_model_changed(&mut self) {
+    /// Forgets how fast a feature was, because another model does it now.
+    pub fn model_changed(&mut self, feature: Feature) {
         self.collect();
-        self.transcription = Responses::default();
+        *self.responses(feature) = Responses::default();
+    }
+
+    fn responses(&mut self, feature: Feature) -> &mut Responses {
+        match feature {
+            Feature::Transcription => &mut self.transcription,
+            Feature::NameChecking => &mut self.names,
+        }
     }
 
     /// Today's use of a web source, and when it said so.
@@ -105,18 +117,21 @@ impl Status {
 
     /// Takes in what was reported since the last call.
     pub fn collect(&mut self) {
-        for (when, wall, report) in self.reports.try_iter() {
+        while let Ok((when, wall, report)) = self.reports.try_recv() {
             let now = when.saturating_duration_since(self.began);
             let at = wall.duration_since(SystemTime::UNIX_EPOCH);
             let at = at.unwrap_or_default().as_secs();
             match report {
-                Report::Response(response) => self.transcription.add(now, response),
+                Report::Response(feature, response) => {
+                    self.responses(feature).add(now, response);
+                }
                 Report::Problem(problem) => self.problems.record(now, at, problem),
                 Report::Quota(source, quota) => _ = self.quotas.insert(source, (at, quota)),
             }
         }
         let now = self.now();
         self.transcription.expire(now);
+        self.names.expire(now);
         self.problems.expire(now);
     }
 }
@@ -137,23 +152,27 @@ pub mod tests {
             Box::pin(std::future::pending())
         }
 
+        fn text_models(&self) -> Pending<Result<Vec<String>, RequestFailure>> {
+            Box::pin(std::future::pending())
+        }
+
         fn connect(&self, _: Address, _: Option<&Key>) {}
     }
 
     #[test]
     fn another_model_starts_new_averages() {
         let (mut status, reporter) = Status::new(Arc::new(Silent));
-        let response = Response {
-            took: Duration::from_millis(200),
-            audio: Duration::from_secs(6),
-        };
-        reporter.response(response);
+        let took = Duration::from_millis(200);
+        let response = Response::audio(took, Duration::from_secs(6));
+        reporter.response(Feature::NameChecking, response);
+        reporter.response(Feature::Transcription, response);
         status.collect();
         // This one was not taken in yet, and is from the old model too.
-        reporter.response(response);
-        status.transcription_model_changed();
+        reporter.response(Feature::Transcription, response);
+        status.model_changed(Feature::Transcription);
         status.collect();
         assert_eq!(status.transcription.latest(), None);
+        assert_eq!(status.names.latest(), Some(took));
     }
 
     #[test]
@@ -165,15 +184,11 @@ pub mod tests {
         status.collect();
         assert_eq!(status.problems.count(Kind::MissedAudio), WAITING);
         assert_eq!(status.problems.list.len(), 1);
-        reporter.response(Response {
-            took: Duration::from_millis(200),
-            audio: Duration::from_secs(6),
-        });
+        let took = Duration::from_millis(200);
+        let response = Response::audio(took, Duration::from_secs(6));
+        reporter.response(Feature::Transcription, response);
         status.collect();
-        assert_eq!(
-            status.transcription.latest(),
-            Some(Duration::from_millis(200))
-        );
+        assert_eq!(status.transcription.latest(), Some(took));
         drop(status);
         // The app is closing, and this must not fail.
         reporter.problem(Problem::AudioGap(Duration::ZERO));

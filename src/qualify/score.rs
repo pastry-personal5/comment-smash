@@ -1,6 +1,6 @@
 //! Scores saved runs. The rules are in the P1-M39 architecture plan.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::ops::AddAssign;
 use std::path::{Path, PathBuf};
@@ -8,9 +8,10 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use super::Run;
+use crate::domain::names::fold;
 
-const PROTOTYPE: &str = "assets/archive/prototype/data/epl-0000";
-const HELD_OUT: &str = "epl-0006-hull-city-vs-liverpool";
+pub const PROTOTYPE: &str = "assets/archive/prototype/data/epl-0000";
+pub const HELD_OUT: &str = "epl-0006-hull-city-vs-liverpool";
 
 #[derive(Deserialize)]
 struct Transcript {
@@ -49,26 +50,34 @@ fn transcript(path: &str) -> Vec<Word> {
     words(&transcript.transcription.text.replace("[unclear]", " "))
 }
 
-/// The reference transcript and team sheet of a recording.
-fn reference(recording: &str) -> (Vec<Word>, HashSet<String>) {
-    let (text, sheet) = if recording == HELD_OUT {
-        (
-            format!("data/epl-0006/output-text/{recording}-astra-6.3-high.yaml"),
-            "data/epl-0006/input-text/hull-city-vs-liverpool.yaml".into(),
-        )
+/// The IDs of the clubs in a recording.
+pub fn teams(recording: &str) -> [&'static str; 2] {
+    match recording {
+        "epl-0001" | "epl-0002" => ["aston-villa", "leeds-united"],
+        "epl-0003" => ["newcastle-united", "manchester-city"],
+        HELD_OUT => ["hull-city", "liverpool"],
+        _ => panic!("no reference for {recording}"),
+    }
+}
+
+pub fn sheet(recording: &str) -> String {
+    let teams = teams(recording).join("-vs-");
+    if recording == HELD_OUT {
+        format!("data/epl-0006/input-text/{teams}.yaml")
     } else {
-        let teams = match recording {
-            "epl-0001" | "epl-0002" => "aston-villa-vs-leeds-united",
-            "epl-0003" => "newcastle-united-vs-manchester-city",
-            _ => panic!("no reference for {recording}"),
-        };
+        format!("{PROTOTYPE}/input-text/{teams}.yaml")
+    }
+}
+
+/// The reference transcript and team sheet of a recording.
+pub fn reference(recording: &str) -> (Vec<Word>, HashSet<String>) {
+    let text = if recording == HELD_OUT {
+        format!("data/epl-0006/output-text/{recording}-astra-6.3-high.yaml")
+    } else {
         let astra = format!("openai-astra-6.3-high/{recording}--openai-astra-6.3-high.yaml");
-        (
-            format!("{PROTOTYPE}/output-text/{astra}"),
-            format!("{PROTOTYPE}/input-text/{teams}.yaml"),
-        )
+        format!("{PROTOTYPE}/output-text/{astra}")
     };
-    let Teams { home, away } = read::<Sheet>(&sheet).teams;
+    let Teams { home, away } = read::<Sheet>(&sheet(recording)).teams;
     let players = [
         home.starting_xi,
         home.substitutes,
@@ -84,7 +93,7 @@ fn reference(recording: &str) -> (Vec<Word>, HashSet<String>) {
     (transcript(&text), names)
 }
 
-struct Word {
+pub struct Word {
     /// As the archived scorer compares words.
     plain: String,
     /// Without accents.
@@ -92,7 +101,7 @@ struct Word {
     capital: bool,
 }
 
-fn words(text: &str) -> Vec<Word> {
+pub fn words(text: &str) -> Vec<Word> {
     text.split(|letter: char| !letter.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .map(|word| Word {
@@ -103,37 +112,17 @@ fn words(text: &str) -> Vec<Word> {
         .collect()
 }
 
-/// Lowercase letters and digits only, without the accents found in players' names.
-pub fn fold(text: &str) -> String {
-    text.chars()
-        .flat_map(char::to_lowercase)
-        .filter(|letter| letter.is_alphanumeric())
-        .map(|letter| match letter {
-            'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' | 'ą' => 'a',
-            'ç' | 'ć' | 'č' => 'c',
-            'é' | 'è' | 'ê' | 'ë' | 'ę' | 'ě' => 'e',
-            'í' | 'ì' | 'î' | 'ï' | 'ı' => 'i',
-            'ñ' | 'ń' | 'ň' => 'n',
-            'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ø' => 'o',
-            'ř' => 'r',
-            'š' | 'ś' | 'ş' => 's',
-            'ú' | 'ù' | 'û' | 'ü' | 'ů' => 'u',
-            'ý' => 'y',
-            'ž' | 'ź' | 'ż' => 'z',
-            other => other,
-        })
-        .collect()
-}
-
 #[derive(Debug, Default, Clone, PartialEq)]
-struct Counts {
+pub struct Counts {
     spoken: usize,
     substituted: usize,
     deleted: usize,
     inserted: usize,
     names_spoken: usize,
-    names_shown: usize,
+    pub names_shown: usize,
     names_correct: usize,
+    /// Which of the spoken words are names that were shown right.
+    pub right: BTreeSet<usize>,
 }
 
 impl AddAssign for Counts {
@@ -169,7 +158,7 @@ impl Counts {
 }
 
 /// Aligns with the fewest edits, and then the most matches, like the archived scorer.
-fn count(spoken: &[Word], shown: &[Word], names: &HashSet<String>) -> Counts {
+pub fn count(spoken: &[Word], shown: &[Word], names: &HashSet<String>) -> Counts {
     let columns = shown.len() + 1;
     // Edits, and matches counted down so that more of them sorts first.
     let mut costs = vec![(0_i32, 0_i32); (spoken.len() + 1) * columns];
@@ -216,6 +205,7 @@ fn count(spoken: &[Word], shown: &[Word], names: &HashSet<String>) -> Counts {
                     counts.names_shown += 1;
                     let correct = is_name(said) && said.folded == read.folded;
                     counts.names_correct += usize::from(correct);
+                    counts.right.extend(correct.then_some(row - 1));
                 }
                 (row, column) = (row - 1, column - 1);
                 continue;
@@ -330,6 +320,7 @@ fn counts_words_and_names() {
             names_spoken: 3,
             names_shown: 3,
             names_correct: 1,
+            right: BTreeSet::from([0]),
         }
     );
 }

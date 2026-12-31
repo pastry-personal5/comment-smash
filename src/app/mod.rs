@@ -3,6 +3,7 @@ pub mod links;
 pub mod live_text;
 pub mod match_info;
 pub mod match_list;
+pub mod name_checking;
 pub mod rosters;
 pub mod session;
 pub mod settings;

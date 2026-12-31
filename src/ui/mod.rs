@@ -30,23 +30,24 @@ use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, ti
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
-use tokio::sync::oneshot;
+use tokio::sync::{mpsc, oneshot};
 
 use crate::app::connection::{Connection, Key as ServiceKeyText, ServiceKey};
 use crate::app::links::Links;
 use crate::app::live_text::{self, LiveSource, LiveText};
 use crate::app::match_info::{InfoSource, MatchInfo, Received};
 use crate::app::match_list::{Choice, Loaded, MatchList, MatchSource};
+use crate::app::name_checking::NameChecking;
 use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, SheetProblem, Sheets};
 use crate::app::session::{Pending, Sessions};
 use crate::app::settings::{
-    Appearance, CAPTION_SIZES, Frame, Host, InfoItem, InfoTab, Saver, Settings,
+    Appearance, CAPTION_SIZES, Frame, Host, InfoItem, InfoTab, KoreanMode, Saver, Settings,
 };
 use crate::app::status::{ServiceStatus, Status};
 use crate::domain::clubs::{Club, Side};
-use crate::domain::roster::ClubRoster;
+use crate::domain::roster::{ClubRoster, MatchRoster};
 use crate::domain::session::{AudioSource, Failure, Snapshot, State};
-use crate::domain::status::RequestFailure;
+use crate::domain::status::{Feature, RequestFailure};
 use settings::{Draft, Notice, Typed};
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
@@ -119,6 +120,7 @@ enum Screen {
 enum SettingsPage {
     General,
     Transcribe,
+    NameChecking,
     KeyboardShortcuts,
 }
 
@@ -135,13 +137,6 @@ impl std::fmt::Display for AudioSource {
             Self::Microphone => "Microphone",
         })
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum KoreanMode {
-    Off,
-    FromTranscription,
-    AfterCorrection,
 }
 
 impl std::fmt::Display for KoreanMode {
@@ -190,7 +185,10 @@ struct Session {
     model: String,
     /// The clubs, if a match was chosen.
     match_name: Option<String>,
+    /// Whether names were to be checked. Without squads, they still are not.
     name_checking: bool,
+    /// Takes the match's players when they become known.
+    rosters: mpsc::UnboundedSender<MatchRoster>,
     korean: KoreanMode,
 }
 
@@ -266,8 +264,6 @@ struct App {
     settings_page: SettingsPage,
     floating: HashMap<window::Id, Panel>,
     session: Option<Session>,
-    name_checking: bool,
-    korean: KoreanMode,
     info: MatchInfo,
     live: LiveText,
     rosters: Rosters,
@@ -293,6 +289,8 @@ struct App {
     notice: Option<Notice>,
     /// The transcription models oMLX has, once it answered.
     models: Option<Vec<String>>,
+    /// The models for checking names, once oMLX answered.
+    text_models: Option<Vec<String>>,
     highlighted: Option<usize>,
     reading: [Reading; 3],
     /// Set while panels are being placed, when Iced reports offsets that are not the viewer's.
@@ -360,6 +358,7 @@ enum Message {
     CheckService,
     Service(u32, Result<ServiceStatus, Failure>),
     Models(u32, Result<Vec<String>, RequestFailure>),
+    TextModels(u32, Result<Vec<String>, RequestFailure>),
     Appearance(Appearance),
     Host(Host),
     Port(String),
@@ -374,6 +373,7 @@ enum Message {
     HighlightlyKeySaved(bool),
     HideNotice(u32),
     Model(String),
+    NameModel(String),
     WindowSeconds(u32),
     IntervalSeconds(u32),
     Restore(SettingsPage),
@@ -449,8 +449,6 @@ impl App {
             settings_page: SettingsPage::General,
             floating: HashMap::new(),
             session: None,
-            name_checking: false,
-            korean: KoreanMode::Off,
             info: MatchInfo::new(services.info_source.clone()),
             live: LiveText::new(services.live_source.clone()),
             rosters: Rosters::new(
@@ -472,6 +470,7 @@ impl App {
             highlightly_key_not_saved: false,
             notice: None,
             models: None,
+            text_models: None,
             highlighted: None,
             reading: [AT_LATEST; 3],
             settling: false,
@@ -515,6 +514,9 @@ impl App {
             model = app.settings.transcription.model,
             window_seconds = app.settings.transcription.window_seconds,
             interval_seconds = app.settings.transcription.interval_seconds,
+            name_checking = app.settings.name_checking.is_on,
+            name_model = app.settings.name_checking.model,
+            korean_translation = ?app.settings.korean_translation,
             "settings in effect"
         );
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
@@ -568,6 +570,27 @@ impl App {
         self.session.as_ref().is_some_and(Session::is_running)
     }
 
+    /// Whether the next session is to check names.
+    fn checks_names(&self) -> bool {
+        self.settings.name_checking.is_on && self.matches.choice.is_some()
+    }
+
+    fn set_korean(&mut self, mode: KoreanMode) {
+        let was_on = self.settings.korean_translation != KoreanMode::Off;
+        self.settings.korean_translation = mode;
+        let on = mode != KoreanMode::Off;
+        if on != was_on {
+            self.show_or_hide(Panel::Korean, on);
+        }
+    }
+
+    /// Call it when names can no longer be checked.
+    fn leave_after_correction(&mut self) {
+        if self.settings.korean_translation == KoreanMode::AfterCorrection {
+            self.set_korean(KoreanMode::Off);
+        }
+    }
+
     fn read_sheet(&mut self, path: PathBuf) -> Task<Message> {
         let (sheets, choice) = (self.services.sheets.clone(), self.matches.choice.clone());
         Task::perform(
@@ -597,11 +620,21 @@ impl App {
         let followed = followed.filter(|_| self.settings.match_info);
         self.info.follow(followed);
         self.live.follow(followed);
+        if let (Some(game), Some(lineups)) = (self.info.game(), self.info.lineups())
+            && self.rosters.use_lineups(game, lineups)
+            && let Some(session) = self.session.as_ref().filter(|session| session.is_running())
+            && let Some(roster) = self.rosters.roster()
+        {
+            let _ = session.rosters.send(roster);
+        }
         if self.settings == self.saved {
             return task;
         }
         if self.settings.transcription.model != self.saved.transcription.model {
-            self.status.transcription_model_changed();
+            self.status.model_changed(Feature::Transcription);
+        }
+        if self.settings.name_checking.model != self.saved.name_checking.model {
+            self.status.model_changed(Feature::NameChecking);
         }
         self.saved = self.settings.clone();
         let saver = self.services.saver.clone();
@@ -703,6 +736,8 @@ impl App {
                 self.sheet_problem = None;
                 self.by_hand = None;
                 self.matches.choose(None);
+                self.leave_after_correction();
+                return self.placed();
             }
             Message::UseLast if !self.is_running() => {
                 self.sheet_problem = None;
@@ -775,21 +810,15 @@ impl App {
                 self.popup = None;
             }
             Message::NameChecking(on) if !self.is_running() => {
-                self.name_checking = on;
+                self.settings.name_checking.is_on = on;
                 self.show_or_hide(Panel::Corrected, on);
-                if !on && self.korean == KoreanMode::AfterCorrection {
-                    self.korean = KoreanMode::Off;
-                    self.show_or_hide(Panel::Korean, false);
+                if !on {
+                    self.leave_after_correction();
                 }
                 return self.placed();
             }
             Message::Korean(mode) if !self.is_running() => {
-                let was_on = self.korean != KoreanMode::Off;
-                let on = mode != KoreanMode::Off;
-                self.korean = mode;
-                if on != was_on {
-                    self.show_or_hide(Panel::Korean, on);
-                }
+                self.set_korean(mode);
                 return self.placed();
             }
             // Fixed during a session.
@@ -849,7 +878,10 @@ impl App {
             Message::Models(attempt, Ok(models)) if attempt == self.attempt => {
                 self.models = Some(models);
             }
-            Message::Models(..) | Message::Service(..) => {}
+            Message::TextModels(attempt, Ok(models)) if attempt == self.attempt => {
+                self.text_models = Some(models);
+            }
+            Message::Models(..) | Message::TextModels(..) | Message::Service(..) => {}
             Message::Appearance(appearance) => {
                 self.settings.appearance = appearance;
                 self.use_appearance();
@@ -884,6 +916,7 @@ impl App {
             | Message::SaveAndTest
             | Message::RemoveKey
             | Message::Model(_)
+            | Message::NameModel(_)
             | Message::WindowSeconds(_)
             | Message::IntervalSeconds(_)
             | Message::Restore(_)
@@ -897,6 +930,7 @@ impl App {
                 return Task::batch([self.save_key(), self.connect()]);
             }
             Message::Model(model) => self.settings.transcription.model = model,
+            Message::NameModel(model) => self.settings.name_checking.model = model,
             Message::WindowSeconds(seconds) => {
                 self.settings.transcription.window_seconds = seconds;
             }
@@ -1047,10 +1081,19 @@ impl App {
         self.matches.note_used();
         let transcription = self.settings.transcription.clone();
         let model = transcription.model.clone();
-        let started = self
-            .services
-            .sessions
-            .start(self.settings.audio_source, transcription);
+        let name_checking = self.checks_names();
+        // Start never waits for the squads, so names go unchecked if they are not there yet.
+        let roster = name_checking.then(|| self.rosters.roster()).flatten();
+        let names = roster.map(|roster| NameChecking {
+            model: self.settings.name_checking.model.clone(),
+            roster,
+        });
+        let korean = match self.settings.korean_translation {
+            KoreanMode::AfterCorrection if !name_checking => KoreanMode::Off,
+            mode => mode,
+        };
+        let sessions = &self.services.sessions;
+        let started = sessions.start(self.settings.audio_source, transcription, names);
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
         self.session = Some(Session {
@@ -1060,8 +1103,9 @@ impl App {
             elapsed: 0,
             model,
             match_name: self.matches.choice.as_ref().map(Choice::name),
-            name_checking: self.name_checking,
-            korean: self.korean,
+            name_checking,
+            rosters: started.rosters,
+            korean,
         });
         self.highlighted = None;
         self.reading = [AT_LATEST; 3];
@@ -1186,6 +1230,7 @@ impl App {
         self.connection_problem = None;
         self.notice = None;
         self.models = None;
+        self.text_models = None;
         self.service = None;
         self.checking_service = false;
         self.check_service()
@@ -1273,11 +1318,17 @@ impl App {
         }
         if self.shows_service() {
             self.check_service()
-        } else if self.screen == Screen::Settings && self.settings_page == SettingsPage::Transcribe
-        {
-            let attempt = self.attempt;
-            let models = self.services.connection.service.speech_models();
-            Task::perform(models, move |result| Message::Models(attempt, result))
+        } else if self.screen == Screen::Settings {
+            let (attempt, service) = (self.attempt, &self.services.connection.service);
+            match self.settings_page {
+                SettingsPage::Transcribe => Task::perform(service.speech_models(), move |result| {
+                    Message::Models(attempt, result)
+                }),
+                SettingsPage::NameChecking => Task::perform(service.text_models(), move |result| {
+                    Message::TextModels(attempt, result)
+                }),
+                SettingsPage::General | SettingsPage::KeyboardShortcuts => Task::none(),
+            }
         } else {
             Task::none()
         }
@@ -1544,7 +1595,9 @@ mod tests {
     }
 
     fn app_with(info: Arc<dyn InfoSource>) -> App {
-        let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing));
+        let names = Arc::new(crate::app::name_checking::tests::Script::default());
+        let reporter = Status::new(Arc::new(Nothing)).1;
+        let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing), names, reporter);
         let key = || Arc::new(ServiceKey::new(Arc::new(Memory::default()), None));
         let connection = Connection {
             service: Arc::new(Nothing),
@@ -1598,6 +1651,10 @@ mod tests {
         }
 
         fn speech_models(&self) -> Pending<Result<Vec<String>, RequestFailure>> {
+            Box::pin(std::future::pending())
+        }
+
+        fn text_models(&self) -> Pending<Result<Vec<String>, RequestFailure>> {
             Box::pin(std::future::pending())
         }
 
@@ -1739,9 +1796,54 @@ mod tests {
         assert!(app.settings.workspace.is_visible(Panel::Corrected));
         assert!(app.settings.workspace.is_visible(Panel::Korean));
         send(&mut app, [Message::NameChecking(false)]);
-        assert_eq!(app.korean, KoreanMode::Off);
+        assert_eq!(app.settings.korean_translation, KoreanMode::Off);
         assert!(!app.settings.workspace.is_visible(Panel::Corrected));
         assert!(!app.settings.workspace.is_visible(Panel::Korean));
+    }
+
+    fn sheet() -> Message {
+        let names = [["Erling Haaland"], ["Joshua Zirkzee"]];
+        let clubs = [("Arsenal", names[0]), ("Wrexham", names[1])].map(|(club, names)| {
+            use crate::domain::roster::tests::{person, roster};
+            roster(club, names.map(|name| person(name, "", "")).to_vec())
+        });
+        Message::Sheet(Box::new(None), PathBuf::from("sheet.yaml"), Ok(clubs))
+    }
+
+    #[test]
+    fn names_are_checked_only_with_a_match_and_its_squads() {
+        let mut app = app();
+        let checks = |app: &App| {
+            let session = app.session.as_ref().unwrap();
+            (session.name_checking, session.snapshot.checks.is_some())
+        };
+        let after_correction = Message::Korean(KoreanMode::AfterCorrection);
+        send(&mut app, [Message::NameChecking(true), after_correction]);
+        // The saved choices stay, because the match list can still be loading.
+        send(&mut app, [Message::StartOrStop]);
+        assert_eq!(checks(&app), (false, false));
+        assert_eq!(app.session.as_ref().unwrap().korean, KoreanMode::Off);
+        assert!(app.settings.name_checking.is_on);
+        reach(&mut app, State::Ended(Outcome::Stopped));
+
+        send(&mut app, [sheet(), Message::StartOrStop]);
+        assert_eq!(checks(&app), (true, true));
+        let session = app.session.as_ref().unwrap();
+        assert_eq!(session.korean, KoreanMode::AfterCorrection);
+        reach(&mut app, State::Ended(Outcome::Stopped));
+
+        send(&mut app, [Message::NoMatch]);
+        assert_eq!(app.settings.korean_translation, KoreanMode::Off);
+        // Squads that are still loading do not hold up Start.
+        let club = |id| crate::domain::clubs::by_id(id).unwrap();
+        let choose = [
+            Message::ChooseClub(0, club("arsenal")),
+            Message::ChooseClub(1, club("everton")),
+            Message::StartOrStop,
+        ];
+        send(&mut app, choose);
+        assert!(app.is_running());
+        assert_eq!(checks(&app), (true, false));
     }
 
     #[test]
@@ -1757,8 +1859,8 @@ mod tests {
                 Message::MatchInfo(true),
             ],
         );
-        assert!(!app.name_checking);
-        assert_eq!(app.korean, KoreanMode::Off);
+        assert!(!app.settings.name_checking.is_on);
+        assert_eq!(app.settings.korean_translation, KoreanMode::Off);
         assert_eq!(app.settings.audio_source, AudioSource::SystemAudio);
         assert!(app.settings.match_info);
         reach(&mut app, State::Listening);
@@ -1766,10 +1868,10 @@ mod tests {
             &mut app,
             [Message::StartOrStop, Message::NameChecking(true)],
         );
-        assert!(!app.name_checking, "still finishing");
+        assert!(!app.settings.name_checking.is_on, "still finishing");
         reach(&mut app, State::Ended(Outcome::Stopped));
         send(&mut app, [Message::NameChecking(true)]);
-        assert!(app.name_checking);
+        assert!(app.settings.name_checking.is_on);
     }
 
     #[test]
@@ -2057,6 +2159,7 @@ mod tests {
         let changes = || {
             [
                 Message::Model("other".into()),
+                Message::NameModel("other".into()),
                 Message::WindowSeconds(6),
                 Message::IntervalSeconds(2),
                 Message::Port("9000".into()),
@@ -2073,6 +2176,7 @@ mod tests {
             &mut app,
             [
                 Message::Restore(SettingsPage::Transcribe),
+                Message::Restore(SettingsPage::NameChecking),
                 Message::Restore(SettingsPage::General),
             ],
         );
@@ -2205,6 +2309,41 @@ mod tests {
         for other in &shown[1..] {
             assert_eq!(other.captions, shown[0].captions);
         }
+    }
+
+    #[tokio::test]
+    async fn a_lineup_reaches_the_running_session_once() {
+        use crate::domain::match_info::Lineup;
+        use crate::domain::matches::{Competition, tests::game};
+        let lineup = |club: &str| Lineup {
+            formation: None,
+            rows: vec![(0..11).map(|n| format!("{club} {n}")).collect()],
+            substitutes: Vec::new(),
+        };
+        let stub = Stub {
+            lineups: Some([lineup("Arsenal"), lineup("Everton")]),
+            ..Stub::default()
+        };
+        let mut app = app_with(Arc::new(stub));
+        let now = Timestamp::now();
+        let clubs = ["arsenal", "everton"];
+        let game = game("1", Competition::PremierLeague, clubs, now.as_second());
+        let choice = Choice::from_game(&game);
+        app.matches.choose(Some(choice.clone()));
+        let request = app.rosters.follow(Some(&choice), now).unwrap();
+        send(&mut app, [Message::Squads(request.await)]);
+        let switches = [Message::MatchInfo(true), Message::NameChecking(true)];
+        send(&mut app, switches);
+        send(&mut app, [Message::StartOrStop]);
+        let (sender, mut rosters) = mpsc::unbounded_channel();
+        app.session.as_mut().unwrap().rosters = sender;
+        while let Some(request) = app.info.poll(now) {
+            send(&mut app, [Message::Info(request.await)]);
+        }
+        let roster = rosters.try_recv().unwrap();
+        assert_eq!(roster.revision, 1);
+        assert_eq!(roster.clubs[1].people[10].name, "Everton 10");
+        assert!(rosters.try_recv().is_err());
     }
 
     #[test]
