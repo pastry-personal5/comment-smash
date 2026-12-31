@@ -52,7 +52,7 @@ Measured on 2026-12-31 on the reference Mac with oMLX 0.8.9, with name checking 
 
 | Limit | Result |
 |---|---|
-| Serious mistakes, at most 10% | Open until the owner's blind review in P1-M64. Claude's own reading found 6 of 104 clearly serious, and 10 of 104 with every doubtful one. That is close to the limit. |
+| Serious mistakes, at most 10% | **Missed:** 14 of 104 (13.5%) in the owner's [blind review](#blind-review) on 2027-01-01. The owner has yet to decide whether Hy-MT3 stays. |
 | Captions without Korean, at most 2% | Passed after a fix: at most 2 of 106 (1.9%) in any replay |
 | From transcription, p95 at most 3 s | Passed: 1.6 s |
 | After correction, p95 at most 4 s | Passed: 1.6 s |
@@ -70,6 +70,17 @@ Measured on 2026-12-31 on the reference Mac with oMLX 0.8.9, with name checking 
 
 The counts leave out the last caption after Stop, which never has Korean in a replay. Hy-MT3, Qwen4 and Cohere together used 64.1 GB in oMLX.
 
+### Blind review
+
+The owner filled in the sheet without the key. A caption counts once, however many boxes are marked.
+
+| Model | Captions with a serious mistake | Rows |
+|---|---:|---|
+| Hy-MT3 | 14 of 104 (13.5%) | 14, 23, 29, 30, 39, 40, 41, 45, 46, 51, 65, 66, 90, 94 |
+| Qwen4 | 28 of 104 (26.9%) | 3, 4, 5, 10, 14, 20, 22, 24, 28, 29, 35, 38, 40, 41, 45, 47, 48, 50, 51, 53, 59, 63, 74, 79, 86, 89, 92, 103 |
+
+For Hy-MT3, 13 marks are for meaning and 1, row 51, is for names. Of its 14 captions, 4 are among the 16 with three words or fewer. Rows 105 to 126, which compare corrected with original English, have no marks. Claude's provisional reading had found 6 to 10, and only rows 14, 23, 51, 66 and 90 are in both.
+
 **The fix:** at first, From transcription on EPL-0003 lost 4 of 106 captions (3.8%) and missed the limit. The wrong-name check had rejected right names: the recognizer writes “Dan Byrne” for Dan Burn, and the model spells both the same way in Korean. A player whose surname sounds like another capitalized word of the caption now passes. That replay was repeated and lost none. The other three replays that translated to the end were not, because the new check only accepts more.
 
 **Live session:** both modes worked with System audio, one after the other in the same run of the app, with corrected names, Korean spellings from the squads, Stop and a restart. No problem was counted.
@@ -84,5 +95,6 @@ The counts leave out the last caption after Stop, which never has Korean in a re
 
 These need the owner, so they do not hold up this milestone.
 
-- [ ] Fill in the blind review sheet, about 126 rows, without opening the key or the provisional counts.
-- [ ] Record the result against the 10% limit. If it fails, the owner decides whether Hy-MT3 stays.
+- [x] Fill in the blind review sheet, about 126 rows, without opening the key or the provisional counts.
+- [x] Record the result against the 10% limit: [missed](#blind-review).
+- [ ] The limit was missed, so the owner decides whether Hy-MT3 stays.

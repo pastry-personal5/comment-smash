@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — The owner's blind review found serious mistakes in 14 of 104 Hy-MT3 captions (13.5%), over the limit of 10%, and in 28 of 104 for Qwen4 (26.9%). Whether Hy-MT3 stays is not decided. [Result](milestone-46-korean-translation-overview.md#blind-review)
 - 2026-12-31 — The owner approved moving the dropped P1-M47 plan to the archive.
 - 2026-12-31 — The owner asked to remove Voxtral. Settings → Transcribe no longer lists its models, and the current design docs no longer describe it. Research, finished milestones and the dropped P1-M47 plan keep their records.
 - 2026-12-31 — P1-M46 and P1-M48 are built, meet every limit that Claude can check, and wait for the owner's review. Whether Hy-MT3 keeps to 10% serious mistakes is open until the blind review in P1-M64. [P1-M46 results](milestone-46-korean-translation-overview.md#results) · [P1-M48 results](milestone-48-ux-finish-overview.md#results)
