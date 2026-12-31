@@ -44,9 +44,9 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M46 | [Korean Translation](milestone-46-korean-translation-overview.md) ([architecture](milestone-46-korean-translation-architecture.md)): both translation modes, the Translate settings page and their qualification | Planned |
 | P1-M47 | [Voxtral Realtime Decision](milestone-47-voxtral-decision-overview.md) ([architecture](milestone-47-voxtral-decision-architecture.md)): compare with Cohere; enable only if it qualifies | Planned |
 | P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
-| P1-M49 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), follow the live match moved from P1-M39, watch full matches, then the owner decides on release | Planned |
+| P1-M64 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), follow the live match moved from P1-M39, watch full matches, then the owner decides on release | Planned |
 
-P1-M48 and P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
+P1-M48 and P1-M64 are themes only. Each gets its overview and architecture plan before work on it starts.
 
 Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).
 

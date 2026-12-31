@@ -21,4 +21,4 @@ Out of scope: a button that opens the macOS permission setting, choosing one app
 - [ ] Changing or removing the audio device during a session gives a reason or keeps working. Changing the output during System audio passed on 2026-12-31. Microphone is open.
 - [x] If sound starts long after Start, the first caption time matches the toolbar. Checked on 2026-12-31 with System audio and 40 seconds of silence.
 
-On 2026-12-31 the owner deferred the open items to P1-M49, so this milestone stays Active until then. They need the owner at the Mac, because macOS asks for permission and someone must listen.
+On 2026-12-31 the owner deferred the open items to P1-M64, so this milestone stays Active until then. They need the owner at the Mac, because macOS asks for permission and someone must listen.

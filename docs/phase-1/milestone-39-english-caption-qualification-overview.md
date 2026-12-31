@@ -8,7 +8,7 @@ Measure accuracy and delay on recordings, and choose the default window. [Archit
 
 In scope: the three scored recordings and the unseen Hull City–Liverpool recording, each through phrases, fixed windows, and rolling 6 and 12 seconds.
 
-Out of scope: Voxtral, which is P1-M47, and following a live match, which the owner moved to P1-M49.
+Out of scope: Voxtral, which is P1-M47, and following a live match, which the owner moved to P1-M64.
 
 ## Limits
 
