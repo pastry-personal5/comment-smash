@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner deferred the remaining live checks of P1-M37 to P1-M49. [Open checks](milestone-37-audio-capture-overview.md#completion-checklist)
+- 2026-12-31 — The owner approved the P1-M39 limits as proposed and deferred the word times, so accuracy is scored first. Wrong player names would bother the owner most in a real match. [Limits](milestone-39-english-caption-qualification-overview.md#limits)
 - 2026-12-31 — P1-M34 to P1-M38 are built, and wait for the owner's review. P1-M37 also needs a live check with the owner. The YAML library is `serde-saphyr`. [Choice](milestone-36-rolling-transcription-architecture.md#decisions)
 - 2026-12-31 — The owner approved the plan for P1-M34 to P1-M40 and asked for the work to continue until the owner is needed. Name checking and Translate settings pages move to P1-M45 and P1-M46. Corrected English, Korean and Info keep sample content with a “Sample” label until each feature works. The owner supplies the unseen match for P1-M39 when it starts, and marks its word times. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner approved `reqwest`, `serde`, `serde_json`, a maintained YAML library and `cpal` as dependencies, and Tokio as a direct dependency when first needed.

@@ -44,7 +44,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M46 | Korean Translation: both translation modes, the Translate settings page and their qualification | Planned |
 | P1-M47 | Voxtral Realtime Decision: compare with Cohere; enable only if it qualifies | Planned |
 | P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
-| P1-M49 | v1.0.0 Match Trial: watch full matches, then the owner decides on release | Planned |
+| P1-M49 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), watch full matches, then the owner decides on release | Planned |
 
 P1-M40 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
 

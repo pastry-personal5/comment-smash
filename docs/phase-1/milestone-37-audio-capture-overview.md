@@ -14,10 +14,11 @@ Out of scope: a button that opens the macOS permission setting, choosing one app
 
 - [x] A test covers positions and gaps when audio is lost.
 - [x] The formatting, Clippy, test and build gate passes.
-- [ ] **System audio** gives captions from the Mac speakers, and playback sounds the same.
+- [x] **System audio** gives captions from the Mac speakers, and playback sounds the same. The owner confirmed this on 2026-12-31.
 - [ ] **Microphone** gives captions.
 - [ ] Refusing permission gives the right message. For System audio, macOS may deliver silence instead.
-- [ ] Stop and restart work with both sources.
-- [ ] Changing or removing the audio device during a session gives a reason or keeps working.
+- [ ] Stop and restart work with both sources. System audio passed on 2026-12-31. Microphone is open.
+- [ ] Changing or removing the audio device during a session gives a reason or keeps working. Changing the output during System audio passed on 2026-12-31. Microphone is open.
+- [x] If sound starts long after Start, the first caption time matches the toolbar. Checked on 2026-12-31 with System audio and 40 seconds of silence.
 
-The open items need the owner at the Mac, because macOS asks for permission and someone must listen.
+On 2026-12-31 the owner deferred the open items to P1-M49, so this milestone stays Active until then. They need the owner at the Mac, because macOS asks for permission and someone must listen.
