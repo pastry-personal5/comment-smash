@@ -1,0 +1,122 @@
+schema_version: 1
+# English broadcast commentary only. Crowd chants and unrelated voices are excluded.
+# Names follow the provided Hull City vs Liverpool team sheet where listed. Review times are relative to the WAV.
+# The example's run diagnostics do not describe this review.
+run_config:
+  schema_version: 1
+  model: ChatGPT
+  language: en
+  chunk_seconds: 30
+  decoder:
+    temperature: null
+    prompt: null
+    max_tokens: null
+metadata:
+  input:
+    file_name: epl-0006-hull-city-vs-liverpool.wav
+    bytes: 50777290
+    sample_frames: 25388623
+    duration_ms: 528929
+    sample_rate_hz: 48000
+    channels: 1
+    encoding: pcm_s16le
+  host:
+    model: null
+    chip: null
+    macos: null
+    macos_build: null
+    cpu_cores: null
+    gpu_cores: null
+    memory_gib: null
+  connector:
+    backend: ChatGPT
+    api: null
+    omlx_version: null
+    alt_ai_version: null
+    alt_ai_revision: null
+    effective_model: null
+    sent_options:
+      model: null
+      language: en
+  performance:
+    elapsed_ms: null
+    real_time_factor: null
+    model_load_state: unknown
+  timing_source: approximate_chunk_boundaries
+transcription:
+  text: |-
+    Hull City continue to surpass everybody's expectations. Their unbeaten run here actually stretches back to March. A tough test for a Liverpool side still stuttering and in need of a run of wins to boost their title aspirations. Hull hope Ilyas Ansah is the answer to the absence of injured top scorer Oli McBurnie. The young German came off the bench to score at Manchester City last Saturday. Illness and injury rob Liverpool of Van Dijk, Barcola
+    and Gakpo. Florian Wirtz only fit enough for the bench. Frimpong, Muñoz and Ngumoha come in. Gomez replaces the suspended Araújo. Traditionally, Liverpool love playing on Boxing Day. They've won their last eight games on this date, scoring 26 goals along the way. Can they bring more Christmas cheer to their travelling fans this evening? Szoboszlai.
+    Ngumoha. Fires that in. Isak! Oh! How did he not score? Somehow Tzolakis kept it out, but Isak gave him the chance to make the save. Wonderful play from Ngumoha. It should be a tap-in at the back post for Isak. It's almost more like a back pass. Without a goal in his last six Premier League games coming into this one, and the Swede fails to put
+    Liverpool in front with a glorious opportunity. Florian Wirtz, one of those struggling with illness, we're told, in the last few days or so, but, uh, not quite as bad as some of his colleagues missing out completely today. This is Norton-Cuffy. Had four to beat. Crooks has helped it forward. Belloumi with a chance to centre here. Instead he's pulled it back, and the drive
+    hits the post! What a hit from Lucas Gourna-Douath! So, so clever, this from Hull. Good movement by Gourna-Douath, and just couldn't quite find the curl required. Well, you'll notice there an empty seat where Sergej Jakirović usually sits, but he's been, uh, out of the dugout for some time now, apparently taken unwell. Nyoni. So polished, so composed. He's fed it to Ngumoha,
+    who's into the danger area again. Isak! Against the bar! Brilliant move from Liverpool. Ngumoha really beginning to bamboozle those Hull City defenders more and more. Isak just unable to guide it and keep it down. Oh, Isak dispossessing Ajayi. Stopped by Egan, but the chance is still on! And when the shot
+    came in, Tzolakis was there to stop it. But Hull have given it away cheaply. Mac Allister. Isak. Isak again. Isak again! And Tzolakis is there again! “What do I have to do?” screams Isak to the heavens. Two chances in the space of a minute for Liverpool's main man up top. Looked like the chance had gone there, but was able to shift it
+    and drive it goalwards. And then, just seconds later, right-foot effort has the same outcome. Sergej is back with us. Oh, it was not the greatest of passes there from Norton-Cuffy. Ajayi couldn't get hold of it, and it's a gift of a seventh corner to Liverpool. 45 minutes are up, and we've got one extra minute, one extra minute for Liverpool to find the breakthrough.
+    Szoboszlai swings it in! And Mac Allister helps it in! Liverpool take the lead with the half-time whistle just seconds away! A late birthday present for the man who turned 28 on Christmas Eve. Szoboszlai didn't enjoy Kerkez ruffling his hair there. Takes ages to put that hairdo together. Well, it's no more than Liverpool deserve. They have
+    played some sweet stuff in this first half. Most of the chances have fallen the way of Alexander Isak, who just can't break that current drought. Mac Allister darting to the near post and getting the deftest of touches beyond Tzolakis, and Hull's brave resistance and stubborn resistance is broken. That will run through for Belloumi, and Sorba Thomas making up
+    ground on the left. Gomez with the clearance, and in getting it clear he's injured himself. And the referee, aware of that, blows the whistle, suggesting that he felt the challenge on the Liverpool captain was a foul. Let's have another look at it here. Gomez just reading the danger here, getting it away. Crooks was the Hull player coming across to make the challenge.
+    He just trod on his left ankle, didn't he? Well, Gomez has been told to come off. I don't think that I saw him have any treatment there. Andoni Iraola very confused by that, uh, decision by the referee. But having come off for treatment, he may as well get some. So Liverpool momentarily down to ten. And again the opportunity arises for Hull to profit.
+    It's in by Thomas. It should be away by Nyoni. It is, but not quite where he intended for it to go. And Iraola might be in trouble because referee Darren England is showing him the yellow card, and we know what that's about. It's for his protestations about Gomez being told to leave the pitch. Or is it Tommy Elphick? Tommy Elphick has been booked by referee Darren England for his protests. Sorba Thomas swings it in.
+    Dangerous ball! And the goal comes Hull's way! And it's John Egan! Well, Liverpool will be absolutely furious! Hull City celebrate a most unlikely goalscorer, but Iraola and Liverpool en masse are absolutely apoplectic because Joe Gomez was told to leave the pitch having been fouled.
+    Didn't have any treatment on the pitch, but told to get off for a minute. And in that minute, Hull City capitalise with the extra man. Lovely ball from Thomas. Poor defending from Liverpool. Steered home by Egan. His first goal of this season, and Hull City are back on level terms. And it's a huge talking point. And it's one-one, and Liverpool, who were in cruise control in the first half, have to go and win this
+    game again. And Hull City's tails are up. They never know when they're beaten, Hull City. Well, they found an equaliser. Can they find a go-ahead goal, Hull City? It's Slater. Alisson punches clear. Gourna-Douath takes it on! And Egan wasn't far away from getting his head to that and getting his
+    second, and Hull City's second goal in the space of a few minutes. Liverpool are rattled at the moment, and Hull are turning up the pressure. Can either side find a winning goal? Muñoz stays down. Kerkez takes over. Now he goes down. And he will be booked for simulation.
+    Kerkez, fifth yellow card of the season, and so he will miss Liverpool's next game away to Aston Villa on Wednesday night. It finishes Hull City one, Liverpool one.
+  chunks:
+  - start_ms: 0
+    end_ms: 30000
+    text: "Hull City continue to surpass everybody's expectations. Their unbeaten run here actually stretches back to March. A tough test for a Liverpool side still stuttering and in need of a run of wins to boost their title aspirations. Hull hope Ilyas Ansah is the answer to the absence of injured top scorer Oli McBurnie. The young German came off the bench to score at Manchester City last Saturday. Illness and injury rob Liverpool of Van Dijk, Barcola"
+  - start_ms: 30000
+    end_ms: 60000
+    # Review 00:37–00:40 (Araújo is mentioned as suspended and is absent from the team sheet.)
+    text: "and Gakpo. Florian Wirtz only fit enough for the bench. Frimpong, Muñoz and Ngumoha come in. Gomez replaces the suspended Araújo. Traditionally, Liverpool love playing on Boxing Day. They've won their last eight games on this date, scoring 26 goals along the way. Can they bring more Christmas cheer to their travelling fans this evening? Szoboszlai."
+  - start_ms: 60000
+    end_ms: 90000
+    text: "Ngumoha. Fires that in. Isak! Oh! How did he not score? Somehow Tzolakis kept it out, but Isak gave him the chance to make the save. Wonderful play from Ngumoha. It should be a tap-in at the back post for Isak. It's almost more like a back pass. Without a goal in his last six Premier League games coming into this one, and the Swede fails to put"
+  - start_ms: 90000
+    end_ms: 120000
+    text: "Liverpool in front with a glorious opportunity. Florian Wirtz, one of those struggling with illness, we're told, in the last few days or so, but, uh, not quite as bad as some of his colleagues missing out completely today. This is Norton-Cuffy. Had four to beat. Crooks has helped it forward. Belloumi with a chance to centre here. Instead he's pulled it back, and the drive"
+  - start_ms: 120000
+    end_ms: 150000
+    text: "hits the post! What a hit from Lucas Gourna-Douath! So, so clever, this from Hull. Good movement by Gourna-Douath, and just couldn't quite find the curl required. Well, you'll notice there an empty seat where Sergej Jakirović usually sits, but he's been, uh, out of the dugout for some time now, apparently taken unwell. Nyoni. So polished, so composed. He's fed it to Ngumoha,"
+  - start_ms: 150000
+    end_ms: 180000
+    text: "who's into the danger area again. Isak! Against the bar! Brilliant move from Liverpool. Ngumoha really beginning to bamboozle those Hull City defenders more and more. Isak just unable to guide it and keep it down. Oh, Isak dispossessing Ajayi. Stopped by Egan, but the chance is still on! And when the shot"
+  - start_ms: 180000
+    end_ms: 210000
+    text: "came in, Tzolakis was there to stop it. But Hull have given it away cheaply. Mac Allister. Isak. Isak again. Isak again! And Tzolakis is there again! “What do I have to do?” screams Isak to the heavens. Two chances in the space of a minute for Liverpool's main man up top. Looked like the chance had gone there, but was able to shift it"
+  - start_ms: 210000
+    end_ms: 240000
+    text: "and drive it goalwards. And then, just seconds later, right-foot effort has the same outcome. Sergej is back with us. Oh, it was not the greatest of passes there from Norton-Cuffy. Ajayi couldn't get hold of it, and it's a gift of a seventh corner to Liverpool. 45 minutes are up, and we've got one extra minute, one extra minute for Liverpool to find the breakthrough."
+  - start_ms: 240000
+    end_ms: 270000
+    text: "Szoboszlai swings it in! And Mac Allister helps it in! Liverpool take the lead with the half-time whistle just seconds away! A late birthday present for the man who turned 28 on Christmas Eve. Szoboszlai didn't enjoy Kerkez ruffling his hair there. Takes ages to put that hairdo together. Well, it's no more than Liverpool deserve. They have"
+  - start_ms: 270000
+    end_ms: 300000
+    # Review 04:45–04:46 (The goalkeeper’s surname sounds different here. Spelling follows the team sheet.)
+    text: "played some sweet stuff in this first half. Most of the chances have fallen the way of Alexander Isak, who just can't break that current drought. Mac Allister darting to the near post and getting the deftest of touches beyond Tzolakis, and Hull's brave resistance and stubborn resistance is broken. That will run through for Belloumi, and Sorba Thomas making up"
+  - start_ms: 300000
+    end_ms: 330000
+    text: "ground on the left. Gomez with the clearance, and in getting it clear he's injured himself. And the referee, aware of that, blows the whistle, suggesting that he felt the challenge on the Liverpool captain was a foul. Let's have another look at it here. Gomez just reading the danger here, getting it away. Crooks was the Hull player coming across to make the challenge."
+  - start_ms: 330000
+    end_ms: 360000
+    text: "He just trod on his left ankle, didn't he? Well, Gomez has been told to come off. I don't think that I saw him have any treatment there. Andoni Iraola very confused by that, uh, decision by the referee. But having come off for treatment, he may as well get some. So Liverpool momentarily down to ten. And again the opportunity arises for Hull to profit."
+  - start_ms: 360000
+    end_ms: 390000
+    text: "It's in by Thomas. It should be away by Nyoni. It is, but not quite where he intended for it to go. And Iraola might be in trouble because referee Darren England is showing him the yellow card, and we know what that's about. It's for his protestations about Gomez being told to leave the pitch. Or is it Tommy Elphick? Tommy Elphick has been booked by referee Darren England for his protests. Sorba Thomas swings it in."
+  - start_ms: 390000
+    end_ms: 420000
+    text: "Dangerous ball! And the goal comes Hull's way! And it's John Egan! Well, Liverpool will be absolutely furious! Hull City celebrate a most unlikely goalscorer, but Iraola and Liverpool en masse are absolutely apoplectic because Joe Gomez was told to leave the pitch having been fouled."
+  - start_ms: 420000
+    end_ms: 450000
+    text: "Didn't have any treatment on the pitch, but told to get off for a minute. And in that minute, Hull City capitalise with the extra man. Lovely ball from Thomas. Poor defending from Liverpool. Steered home by Egan. His first goal of this season, and Hull City are back on level terms. And it's a huge talking point. And it's one-one, and Liverpool, who were in cruise control in the first half, have to go and win this"
+  - start_ms: 450000
+    end_ms: 480000
+    text: "game again. And Hull City's tails are up. They never know when they're beaten, Hull City. Well, they found an equaliser. Can they find a go-ahead goal, Hull City? It's Slater. Alisson punches clear. Gourna-Douath takes it on! And Egan wasn't far away from getting his head to that and getting his"
+  - start_ms: 480000
+    end_ms: 510000
+    text: "second, and Hull City's second goal in the space of a few minutes. Liverpool are rattled at the moment, and Hull are turning up the pressure. Can either side find a winning goal? Muñoz stays down. Kerkez takes over. Now he goes down. And he will be booked for simulation."
+  - start_ms: 510000
+    end_ms: 528929
+    text: "Kerkez, fifth yellow card of the season, and so he will miss Liverpool's next game away to Aston Villa on Wednesday night. It finishes Hull City one, Liverpool one."

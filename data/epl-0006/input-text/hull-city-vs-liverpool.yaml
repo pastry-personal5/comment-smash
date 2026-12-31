@@ -1,0 +1,95 @@
+schema_version: 1
+match:
+  premier_league_match_id: 2645360
+  competition: Premier League
+  season: "2026/27"
+  matchweek: 17
+  kickoff_utc: "2026-12-26T17:30:00Z"
+  venue: MKM Stadium
+  city: Hull
+  status: full_time
+  referee: Darren England
+  score:
+    home: 1
+    away: 1
+
+teams:
+  home:
+    name: Hull City
+    spoken_names: [Hull, the Tigers]
+    manager: Sergej Jakirović
+    captain: Regan Slater
+    starting_xi:
+      - Konstantinos Tzolakis
+      - Brooke Norton-Cuffy
+      - Semi Ajayi
+      - John Egan
+      - Nobel Mendy
+      - Sorba Thomas
+      - Lucas Gourna-Douath
+      - Regan Slater
+      - Matt Crooks
+      - Mohamed Belloumi
+      - Ilyas Ansah
+    substitutes:
+      - Jack Butland
+      - Dillon Phillips
+      - Charlie Hughes
+      - Paddy McNair
+      - Lucas Herrington
+      - Jens Hjertø-Dahl
+      - Christos Mouzakitis
+      - Joe Gelhardt
+      - Mohamed-Ali Cho
+  away:
+    name: Liverpool
+    spoken_names: [Liverpool, the Reds]
+    manager: Andoni Iraola
+    captain: Joe Gomez
+    starting_xi:
+      - Alisson Becker
+      - Jeremie Frimpong
+      - Joe Gomez
+      - Jérémy Jacquet
+      - Milos Kerkez
+      - Dominik Szoboszlai
+      - Trey Nyoni
+      - Alexis Mac Allister
+      - Víctor Muñoz
+      - Alexander Isak
+      - Rio Ngumoha
+    substitutes:
+      - Giorgi Mamardashvili
+      - Florian Wirtz
+      - Federico Chiesa
+      - Giovanni Leoni
+      - Kostas Tsimikas
+      - Luke Chambers
+      - James McConnell
+      - Lewis Koumas
+      - Will Wright
+
+transcription_context:
+  language: en
+  teams_only_prompt: >-
+    English Premier League commentary. Hull City (Hull, the Tigers)
+    vs Liverpool (the Reds).
+  compact_roster_prompt: >-
+    English Premier League commentary. Hull City (Hull, the Tigers)
+    vs Liverpool (the Reds).
+    Managers: Sergej Jakirović and Andoni Iraola.
+    Hull City names: Konstantinos Tzolakis, Brooke Norton-Cuffy, Semi Ajayi,
+    Nobel Mendy, Sorba Thomas, Lucas Gourna-Douath, Mohamed Belloumi, Ilyas Ansah.
+    Liverpool names: Alisson Becker, Jeremie Frimpong, Jérémy Jacquet, Milos Kerkez,
+    Dominik Szoboszlai, Trey Nyoni, Alexis Mac Allister, Víctor Muñoz,
+    Alexander Isak, Rio Ngumoha.
+
+sources:
+  premier_league_match_centre: https://www.premierleague.com/en/match/2645360/hull-city-vs-liverpool
+  hull_city_lineup: https://www.wearehullcity.co.uk/news/2026/december/26/team-news-liverpool-h-/
+  liverpool_lineup: https://www.liverpoolfc.com/news/team-news-confirmed-liverpool-line-up-v-hull-city
+  captains_and_referee: https://www.skysports.com/football/hull-city-vs-liverpool/teams/8435814897537915232
+  score_and_full_names: https://www.espn.com/soccer/match/_/gameId/401878733/liverpool-hull-city
+  kickoff: https://starting11.com/fixtures/hull-city-vs-liverpool
+  hull_city_manager_and_spellings: https://en.wikipedia.org/wiki/Hull_City_A.F.C.
+  liverpool_manager_and_spellings: https://en.wikipedia.org/wiki/Liverpool_F.C.

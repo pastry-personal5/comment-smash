@@ -24,6 +24,6 @@ Set before scoring. WER is the share of wrong, missing and extra words.
 ## Needed from the owner
 
 - [ ] Approve or change the limits.
-- [ ] A reference transcript of Hull City–Liverpool, made like the other three.
+- [x] A [reference transcript](../../data/epl-0006/output-text/epl-0006-hull-city-vs-liverpool-astra-6.3-high.yaml) of Hull City–Liverpool, made like the other three.
 - [ ] Word times for a short sample.
 - [ ] Follow one live match.
