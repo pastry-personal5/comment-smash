@@ -12,7 +12,7 @@ use objc2::runtime::{AnyClass, AnyObject, Sel};
 use objc2::{class, ffi, msg_send, sel};
 
 static MUST_ASK: AtomicBool = AtomicBool::new(false);
-static BEFORE_QUIT: OnceLock<fn()> = OnceLock::new();
+static BEFORE_QUIT: OnceLock<Box<dyn Fn() + Send + Sync>> = OnceLock::new();
 static REQUESTS: Mutex<Option<UnboundedSender<()>>> = Mutex::new(None);
 
 /// Sets whether the next attempt to quit is held back and reported by [`requests`].
@@ -21,8 +21,8 @@ pub fn set_question(must_ask: bool) {
 }
 
 /// Sets what to do just before macOS may end the app, because `main` might not run again.
-pub fn set_before_quit(action: fn()) {
-    let _ = BEFORE_QUIT.set(action);
+pub fn set_before_quit(action: impl Fn() + Send + Sync + 'static) {
+    let _ = BEFORE_QUIT.set(Box::new(action));
 }
 
 /// One item for each attempt to quit that was held back.

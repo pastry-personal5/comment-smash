@@ -99,7 +99,7 @@ fn session(app: &App) -> container::Container<'static, Message> {
                 time.unwrap_or_default()
             )),
             text("No match chosen").style(style::muted),
-            text(app.audio_source.to_string()),
+            text(app.settings.audio_source.to_string()),
         ]
         .spacing(6),
     )
@@ -177,14 +177,17 @@ fn speed(app: &App) -> container::Container<'static, Message> {
     )
 }
 
-fn omlx(app: &App) -> container::Container<'static, Message> {
-    let state = match &app.service {
+pub fn service_state(app: &App) -> String {
+    match &app.service {
         None => "Checking…".to_owned(),
         Some(Ok(service)) => format!("Ready · {}", service.version),
         Some(Err(Failure::ServiceUnreachable)) => "Not running".to_owned(),
         Some(Err(Failure::KeyRefused)) => "Key not accepted".to_owned(),
         Some(Err(_)) => "Not answering".to_owned(),
-    };
+    }
+}
+
+fn omlx(app: &App) -> container::Container<'static, Message> {
     let service = app
         .service
         .as_ref()
@@ -202,7 +205,7 @@ fn omlx(app: &App) -> container::Container<'static, Message> {
         helped(app, "oMLX", Topic::Omlx),
         column![
             style::pair(
-                text(state),
+                text(service_state(app)),
                 button("Check again")
                     .padding([2, 10])
                     .style(style::outlined(false))

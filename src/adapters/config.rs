@@ -4,11 +4,13 @@ use std::fs;
 
 use serde::Deserialize;
 
+use crate::app::connection::Key;
+
 const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/config/global_config.yaml");
 
 #[derive(Default)]
 pub struct Config {
-    pub omlx_key: Option<String>,
+    pub omlx_key: Option<Key>,
     /// Adds per-window detail to the logs.
     pub debug_logs: bool,
 }
@@ -57,7 +59,7 @@ fn parse(yaml: &str) -> Option<Config> {
         omlx_key: config
             .ai_backend
             .and_then(|backend| backend.omlx)
-            .and_then(|omlx| omlx.api_key),
+            .and_then(|omlx| Key::new(&omlx.api_key?)),
         debug_logs: config.logging.is_some_and(|logging| logging.debug),
     })
 }
@@ -72,12 +74,12 @@ mod tests {
             "config:\n  other:\n    password: x\n  ai_backend:\n    omlx:\n      api_key: \"1234\"\n",
         )
         .unwrap();
-        assert_eq!(config.omlx_key.as_deref(), Some("1234"));
+        assert_eq!(config.omlx_key, Key::new("1234"));
         assert!(!config.debug_logs);
         let config = parse("config:\n  logging:\n    debug: true\n").unwrap();
         assert!(config.debug_logs && config.omlx_key.is_none());
         let empty = "config:\n  logging:\n  ai_backend:\n    omlx:\n      api_key: k\n";
-        assert_eq!(parse(empty).unwrap().omlx_key.as_deref(), Some("k"));
+        assert_eq!(parse(empty).unwrap().omlx_key, Key::new("k"));
         assert!(parse("config: [").is_none());
     }
 }

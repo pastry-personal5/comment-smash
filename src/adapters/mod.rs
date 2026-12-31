@@ -1,5 +1,6 @@
 pub mod capture;
 pub mod config;
+pub mod links;
 pub mod logging;
 pub mod omlx;
 mod pcm;

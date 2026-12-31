@@ -8,9 +8,14 @@ mod ui;
 use std::env;
 use std::sync::Arc;
 
-use adapters::settings_file::SettingsFile;
-use adapters::{capture::Capture, config, logging, omlx::Omlx, replay::Replay, rolling::Rolling};
+use adapters::settings_file::{KeyFile, SettingsFile};
+use adapters::{
+    capture::Capture, config, links::MacLinks, logging, omlx::Omlx, replay::Replay,
+    rolling::Rolling,
+};
+use app::connection::Connection;
 use app::session::{AudioInputs, Sessions};
+use app::settings::Saver;
 use app::status::Status;
 
 fn main() -> iced::Result {
@@ -20,16 +25,29 @@ fn main() -> iced::Result {
     if config.is_none() {
         tracing::warn!("local config missing or unreadable");
     }
-    let omlx = Arc::new(Omlx::new(config.unwrap_or_default().omlx_key.as_deref()));
+    let saver = Arc::new(Saver::new(Arc::new(SettingsFile::new())));
+    let settings = saver.load();
+    let omlx = Arc::new(Omlx::new(settings.omlx, None));
+    let connection = Connection::new(
+        omlx.clone(),
+        Arc::new(KeyFile::new()),
+        config.unwrap_or_default().omlx_key,
+    );
+    connection.connect(settings.omlx);
     let (status, reporter) = Status::new(omlx.clone());
     let sessions = Sessions::new(audio_inputs(), Arc::new(Rolling::new(omlx, reporter)));
-    let result = ui::run(
-        Arc::new(SettingsFile::new()),
-        Arc::new(sessions),
-        status,
-        logging::finish,
-    );
-    logging::finish();
+    let services = ui::Services {
+        saver: saver.clone(),
+        sessions: Arc::new(sessions),
+        connection: Arc::new(connection),
+        links: Arc::new(MacLinks),
+    };
+    let before_quit = move || {
+        saver.flush();
+        logging::finish();
+    };
+    let result = ui::run(services, settings, status, before_quit.clone());
+    before_quit();
     result
 }
 

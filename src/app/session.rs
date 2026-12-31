@@ -10,6 +10,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, timeout, timeout_at};
 use tracing::Instrument;
 
+use super::settings::Transcription;
 use crate::domain::audio::{Audio, Interval};
 use crate::domain::captions::Assembly;
 use crate::domain::session::{AudioSource, Failure, Outcome, Snapshot, State};
@@ -56,10 +57,10 @@ pub struct Recognition {
 
 pub trait Recognizer: Send + Sync {
     /// Checks that the service can recognize speech now.
-    fn check(&self) -> Pending<Result<(), Failure>>;
+    fn check(&self, settings: &Transcription) -> Pending<Result<(), Failure>>;
 
     /// Call inside a Tokio runtime.
-    fn start(&self, session: u64) -> Recognition;
+    fn start(&self, session: u64, settings: &Transcription) -> Recognition;
 }
 
 pub struct Sessions {
@@ -85,7 +86,7 @@ impl Sessions {
         }
     }
 
-    pub fn start(&self, source: AudioSource) -> Session {
+    pub fn start(&self, source: AudioSource, settings: Transcription) -> Session {
         let session = self.started.fetch_add(1, Ordering::Relaxed) + 1;
         let (stop, stopped) = oneshot::channel();
         let (publisher, snapshots) = watch::channel(Snapshot {
@@ -101,6 +102,7 @@ impl Sessions {
             captions: Assembly::default(),
             publisher,
             source,
+            settings,
             session,
         };
         let span = tracing::info_span!(
@@ -123,6 +125,7 @@ struct Running {
     captions: Assembly,
     publisher: watch::Sender<Snapshot>,
     source: AudioSource,
+    settings: Transcription,
     session: u64,
 }
 
@@ -149,7 +152,7 @@ impl Running {
     }
 
     async fn open(&self) -> Result<AudioInput, Failure> {
-        timeout(STARTUP, self.recognizer.check())
+        timeout(STARTUP, self.recognizer.check(&self.settings))
             .await
             .unwrap_or(Err(Failure::RecognitionFailing))?;
         self.inputs.open(self.source).await
@@ -160,7 +163,8 @@ impl Running {
             events: mut input,
             stop: stop_input,
         } = input;
-        let Recognition { audio, mut results } = self.recognizer.start(self.session);
+        let Recognition { audio, mut results } =
+            self.recognizer.start(self.session, &self.settings);
         let mut stop_input = Some(stop_input);
         let mut audio = Some(audio);
         let mut stopped = Some(stopped);
@@ -345,10 +349,13 @@ mod tests {
         results: Vec<Recognized>,
         last: Vec<Recognized>,
         hangs: bool,
+        /// What the session passed to `check` and `start`.
+        given: Mutex<Vec<Transcription>>,
     }
 
     impl Recognizer for Script {
-        fn check(&self) -> Pending<Result<(), Failure>> {
+        fn check(&self, settings: &Transcription) -> Pending<Result<(), Failure>> {
+            self.given.lock().unwrap().push(settings.clone());
             let check = self.check;
             Box::pin(async move {
                 match check {
@@ -358,7 +365,8 @@ mod tests {
             })
         }
 
-        fn start(&self, _: u64) -> Recognition {
+        fn start(&self, _: u64, settings: &Transcription) -> Recognition {
+            self.given.lock().unwrap().push(settings.clone());
             let (audio, mut input) = mpsc::channel(8);
             let (sender, results) = mpsc::unbounded_channel();
             let (mut script, last) = (self.results.clone().into_iter(), self.last.clone());
@@ -377,6 +385,15 @@ mod tests {
                 }
             });
             Recognition { audio, results }
+        }
+    }
+
+    /// Settings that differ from the first-launch ones.
+    fn chosen() -> Transcription {
+        Transcription {
+            model: "chosen".into(),
+            window_seconds: 6,
+            interval_seconds: 2,
         }
     }
 
@@ -402,7 +419,7 @@ mod tests {
             stop,
             mut snapshots,
             work,
-        } = sessions.start(AudioSource::SystemAudio);
+        } = sessions.start(AudioSource::SystemAudio, chosen());
         let work = tokio::spawn(work);
         let mut states = vec![snapshots.borrow().state];
         let stopping = tokio::spawn(async move {
@@ -442,6 +459,14 @@ mod tests {
         assert_eq!(states.last(), Some(&State::Ended(Outcome::Stopped)));
         assert_eq!(texts(&last), [("Saka finds Rice", true), ("wide", false)]);
         assert_eq!(last.tail, None);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_recognizer_gets_the_settings_chosen_before_start() {
+        let script = Arc::new(ready(vec![]));
+        let sessions = Sessions::new(Arc::new(Input::seconds(1)), script.clone());
+        run(&sessions, Some(2)).await;
+        assert_eq!(*script.given.lock().unwrap(), [chosen(), chosen()]);
     }
 
     #[tokio::test(start_paused = true)]

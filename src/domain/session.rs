@@ -1,8 +1,11 @@
 //! What a session is doing and what the viewer sees of it.
 
+use serde::{Deserialize, Serialize};
+
 use super::captions::{Caption, Tail};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum AudioSource {
     SystemAudio,
     Microphone,

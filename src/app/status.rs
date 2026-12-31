@@ -4,9 +4,11 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::time::{Duration, Instant, SystemTime};
 
+use super::connection::Key;
 use super::session::Pending;
+use super::settings::Address;
 use crate::domain::session::Failure;
-use crate::domain::status::{Problem, Problems, Response, Responses};
+use crate::domain::status::{Problem, Problems, RequestFailure, Response, Responses};
 
 /// Several minutes of reports, in case the UI is busy.
 const WAITING: usize = 1024;
@@ -46,6 +48,12 @@ pub struct ServiceStatus {
 
 pub trait ModelService: Send + Sync {
     fn status(&self) -> Pending<Result<ServiceStatus, Failure>>;
+
+    /// The models that can transcribe. Asking also proves that the address and key work.
+    fn speech_models(&self) -> Pending<Result<Vec<String>, RequestFailure>>;
+
+    /// Uses this address and key from the next request on.
+    fn connect(&self, address: Address, key: Option<&Key>);
 }
 
 pub struct Status {
@@ -67,6 +75,12 @@ impl Status {
             service,
         };
         (status, Reporter(sender))
+    }
+
+    /// Forgets how fast transcription was, because another model does it now.
+    pub fn transcription_model_changed(&mut self) {
+        self.collect();
+        self.transcription = Responses::default();
     }
 
     /// Time on the clock that the averages use.
@@ -94,7 +108,7 @@ impl Status {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use crate::domain::status::Kind;
 
@@ -104,6 +118,28 @@ mod tests {
         fn status(&self) -> Pending<Result<ServiceStatus, Failure>> {
             Box::pin(std::future::pending())
         }
+
+        fn speech_models(&self) -> Pending<Result<Vec<String>, RequestFailure>> {
+            Box::pin(std::future::pending())
+        }
+
+        fn connect(&self, _: Address, _: Option<&Key>) {}
+    }
+
+    #[test]
+    fn another_model_starts_new_averages() {
+        let (mut status, reporter) = Status::new(Arc::new(Silent));
+        let response = Response {
+            took: Duration::from_millis(200),
+            audio: Duration::from_secs(6),
+        };
+        reporter.response(response);
+        status.collect();
+        // This one was not taken in yet, and is from the old model too.
+        reporter.response(response);
+        status.transcription_model_changed();
+        status.collect();
+        assert_eq!(status.transcription.latest(), None);
     }
 
     #[test]

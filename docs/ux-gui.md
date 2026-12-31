@@ -8,7 +8,7 @@ This document describes layout and interaction. What each window contains is in 
 
 The app opens on the panels. English shows real captions from System audio or Microphone. Corrected English, Korean and Info show sample content and are labeled “Sample”. Status shows real measurements for transcription and oMLX. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
 
-Settings has a General page and an empty Keyboard Shortcuts page. Its one choice, whether to ask before quitting, is the only one saved. Not built yet: Match setup, the other settings, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has General and Transcribe pages and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, caption size, Show times, the layout, and the places of panels and windows. Not built yet: Match setup, the Name checking and Translate pages, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -310,9 +310,9 @@ The message bar still announces problems that need attention. [How values are me
 
 The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
 
-- Changes are saved as they are made. There is no Save button.
+- Changes are saved as they are made. There is no Save button, except for the [oMLX connection](#omlx-connection).
 - Each setting has a one-line explanation. **Restore** returns that page to the recommended values.
-- Values come from a short list of choices, so an invalid value cannot be entered.
+- Values come from a short list of choices, so an invalid value cannot be entered. The oMLX port and key are typed, and are checked before they are saved.
 
 | Setting | Choices | Recommended |
 |---|---|---|
@@ -328,6 +328,19 @@ The Settings screen fills the same 1500 × 900 window and has its own sidebar: G
 Top-p and Top-k are disabled at temperature 0, where they have no effect. [Evidence for the translation values](research/translation-settings.md)
 
 The Translate page shows the translation model and whether it is ready, without a choice of model, because the prompt is written for Hy-MT3-7B.
+
+#### oMLX connection
+
+Settings → General has a box for oMLX with its state, **Check again**, and these fields:
+
+- **Host** is `127.0.0.1` or `::1`, which are both always this Mac. **Port** is a number from 1 to 65535, and 8196 at first.
+- **API key** hides what is typed. A saved key is never shown. The line under the label says whether a key is saved, comes from the config file or is missing. An empty field keeps the key.
+- **Save and test**, or Return in a field, saves the values and tests them. They stay saved if the test fails. An invalid port or key saves nothing and says why.
+- **Remove key** deletes the key saved in the app. A key in the config file is then used.
+- During a session the fields and both buttons are disabled. **Check again** still works.
+- **Restore** resets the host and port and keeps the key.
+
+A small message at the bottom center of the main window shows “Testing…” and then the result. Success goes away after 3 seconds and failure after 6. A failure also stays in the box until the next change. The message takes no clicks, and a new test replaces it.
 
 ### States and messages
 

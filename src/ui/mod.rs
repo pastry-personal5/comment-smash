@@ -1,10 +1,12 @@
 //! The main window, its panels and the floating panels.
 
+mod displays;
 mod info;
 mod measure;
 mod panels;
 mod quit;
 mod sample;
+mod settings;
 mod shell;
 mod status;
 mod style;
@@ -26,11 +28,15 @@ use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, ti
 
 use tokio::sync::oneshot;
 
+use crate::app::connection::{Connection, Key as OmlxKey};
+use crate::app::links::Links;
 use crate::app::session::Sessions;
-use crate::app::settings::{Settings, SettingsStore};
+use crate::app::settings::{Appearance, CAPTION_SIZES, Frame, Host, Saver, Settings};
 use crate::app::status::{ServiceStatus, Status};
 use crate::domain::session::{AudioSource, Failure, Snapshot, State};
+use crate::domain::status::RequestFailure;
 use info::{InfoItem, InfoTab};
+use settings::{Draft, Notice, Typed};
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
 
@@ -41,14 +47,26 @@ const FLOATING_SIZE: Size = Size::new(640.0, 420.0);
 const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
 const CHECK_SERVICE_EVERY: Duration = Duration::from_secs(5);
 const DRAG_THRESHOLD: f32 = 10.0;
-const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
+/// Gathers the many changes of moving or resizing a window into one write.
+const SAVE_AFTER: Duration = Duration::from_millis(500);
+const SUCCESS_SHOWN: Duration = Duration::from_secs(3);
+const FAILURE_SHOWN: Duration = Duration::from_secs(6);
+
+/// What the UI uses to do its work.
+#[derive(Clone)]
+pub struct Services {
+    pub saver: Arc<Saver>,
+    pub sessions: Arc<Sessions>,
+    pub connection: Arc<Connection>,
+    pub links: Arc<dyn Links>,
+}
 
 /// `before_quit` also runs when macOS ends the app without returning from here.
 pub fn run(
-    store: Arc<dyn SettingsStore>,
-    sessions: Arc<Sessions>,
+    services: Services,
+    settings: Settings,
     status: Status,
-    before_quit: fn(),
+    before_quit: impl Fn() + Send + Sync + 'static,
 ) -> iced::Result {
     quit::set_before_quit(before_quit);
     // Iced could start an app more than once, but never does for a daemon.
@@ -56,7 +74,7 @@ pub fn run(
     iced::daemon(
         move || {
             let status = status.take().expect("the app starts once");
-            App::boot(store.clone(), sessions.clone(), status)
+            App::boot(services.clone(), settings.clone(), status)
         },
         App::update,
         App::view,
@@ -82,6 +100,7 @@ enum Screen {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SettingsPage {
     General,
+    Transcribe,
     KeyboardShortcuts,
 }
 
@@ -162,6 +181,7 @@ struct Session {
     listening_since: Option<Instant>,
     /// Seconds of listening.
     elapsed: u32,
+    model: String,
     name_checking: bool,
     korean: KoreanMode,
 }
@@ -217,26 +237,31 @@ const AT_LATEST: Reading = Reading {
 struct App {
     main: window::Id,
     main_size: Size,
+    /// What macOS uses now.
+    system_mode: Mode,
     display: Display,
     screen: Screen,
     status_page: StatusPage,
     settings_page: SettingsPage,
-    workspace: Workspace,
     floating: HashMap<window::Id, Panel>,
-    /// The last position and size of each floating panel.
-    frames: [(Option<Point>, Size); 4],
     session: Option<Session>,
-    audio_source: AudioSource,
     name_checking: bool,
     korean: KoreanMode,
     match_info: bool,
     delay: Delay,
-    caption_size: u32,
-    show_times: bool,
     status: Status,
     /// The newest answer about the model service.
     service: Option<Result<ServiceStatus, Failure>>,
     checking_service: bool,
+    /// Counts connection changes and tests, so late answers to older ones are ignored.
+    attempt: u32,
+    draft: Draft,
+    /// Why the values were not saved, or why the last test failed.
+    connection_problem: Option<String>,
+    key_not_saved: bool,
+    notice: Option<Notice>,
+    /// The transcription models oMLX has, once it answered.
+    models: Option<Vec<String>>,
     highlighted: Option<usize>,
     reading: [Reading; 3],
     /// Set while panels are being placed, when Iced reports offsets that are not the viewer's.
@@ -248,8 +273,9 @@ struct App {
     /// The checkbox in the quit question.
     skip_next_time: bool,
     settings: Settings,
-    store: Arc<dyn SettingsStore>,
-    sessions: Arc<Sessions>,
+    /// The settings last passed on to be saved.
+    saved: Settings,
+    services: Services,
     info_tab: InfoTab,
     info_item: InfoItem,
 }
@@ -282,7 +308,22 @@ enum Message {
     ClosePopup,
     ClearProblems,
     CheckService,
-    Service(Result<ServiceStatus, Failure>),
+    Service(u32, Result<ServiceStatus, Failure>),
+    Models(u32, Result<Vec<String>, RequestFailure>),
+    Appearance(Appearance),
+    Host(Host),
+    Port(String),
+    Key(Typed),
+    SaveAndTest,
+    Tested(u32, Result<Vec<String>, RequestFailure>),
+    KeySaved(bool),
+    RemoveKey,
+    HideNotice(u32),
+    Model(String),
+    WindowSeconds(u32),
+    IntervalSeconds(u32),
+    Restore(SettingsPage),
+    ShowLogs,
     PressHeader(Panel),
     GridMeasured(Rectangle),
     PointerMoved(window::Id, Point),
@@ -296,7 +337,7 @@ enum Message {
     InfoItem(InfoItem),
     Tick,
     Window(window::Id, window::Event),
-    Key(Key, keyboard::Modifiers),
+    Pressed(Key, keyboard::Modifiers),
     Mode(Mode),
     Scale(f32),
     AskToQuit,
@@ -304,7 +345,6 @@ enum Message {
     CancelQuit,
     Quit,
     AskBeforeQuitting(bool),
-    Saved,
 }
 
 fn list_id(panel: Panel) -> Id {
@@ -323,15 +363,11 @@ const GRID_ID: Id = Id::new("grid");
 const LAYOUT_ID: Id = Id::new("layout");
 
 impl App {
-    fn new(
-        main: window::Id,
-        store: Arc<dyn SettingsStore>,
-        sessions: Arc<Sessions>,
-        status: Status,
-    ) -> Self {
-        Self {
+    fn new(main: window::Id, services: Services, settings: Settings, status: Status) -> Self {
+        let mut app = Self {
             main,
-            main_size: MAIN_SIZE,
+            main_size: size_of(settings.windows.main, MAIN_SIZE, MAIN_MIN_SIZE),
+            system_mode: Mode::Light,
             display: Display {
                 mode: Mode::Light,
                 scale: 2.0,
@@ -339,20 +375,21 @@ impl App {
             screen: Screen::Transcribe,
             status_page: StatusPage::Overall,
             settings_page: SettingsPage::General,
-            workspace: Workspace::default(),
             floating: HashMap::new(),
-            frames: [(None, FLOATING_SIZE); 4],
             session: None,
-            audio_source: AudioSource::SystemAudio,
             name_checking: false,
             korean: KoreanMode::Off,
             match_info: false,
             delay: Delay(60),
-            caption_size: 18,
-            show_times: true,
             status,
             service: None,
             checking_service: false,
+            attempt: 0,
+            draft: Draft::new(settings.omlx),
+            connection_problem: None,
+            key_not_saved: false,
+            notice: None,
+            models: None,
             highlighted: None,
             reading: [AT_LATEST; 3],
             settling: false,
@@ -361,36 +398,48 @@ impl App {
             more_open: false,
             quit_asked: false,
             skip_next_time: false,
-            settings: store.load(),
-            store,
-            sessions,
+            saved: settings.clone(),
+            settings,
+            services,
             info_tab: InfoTab::MatchData,
             info_item: InfoItem::Lineups,
-        }
+        };
+        app.use_appearance();
+        app
     }
 
-    fn boot(
-        store: Arc<dyn SettingsStore>,
-        sessions: Arc<Sessions>,
-        status: Status,
-    ) -> (Self, Task<Message>) {
+    fn boot(services: Services, settings: Settings, status: Status) -> (Self, Task<Message>) {
         let (main, open) = window::open(window::Settings {
-            size: MAIN_SIZE,
+            size: size_of(settings.windows.main, MAIN_SIZE, MAIN_MIN_SIZE),
             min_size: Some(MAIN_MIN_SIZE),
-            position: window::Position::Centered,
+            position: settings.windows.main.position.map_or(
+                window::Position::Centered,
+                |(x, y)| {
+                    let size = size_of(settings.windows.main, MAIN_SIZE, MAIN_MIN_SIZE);
+                    window::Position::Specific(displays::reachable(
+                        Point::new(x, y),
+                        size,
+                        &displays::all(),
+                    ))
+                },
+            ),
             exit_on_close_request: false,
             ..window::Settings::default()
         });
-        let app = Self::new(main, store, sessions, status);
+        let mut app = Self::new(main, services, settings, status);
         tracing::info!(
             ask_before_quitting = app.settings.ask_before_quitting,
+            appearance = ?app.settings.appearance,
+            audio_source = ?app.settings.audio_source,
+            model = app.settings.transcription.model,
+            window_seconds = app.settings.transcription.window_seconds,
+            interval_seconds = app.settings.transcription.interval_seconds,
             "settings in effect"
         );
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
-        (
-            app,
-            Task::batch([ready, iced::system::theme().map(Message::Mode)]),
-        )
+        let panels = app.placed();
+        let tasks = [ready, iced::system::theme().map(Message::Mode), panels];
+        (app, Task::batch(tasks))
     }
 
     fn title(&self, id: window::Id) -> String {
@@ -412,7 +461,7 @@ impl App {
             window::events().map(|(id, event)| Message::Window(id, event)),
             keyboard::listen().filter_map(|event| match event {
                 keyboard::Event::KeyPressed { key, modifiers, .. } => {
-                    Some(Message::Key(key, modifiers))
+                    Some(Message::Pressed(key, modifiers))
                 }
                 _ => None,
             }),
@@ -424,7 +473,7 @@ impl App {
         if self.is_running() || status_open {
             all.push(time::every(Duration::from_secs(1)).map(|_| Message::Tick));
         }
-        if status_open {
+        if self.shows_service() {
             all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
         }
         Subscription::batch(all)
@@ -435,42 +484,69 @@ impl App {
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
+        let task = self.handle(message);
+        if self.settings == self.saved {
+            return task;
+        }
+        if self.settings.transcription.model != self.saved.transcription.model {
+            self.status.transcription_model_changed();
+        }
+        self.saved = self.settings.clone();
+        let saver = self.services.saver.clone();
+        if !saver.set(self.saved.clone()) {
+            return task;
+        }
+        let save = Task::future(async move {
+            tokio::time::sleep(SAVE_AFTER).await;
+            saver.flush();
+        });
+        Task::batch([task, save.discard()])
+    }
+
+    fn handle(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Show(screen) => {
+                let entered = self.screen != screen;
                 self.screen = screen;
                 self.note_problems_seen();
-                return Task::batch([self.restore_scroll(), self.check_open_service()]);
+                return Task::batch([self.restore_scroll(), self.opened(entered)]);
             }
-            Message::ShowSettings(page) => self.settings_page = page,
+            Message::ShowSettings(page) => {
+                let entered = self.settings_page != page;
+                self.settings_page = page;
+                return self.opened(entered);
+            }
             Message::ShowStatus(page) => {
                 self.status_page = page;
                 self.note_problems_seen();
             }
             Message::StartOrStop => return self.start_or_stop(),
             Message::Snapshot(id, snapshot) => return self.show_snapshot(id, snapshot),
-            Message::AudioSource(source) if !self.is_running() => self.audio_source = source,
+            Message::AudioSource(source) if !self.is_running() => {
+                self.settings.audio_source = source
+            }
             Message::Toggle(panel) => {
-                if self.workspace.is_visible(panel) {
-                    self.workspace.hide(panel);
+                if self.settings.workspace.is_visible(panel) {
+                    self.settings.workspace.hide(panel);
                 } else {
-                    self.workspace.show(panel);
+                    self.settings.workspace.show(panel);
                 }
                 return self.placed();
             }
             Message::Hide(panel) => {
-                self.workspace.hide(panel);
+                self.settings.workspace.hide(panel);
                 return self.placed();
             }
             Message::Float(panel) => {
-                self.workspace.float(panel);
+                self.settings.workspace.float(panel);
                 return self.placed();
             }
             Message::Dock(panel) => {
-                self.workspace.dock(panel);
+                self.settings.workspace.dock(panel);
                 return self.placed();
             }
             Message::MoveToNext(panel) => {
-                self.workspace.move_to_next(panel);
+                self.settings.workspace.move_to_next(panel);
                 return self.placed();
             }
             Message::OpenLayouts => {
@@ -479,11 +555,11 @@ impl App {
             }
             Message::SetLayout(layout) => {
                 self.popup = None;
-                self.workspace.set_layout(layout);
+                self.settings.workspace.set_layout(layout);
                 return self.placed();
             }
             Message::ResetLayout => {
-                self.workspace = Workspace::default();
+                self.settings.workspace = Workspace::default();
                 return self.placed();
             }
             Message::More(open) => {
@@ -517,11 +593,12 @@ impl App {
             }
             Message::Delay(delay) => self.delay = delay,
             Message::CaptionSize(size) => {
-                self.caption_size = size.clamp(*CAPTION_SIZES.start(), *CAPTION_SIZES.end());
+                self.settings.caption_size =
+                    size.clamp(*CAPTION_SIZES.start(), *CAPTION_SIZES.end());
                 return self.follow();
             }
             Message::ShowTimes(show) => {
-                self.show_times = show;
+                self.settings.show_times = show;
                 return self.follow();
             }
             Message::Help(topic) => {
@@ -532,9 +609,61 @@ impl App {
             Message::ClosePopup => self.popup = None,
             Message::ClearProblems => self.status.problems.clear(),
             Message::CheckService => return self.check_service(),
-            Message::Service(service) => {
+            Message::Service(attempt, service) if attempt == self.attempt => {
                 self.service = Some(service);
                 self.checking_service = false;
+            }
+            Message::Models(attempt, Ok(models)) if attempt == self.attempt => {
+                self.models = Some(models);
+            }
+            Message::Models(..) | Message::Service(..) => {}
+            Message::Appearance(appearance) => {
+                self.settings.appearance = appearance;
+                self.use_appearance();
+            }
+            Message::ShowLogs => {
+                let links = self.services.links.clone();
+                return Task::future(async move { links.show_logs() }).discard();
+            }
+            Message::KeySaved(saved) => self.key_not_saved = !saved,
+            Message::Tested(attempt, result) if attempt == self.attempt => {
+                return self.tested(result);
+            }
+            Message::HideNotice(attempt) if attempt == self.attempt => self.notice = None,
+            Message::Tested(..) | Message::HideNotice(_) => {}
+            // Fixed during a session.
+            Message::Host(_)
+            | Message::Port(_)
+            | Message::Key(_)
+            | Message::SaveAndTest
+            | Message::RemoveKey
+            | Message::Model(_)
+            | Message::WindowSeconds(_)
+            | Message::IntervalSeconds(_)
+            | Message::Restore(_)
+                if self.is_running() => {}
+            Message::Host(host) => self.draft.host = host,
+            Message::Port(port) => self.draft.port = port,
+            Message::Key(key) => self.draft.key = key,
+            Message::SaveAndTest => return self.save_and_test(),
+            Message::RemoveKey => {
+                self.services.connection.set_key(None);
+                return Task::batch([self.save_key(), self.connect()]);
+            }
+            Message::Model(model) => self.settings.transcription.model = model,
+            Message::WindowSeconds(seconds) => {
+                self.settings.transcription.window_seconds = seconds;
+            }
+            Message::IntervalSeconds(seconds) => {
+                self.settings.transcription.interval_seconds = seconds;
+            }
+            Message::Restore(page) => {
+                settings::restored(page, &mut self.settings);
+                self.use_appearance();
+                self.update_quit_question();
+                if page == SettingsPage::General {
+                    return self.connect();
+                }
             }
             Message::PressHeader(panel) => {
                 self.drag = Some(Drag {
@@ -609,9 +738,11 @@ impl App {
             Message::InfoItem(item) => self.info_item = item,
             Message::Tick => return self.tick(),
             Message::Window(id, event) => return self.window_event(id, event),
-            Message::Key(key, modifiers) => return self.key(&key, modifiers),
-            Message::Mode(Mode::Dark) => self.display.mode = Mode::Dark,
-            Message::Mode(_) => self.display.mode = Mode::Light,
+            Message::Pressed(key, modifiers) => return self.key(&key, modifiers),
+            Message::Mode(mode) => {
+                self.system_mode = mode;
+                self.use_appearance();
+            }
             Message::Scale(scale) => self.display.scale = scale,
             Message::CancelQuit => self.quit_asked = false,
             Message::AskToQuit => {
@@ -624,18 +755,16 @@ impl App {
             }
             Message::SkipNextTime(skip) => self.skip_next_time = skip,
             Message::Quit => {
-                if !self.skip_next_time {
-                    return iced::exit();
+                if self.skip_next_time {
+                    self.settings.ask_before_quitting = false;
                 }
-                self.settings.ask_before_quitting = false;
-                return self.save().then(|_| iced::exit());
+                // `main` writes what is not saved yet.
+                return iced::exit();
             }
             Message::AskBeforeQuitting(ask) => {
                 self.settings.ask_before_quitting = ask;
                 self.update_quit_question();
-                return self.save();
             }
-            Message::Saved => {}
         }
         Task::none()
     }
@@ -648,10 +777,10 @@ impl App {
         else {
             return Task::none();
         };
-        let Some(cell) = drag.target(self.workspace.layout()) else {
+        let Some(cell) = drag.target(self.settings.workspace.layout()) else {
             return Task::none();
         };
-        self.workspace.move_to(drag.panel, cell);
+        self.settings.workspace.move_to(drag.panel, cell);
         self.placed()
     }
 
@@ -662,7 +791,12 @@ impl App {
             }
             return Task::none();
         }
-        let started = self.sessions.start(self.audio_source);
+        let transcription = self.settings.transcription.clone();
+        let model = transcription.model.clone();
+        let started = self
+            .services
+            .sessions
+            .start(self.settings.audio_source, transcription);
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
         self.session = Some(Session {
@@ -670,6 +804,7 @@ impl App {
             stop: Some(started.stop),
             listening_since: None,
             elapsed: 0,
+            model,
             name_checking: self.name_checking,
             korean: self.korean,
         });
@@ -714,11 +849,88 @@ impl App {
         quit::set_question(self.must_ask_to_quit());
     }
 
-    /// Saves away from the UI thread. If it fails, the choice still holds for this run.
-    fn save(&self) -> Task<Message> {
-        let (store, settings) = (self.store.clone(), self.settings);
-        Task::perform(async move { settings.save_to(&*store) }, |()| {
-            Message::Saved
+    fn use_appearance(&mut self) {
+        self.display.mode = match self.settings.appearance {
+            Appearance::Light => Mode::Light,
+            Appearance::Dark => Mode::Dark,
+            Appearance::MatchMacos if self.system_mode == Mode::Dark => Mode::Dark,
+            Appearance::MatchMacos => Mode::Light,
+        };
+    }
+
+    /// Saves the connection fields, uses them, and asks oMLX for its models as the test.
+    fn save_and_test(&mut self) -> Task<Message> {
+        let Some(address) = self.draft.address() else {
+            self.connection_problem =
+                Some("The port must be a number from 1 to 65535. Nothing was saved.".into());
+            return Task::none();
+        };
+        let mut tasks = Vec::new();
+        if !self.draft.key.0.is_empty() {
+            let Some(key) = OmlxKey::new(&self.draft.key.0) else {
+                self.connection_problem = Some(
+                    "The key can hold only English letters, digits and symbols. Nothing was saved."
+                        .into(),
+                );
+                return Task::none();
+            };
+            self.services.connection.set_key(Some(key));
+            tasks.push(self.save_key());
+        }
+        self.settings.omlx = address;
+        tasks.push(self.connect());
+        self.notice = Some(Notice {
+            text: "Testing…".into(),
+            failed: false,
+        });
+        let attempt = self.attempt;
+        let models = self.services.connection.service.speech_models();
+        tasks.push(Task::perform(models, move |result| {
+            Message::Tested(attempt, result)
+        }));
+        Task::batch(tasks)
+    }
+
+    fn save_key(&self) -> Task<Message> {
+        let connection = self.services.connection.clone();
+        Task::perform(async move { connection.save_key().is_ok() }, |saved| {
+            Message::KeySaved(saved)
+        })
+    }
+
+    /// Uses the saved address and the newest key, and forgets answers from before.
+    fn connect(&mut self) -> Task<Message> {
+        self.services.connection.connect(self.settings.omlx);
+        self.attempt += 1;
+        self.draft = Draft::new(self.settings.omlx);
+        self.connection_problem = None;
+        self.notice = None;
+        self.models = None;
+        self.service = None;
+        self.checking_service = false;
+        self.check_service()
+    }
+
+    fn tested(&mut self, result: Result<Vec<String>, RequestFailure>) -> Task<Message> {
+        let (text, shown) = match result {
+            Ok(models) => {
+                self.models = Some(models);
+                ("Connected to oMLX.".to_owned(), SUCCESS_SHOWN)
+            }
+            Err(failure) => {
+                let source = self.services.connection.key_source();
+                let problem = settings::failure(failure, source, self.settings.omlx);
+                self.connection_problem = Some(problem.clone());
+                (problem, FAILURE_SHOWN)
+            }
+        };
+        self.notice = Some(Notice {
+            text,
+            failed: self.connection_problem.is_some(),
+        });
+        let attempt = self.attempt;
+        Task::perform(async move { tokio::time::sleep(shown).await }, move |()| {
+            Message::HideNotice(attempt)
         })
     }
 
@@ -734,9 +946,25 @@ impl App {
         self.follow()
     }
 
-    fn check_open_service(&mut self) -> Task<Message> {
-        if self.screen == Screen::Status {
+    /// Whether the viewer can see how oMLX is.
+    fn shows_service(&self) -> bool {
+        self.screen == Screen::Status
+            || self.screen == Screen::Settings && self.settings_page == SettingsPage::General
+    }
+
+    /// Refreshes what the open page shows about oMLX.
+    fn opened(&mut self, entered: bool) -> Task<Message> {
+        if entered {
+            self.draft = Draft::new(self.settings.omlx);
+            self.connection_problem = None;
+        }
+        if self.shows_service() {
             self.check_service()
+        } else if self.screen == Screen::Settings && self.settings_page == SettingsPage::Transcribe
+        {
+            let attempt = self.attempt;
+            let models = self.services.connection.service.speech_models();
+            Task::perform(models, move |result| Message::Models(attempt, result))
         } else {
             Task::none()
         }
@@ -747,7 +975,10 @@ impl App {
         if std::mem::replace(&mut self.checking_service, true) {
             return Task::none();
         }
-        Task::perform(self.status.service.status(), Message::Service)
+        let attempt = self.attempt;
+        Task::perform(self.status.service.status(), move |service| {
+            Message::Service(attempt, service)
+        })
     }
 
     fn note_problems_seen(&mut self) {
@@ -758,9 +989,9 @@ impl App {
 
     fn show_or_hide(&mut self, panel: Panel, show: bool) {
         if show {
-            self.workspace.show(panel);
+            self.settings.workspace.show(panel);
         } else {
-            self.workspace.hide(panel);
+            self.settings.workspace.hide(panel);
         }
     }
 
@@ -769,13 +1000,20 @@ impl App {
         let mut tasks = Vec::new();
         for panel in Panel::ALL {
             let open = self.floating.iter().find(|(_, p)| **p == panel);
-            match (open.map(|(id, _)| *id), self.workspace.is_floating(panel)) {
+            match (
+                open.map(|(id, _)| *id),
+                self.settings.workspace.is_floating(panel),
+            ) {
                 (Some(id), false) => {
                     self.floating.remove(&id);
                     tasks.push(window::close(id));
                 }
                 (None, true) => {
-                    let (position, size) = self.frames[panel as usize];
+                    let frame = self.settings.windows.panels[panel as usize];
+                    let size = size_of(frame, FLOATING_SIZE, FLOATING_MIN_SIZE);
+                    let position = frame.position.map(|(x, y)| {
+                        displays::reachable(Point::new(x, y), size, &displays::all())
+                    });
                     let (id, open) = window::open(window::Settings {
                         size,
                         min_size: Some(FLOATING_MIN_SIZE),
@@ -820,7 +1058,13 @@ impl App {
     fn window_event(&mut self, id: window::Id, event: window::Event) -> Task<Message> {
         if id == self.main {
             match event {
-                window::Event::Resized(size) => self.main_size = size,
+                window::Event::Resized(size) => {
+                    self.main_size = size;
+                    self.settings.windows.main.size = Some((size.width, size.height));
+                }
+                window::Event::Moved(position) => {
+                    self.settings.windows.main.position = Some((position.x, position.y));
+                }
                 window::Event::Rescaled(scale) => self.display.scale = scale,
                 window::Event::Opened { .. } => quit::install(),
                 window::Event::CloseRequested if self.must_ask_to_quit() => {
@@ -834,23 +1078,24 @@ impl App {
         let Some(panel) = self.floating.get(&id).copied() else {
             return Task::none();
         };
-        let frame = &mut self.frames[panel as usize];
+        let frame = &mut self.settings.windows.panels[panel as usize];
         match event {
             window::Event::Opened { position, size } => {
-                *frame = (position.or(frame.0), size);
+                frame.position = position.map(|p| (p.x, p.y)).or(frame.position);
+                frame.size = Some((size.width, size.height));
                 self.restore_scroll()
             }
             window::Event::Moved(position) => {
-                frame.0 = Some(position);
+                frame.position = Some((position.x, position.y));
                 Task::none()
             }
             window::Event::Resized(size) => {
-                frame.1 = size;
+                frame.size = Some((size.width, size.height));
                 Task::none()
             }
             window::Event::Closed => {
                 self.floating.remove(&id);
-                self.workspace.hide(panel);
+                self.settings.workspace.hide(panel);
                 Task::none()
             }
             _ => Task::none(),
@@ -882,13 +1127,18 @@ impl App {
             "4" if modifiers.alt() => Message::Toggle(Panel::Info),
             "1" => Message::Show(Screen::Transcribe),
             "2" => Message::Show(Screen::Status),
-            "+" | "=" => Message::CaptionSize(self.caption_size + 2),
-            "-" => Message::CaptionSize(self.caption_size - 2),
+            "+" | "=" => Message::CaptionSize(self.settings.caption_size + 2),
+            "-" => Message::CaptionSize(self.settings.caption_size - 2),
             "," => Message::Show(Screen::Settings),
             _ => return Task::none(),
         };
         self.update(message)
     }
+}
+
+fn size_of(frame: Frame, first: Size, least: Size) -> Size {
+    let (width, height) = frame.size.unwrap_or((first.width, first.height));
+    Size::new(width.max(least.width), height.max(least.height))
 }
 
 /// Reports the pointer while the left button is down. It listens all the time, because a
@@ -927,37 +1177,44 @@ fn elapsed(seconds: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::connection::{KeySource, tests::Memory};
     use crate::app::session::{AudioInput, AudioInputs, Pending, Recognition, Recognizer};
+    use crate::app::settings::{Address, SettingsStore, Transcription};
     use crate::app::status::ModelService;
     use crate::domain::session::Outcome;
     use crate::domain::status::Problem;
 
-    #[derive(Debug)]
-    struct Unsaved(Settings);
+    struct Unsaved;
 
     impl SettingsStore for Unsaved {
         fn load(&self) -> Settings {
-            self.0
+            Settings::default()
         }
 
-        fn save(&self, _: Settings) -> std::io::Result<()> {
+        fn save(&self, _: &Settings) -> std::io::Result<()> {
             Ok(())
         }
     }
 
     fn app() -> App {
         let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing));
-        let store = Arc::new(Unsaved(Settings::default()));
-        App::new(
-            window::Id::unique(),
-            store,
-            Arc::new(sessions),
-            Status::new(Arc::new(Nothing)).0,
-        )
+        let connection = Connection::new(Arc::new(Nothing), Arc::new(Memory::default()), None);
+        let services = Services {
+            saver: Arc::new(Saver::new(Arc::new(Unsaved))),
+            sessions: Arc::new(sessions),
+            connection: Arc::new(connection),
+            links: Arc::new(Nothing),
+        };
+        let status = Status::new(Arc::new(Nothing)).0;
+        App::new(window::Id::unique(), services, Settings::default(), status)
     }
 
     /// A session that never leaves Starting by itself.
     struct Nothing;
+
+    impl Links for Nothing {
+        fn show_logs(&self) {}
+    }
 
     impl AudioInputs for Nothing {
         fn open(&self, _: AudioSource) -> Pending<Result<AudioInput, Failure>> {
@@ -966,11 +1223,11 @@ mod tests {
     }
 
     impl Recognizer for Nothing {
-        fn check(&self) -> Pending<Result<(), Failure>> {
+        fn check(&self, _: &Transcription) -> Pending<Result<(), Failure>> {
             Box::pin(std::future::pending())
         }
 
-        fn start(&self, _: u64) -> Recognition {
+        fn start(&self, _: u64, _: &Transcription) -> Recognition {
             unreachable!()
         }
     }
@@ -979,6 +1236,12 @@ mod tests {
         fn status(&self) -> Pending<Result<ServiceStatus, Failure>> {
             Box::pin(std::future::pending())
         }
+
+        fn speech_models(&self) -> Pending<Result<Vec<String>, RequestFailure>> {
+            Box::pin(std::future::pending())
+        }
+
+        fn connect(&self, _: Address, _: Option<&OmlxKey>) {}
     }
 
     fn reach(app: &mut App, state: State) {
@@ -994,7 +1257,7 @@ mod tests {
     }
 
     fn press(app: &mut App, key: Key, modifiers: keyboard::Modifiers) {
-        send(app, [Message::Key(key, modifiers)]);
+        send(app, [Message::Pressed(key, modifiers)]);
     }
 
     fn drag_english_right(app: &mut App) {
@@ -1021,12 +1284,12 @@ mod tests {
                 Message::Korean(KoreanMode::AfterCorrection),
             ],
         );
-        assert!(app.workspace.is_visible(Panel::Corrected));
-        assert!(app.workspace.is_visible(Panel::Korean));
+        assert!(app.settings.workspace.is_visible(Panel::Corrected));
+        assert!(app.settings.workspace.is_visible(Panel::Korean));
         send(&mut app, [Message::NameChecking(false)]);
         assert_eq!(app.korean, KoreanMode::Off);
-        assert!(!app.workspace.is_visible(Panel::Corrected));
-        assert!(!app.workspace.is_visible(Panel::Korean));
+        assert!(!app.settings.workspace.is_visible(Panel::Corrected));
+        assert!(!app.settings.workspace.is_visible(Panel::Korean));
     }
 
     #[test]
@@ -1044,7 +1307,7 @@ mod tests {
         );
         assert!(!app.name_checking);
         assert_eq!(app.korean, KoreanMode::Off);
-        assert_eq!(app.audio_source, AudioSource::SystemAudio);
+        assert_eq!(app.settings.audio_source, AudioSource::SystemAudio);
         assert!(app.match_info);
         reach(&mut app, State::Listening);
         send(
@@ -1081,11 +1344,11 @@ mod tests {
             keyboard::Modifiers::empty(),
         );
         send(&mut app, [Message::PointerReleased]);
-        assert_eq!(app.workspace.cell_of(Panel::English), Some(0));
+        assert_eq!(app.settings.workspace.cell_of(Panel::English), Some(0));
         drag_english_right(&mut app);
         send(&mut app, [Message::PointerReleased]);
-        assert_eq!(app.workspace.cell_of(Panel::English), Some(1));
-        assert_eq!(app.workspace.cell_of(Panel::Korean), Some(0));
+        assert_eq!(app.settings.workspace.cell_of(Panel::English), Some(1));
+        assert_eq!(app.settings.workspace.cell_of(Panel::Korean), Some(0));
     }
 
     #[test]
@@ -1150,10 +1413,10 @@ mod tests {
                 Message::Window(id, window::Event::Closed),
             ],
         );
-        assert!(app.floating.is_empty() && !app.workspace.is_visible(Panel::English));
+        assert!(app.floating.is_empty() && !app.settings.workspace.is_visible(Panel::English));
         send(&mut app, [Message::Toggle(Panel::English)]);
-        assert!(app.workspace.is_floating(Panel::English));
-        assert_eq!(app.frames[0].0, Some(place));
+        assert!(app.settings.workspace.is_floating(Panel::English));
+        assert_eq!(app.settings.windows.panels[0].position, Some((40.0, 60.0)));
         send(&mut app, [Message::Dock(Panel::English)]);
         assert!(app.floating.is_empty());
     }
@@ -1197,12 +1460,11 @@ mod tests {
     #[test]
     fn the_service_is_asked_once_at_a_time() {
         let mut app = app();
-        send(&mut app, [Message::Show(Screen::Settings)]);
         assert!(!app.checking_service);
         send(&mut app, [Message::Show(Screen::Status)]);
         assert!(app.checking_service);
         let gone = Err(Failure::ServiceUnreachable);
-        send(&mut app, [Message::Service(gone.clone())]);
+        send(&mut app, [Message::Service(0, gone.clone())]);
         assert!(!app.checking_service && app.service == Some(gone));
     }
 
@@ -1220,9 +1482,9 @@ mod tests {
             press(&mut app, number(n), keyboard::Modifiers::COMMAND);
             assert_eq!(app.screen, screen);
         }
-        assert!(!app.workspace.is_visible(Panel::Corrected));
+        assert!(!app.settings.workspace.is_visible(Panel::Corrected));
         press(&mut app, number("2"), both);
-        assert!(app.workspace.is_visible(Panel::Corrected));
+        assert!(app.settings.workspace.is_visible(Panel::Corrected));
         assert_eq!(app.screen, Screen::Transcribe);
     }
 
@@ -1236,7 +1498,7 @@ mod tests {
                 keyboard::Modifiers::COMMAND,
             );
         }
-        assert_eq!(app.caption_size, 36);
+        assert_eq!(app.settings.caption_size, 36);
         for _ in 0..20 {
             press(
                 &mut app,
@@ -1244,7 +1506,99 @@ mod tests {
                 keyboard::Modifiers::COMMAND,
             );
         }
-        assert_eq!(app.caption_size, 14);
+        assert_eq!(app.settings.caption_size, 14);
+    }
+
+    #[test]
+    fn a_new_test_replaces_the_old_one() {
+        let mut app = app();
+        send(&mut app, [Message::Port("9000".into())]);
+        send(&mut app, [Message::Key(Typed("secret".into()))]);
+        send(&mut app, [Message::SaveAndTest]);
+        assert_eq!(app.settings.omlx.port, 9000);
+        assert_eq!(app.services.connection.key_source(), KeySource::App);
+        assert_eq!(app.draft, Draft::new(app.settings.omlx));
+        let first = app.attempt;
+        send(&mut app, [Message::Tested(first, Ok(vec!["a".into()]))]);
+        assert!(!app.notice.as_ref().unwrap().failed);
+
+        send(&mut app, [Message::SaveAndTest]);
+        let second = app.attempt;
+        let gone = Err(Failure::ServiceUnreachable);
+        send(
+            &mut app,
+            [
+                Message::HideNotice(first),
+                Message::Tested(first, Ok(vec!["a".into()])),
+                Message::Models(first, Ok(vec!["a".into()])),
+                Message::Service(first, gone),
+            ],
+        );
+        assert_eq!(app.notice.as_ref().unwrap().text, "Testing…");
+        assert!(app.models.is_none() && app.service.is_none());
+        let refused = Err(RequestFailure::KeyRefused);
+        send(&mut app, [Message::Tested(second, refused)]);
+        assert!(app.notice.as_ref().unwrap().failed);
+        send(&mut app, [Message::HideNotice(second)]);
+        assert!(app.notice.is_none() && app.connection_problem.is_some());
+    }
+
+    #[test]
+    fn invalid_connection_values_change_nothing() {
+        let mut app = app();
+        for (port, key) in [("0", "secret"), ("9000", "키")] {
+            send(
+                &mut app,
+                [
+                    Message::Port(port.into()),
+                    Message::Key(Typed(key.into())),
+                    Message::SaveAndTest,
+                ],
+            );
+            assert!(app.connection_problem.is_some() && app.notice.is_none());
+            assert_eq!(app.settings, Settings::default());
+            assert_eq!(app.services.connection.key_source(), KeySource::Missing);
+        }
+    }
+
+    #[test]
+    fn transcription_and_connection_settings_are_fixed_during_a_session() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        let changes = || {
+            [
+                Message::Model("other".into()),
+                Message::WindowSeconds(6),
+                Message::IntervalSeconds(2),
+                Message::Port("9000".into()),
+                Message::SaveAndTest,
+            ]
+        };
+        send(&mut app, changes());
+        assert_eq!(app.settings, Settings::default());
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        send(&mut app, changes());
+        assert_eq!(app.settings.transcription.window_seconds, 6);
+        assert_eq!(app.settings.omlx.port, 9000);
+        send(
+            &mut app,
+            [
+                Message::Restore(SettingsPage::Transcribe),
+                Message::Restore(SettingsPage::General),
+            ],
+        );
+        assert_eq!(app.settings, Settings::default());
+    }
+
+    #[test]
+    fn a_chosen_appearance_ignores_macos() {
+        let mut app = app();
+        send(&mut app, [Message::Mode(Mode::Dark)]);
+        assert_eq!(app.display.mode, Mode::Dark);
+        send(&mut app, [Message::Appearance(Appearance::Light)]);
+        assert_eq!(app.display.mode, Mode::Light);
+        send(&mut app, [Message::Appearance(Appearance::MatchMacos)]);
+        assert_eq!(app.display.mode, Mode::Dark);
     }
 
     #[test]

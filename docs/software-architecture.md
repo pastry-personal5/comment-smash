@@ -119,7 +119,8 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 | Change | Expected to touch |
 |---|---|
 | Enable Voxtral realtime | A new recognizer in `adapters`, and `main` |
-| Change window length or cadence | The rolling recognizer |
+| Change the choices of window length or cadence | The settings values in `app` |
+| Add a saved setting | The settings values in `app`, and `ui` |
 | Replace Wikipedia or parse a new squad template | The roster source |
 | Replace Highlightly or the Guardian | A new source in `adapters`, and `main` |
 | Change how often match info is requested, or the delay | The match info rules in `domain` |

@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner added the oMLX host, port and API key to Settings in P1-M40, with a connection test that shows a short-lived message. The host is only ever this Mac. The key gets a private file of its own, and the key in the local config is used when none is saved. [Decisions](milestone-40-settings-architecture.md#decisions)
 - 2026-12-31 — The owner moved the v1.0.0 Match Trial from P1-M49 to P1-M64. It stays the last milestone. Earlier entries keep the numbers used at the time. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner accepted the P1-M39 results, and P1-M39 is done.
 - 2026-12-31 — The owner exempted P1-M39 from following a live match and moved it to P1-M49, the last milestone. [Milestones](phase-1.md#milestones)

@@ -21,13 +21,17 @@ const CLEAN_EVERY: Duration = Duration::from_secs(60 * 60);
 
 static OPEN: Mutex<Option<(WorkerGuard, ErrorCounter)>> = Mutex::new(None);
 
+/// `None` without a home folder.
+pub fn folder() -> Option<PathBuf> {
+    Some(env::home_dir()?.join("Library/Logs/Comment Smash"))
+}
+
 /// Starts logging. If it cannot, says so once and the app runs without log files.
 ///
 /// `debug` adds per-window detail.
 pub fn start(debug: bool) {
-    let opened = env::home_dir()
+    let opened = folder()
         .ok_or(io::Error::from(io::ErrorKind::NotFound))
-        .map(|home| home.join("Library/Logs/Comment Smash"))
         .and_then(|folder| Ok((open(&folder)?, folder)));
     let (file, folder) = match opened {
         Ok(opened) => opened,
@@ -151,7 +155,7 @@ fn is_log_name(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::settings::{Settings, SettingsStore};
+    use crate::app::settings::{Saver, Settings, SettingsStore};
     use std::sync::{Arc, mpsc};
 
     fn test_folder(name: &str) -> PathBuf {
@@ -249,11 +253,15 @@ mod tests {
                 Settings::default()
             }
 
-            fn save(&self, _: Settings) -> io::Result<()> {
+            fn save(&self, _: &Settings) -> io::Result<()> {
                 Err(io::Error::other("/Users/someone/settings.yaml"))
             }
         }
-        let lines = logged(|| Settings::default().save_to(&Broken));
+        let lines = logged(|| {
+            let saver = Saver::new(Arc::new(Broken));
+            saver.set(Settings::default());
+            saver.flush();
+        });
         assert_eq!(lines.len(), 1);
         assert!(lines[0].contains(r#""kind":"Other""#), "{}", lines[0]);
         assert!(!lines[0].contains("someone"), "{}", lines[0]);

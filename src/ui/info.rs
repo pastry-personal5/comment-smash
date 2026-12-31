@@ -48,7 +48,7 @@ impl std::fmt::Display for InfoItem {
 }
 
 pub fn view(app: &App, width: f32) -> Element<'_, Message> {
-    let size = app.caption_size as f32;
+    let size = app.settings.caption_size as f32;
     let small = size * 0.75;
     let tab = |tab, name| {
         button(name)

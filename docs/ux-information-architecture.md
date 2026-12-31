@@ -131,7 +131,7 @@ Audio source, Name checking, Korean translation and Match info appear in Match s
 
 | Page | Contents |
 |---|---|
-| General | Appearance, Ask before quitting during a session, oMLX status with **Check again**, logs with **Show in Finder** |
+| General | Appearance, Ask before quitting during a session, oMLX status with **Check again**, oMLX host, port and API key with **Save and test** and **Remove key**, logs with **Show in Finder**, Restore |
 | Transcribe | Transcription model, Audio in each request, Send a request every, Restore |
 | Name checking | Name checking model, Restore |
 | Translate | Translation model status, Earlier captions sent, Temperature, Top-p, Top-k, Repetition penalty, Longest reply, Restore |

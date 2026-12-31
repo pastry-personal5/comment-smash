@@ -8,8 +8,9 @@ use tokio::time::Instant;
 
 use super::score::fold;
 use crate::adapters::omlx::{Error, Omlx, failure};
-use crate::adapters::rolling::{MODEL, Rolling};
+use crate::adapters::rolling::Rolling;
 use crate::app::session::{Pending, Recognition, Recognized, Recognizer};
+use crate::app::settings::{MODEL, Transcription};
 use crate::domain::audio::{Audio, Interval};
 use crate::domain::session::Failure;
 
@@ -36,11 +37,11 @@ struct Ready {
 }
 
 impl Recognizer for Phrases {
-    fn check(&self) -> Pending<Result<(), Failure>> {
-        self.check.check()
+    fn check(&self, settings: &Transcription) -> Pending<Result<(), Failure>> {
+        self.check.check(settings)
     }
 
-    fn start(&self, _: u64) -> Recognition {
+    fn start(&self, _: u64, _: &Transcription) -> Recognition {
         let (audio, input) = mpsc::channel(64);
         let (sender, results) = mpsc::unbounded_channel();
         let (ready, phrases) = mpsc::unbounded_channel();

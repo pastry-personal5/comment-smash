@@ -164,6 +164,11 @@ Use **transcription** for converting speech to English text and **translation** 
 |---|---|---|
 | Appearance | `appearance` | Match macOS, Light or Dark. |
 | Ask before quitting during a session | `ask_before_quitting` | Whether quitting during a session asks first. |
+| Host | `host` | The address of oMLX, always on this Mac. |
+| Port | `port` | The port oMLX listens on. |
+| API key | `api_key` | The key oMLX asks for. Hidden while typed. |
+| Save and test | `save_and_test` | Save the connection and try it. |
+| Remove key | `remove_key` | Delete the key saved in the app. |
 | Quit without asking next time | `skip_next_time` | The checkbox in that question. It turns the setting off. |
 | Audio in each request | `window_length` | Seconds of recent audio sent each time. |
 | Send a request every | `request_cadence` | Time between transcription requests. |

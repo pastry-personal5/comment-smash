@@ -90,6 +90,7 @@ A rough check on 2026-12-31 found Korean pages for 50 of 81 players and 3 of 4 m
 |---|---|---|
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
 | Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
+| oMLX key | `~/Library/Application Support/Comment Smash/omlx-key` | Until removed in Settings |
 | Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
 | Status measurements and problem list | Memory only | [15 minutes, and until quit](status.md) |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
@@ -109,8 +110,9 @@ Save the audio source, transcription model, two clubs or match-sheet path, name 
 
 Also save whether to [ask before quitting](../ux-gui.md#main-window), the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
 
-- Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults.
-- Save choices only. Keep credentials and service addresses in `config/global_config.yaml`, and never save captions.
+- Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults. If one value is invalid, reset only that value.
+- Save choices only, including the oMLX host and port. Never save captions.
+- Keep the oMLX key in its own file that only this account can read, and out of `settings.yaml`. Never edit `config/global_config.yaml`, which holds the other keys.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
 - If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.
 - If the restored roster cannot be loaded, name checking is unavailable and **After correction** cannot run. English captions can still start.

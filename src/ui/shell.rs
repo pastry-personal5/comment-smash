@@ -10,20 +10,20 @@ use iced::{Alignment, Color, Element, Fill, FillPortion, Point, Rectangle, Size,
 use super::style::Display;
 use super::workspace::{Layout, Panel};
 use super::{
-    App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen,
-    SettingsPage, Topic, elapsed, help_id, panels, status, style,
+    App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen, Topic,
+    elapsed, help_id, panels, settings, status, style,
 };
 use crate::domain::session::{Failure, Outcome, State};
 
 const HELP_WIDTH: f32 = 320.0;
 const LAYOUTS_WIDTH: f32 = 180.0;
-const FIXED: &str = "Can change after Stop.";
+pub const FIXED: &str = "Can change after Stop.";
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
         Screen::Transcribe => column![toolbar(app), message_bar(app), panels::grid(app)].into(),
         Screen::Status => status::view(app),
-        Screen::Settings => settings(app),
+        Screen::Settings => settings::view(app),
     };
     let mut layers = stack![row![
         sidebar(app),
@@ -52,6 +52,9 @@ pub fn view(app: &App) -> Element<'_, Message> {
     }
     if app.quit_asked {
         layers = layers.push(dialog(quit(app), Message::CancelQuit));
+    }
+    if let Some(notice) = &app.notice {
+        layers = layers.push(settings::notice(notice));
     }
     layers.into()
 }
@@ -103,13 +106,13 @@ fn message_bar(app: &App) -> Option<Element<'_, Message>> {
         Outcome::Incomplete => "The last few seconds could not be captioned.".to_owned(),
         // Without a time, the session never started listening.
         Outcome::Interrupted(failure) if session.listening_since.is_none() => {
-            reason(failure).to_owned()
+            reason(failure, &session.model)
         }
         Outcome::Interrupted(failure) => {
             format!(
                 "Stopped at {}. {}",
                 elapsed(session.elapsed),
-                reason(failure)
+                reason(failure, &session.model)
             )
         }
     };
@@ -120,7 +123,7 @@ fn message_bar(app: &App) -> Option<Element<'_, Message>> {
     Some(container(bar).padding(padding::horizontal(10)).into())
 }
 
-fn reason(failure: Failure) -> &'static str {
+fn reason(failure: Failure, model: &str) -> String {
     match failure {
         Failure::AudioPermission => {
             "macOS does not allow this app to use the audio source. Allow it in System Settings → Privacy & Security, then press Start."
@@ -139,13 +142,16 @@ fn reason(failure: Failure) -> &'static str {
             "oMLX is not running on this Mac. Open it, then press Start."
         }
         Failure::KeyRefused => {
-            "oMLX did not accept the key. Check the key in config/global_config.yaml, then open the app again."
+            "oMLX did not accept the key. Check it in Settings → General, then press Start."
         }
         Failure::ModelMissing => {
-            "oMLX does not have the transcription model cohere-transcribe-2.0-bf16. Add it there, then press Start."
+            return format!(
+                "oMLX does not have the transcription model {model}. Add it there or choose another in Settings → Transcribe, then press Start."
+            );
         }
         Failure::RecognitionFailing => "Transcription kept failing. Check oMLX, then press Start.",
     }
+    .to_owned()
 }
 
 fn toolbar(app: &App) -> Element<'_, Message> {
@@ -183,18 +189,18 @@ fn toolbar(app: &App) -> Element<'_, Message> {
     .align_y(Alignment::Center)
     .width(150);
     let source: Element<'_, Message> = if running {
-        fixed(app.audio_source)
+        fixed(app.settings.audio_source)
     } else {
         pick_list(
             [AudioSource::SystemAudio, AudioSource::Microphone],
-            Some(app.audio_source),
+            Some(app.settings.audio_source),
             Message::AudioSource,
         )
         .into()
     };
     let shown = |panel, name| {
         button(name)
-            .style(style::outlined(app.workspace.is_visible(panel)))
+            .style(style::outlined(app.settings.workspace.is_visible(panel)))
             .on_press(Message::Toggle(panel))
     };
     let bar = row![
@@ -225,7 +231,7 @@ fn toolbar(app: &App) -> Element<'_, Message> {
 }
 
 /// A setting that cannot change during a session.
-fn fixed<'a>(value: impl ToString) -> Element<'a, Message> {
+pub fn fixed<'a>(value: impl ToString) -> Element<'a, Message> {
     button(text(value.to_string()))
         .style(style::outlined(false))
         .into()
@@ -277,11 +283,11 @@ fn more(app: &App) -> Element<'_, Message> {
         ),
         style::pair(
             "Caption size",
-            pick_list(sizes, Some(app.caption_size), Message::CaptionSize)
+            pick_list(sizes, Some(app.settings.caption_size), Message::CaptionSize)
         ),
         style::pair(
             "Show times",
-            toggler(app.show_times).on_toggle(Message::ShowTimes)
+            toggler(app.settings.show_times).on_toggle(Message::ShowTimes)
         ),
         row![
             button("Reset layout")
@@ -292,56 +298,6 @@ fn more(app: &App) -> Element<'_, Message> {
         ],
     ]
     .spacing(14)
-    .into()
-}
-
-fn settings(app: &App) -> Element<'_, Message> {
-    let item = |page, name| {
-        button(text(name))
-            .width(Fill)
-            .padding([8, 10])
-            .style(style::choice(app.settings_page == page))
-            .on_press(Message::ShowSettings(page))
-    };
-    let sidebar = column![
-        item(SettingsPage::General, "General"),
-        item(SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
-    ]
-    .spacing(4)
-    .padding(8)
-    .width(180);
-    let page = match app.settings_page {
-        SettingsPage::General => general(app),
-        SettingsPage::KeyboardShortcuts => column![
-            text("Keyboard Shortcuts").size(17).font(style::BOLD),
-            text("Nothing here yet.").style(style::muted),
-        ]
-        .spacing(16)
-        .padding(24)
-        .into(),
-    };
-    row![container(sidebar).height(Fill).style(style::surface), page].into()
-}
-
-fn general(app: &App) -> Element<'_, Message> {
-    let ask = column![
-        text("Ask before quitting during a session"),
-        text("When off, the app stops the session and quits at once.")
-            .size(12)
-            .style(style::muted),
-    ]
-    .spacing(2);
-    column![
-        text("General").size(17).font(style::BOLD),
-        style::pair(
-            ask,
-            toggler(app.settings.ask_before_quitting).on_toggle(Message::AskBeforeQuitting)
-        ),
-        text("Other settings are not available yet.").style(style::muted),
-    ]
-    .spacing(16)
-    .padding(24)
-    .max_width(560)
     .into()
 }
 
@@ -440,7 +396,7 @@ fn beside(anchor: Rectangle, width: f32, window: Size) -> Beside {
 
 fn layouts(app: &App) -> Element<'_, Message> {
     Column::with_children(Layout::ALL.map(|layout| {
-        let allowed = app.workspace.allows(layout);
+        let allowed = app.settings.workspace.allows(layout);
         button(
             row![
                 picture(layout, app.display.mode, allowed),
@@ -450,7 +406,7 @@ fn layouts(app: &App) -> Element<'_, Message> {
             .align_y(Alignment::Center),
         )
         .width(Fill)
-        .style(style::choice(app.workspace.layout() == layout))
+        .style(style::choice(app.settings.workspace.layout() == layout))
         .on_press_maybe(allowed.then_some(Message::SetLayout(layout)))
         .into()
     }))

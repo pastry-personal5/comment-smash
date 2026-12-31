@@ -20,9 +20,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::time::{Instant, sleep};
 
-use crate::adapters::rolling::{MODEL, Rolling};
+use crate::adapters::rolling::Rolling;
 use crate::adapters::{config, omlx::Omlx, replay::Replay};
 use crate::app::session::{Recognizer, Session, Sessions};
+use crate::app::settings::{Address, MODEL, Transcription};
 use crate::app::status::{ModelService, Reporter, Status};
 use crate::domain::audio::SAMPLE_RATE;
 use crate::domain::session::{AudioSource, Outcome, State};
@@ -48,21 +49,28 @@ struct Run {
     changes: Vec<(u64, usize, String, String)>,
 }
 
-fn recognizer(name: &str, omlx: Arc<Omlx>, reporter: Reporter) -> Arc<dyn Recognizer> {
-    let mut rolling = Rolling::new(omlx.clone(), reporter);
-    match name {
+fn recognizer(
+    name: &str,
+    omlx: Arc<Omlx>,
+    reporter: Reporter,
+) -> (Arc<dyn Recognizer>, Transcription) {
+    let rolling = Rolling::new(omlx.clone(), reporter);
+    let (window_seconds, interval_seconds) = match name {
         "phrases" => {
-            return Arc::new(Phrases {
-                omlx,
-                check: rolling,
-            });
+            let check = rolling;
+            return (Arc::new(Phrases { omlx, check }), Transcription::default());
         }
-        "fixed-6" => (rolling.length, rolling.every) = (6 * SAMPLE_RATE, 6 * SAMPLE_RATE),
-        "rolling-6" => rolling.length = 6 * SAMPLE_RATE,
-        "rolling-12" => rolling.length = 12 * SAMPLE_RATE,
+        "fixed-6" => (6, 6),
+        "rolling-6" => (6, 1),
+        "rolling-12" => (12, 1),
         _ => panic!("unknown run {name}"),
-    }
-    Arc::new(rolling)
+    };
+    let settings = Transcription {
+        model: MODEL.into(),
+        window_seconds,
+        interval_seconds,
+    };
+    (Arc::new(rolling), settings)
 }
 
 /// Keeps the session's log in memory, to read how requests went.
@@ -94,17 +102,17 @@ async fn replay() {
     let _logging = tracing::subscriber::set_default(subscriber);
 
     let config = config::load().expect("no local config");
-    let omlx = Arc::new(Omlx::new(config.omlx_key.as_deref()));
+    let omlx = Arc::new(Omlx::new(Address::default(), config.omlx_key.as_ref()));
     let (_status, reporter) = Status::new(omlx.clone());
     let version = omlx.status().await.expect("no answer from oMLX").version;
     let recording = path.file_stem().unwrap().to_string_lossy().into_owned();
-    let recognizer = recognizer(&name, omlx, reporter);
+    let (recognizer, settings) = recognizer(&name, omlx, reporter);
     let sessions = Sessions::new(Arc::new(Replay { path }), recognizer);
     let Session {
         stop,
         mut snapshots,
         work,
-    } = sessions.start(AudioSource::SystemAudio);
+    } = sessions.start(AudioSource::SystemAudio, settings);
     tokio::spawn(work);
 
     let limit = stop_after.as_ref().map_or(Duration::MAX, |seconds| {

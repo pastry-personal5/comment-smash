@@ -67,7 +67,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M38 Architecture](phase-1/milestone-38-status-measurements-architecture.md) | How measurements reach the screen. |
 | [P1-M39 English Caption Qualification](phase-1/milestone-39-english-caption-qualification-overview.md) | Limits, results, and what is needed from the owner. |
 | [P1-M39 Architecture](phase-1/milestone-39-english-caption-qualification-architecture.md) | Replay settings and scoring rules. |
-| [P1-M40 Settings](phase-1/milestone-40-settings-overview.md) | Planned scope and checklist. |
+| [P1-M40 Settings](phase-1/milestone-40-settings-overview.md) | Scope and completion evidence. |
 | [P1-M40 Architecture](phase-1/milestone-40-settings-architecture.md) | How choices are stored and reach a session. |
 | [P1-M41 Match Setup](phase-1/milestone-41-match-setup-overview.md) | Planned scope and checklist. |
 | [P1-M41 Architecture](phase-1/milestone-41-match-setup-architecture.md) | Match list, clubs, time zones and HTTPS. |

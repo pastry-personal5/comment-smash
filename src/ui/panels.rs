@@ -18,7 +18,7 @@ const GAP: f32 = 4.0;
 type Captions<'a> = Column<'a, Message>;
 
 pub fn grid(app: &App) -> Element<'_, Message> {
-    let layout = app.workspace.layout();
+    let layout = app.settings.workspace.layout();
     let target = app.drag.and_then(|drag| drag.target(layout));
     let rows = (0..layout.rows()).map(|row| {
         Row::with_children((0..layout.columns()).map(|column| {
@@ -40,7 +40,7 @@ pub fn grid(app: &App) -> Element<'_, Message> {
 }
 
 fn cell(app: &App, index: usize, is_target: bool) -> Element<'_, Message> {
-    let panel = app.workspace.panel_in(index);
+    let panel = app.settings.workspace.panel_in(index);
     let content = match panel {
         Some(panel) => container(column![
             header(app, panel),
@@ -85,7 +85,7 @@ fn header(app: &App, panel: Panel) -> Element<'_, Message> {
         header_button(
             "⇄",
             "Move to next cell",
-            (app.workspace.layout().cells() > 1).then_some(Message::MoveToNext(panel))
+            (app.settings.workspace.layout().cells() > 1).then_some(Message::MoveToNext(panel))
         ),
         header_button("⧉", "Open in its own window", Some(Message::Float(panel))),
         header_button("✕", "Hide", Some(Message::Hide(panel))),
@@ -236,7 +236,7 @@ fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Ca
     let snapshot = &session.snapshot;
     for (index, caption) in snapshot.captions.iter().enumerate() {
         let content = if caption.confirmed {
-            text(&*caption.text).size(app.caption_size).into()
+            text(&*caption.text).size(app.settings.caption_size).into()
         } else {
             quiet(app, format!("{} (not confirmed)", caption.text))
         };
@@ -260,7 +260,7 @@ fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Ca
             ))
             .color_maybe(muted),
         ]
-        .size(app.caption_size);
+        .size(app.settings.caption_size);
         list = list.push(tail.gap_before.map(missing));
         list = list.push(line(
             app,
@@ -295,7 +295,9 @@ fn samples<'a>(app: &App, session: &Session, panel: Panel, mut list: Captions<'a
             Panel::Corrected => corrected(app, caption),
             _ if session.is_running() && index + 1 == confirmed => quiet(app, "Translating…"),
             _ => match caption.korean {
-                Some(korean) => text(unbroken_words(korean)).size(app.caption_size).into(),
+                Some(korean) => text(unbroken_words(korean))
+                    .size(app.settings.caption_size)
+                    .into(),
                 None => quiet(app, "Translation unavailable"),
             },
         };
@@ -311,11 +313,11 @@ fn line<'a>(
     start: u32,
     content: Element<'a, Message>,
 ) -> Element<'a, Message> {
-    let time = app.show_times.then(|| {
+    let time = app.settings.show_times.then(|| {
         text(elapsed(start))
-            .size(app.caption_size as f32 * 0.75)
+            .size(app.settings.caption_size as f32 * 0.75)
             .style(style::muted)
-            .width(app.caption_size as f32 * 2.4)
+            .width(app.settings.caption_size as f32 * 2.4)
     });
     let line = container(row![time, container(content).width(Fill)].align_y(Alignment::Center))
         .id(caption_id(panel, index))
@@ -332,26 +334,26 @@ fn line<'a>(
 
 fn quiet<'a>(app: &App, words: impl text::IntoFragment<'a>) -> Element<'a, Message> {
     text(words)
-        .size(app.caption_size)
+        .size(app.settings.caption_size)
         .style(style::muted)
         .into()
 }
 
 fn corrected<'a>(app: &App, caption: &'static sample::Sample) -> Element<'a, Message> {
     match caption.corrected {
-        Corrected::Unchanged => text(caption.english).size(app.caption_size).into(),
+        Corrected::Unchanged => text(caption.english).size(app.settings.caption_size).into(),
         Corrected::Changed(marked) => {
             let parts: Vec<_> = marked
                 .split('*')
                 .enumerate()
                 .map(|(index, part)| span::<(), _>(part).underline(index % 2 == 1))
                 .collect();
-            rich_text(parts).size(app.caption_size).into()
+            rich_text(parts).size(app.settings.caption_size).into()
         }
         Corrected::NotChecked => column![
-            text(caption.english).size(app.caption_size),
+            text(caption.english).size(app.settings.caption_size),
             text("Not checked")
-                .size(app.caption_size as f32 * 0.75)
+                .size(app.settings.caption_size as f32 * 0.75)
                 .style(style::muted)
         ]
         .into(),

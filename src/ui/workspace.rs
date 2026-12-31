@@ -2,6 +2,9 @@
 
 use iced::{Point, Rectangle, Size};
 
+use crate::app::settings::Place;
+pub use crate::app::settings::{Layout, Workspace};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
     English,
@@ -24,16 +27,6 @@ impl Panel {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Layout {
-    Single,
-    Columns2,
-    Columns3,
-    Rows2,
-    Rows3,
-    TwoByTwo,
-}
-
 impl Layout {
     pub const ALL: [Self; 6] = [
         Self::Single,
@@ -53,26 +46,6 @@ impl Layout {
             Self::Rows3 => "3 rows",
             Self::TwoByTwo => "2 by 2",
         }
-    }
-
-    pub fn columns(self) -> usize {
-        match self {
-            Self::Single | Self::Rows2 | Self::Rows3 => 1,
-            Self::Columns2 | Self::TwoByTwo => 2,
-            Self::Columns3 => 3,
-        }
-    }
-
-    pub fn rows(self) -> usize {
-        match self {
-            Self::Single | Self::Columns2 | Self::Columns3 => 1,
-            Self::Rows2 | Self::TwoByTwo => 2,
-            Self::Rows3 => 3,
-        }
-    }
-
-    pub fn cells(self) -> usize {
-        self.columns() * self.rows()
     }
 
     /// The next layout to use when this one is full.
@@ -101,33 +74,6 @@ impl Layout {
             grid.width / self.columns() as f32,
             grid.height / self.rows() as f32,
         )
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Place {
-    Docked(usize),
-    Floating,
-    Hidden { was_floating: bool },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Workspace {
-    layout: Layout,
-    places: [Place; 4],
-    last_cells: [Option<usize>; 4],
-}
-
-impl Default for Workspace {
-    fn default() -> Self {
-        let hidden = Place::Hidden {
-            was_floating: false,
-        };
-        Self {
-            layout: Layout::Single,
-            places: [Place::Docked(0), hidden, hidden, hidden],
-            last_cells: [Some(0), None, None, None],
-        }
     }
 }
 
