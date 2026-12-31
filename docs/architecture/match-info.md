@@ -69,7 +69,7 @@ A list entry holds the match ID, competition, clubs, kickoff, state and stadium 
 
 **Stadium time** uses London for every match in England and for English clubs at home in Europe. The source gives no country or stadium for later matches, so other home clubs come from a checked-in list of their time zones. Update it with the club list, once the European opponents are known. A club missing from it, or a match at a neutral stadium such as a final, has no stadium time.
 
-Converting between time zones needs time zone data, which Rust's standard library does not have. Choosing a library needs the owner's approval when this is built.
+Converting between time zones needs time zone data, which Rust's standard library does not have. The owner chose `jiff`, subject to a [license check](../phase-1/milestone-41-match-setup-architecture.md#decisions).
 
 ## Finding the match
 

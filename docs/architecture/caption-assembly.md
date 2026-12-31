@@ -13,7 +13,7 @@ Caption assembly turns window-level recognition results into confirmed captions 
 3. Commit only the consecutive matching prefix of the unconfirmed text. A match farther into the tail cannot confirm words skipped at a window edge. Replace the remaining provisional text where the alignment supports it. For example, if `Saka finds Rice` is confirmed, an overlapping `finds Rice, Rice shoots` contributes the second `Rice` only when its position after the confirmed `Rice` is clear.
 4. If a gap or loss of overlap prevents further agreement, close the old segment, preserve its last readable tail as an unconfirmed caption, record the boundary and start a new provisional tail. Apply any usable final reading on Stop before closing the remaining tail. Confirmed captions keep their text and order through recovery.
 
-Whole-window audio intervals do not give word timestamps. Measure word-to-screen delay using manually timed reference words. When a realtime adapter supplies committed text only, report provisional timing as unavailable. [Qualification metrics](qualification.md#metrics)
+Whole-window audio intervals do not give word timestamps. Measure word-to-screen delay using a reference sample with [word times](qualification.md#metrics). When a realtime adapter supplies committed text only, report provisional timing as unavailable. [Qualification metrics](qualification.md#metrics)
 
 ## Optional name checking
 
