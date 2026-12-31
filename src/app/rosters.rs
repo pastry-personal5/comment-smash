@@ -266,7 +266,8 @@ impl Rosters {
         self.full().is_some()
     }
 
-    fn full(&self) -> Option<MatchRoster> {
+    /// Both squads, without looking at the lineups.
+    pub fn full(&self) -> Option<MatchRoster> {
         let [home, away] = self.squads.each_ref().map(Squad::roster);
         MatchRoster::new(home?.clone(), away?.clone())
     }

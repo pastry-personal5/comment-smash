@@ -1,0 +1,11 @@
+# P1-M46 Korean translation data
+
+Status: Active
+
+The blind review sheet and the replays used to qualify [Korean translation](../../docs/phase-1/milestone-46-korean-translation-overview.md).
+
+**Reviewer: open only `review.csv`.** `key.csv` tells which model wrote which column, and `counts.md` holds provisional results. Open them only after the sheet is filled in.
+
+- `review.csv` has 126 rows. Each has the English, two Korean versions, A and B, and boxes for meaning, names, score and negation. Put an `x` in a box for a serious mistake: a wrong player, club or score, or a meaning turned around. Leave it empty otherwise.
+- The first 104 rows are the confirmed captions of Hull City–Liverpool from the [saved 12-second run](../p1-m39/epl-0006-hull-city-vs-liverpool--rolling-12.json). The last 22 compare something else, which the key explains.
+- The `.json` files are replays with name checking on, and translation off, from transcription and after correction. `src/qualify.rs` describes their fields.

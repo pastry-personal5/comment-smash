@@ -141,17 +141,16 @@ fn quota(app: &App, source: WebSource) -> String {
 
 /// The features that a model works for, and what was measured. `Err` holds what to show instead.
 fn features(app: &App) -> [(&'static str, Result<&Responses, &'static str>); 3] {
-    let is_on = app.settings.korean_translation != KoreanMode::Off;
+    let translates = app.settings.korean_translation != KoreanMode::Off;
     [
         ("Transcription", Ok(&app.status.transcription)),
         (
             "Name checking",
             app.checks_names().then_some(&app.status.names).ok_or("Off"),
         ),
-        // P1-M46 measures it.
         (
             "Korean translation",
-            Err(if is_on { NOTHING } else { "Off" }),
+            translates.then_some(&app.status.translation).ok_or("Off"),
         ),
     ]
 }
@@ -326,6 +325,11 @@ fn source(problem: Problem) -> &'static str {
         Problem::NameCheckingNotReady(_)
         | Problem::NameCheckFailed(_)
         | Problem::NameChecksBehind => "Name checking",
+        Problem::TranslationNotReady(_)
+        | Problem::TranslationFailed(_)
+        | Problem::TranslationRejected
+        | Problem::TranslationsBehind
+        | Problem::TranslationUnchecked => "Korean translation",
         Problem::WebFailed(source, _) => source.name(),
     }
 }
@@ -336,16 +340,28 @@ fn message(problem: Problem) -> String {
         Problem::NotTranscribed(time) => {
             format!("{:.1} s of audio was missed.", time.as_secs_f32())
         }
-        Problem::NameCheckingNotReady(RequestFailure::TimedOut) => {
+        Problem::NameCheckingNotReady(RequestFailure::TimedOut)
+        | Problem::TranslationNotReady(RequestFailure::TimedOut) => {
             "The model did not load in time.".into()
         }
         Problem::NameChecksBehind => "Checks took too long, so a caption was skipped.".into(),
+        Problem::TranslationRejected => {
+            "The Korean had foreign words or a wrong name, so it is not shown.".into()
+        }
+        Problem::TranslationsBehind => {
+            "Translations took too long, so a caption was skipped.".into()
+        }
+        Problem::TranslationUnchecked => {
+            "The names were not checked, so a caption was not translated.".into()
+        }
         Problem::TranscriptionFailed(RequestFailure::Suppressed) => {
             "The reply was too long to be speech.".into()
         }
         Problem::TranscriptionFailed(failure)
         | Problem::NameCheckingNotReady(failure)
-        | Problem::NameCheckFailed(failure) => match failure {
+        | Problem::NameCheckFailed(failure)
+        | Problem::TranslationNotReady(failure)
+        | Problem::TranslationFailed(failure) => match failure {
             RequestFailure::Unreachable => "oMLX is not running.",
             RequestFailure::KeyRefused => "oMLX did not accept the key.",
             RequestFailure::ModelMissing => "oMLX does not have the model.",

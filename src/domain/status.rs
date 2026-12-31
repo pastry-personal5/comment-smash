@@ -13,6 +13,7 @@ const MOST_LINES: usize = 200;
 pub enum Feature {
     Transcription,
     NameChecking,
+    Translation,
 }
 
 /// One completed request to a model.
@@ -117,6 +118,15 @@ pub enum Problem {
     NameCheckFailed(RequestFailure),
     /// A caption was given up on, because checks took too long.
     NameChecksBehind,
+    /// The first request, which loads the model.
+    TranslationNotReady(RequestFailure),
+    TranslationFailed(RequestFailure),
+    /// The Korean was not shown, because it failed a check.
+    TranslationRejected,
+    /// A caption was given up on, because translations took too long.
+    TranslationsBehind,
+    /// After correction needs a finished name check.
+    TranslationUnchecked,
     WebFailed(WebSource, WebFailure),
 }
 
@@ -136,11 +146,16 @@ impl Problem {
     pub fn kinds(self) -> &'static [Kind] {
         match self {
             Self::AudioGap(_) | Self::NotTranscribed(_) => &[Kind::MissedAudio],
-            Self::TranscriptionFailed(_) | Self::NameCheckingNotReady(_) | Self::WebFailed(..) => {
-                &[Kind::Failed]
-            }
+            Self::TranscriptionFailed(_)
+            | Self::NameCheckingNotReady(_)
+            | Self::TranslationNotReady(_)
+            | Self::WebFailed(..) => &[Kind::Failed],
             Self::NameCheckFailed(_) => &[Kind::Failed, Kind::NotChecked],
             Self::NameChecksBehind => &[Kind::NotChecked],
+            Self::TranslationFailed(_) | Self::TranslationRejected => {
+                &[Kind::Failed, Kind::NoKorean]
+            }
+            Self::TranslationsBehind | Self::TranslationUnchecked => &[Kind::NoKorean],
         }
     }
 

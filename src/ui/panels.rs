@@ -6,14 +6,13 @@ use iced::widget::{
 };
 use iced::{Alignment, Element, Fill, FillPortion, mouse, padding};
 
-use super::sample;
 use super::workspace::Panel;
 use super::{App, GRID_ID, Message, Session, caption_id, elapsed, info, list_id, style};
-use crate::app::settings::KoreanMode;
+use crate::app::settings::{KoreanMode, TRANSLATION_MODEL};
 use crate::domain::audio::SAMPLE_RATE;
 use crate::domain::captions::Caption;
 use crate::domain::names::Corrected;
-use crate::domain::session::{Check, Checks};
+use crate::domain::session::{Check, Checks, Translation, Translations};
 
 const GAP: f32 = 4.0;
 
@@ -100,25 +99,11 @@ fn header(app: &App, panel: Panel) -> Element<'_, Message> {
         .into()
 }
 
-/// The panel's name, and a label while its content is made up.
 fn name(panel: Panel) -> Element<'static, Message> {
-    let sample = (panel == Panel::Korean).then(|| {
-        text("Sample")
-            .size(12)
-            .style(style::muted)
-            .wrapping(text::Wrapping::None)
-    });
-    row![
-        text(panel.name())
-            .font(style::BOLD)
-            .wrapping(text::Wrapping::None),
-        sample
-    ]
-    .spacing(8)
-    .align_y(Alignment::Center)
-    .width(Fill)
-    .clip(true)
-    .into()
+    let name = text(panel.name())
+        .font(style::BOLD)
+        .wrapping(text::Wrapping::None);
+    container(name).width(Fill).clip(true).into()
 }
 
 fn header_button<'a>(
@@ -202,6 +187,11 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
             "The squads were not ready at Start, so names are not checked in this session.",
         );
     }
+    if panel == Panel::Korean && session.snapshot.translations.is_none() {
+        return note(
+            "The squads were not ready at Start. After correction needs them, so nothing is translated in this session.",
+        );
+    }
     captions(app, panel)
 }
 
@@ -216,10 +206,11 @@ fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
         return Space::new().into();
     };
     let list = Column::new().spacing(6).padding(padding::all(10).right(18));
-    let list = match (panel, &session.snapshot.checks) {
-        (Panel::English, _) => english(app, session, list),
-        (Panel::Corrected, Some(checks)) => corrected(app, session, checks, list),
-        _ => samples(app, session, panel, list),
+    let snapshot = &session.snapshot;
+    let list = match (panel, &snapshot.checks, &snapshot.translations) {
+        (Panel::Corrected, Some(checks), _) => corrected(app, session, checks, list),
+        (Panel::Korean, _, Some(translations)) => korean(app, session, translations, list),
+        _ => english(app, session, list),
     };
 
     let list = scrollable(list.width(Fill))
@@ -345,19 +336,30 @@ fn missing<'a>(millis: u64) -> Element<'a, Message> {
     gap(format!("{:.1} s of audio missing", millis as f64 / 1000.0))
 }
 
-fn samples<'a>(app: &App, session: &Session, panel: Panel, mut list: Captions<'a>) -> Captions<'a> {
-    let confirmed = sample::confirmed_after(session.elapsed);
-    for index in 0..confirmed {
-        let caption = sample::caption(index);
-        list = list.push(caption.gap_before.map(gap));
-        let content: Element<'_, Message> = match caption.korean {
-            _ if session.is_running() && index + 1 == confirmed => quiet(app, "Translating…"),
-            Some(korean) => text(unbroken_words(korean))
+/// A place for every caption, so that late replies never push text around.
+fn korean<'a>(
+    app: &'a App,
+    session: &'a Session,
+    translations: &'a Translations,
+    mut list: Captions<'a>,
+) -> Captions<'a> {
+    if translations.model_missing {
+        let message = format!("oMLX does not have the translation model {TRANSLATION_MODEL}.");
+        list = list.push(text(message).size(12).style(text::danger));
+    }
+    let captions = session.snapshot.captions.iter().zip(&translations.list);
+    for (index, (caption, translation)) in captions.enumerate() {
+        let content = match translation {
+            Translation::Korean(korean) => text(unbroken_words(korean))
                 .size(app.settings.caption_size)
                 .into(),
-            None => quiet(app, "Translation unavailable"),
+            Translation::Waiting => quiet(app, "Translating…"),
+            Translation::Unavailable => quiet(app, "Translation unavailable"),
+            Translation::NotConfirmed => quiet(app, "(not confirmed)"),
         };
-        list = list.push(line(app, panel, index, sample::started_at(index), content));
+        list = list.push(caption.gap_before.map(missing));
+        let start = seconds(caption.start);
+        list = list.push(line(app, Panel::Korean, index, start, content));
     }
     list
 }

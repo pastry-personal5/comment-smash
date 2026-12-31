@@ -7,7 +7,7 @@ use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderValue};
 use reqwest::multipart::{Form, Part};
 use reqwest::{Client, Method, RequestBuilder, StatusCode, redirect};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
 
 use super::pcm;
 use crate::app::connection::Key;
@@ -15,6 +15,7 @@ use crate::app::name_checking::{Answer, TextModel};
 use crate::app::session::Pending;
 use crate::app::settings::Address;
 use crate::app::status::{ModelService, ServiceStatus};
+use crate::app::translation::{Question, Reply};
 use crate::domain::audio::SAMPLE_RATE;
 use crate::domain::session::Failure;
 pub use crate::domain::status::RequestFailure as Error;
@@ -176,19 +177,46 @@ impl Omlx {
                 "json_schema": {"name": "fixes", "strict": true, "schema": schema},
             },
         });
+        let reply = self.chat(&body).await?;
+        let fixes = serde_json::from_str(&reply.text);
+        Ok(Answer {
+            fixes: fixes.map_err(|_| Error::Unusable)?,
+            tokens: reply.tokens,
+            generating: reply.generating,
+        })
+    }
+
+    async fn translate(&self, question: &Question) -> Result<Reply, Error> {
+        let settings = &question.settings;
+        // Every setting is sent, because those saved in oMLX are wrong for translation.
+        self.chat(&json!({
+            "model": question.model,
+            "messages": [{"role": "user", "content": question.prompt}],
+            "temperature": settings.temperature,
+            "top_p": settings.top_p,
+            "top_k": settings.top_k,
+            "min_p": 0,
+            "repetition_penalty": settings.repetition_penalty,
+            "presence_penalty": 0,
+            "frequency_penalty": 0,
+            "max_tokens": settings.max_tokens,
+        }))
+        .await
+    }
+
+    pub async fn chat(&self, body: &Value) -> Result<Reply, Error> {
         let request = self
             .request(Method::POST, "/v1/chat/completions")?
             .header(CONTENT_TYPE, "application/json")
             .body(body.to_string());
         let chat: Chat = self.receive(request).await?;
-        let choice = chat.choices.first().ok_or(Error::Unusable)?;
+        let choice = chat.choices.into_iter().next().ok_or(Error::Unusable)?;
         if choice.finish_reason.as_deref() == Some("length") {
             return Err(Error::Suppressed);
         }
-        let fixes = serde_json::from_str(&choice.message.content);
         let generating = Duration::try_from_secs_f32(chat.usage.generation_duration);
-        Ok(Answer {
-            fixes: fixes.map_err(|_| Error::Unusable)?,
+        Ok(Reply {
+            text: choice.message.content,
             tokens: chat.usage.completion_tokens,
             generating: generating.unwrap_or_default(),
         })
@@ -301,6 +329,11 @@ impl TextModel for Omlx {
         let (omlx, model) = (self.clone(), model.to_owned());
         let (instructions, caption) = (instructions.to_owned(), caption.to_owned());
         Box::pin(async move { Omlx::find_names(&omlx, &model, &instructions, &caption).await })
+    }
+
+    fn translate(&self, question: Question) -> Pending<Result<Reply, Error>> {
+        let omlx = self.clone();
+        Box::pin(async move { Omlx::translate(&omlx, &question).await })
     }
 }
 

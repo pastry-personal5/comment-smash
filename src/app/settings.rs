@@ -13,6 +13,15 @@ use crate::domain::session::AudioSource;
 pub const MODEL: &str = "cohere-transcribe-2.0-bf16";
 /// The model that P1-M45 measured.
 pub const NAME_MODEL: &str = "Qwen4-35B-A3B-oQ6e-mtp";
+/// The model that P1-M20 chose.
+pub const TRANSLATION_MODEL: &str = "Hy-MT3-7B-MLX-8bit";
+pub const CONTEXT_CAPTIONS: [usize; 4] = [0, 1, 2, 3];
+pub const TEMPERATURES: [f64; 3] = [0.0, 0.3, 0.7];
+pub const TOP_PS: [f64; 3] = [0.6, 0.8, 1.0];
+/// Zero turns it off.
+pub const TOP_KS: [u32; 3] = [20, 40, 0];
+pub const REPETITION_PENALTIES: [f64; 3] = [1.0, 1.05, 1.1];
+pub const MOST_TOKENS: [u32; 3] = [100, 200, 400];
 pub const WINDOW_SECONDS: [u32; 2] = [6, 12];
 pub const INTERVAL_SECONDS: [u32; 2] = [1, 2];
 /// Seconds that Info stays behind its source.
@@ -37,6 +46,7 @@ pub struct Settings {
     pub transcription: Transcription,
     pub name_checking: NameChecking,
     pub korean_translation: KoreanMode,
+    pub translation: Translation,
     pub omlx: Address,
     pub workspace: Workspace,
     pub windows: Windows,
@@ -59,6 +69,7 @@ impl Default for Settings {
             transcription: Transcription::default(),
             name_checking: NameChecking::default(),
             korean_translation: KoreanMode::Off,
+            translation: Translation::default(),
             omlx: Address::default(),
             workspace: Workspace::default(),
             windows: Windows::default(),
@@ -76,6 +87,7 @@ impl Settings {
             && INTERVAL_SECONDS.contains(&self.transcription.interval_seconds)
             && !self.transcription.model.is_empty()
             && !self.name_checking.model.is_empty()
+            && self.translation.is_valid()
             && self.omlx.port != 0
             && self.workspace.is_valid()
     }
@@ -161,6 +173,42 @@ pub enum KoreanMode {
     Off,
     FromTranscription,
     AfterCorrection,
+}
+
+/// How the translation model is asked. Fixed at Start.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Translation {
+    /// How many earlier captions go with each one.
+    pub context_captions: usize,
+    pub temperature: f64,
+    pub top_p: f64,
+    pub top_k: u32,
+    pub repetition_penalty: f64,
+    pub max_tokens: u32,
+}
+
+impl Default for Translation {
+    fn default() -> Self {
+        Self {
+            context_captions: 3,
+            temperature: 0.0,
+            top_p: 0.6,
+            top_k: 20,
+            repetition_penalty: 1.05,
+            max_tokens: 200,
+        }
+    }
+}
+
+impl Translation {
+    fn is_valid(&self) -> bool {
+        CONTEXT_CAPTIONS.contains(&self.context_captions)
+            && TEMPERATURES.contains(&self.temperature)
+            && TOP_PS.contains(&self.top_p)
+            && TOP_KS.contains(&self.top_k)
+            && REPETITION_PENALTIES.contains(&self.repetition_penalty)
+            && MOST_TOKENS.contains(&self.max_tokens)
+    }
 }
 
 /// Where oMLX listens. The key and captions go there, so it can only be this Mac.

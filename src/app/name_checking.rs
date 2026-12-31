@@ -13,6 +13,7 @@ use tokio::time::{Instant, timeout};
 
 use super::session::Pending;
 use super::status::Reporter;
+use super::translation::{Question, Reply};
 use crate::domain::captions::Caption;
 use crate::domain::names::{Fix, Names};
 use crate::domain::roster::MatchRoster;
@@ -54,6 +55,9 @@ pub trait TextModel: Send + Sync {
         instructions: &str,
         caption: &str,
     ) -> Pending<Result<Answer, RequestFailure>>;
+
+    /// Asks for a translation. Dropping the reply cancels the request.
+    fn translate(&self, question: Question) -> Pending<Result<Reply, RequestFailure>>;
 }
 
 /// What a session needs to check names. The model is fixed at Start.
@@ -241,19 +245,23 @@ pub mod tests {
     use std::sync::Mutex;
     use tokio::time::sleep;
 
-    type Reply = Result<Vec<Fix>, RequestFailure>;
+    type Fixes = Result<Vec<Fix>, RequestFailure>;
 
     /// Answers each caption with the next scripted reply, after a while.
     #[derive(Default)]
     pub struct Script {
         /// Milliseconds and the reply. Without one, nothing was misheard.
-        pub replies: Mutex<VecDeque<(u64, Reply)>>,
+        pub replies: Mutex<VecDeque<(u64, Fixes)>>,
         /// What was asked, without the first request.
         pub asked: Mutex<Vec<String>>,
         /// The first request takes this long, in milliseconds.
         pub loads_in: u64,
         pub is_missing: bool,
         pub instructions: Mutex<Vec<String>>,
+        /// The same for translations. Without one, it is a goal.
+        pub korean: Mutex<VecDeque<(u64, Result<String, RequestFailure>)>>,
+        /// What was to be translated, without the first request.
+        pub translated: Mutex<Vec<Question>>,
     }
 
     impl TextModel for Script {
@@ -281,6 +289,29 @@ pub mod tests {
                 sleep(Duration::from_millis(after)).await;
                 reply.map(|fixes| Answer {
                     fixes,
+                    tokens: 10,
+                    generating: Duration::from_millis(50),
+                })
+            })
+        }
+
+        fn translate(&self, question: Question) -> Pending<Result<Reply, RequestFailure>> {
+            let (after, reply) = if question.prompt.ends_with("\nKickoff.") {
+                (self.loads_in, Ok("킥오프".into()))
+            } else {
+                self.translated.lock().unwrap().push(question);
+                let reply = self.korean.lock().unwrap().pop_front();
+                reply.unwrap_or((100, Ok("골입니다.".into())))
+            };
+            let reply = if self.is_missing {
+                Err(RequestFailure::ModelMissing)
+            } else {
+                reply
+            };
+            Box::pin(async move {
+                sleep(Duration::from_millis(after)).await;
+                reply.map(|text| Reply {
+                    text,
                     tokens: 10,
                     generating: Duration::from_millis(50),
                 })

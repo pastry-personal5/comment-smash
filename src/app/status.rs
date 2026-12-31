@@ -71,6 +71,7 @@ pub struct Status {
     reports: Receiver<(Instant, SystemTime, Report)>,
     pub transcription: Responses,
     pub names: Responses,
+    pub translation: Responses,
     pub problems: Problems,
     /// The newest report of each source, with its time in seconds since 1970.
     quotas: HashMap<WebSource, (u64, Quota)>,
@@ -85,6 +86,7 @@ impl Status {
             reports,
             transcription: Responses::default(),
             names: Responses::default(),
+            translation: Responses::default(),
             problems: Problems::default(),
             quotas: HashMap::new(),
             service,
@@ -102,6 +104,7 @@ impl Status {
         match feature {
             Feature::Transcription => &mut self.transcription,
             Feature::NameChecking => &mut self.names,
+            Feature::Translation => &mut self.translation,
         }
     }
 
@@ -132,6 +135,7 @@ impl Status {
         let now = self.now();
         self.transcription.expire(now);
         self.names.expire(now);
+        self.translation.expire(now);
         self.problems.expire(now);
     }
 }

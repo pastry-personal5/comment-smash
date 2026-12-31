@@ -5,7 +5,6 @@ mod info;
 mod measure;
 mod panels;
 mod quit;
-mod sample;
 mod settings;
 mod setup;
 mod shell;
@@ -42,9 +41,12 @@ use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, Sheet
 use crate::app::session::{Pending, Sessions};
 use crate::app::settings::{
     Appearance, CAPTION_SIZES, Frame, Host, InfoItem, InfoTab, KoreanMode, Saver, Settings,
+    Translation,
 };
 use crate::app::status::{ServiceStatus, Status};
+use crate::app::translation::{Game, Translating};
 use crate::domain::clubs::{Club, Side};
+use crate::domain::matches::Competition;
 use crate::domain::roster::{ClubRoster, MatchRoster};
 use crate::domain::session::{AudioSource, Failure, Snapshot, State};
 use crate::domain::status::{Feature, RequestFailure};
@@ -121,6 +123,7 @@ enum SettingsPage {
     General,
     Transcribe,
     NameChecking,
+    Translate,
     KeyboardShortcuts,
 }
 
@@ -376,6 +379,7 @@ enum Message {
     NameModel(String),
     WindowSeconds(u32),
     IntervalSeconds(u32),
+    Translation(Translation),
     Restore(SettingsPage),
     ShowLogs,
     PressHeader(Panel),
@@ -919,6 +923,7 @@ impl App {
             | Message::NameModel(_)
             | Message::WindowSeconds(_)
             | Message::IntervalSeconds(_)
+            | Message::Translation(_)
             | Message::Restore(_)
                 if self.is_running() => {}
             Message::Host(host) => self.draft.host = host,
@@ -937,6 +942,7 @@ impl App {
             Message::IntervalSeconds(seconds) => {
                 self.settings.transcription.interval_seconds = seconds;
             }
+            Message::Translation(translation) => self.settings.translation = translation,
             Message::Restore(page) => {
                 settings::restored(page, &mut self.settings);
                 self.use_appearance();
@@ -1092,8 +1098,25 @@ impl App {
             KoreanMode::AfterCorrection if !name_checking => KoreanMode::Off,
             mode => mode,
         };
+        let after_correction = korean == KoreanMode::AfterCorrection;
+        // Without name checks, After correction has nothing to wait for.
+        let translates = korean != KoreanMode::Off && (names.is_some() || !after_correction);
+        let translating = translates.then(|| Translating {
+            after_correction,
+            settings: self.settings.translation.clone(),
+            game: self.matches.choice.as_ref().map(|choice| Game {
+                clubs: [&choice.home, &choice.away].map(|side| side.name().to_owned()),
+                competition: choice
+                    .game
+                    .as_ref()
+                    .filter(|game| game.competition != Competition::Other)
+                    .map(|game| setup::competition_name(game.competition)),
+            }),
+            roster: self.rosters.full(),
+        });
         let sessions = &self.services.sessions;
-        let started = sessions.start(self.settings.audio_source, transcription, names);
+        let source = self.settings.audio_source;
+        let started = sessions.start(source, transcription, names, translating);
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
         self.session = Some(Session {
@@ -1324,9 +1347,11 @@ impl App {
                 SettingsPage::Transcribe => Task::perform(service.speech_models(), move |result| {
                     Message::Models(attempt, result)
                 }),
-                SettingsPage::NameChecking => Task::perform(service.text_models(), move |result| {
-                    Message::TextModels(attempt, result)
-                }),
+                SettingsPage::NameChecking | SettingsPage::Translate => {
+                    Task::perform(service.text_models(), move |result| {
+                        Message::TextModels(attempt, result)
+                    })
+                }
                 SettingsPage::General | SettingsPage::KeyboardShortcuts => Task::none(),
             }
         } else {
@@ -1823,6 +1848,11 @@ mod tests {
         send(&mut app, [Message::StartOrStop]);
         assert_eq!(checks(&app), (false, false));
         assert_eq!(app.session.as_ref().unwrap().korean, KoreanMode::Off);
+        let translates = |app: &App| {
+            let session = app.session.as_ref().unwrap();
+            session.snapshot.translations.is_some()
+        };
+        assert!(!translates(&app));
         assert!(app.settings.name_checking.is_on);
         reach(&mut app, State::Ended(Outcome::Stopped));
 
@@ -1830,6 +1860,7 @@ mod tests {
         assert_eq!(checks(&app), (true, true));
         let session = app.session.as_ref().unwrap();
         assert_eq!(session.korean, KoreanMode::AfterCorrection);
+        assert!(translates(&app));
         reach(&mut app, State::Ended(Outcome::Stopped));
 
         send(&mut app, [Message::NoMatch]);
@@ -1844,6 +1875,16 @@ mod tests {
         send(&mut app, choose);
         assert!(app.is_running());
         assert_eq!(checks(&app), (true, false));
+        // From transcription needs no squads, and After correction does.
+        for (mode, expected) in [
+            (KoreanMode::FromTranscription, true),
+            (KoreanMode::AfterCorrection, false),
+        ] {
+            reach(&mut app, State::Ended(Outcome::Stopped));
+            send(&mut app, [Message::Korean(mode), Message::StartOrStop]);
+            assert_eq!(app.session.as_ref().unwrap().korean, mode);
+            assert_eq!(translates(&app), expected);
+        }
     }
 
     #[test]
@@ -2162,6 +2203,10 @@ mod tests {
                 Message::NameModel("other".into()),
                 Message::WindowSeconds(6),
                 Message::IntervalSeconds(2),
+                Message::Translation(Translation {
+                    temperature: 0.7,
+                    ..Translation::default()
+                }),
                 Message::Port("9000".into()),
                 Message::SaveAndTest,
             ]
@@ -2171,12 +2216,14 @@ mod tests {
         reach(&mut app, State::Ended(Outcome::Stopped));
         send(&mut app, changes());
         assert_eq!(app.settings.transcription.window_seconds, 6);
+        assert_eq!(app.settings.translation.temperature, 0.7);
         assert_eq!(app.settings.omlx.port, 9000);
         send(
             &mut app,
             [
                 Message::Restore(SettingsPage::Transcribe),
                 Message::Restore(SettingsPage::NameChecking),
+                Message::Restore(SettingsPage::Translate),
                 Message::Restore(SettingsPage::General),
             ],
         );

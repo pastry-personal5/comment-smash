@@ -508,17 +508,6 @@ fn by_hand(picked: ByHand) -> Element<'static, Message> {
 }
 
 fn session_settings(app: &App) -> Element<'_, Message> {
-    let later = |name| {
-        style::pair(
-            row![
-                text(name),
-                text("Not available yet.").size(12).style(style::muted)
-            ]
-            .spacing(8)
-            .align_y(Alignment::Center),
-            toggler(false),
-        )
-    };
     column![
         style::pair(
             "Audio source",
@@ -530,7 +519,7 @@ fn session_settings(app: &App) -> Element<'_, Message> {
         ),
         style::pair("Name checking", shell::name_switch(app)),
         shell::needs_match(app),
-        later("Korean translation"),
+        style::pair("Korean translation", shell::korean_choice(app)),
         style::pair(
             "Match info",
             toggler(app.settings.match_info).on_toggle(Message::MatchInfo),

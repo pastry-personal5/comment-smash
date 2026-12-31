@@ -2,7 +2,7 @@
 
 Comment Smash is a macOS app in development that turns football commentary into live captions and uses player and manager names to improve recognition.
 
-Version 1.0.0 is planned to offer opt-in Korean captions translated from English transcription or from English text after name checking. [Translation design](docs/architecture/caption-assembly.md#optional-korean-translation)
+Korean captions are off until you turn them on in More (⋯). They are translated from English transcription or from English text after name checking. [Translation design](docs/architecture/caption-assembly.md#optional-korean-translation)
 
 Before a session, you can pick the match from a list of the day's games. The list needs a free [Highlightly](https://highlightly.net) key, entered in Settings. The app then gets both squads from Wikipedia, or reads a match sheet of your own. [Match setup design](docs/ux-gui.md#match-setup)
 
@@ -12,7 +12,7 @@ An optional Info panel shows the score, match events, lineups and statistics fro
 
 A Status screen shows response times, transcription speed and recent problems. [Status design](docs/ux-gui.md#status)
 
-The app shows live English captions using oMLX on the same Mac. Korean still shows sample content. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)
+The app shows live English captions using oMLX on the same Mac. It can also check player names against the squads, and translate captions into Korean. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)
 
 - [Product specification](docs/product-spec.md) for v1.0.0
 - [Roadmap](docs/roadmap.md), [production architecture](docs/software-architecture.md) and [design documentation](docs/README.md)

@@ -441,6 +441,47 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn translations_send_every_setting() {
+        use crate::app::name_checking::TextModel;
+        use crate::app::translation::Question;
+        let reply = |reason: &str| {
+            let message = r#"{"content":"골입니다."}"#;
+            let choice = format!(r#"{{"message":{message},"finish_reason":"{reason}"}}"#);
+            (200, format!(r#"{{"choices":[{choice}]}}"#))
+        };
+        let service = Service::start(Box::new(move |count| match count {
+            1 => reply("stop"),
+            _ => reply("length"),
+        }));
+        let omlx = Omlx::at(service.endpoint.clone(), key().as_ref());
+        let question = Question {
+            model: "chosen",
+            prompt: "Goal!".into(),
+            settings: Default::default(),
+        };
+        let first = TextModel::translate(&omlx, question.clone()).await.unwrap();
+        assert_eq!(first.text, "골입니다.");
+        let long = TextModel::translate(&omlx, question).await;
+        assert_eq!(long.err(), Some(Error::Suppressed));
+        let sent = service.requests.lock().unwrap()[0].clone();
+        let body = sent.split_once("\r\n\r\n").unwrap().1;
+        let body: serde_json::Value = serde_json::from_str(body).unwrap();
+        let expected = serde_json::json!({
+            "model": "chosen",
+            "messages": [{"role": "user", "content": "Goal!"}],
+            "temperature": 0.0,
+            "top_p": 0.6,
+            "top_k": 20,
+            "min_p": 0,
+            "repetition_penalty": 1.05,
+            "presence_penalty": 0,
+            "frequency_penalty": 0,
+            "max_tokens": 200,
+        });
+        assert_eq!(body, expected);
+    }
+
+    #[tokio::test]
     async fn long_and_broken_replies_leave_audio_to_the_next_window() {
         let service = Service::start(Box::new(|count| match count {
             1 => text(&"go ".repeat(100)),

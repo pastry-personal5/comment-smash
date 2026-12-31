@@ -165,7 +165,9 @@ impl KeyStore for KeyFile {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::settings::{Appearance, Frame, Host, InfoItem, InfoTab, Layout, Place};
+    use crate::app::settings::{
+        Appearance, Frame, Host, InfoItem, InfoTab, Layout, Place, Translation,
+    };
     use crate::domain::session::AudioSource;
     use std::os::unix::fs::PermissionsExt;
 
@@ -194,6 +196,14 @@ mod tests {
             ..Settings::default()
         };
         settings.name_checking.is_on = true;
+        settings.translation = Translation {
+            context_captions: 0,
+            temperature: 0.7,
+            top_p: 0.8,
+            top_k: 0,
+            repetition_penalty: 1.1,
+            max_tokens: 400,
+        };
         settings.name_checking.model = "another".into();
         settings.transcription.model = "true: \"odd\" # name".into();
         settings.transcription.window_seconds = 6;
@@ -236,6 +246,7 @@ mod tests {
             "schema_version: 1\nask_before_quitting: maybe\ncaption_size: 900\nshow_times: false\n\
              unknown: 1\nomlx:\n  host: example.com\n  port: 9000\n\
              korean_translation: after_correction\nname_checking:\n  is_on: maybe\n\
+             translation:\n  temperature: 5\n  top_k: 40\n\
              transcription:\n  window_seconds: 7\n  interval_seconds: 2\n\
              workspace:\n  layout: rows2\n  places: [floating]\n",
         )
@@ -245,6 +256,7 @@ mod tests {
             ..Settings::default()
         };
         expected.omlx.port = 9000;
+        expected.translation.top_k = 40;
         expected.transcription.interval_seconds = 2;
         expected.workspace.layout = Layout::Rows2;
         assert_eq!(settings, expected);

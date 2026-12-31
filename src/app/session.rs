@@ -13,6 +13,7 @@ use tracing::Instrument;
 use super::name_checking::{Checker, NameChecking, TextModel};
 use super::settings::Transcription;
 use super::status::Reporter;
+use super::translation::{Translating, Translator};
 use crate::domain::audio::{Audio, Interval};
 use crate::domain::captions::Assembly;
 use crate::domain::roster::MatchRoster;
@@ -69,7 +70,7 @@ pub trait Recognizer: Send + Sync {
 pub struct Sessions {
     inputs: Arc<dyn AudioInputs>,
     recognizer: Arc<dyn Recognizer>,
-    names: Arc<dyn TextModel>,
+    texts: Arc<dyn TextModel>,
     status: Reporter,
     started: AtomicU64,
 }
@@ -88,31 +89,36 @@ impl Sessions {
     pub fn new(
         inputs: Arc<dyn AudioInputs>,
         recognizer: Arc<dyn Recognizer>,
-        names: Arc<dyn TextModel>,
+        texts: Arc<dyn TextModel>,
         status: Reporter,
     ) -> Self {
         Self {
             inputs,
             recognizer,
-            names,
+            texts,
             status,
             started: AtomicU64::new(0),
         }
     }
 
-    /// Without `names`, no names are checked.
+    /// Without `names`, no names are checked. Without `korean`, nothing is translated.
     pub fn start(
         &self,
         source: AudioSource,
         settings: Transcription,
         names: Option<NameChecking>,
+        korean: Option<Translating>,
     ) -> Session {
         let session = self.started.fetch_add(1, Ordering::Relaxed) + 1;
         let (stop, stopped) = oneshot::channel();
         let (rosters, newer_rosters) = mpsc::unbounded_channel();
         let checks_names = names.is_some();
         let names = names
-            .map(|names| Checker::new(self.names.clone(), self.status.clone(), session, names));
+            .map(|names| Checker::new(self.texts.clone(), self.status.clone(), session, names));
+        let translates = korean.is_some();
+        let korean = korean.map(|options| {
+            Translator::new(self.texts.clone(), self.status.clone(), session, options)
+        });
         let (publisher, snapshots) = watch::channel(Snapshot {
             session,
             state: State::Starting,
@@ -120,12 +126,14 @@ impl Sessions {
             captions: Vec::new(),
             tail: None,
             checks: names.as_ref().map(|names| names.checks().clone()),
+            translations: korean.as_ref().map(|korean| korean.translations().clone()),
         });
         let running = Running {
             inputs: self.inputs.clone(),
             recognizer: self.recognizer.clone(),
             captions: Assembly::default(),
             names,
+            korean,
             newer_rosters,
             publisher,
             source,
@@ -137,6 +145,7 @@ impl Sessions {
             session_id = session,
             audio_source = ?source,
             name_checking = checks_names,
+            translation = translates,
             outcome = tracing::field::Empty
         );
         Session {
@@ -153,6 +162,7 @@ struct Running {
     recognizer: Arc<dyn Recognizer>,
     captions: Assembly,
     names: Option<Checker>,
+    korean: Option<Translator>,
     newer_rosters: mpsc::UnboundedReceiver<MatchRoster>,
     publisher: watch::Sender<Snapshot>,
     source: AudioSource,
@@ -163,8 +173,6 @@ struct Running {
 impl Running {
     async fn run(mut self, mut stopped: oneshot::Receiver<()>) {
         tracing::info!("starting");
-        // Loads its model meanwhile.
-        let mut names = self.names.take();
         let started = {
             let mut opening = pin!(self.open());
             loop {
@@ -172,19 +180,23 @@ impl Running {
                     biased;
                     _ = &mut stopped => break Err(Outcome::Cancelled),
                     input = &mut opening => break input.map_err(Outcome::Interrupted),
-                    () = checked(&mut names) => {}
+                    // Both load their models meanwhile.
+                    () = checked(&mut self.names) => {}
+                    () = translated(&mut self.korean) => {}
                 }
             }
         };
-        self.names = names;
         let outcome = match started {
             Ok(input) => self.listen(input, stopped).await,
             Err(outcome) => outcome,
         };
         self.captions.close();
+        self.note();
         if let Some(names) = &mut self.names {
-            names.note(self.captions.captions());
             names.finish();
+        }
+        if let Some(korean) = &mut self.korean {
+            korean.finish();
         }
         tracing::Span::current().record("outcome", tracing::field::debug(outcome));
         match outcome {
@@ -277,7 +289,12 @@ impl Running {
                         names.use_roster(roster);
                     }
                 }
-                () = checked(&mut self.names) => self.publish(self.state(deadline)),
+                () = checked(&mut self.names) => {
+                    // A finished check can be what a translation waits for.
+                    self.note();
+                    self.publish(self.state(deadline));
+                }
+                () = translated(&mut self.korean) => self.publish(self.state(deadline)),
             }
             debug_assert!(stop_input.is_some() || deadline.is_some());
         }
@@ -300,10 +317,19 @@ impl Running {
             }
             Recognized::Failed(failure) => return Some(failure),
         }
-        if let Some(names) = &mut self.names {
-            names.note(self.captions.captions());
-        }
+        self.note();
         None
+    }
+
+    /// Passes on new captions and name checks.
+    fn note(&mut self) {
+        let captions = self.captions.captions();
+        if let Some(names) = &mut self.names {
+            names.note(captions);
+        }
+        if let Some(korean) = &mut self.korean {
+            korean.note(captions, self.names.as_ref().map(Checker::checks));
+        }
     }
 
     fn publish(&self, state: State) {
@@ -314,6 +340,10 @@ impl Running {
             captions: self.captions.captions().to_vec(),
             tail: self.captions.tail(),
             checks: self.names.as_ref().map(|names| names.checks().clone()),
+            translations: self
+                .korean
+                .as_ref()
+                .map(|korean| korean.translations().clone()),
         });
     }
 }
@@ -322,6 +352,14 @@ impl Running {
 async fn checked(names: &mut Option<Checker>) {
     match names {
         Some(names) => names.next().await,
+        None => std::future::pending().await,
+    }
+}
+
+/// Waits for the next finished translation. Forever, if nothing is translated.
+async fn translated(korean: &mut Option<Translator>) {
+    match korean {
+        Some(korean) => korean.next().await,
         None => std::future::pending().await,
     }
 }
@@ -350,8 +388,9 @@ mod tests {
     use super::*;
     use crate::app::name_checking::tests::{Script as Names, checking, haaland};
     use crate::app::status::{Status, tests::Silent};
+    use crate::app::translation::tests::translating;
     use crate::domain::audio::SAMPLE_RATE;
-    use crate::domain::session::Check;
+    use crate::domain::session::{Check, Translation};
     use std::sync::Mutex;
 
     fn sessions(inputs: Arc<dyn AudioInputs>, recognizer: Arc<dyn Recognizer>) -> Sessions {
@@ -496,20 +535,21 @@ mod tests {
     /// Runs a session, pressing Stop after some seconds, and returns every distinct state and
     /// the last snapshot.
     async fn run(sessions: &Sessions, stop_after: Option<u64>) -> (Vec<State>, Snapshot) {
-        run_with(sessions, stop_after, None).await
+        run_with(sessions, stop_after, None, None).await
     }
 
     async fn run_with(
         sessions: &Sessions,
         stop_after: Option<u64>,
         names: Option<NameChecking>,
+        korean: Option<Translating>,
     ) -> (Vec<State>, Snapshot) {
         let Session {
             stop,
             mut snapshots,
             work,
             rosters: _rosters,
-        } = sessions.start(AudioSource::SystemAudio, chosen(), names);
+        } = sessions.start(AudioSource::SystemAudio, chosen(), names, korean);
         let work = tokio::spawn(work);
         let mut states = vec![snapshots.borrow().state];
         let stopping = tokio::spawn(async move {
@@ -698,7 +738,7 @@ mod tests {
             let input = Arc::new(Input::seconds(2));
             let sessions = sessions_with(input, Arc::new(script), Arc::new(names));
             let began = Instant::now();
-            let (states, last) = run_with(&sessions, Some(5), checks.then(checking)).await;
+            let (states, last) = run_with(&sessions, Some(5), checks.then(checking), None).await;
             shown.push((states, last, began.elapsed()));
         }
         let (states, off, took) = shown[0].clone();
@@ -733,9 +773,93 @@ mod tests {
         ]);
         let input = Arc::new(Input::seconds(2));
         let sessions = sessions_with(input, Arc::new(script), names);
-        let (_, first) = run_with(&sessions, Some(3), Some(checking())).await;
+        let (_, first) = run_with(&sessions, Some(3), Some(checking()), None).await;
         assert_eq!(first.checks.unwrap().list[0], Check::NotChecked);
-        let (_, second) = run_with(&sessions, Some(9), Some(checking())).await;
+        let (_, second) = run_with(&sessions, Some(9), Some(checking()), None).await;
         assert!(second.captions.is_empty() && second.checks.unwrap().list.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn captions_are_the_same_with_translation_off_working_or_failing() {
+        let mut shown = Vec::new();
+        for (texts, mode) in [
+            (Names::default(), None),
+            (Names::default(), Some(false)),
+            (Names::default(), Some(true)),
+            (
+                Names {
+                    is_missing: true,
+                    ..Names::default()
+                },
+                Some(false),
+            ),
+            // Slower than everything else in the session.
+            (
+                Names {
+                    loads_in: 50_000,
+                    ..Names::default()
+                },
+                Some(true),
+            ),
+        ] {
+            texts
+                .replies
+                .lock()
+                .unwrap()
+                .push_back((300, Ok(haaland())));
+            let mut script = ready(vec![
+                reading(1, "Harland shoots. Over"),
+                reading(2, "Harland shoots. Over it goes"),
+            ]);
+            script.last = vec![reading(3, "Harland shoots. Over it goes now")];
+            let (input, texts) = (Arc::new(Input::seconds(2)), Arc::new(texts));
+            let sessions = sessions_with(input, Arc::new(script), texts.clone());
+            let began = Instant::now();
+            let korean = mode.map(translating);
+            let (states, last) = run_with(&sessions, Some(5), Some(checking()), korean).await;
+            let asked = texts.translated.lock().unwrap();
+            let sent = asked.first().map(|question| question.prompt.clone());
+            shown.push((states, last, began.elapsed(), sent));
+        }
+        let (states, off, took, _) = shown[0].clone();
+        assert_eq!(off.translations, None);
+        for (other_states, other, other_took, _) in &shown[1..] {
+            assert_eq!((other_states, other_took), (&states, &took));
+            assert_eq!(other.captions, off.captions);
+        }
+        let list = |run: usize| shown[run].1.translations.clone().unwrap().list;
+        let (no, unsure) = (Translation::Unavailable, Translation::NotConfirmed);
+        for (run, first) in [(1, "Harland shoots."), (2, "Haaland shoots.")] {
+            assert_eq!(list(run)[0], Translation::Korean("골입니다.".into()));
+            assert_eq!(list(run).last(), Some(&unsure));
+            assert!(shown[run].3.as_ref().unwrap().ends_with(first));
+        }
+        for run in [3, 4] {
+            assert_eq!(list(run)[0], no);
+        }
+        for run in 1..5 {
+            assert!(!list(run).contains(&Translation::Waiting));
+        }
+        assert!(shown[3].1.translations.as_ref().unwrap().model_missing);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_translation_from_an_earlier_session_never_reaches_the_next_one() {
+        let texts = Arc::new(Names::default());
+        let slow = (4_000, Ok("늦었습니다.".to_owned()));
+        texts.korean.lock().unwrap().push_back(slow);
+        let script = ready(vec![
+            reading(1, "Harland shoots. Over"),
+            reading(1, "Harland shoots. Over"),
+        ]);
+        let input = Arc::new(Input::seconds(2));
+        let sessions = sessions_with(input, Arc::new(script), texts.clone());
+        let korean = || Some(translating(false));
+        let (_, first) = run_with(&sessions, Some(3), None, korean()).await;
+        let first = first.translations.unwrap().list;
+        assert_eq!(first[0], Translation::Unavailable);
+        let (_, second) = run_with(&sessions, Some(9), None, korean()).await;
+        assert!(second.translations.unwrap().list.is_empty());
+        assert_eq!(texts.translated.lock().unwrap().len(), 1);
     }
 }

@@ -10,5 +10,6 @@ pub mod names;
 pub mod roster;
 pub mod session;
 pub mod status;
+pub mod translation;
 pub mod web;
 pub mod windows;

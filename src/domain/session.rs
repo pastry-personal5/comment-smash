@@ -1,5 +1,7 @@
 //! What a session is doing and what the viewer sees of it.
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 
 use super::captions::{Caption, Tail};
@@ -67,6 +69,25 @@ pub struct Checks {
     pub model_missing: bool,
 }
 
+/// The Korean of one caption.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Translation {
+    Waiting,
+    Korean(Arc<str>),
+    /// It failed, came too late, or failed a check.
+    Unavailable,
+    /// Only confirmed captions are translated.
+    NotConfirmed,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Translations {
+    /// One for each caption, in the same order.
+    pub list: Vec<Translation>,
+    /// The newest request found no such model.
+    pub model_missing: bool,
+}
+
 /// Everything the panels need, so the UI can skip to the newest one.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
@@ -77,4 +98,6 @@ pub struct Snapshot {
     pub tail: Option<Tail>,
     /// `None` if this session does not check names.
     pub checks: Option<Checks>,
+    /// `None` if this session does not translate.
+    pub translations: Option<Translations>,
 }

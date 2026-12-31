@@ -40,12 +40,12 @@ pub struct Corrected {
 }
 
 /// A word of the caption without the punctuation around it or a final “'s”.
-struct Word {
-    at: Range<usize>,
-    folded: String,
+pub struct Word {
+    pub at: Range<usize>,
+    pub folded: String,
 }
 
-fn words(text: &str) -> Vec<Word> {
+pub fn words(text: &str) -> Vec<Word> {
     let mut words = Vec::new();
     for part in text.split_whitespace() {
         let mark = |letter: char| !letter.is_alphanumeric();

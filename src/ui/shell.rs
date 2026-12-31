@@ -265,25 +265,15 @@ fn dialog<'a>(content: Element<'a, Message>, close: Message) -> Element<'a, Mess
 fn more(app: &App) -> Element<'_, Message> {
     let running = app.is_running();
     let help = |name, topic| with_help(text(name).into(), topic, app.display);
-    let korean: Element<'_, Message> = if running {
-        fixed(app.settings.korean_translation)
-    } else {
-        // After correction needs Name checking, and a pick list cannot dim one choice.
-        let modes = [
-            KoreanMode::Off,
-            KoreanMode::FromTranscription,
-            KoreanMode::AfterCorrection,
-        ];
-        let modes = &modes[..if app.checks_names() { 3 } else { 2 }];
-        let chosen = app.settings.korean_translation;
-        pick_list(modes.to_vec(), Some(chosen), Message::Korean).into()
-    };
     let sizes: Vec<u32> = CAPTION_SIZES.step_by(2).collect();
     column![
         text("More").size(17).font(style::BOLD),
         style::pair(help("Name checking", Topic::NameChecking), name_switch(app)),
         needs_match(app),
-        style::pair(help("Korean translation", Topic::KoreanTranslation), korean),
+        style::pair(
+            help("Korean translation", Topic::KoreanTranslation),
+            korean_choice(app)
+        ),
         running.then(|| {
             text("Name checking and Korean translation can change after Stop.")
                 .size(12)
@@ -327,6 +317,21 @@ pub fn name_switch(app: &App) -> Element<'_, Message> {
     toggler(app.checks_names())
         .on_toggle_maybe(can_change.then_some(Message::NameChecking))
         .into()
+}
+
+pub fn korean_choice(app: &App) -> Element<'_, Message> {
+    let chosen = app.settings.korean_translation;
+    if app.is_running() {
+        return fixed(chosen);
+    }
+    // After correction needs Name checking, and a pick list cannot dim one choice.
+    let modes = [
+        KoreanMode::Off,
+        KoreanMode::FromTranscription,
+        KoreanMode::AfterCorrection,
+    ];
+    let modes = &modes[..if app.checks_names() { 3 } else { 2 }];
+    pick_list(modes.to_vec(), Some(chosen), Message::Korean).into()
 }
 
 pub fn needs_match(app: &App) -> Option<Element<'_, Message>> {

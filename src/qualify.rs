@@ -4,13 +4,15 @@
 //!
 //! `COMMENT_SMASH_RUN` picks `phrases`, `fixed-6`, `rolling-6` or `rolling-12`.
 //! `COMMENT_SMASH_NAMES` checks names too, with `working` or `failing`. `COMMENT_SMASH_LINEUP`
-//! narrows the squads to the team sheet after that many seconds.
+//! narrows the squads to the team sheet after that many seconds. `COMMENT_SMASH_KOREAN`
+//! translates too, `from-transcription` or `after-correction`.
 //! `COMMENT_SMASH_STOP` stops after that many seconds. `COMMENT_SMASH_SAVE` names a folder to
 //! save the run in, for `qualify::score::score`.
 
 mod names;
 mod phrases;
 mod score;
+mod translation;
 
 use std::env;
 use std::fs;
@@ -30,8 +32,9 @@ use crate::app::name_checking::NameChecking;
 use crate::app::session::{Recognizer, Session, Sessions};
 use crate::app::settings::{Address, MODEL, NAME_MODEL, Transcription};
 use crate::app::status::{ModelService, Reporter, Status};
+use crate::app::translation::Translating;
 use crate::domain::audio::SAMPLE_RATE;
-use crate::domain::session::{AudioSource, Check, Outcome, State};
+use crate::domain::session::{AudioSource, Check, Outcome, State, Translation};
 use phrases::Phrases;
 
 #[derive(Serialize, Deserialize)]
@@ -61,6 +64,16 @@ struct Run {
     /// What name checking did with each caption.
     #[serde(default)]
     checked: Vec<String>,
+    /// `off`, `from-transcription` or `after-correction`.
+    #[serde(default)]
+    korean: String,
+    /// How long each translation took, and its result.
+    #[serde(default)]
+    translations: Vec<(u64, String)>,
+    /// For each caption, the milliseconds when it was finished and when its Korean was settled,
+    /// and the Korean.
+    #[serde(default)]
+    translated: Vec<(u64, u64, String)>,
     /// The most memory oMLX used, in bytes.
     #[serde(default)]
     memory: u64,
@@ -134,6 +147,19 @@ async fn replay() {
         model: model.into(),
         roster: names::full(&recording),
     });
+    let mode = env::var("COMMENT_SMASH_KOREAN").unwrap_or("off".into());
+    let after_correction = match mode.as_str() {
+        "off" => None,
+        "from-transcription" => Some(false),
+        "after-correction" => Some(true),
+        _ => panic!("unknown translation {mode}"),
+    };
+    let translating = after_correction.map(|after_correction| Translating {
+        after_correction,
+        settings: Default::default(),
+        game: Some(translation::game(&recording)),
+        roster: Some(names::full(&recording)),
+    });
     let lineup_after = env::var("COMMENT_SMASH_LINEUP").ok();
     let mut lineup = lineup_after.map(|at| {
         let at = Duration::from_secs(at.parse().unwrap());
@@ -151,7 +177,12 @@ async fn replay() {
         mut snapshots,
         rosters,
         work,
-    } = sessions.start(AudioSource::SystemAudio, settings, checks_names);
+    } = sessions.start(
+        AudioSource::SystemAudio,
+        settings,
+        checks_names,
+        translating,
+    );
     tokio::spawn(work);
     let memory = Arc::new(AtomicU64::new(0));
     let most = memory.clone();
@@ -171,6 +202,7 @@ async fn replay() {
     let mut began: Option<Instant> = None;
     let mut ending = None;
     let mut changes: Vec<(u64, usize, String, String)> = Vec::new();
+    let mut translated: Vec<(u64, u64, String)> = Vec::new();
     loop {
         let left = began.map_or(limit, |began| limit.saturating_sub(began.elapsed()));
         tokio::select! {
@@ -191,6 +223,21 @@ async fn replay() {
         if let Some((_, roster)) = lineup.take_if(|(at, _)| began.elapsed() >= *at) {
             println!("lineup after {} ms", began.elapsed().as_millis());
             rosters.send(roster).unwrap();
+        }
+        let now = began.elapsed().as_millis() as u64;
+        let list = snapshot.translations.iter().flat_map(|t| &t.list);
+        for (index, translation) in list.enumerate() {
+            if translated.len() == index {
+                translated.push((now, now, "Waiting".into()));
+            }
+            let (_, settled, shown) = &mut translated[index];
+            if shown == "Waiting" {
+                *settled = now;
+                *shown = match translation {
+                    Translation::Korean(korean) => korean.to_string(),
+                    other => format!("{other:?}"),
+                };
+            }
         }
         let (confirmed, provisional) = snapshot
             .tail
@@ -218,7 +265,7 @@ async fn replay() {
     let log = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
     let mut requests = Vec::new();
     let mut missed_ms = 0;
-    let mut checks = Vec::new();
+    let (mut checks, mut translations) = (Vec::new(), Vec::new());
     for line in log.lines() {
         let line: Value = serde_json::from_str(line).unwrap();
         let fields = &line["fields"];
@@ -231,6 +278,10 @@ async fn replay() {
             Some("name check") => {
                 let result = fields["result"].as_str().unwrap().to_owned();
                 checks.push((number("duration_ms"), number("revision"), result));
+            }
+            Some("translation") => {
+                let result = fields["result"].as_str().unwrap().to_owned();
+                translations.push((number("duration_ms"), result));
             }
             Some("audio missed") => missed_ms += number("missed_ms"),
             _ => {}
@@ -260,6 +311,9 @@ async fn replay() {
         names: checking,
         checks,
         checked: checked.collect(),
+        korean: mode,
+        translations,
+        translated,
         memory: memory.load(Ordering::Relaxed),
     };
     watching.abort();
@@ -274,6 +328,9 @@ async fn replay() {
             println!("{:7} = {check}", caption.0);
         }
     }
+    for (caption, korean) in run.captions.iter().zip(&run.translated) {
+        println!("{:7} {:5} ms {}", caption.0, korean.1 - korean.0, korean.2);
+    }
     println!("checks {:?}, {} bytes used", run.checks, run.memory);
     if let Some(folder) = env::var_os("COMMENT_SMASH_SAVE") {
         let stop = stop_after.map_or(String::new(), |at| format!("--stop-{at}"));
@@ -281,7 +338,14 @@ async fn replay() {
             "off" => String::new(),
             names => format!("--names-{names}"),
         };
-        let file = format!("{}--{}{names}{stop}.json", run.recording, run.recognizer);
+        let korean = match run.korean.as_str() {
+            "off" => String::new(),
+            korean => format!("--korean-{korean}"),
+        };
+        let file = format!(
+            "{}--{}{names}{korean}{stop}.json",
+            run.recording, run.recognizer
+        );
         // One line for each change keeps the file readable.
         let text = serde_json::to_string(&run).unwrap();
         let text = text.replace("],[", "],\n[") + "\n";

@@ -248,7 +248,6 @@ impl MatchRoster {
     }
 
     /// English names with their Korean spelling. A shared surname has none.
-    #[cfg_attr(not(test), expect(dead_code, reason = "P1-M46 translates with it"))]
     pub fn korean_names(&self) -> Vec<(&str, &str)> {
         let mut names = Vec::new();
         for form in self.forms() {

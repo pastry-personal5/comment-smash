@@ -10,7 +10,11 @@ use iced::{Alignment, Element, Fill, padding};
 use super::shell::FIXED;
 use super::{App, Message, SettingsPage, status, style};
 use crate::app::connection::KeySource;
-use crate::app::settings::{Address, Appearance, Host, INTERVAL_SECONDS, Settings, WINDOW_SECONDS};
+use crate::app::settings::{
+    Address, Appearance, CONTEXT_CAPTIONS, Host, INTERVAL_SECONDS, MOST_TOKENS,
+    REPETITION_PENALTIES, Settings, TEMPERATURES, TOP_KS, TOP_PS, TRANSLATION_MODEL, Translation,
+    WINDOW_SECONDS,
+};
 use crate::domain::status::RequestFailure;
 
 const PAGE_WIDTH: f32 = 560.0;
@@ -142,6 +146,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
         item(SettingsPage::General, "General"),
         item(SettingsPage::Transcribe, "Transcribe"),
         item(SettingsPage::NameChecking, "Name checking"),
+        item(SettingsPage::Translate, "Translate"),
         item(SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
     ]
     .spacing(4)
@@ -151,6 +156,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
         SettingsPage::General => general(app),
         SettingsPage::Transcribe => transcribe(app),
         SettingsPage::NameChecking => name_checking(app),
+        SettingsPage::Translate => translate(app),
         SettingsPage::KeyboardShortcuts => column![
             text("Keyboard Shortcuts").size(17).font(style::BOLD),
             text("Nothing here yet.").style(style::muted),
@@ -394,6 +400,143 @@ fn name_checking(app: &App) -> Element<'_, Message> {
     .into()
 }
 
+/// One of the values a setting can have, with its name.
+#[derive(Debug, Clone, PartialEq)]
+struct Named<T>(T, String);
+
+impl<T> fmt::Display for Named<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.1)
+    }
+}
+
+/// A list of values, or only the chosen one if it cannot change now.
+fn choice<'a, T: Clone + PartialEq + 'a>(
+    can_change: bool,
+    values: &[T],
+    chosen: T,
+    name: fn(&T) -> String,
+    message: impl Fn(T) -> Message + 'a,
+) -> Element<'a, Message> {
+    if !can_change {
+        return super::shell::fixed(name(&chosen));
+    }
+    let named = |value: &T| Named(value.clone(), name(value));
+    let values: Vec<_> = values.iter().map(named).collect();
+    let chosen = Some(named(&chosen));
+    pick_list(values, chosen, move |Named(value, _)| message(value)).into()
+}
+
+fn changed<T>(app: &App, change: fn(&mut Translation, T)) -> impl Fn(T) -> Message + use<T> {
+    let chosen = app.settings.translation.clone();
+    move |value| {
+        let mut changed = chosen.clone();
+        change(&mut changed, value);
+        Message::Translation(changed)
+    }
+}
+
+fn translate(app: &App) -> Element<'_, Message> {
+    let chosen = &app.settings.translation;
+    let can_change = !app.is_running();
+    // Sampling has no effect at temperature 0.
+    let can_sample = can_change && chosen.temperature > 0.0;
+    let state = match &app.text_models {
+        None => "Not checked yet",
+        Some(models) if models.iter().any(|id| id == TRANSLATION_MODEL) => "Ready",
+        Some(_) => "Missing. Add it to oMLX.",
+    };
+    let decimal = |value: &f64| value.to_string();
+    column![
+        text("Translate").size(17).font(style::BOLD),
+        fixed_note(app),
+        style::pair(labeled("Translation model", TRANSLATION_MODEL), text(state)),
+        style::pair(
+            labeled(
+                "Earlier captions sent",
+                "They help the model understand who and what is meant."
+            ),
+            choice(
+                can_change,
+                &CONTEXT_CAPTIONS.map(|count| count as u32),
+                chosen.context_captions as u32,
+                u32::to_string,
+                changed(app, |t, count| t.context_captions = count as usize),
+            )
+        ),
+        style::pair(
+            labeled(
+                "Temperature",
+                "0 always gives the same Korean for the same English."
+            ),
+            choice(
+                can_change,
+                &TEMPERATURES,
+                chosen.temperature,
+                decimal,
+                changed(app, |t, value| t.temperature = value),
+            )
+        ),
+        style::pair(
+            labeled(
+                "Top-p",
+                "Leaves out unlikely words. No effect at temperature 0."
+            ),
+            choice(
+                can_sample,
+                &TOP_PS,
+                chosen.top_p,
+                decimal,
+                changed(app, |t, value| t.top_p = value),
+            )
+        ),
+        style::pair(
+            labeled(
+                "Top-k",
+                "How many words the model picks from. No effect at temperature 0."
+            ),
+            choice(
+                can_sample,
+                &TOP_KS,
+                chosen.top_k,
+                |count| if *count == 0 {
+                    "Off".into()
+                } else {
+                    count.to_string()
+                },
+                changed(app, |t, count| t.top_k = count),
+            )
+        ),
+        style::pair(
+            labeled(
+                "Repetition penalty",
+                "Above 1, the model repeats itself less."
+            ),
+            choice(
+                can_change,
+                &REPETITION_PENALTIES,
+                chosen.repetition_penalty,
+                decimal,
+                changed(app, |t, value| t.repetition_penalty = value),
+            )
+        ),
+        style::pair(
+            labeled("Longest reply", "A longer translation is not shown."),
+            choice(
+                can_change,
+                &MOST_TOKENS,
+                chosen.max_tokens,
+                |count| format!("{count} tokens"),
+                changed(app, |t, count| t.max_tokens = count),
+            )
+        ),
+        restore(SettingsPage::Translate, app),
+    ]
+    .spacing(16)
+    .max_width(PAGE_WIDTH)
+    .into()
+}
+
 fn transcribe(app: &App) -> Element<'_, Message> {
     let chosen = &app.settings.transcription;
     let window = Seconds(chosen.window_seconds);
@@ -472,6 +615,7 @@ pub fn restored(page: SettingsPage, settings: &mut Settings) {
         }
         SettingsPage::Transcribe => settings.transcription = first.transcription,
         SettingsPage::NameChecking => settings.name_checking.model = first.name_checking.model,
+        SettingsPage::Translate => settings.translation = first.translation,
         SettingsPage::KeyboardShortcuts => {}
     }
 }
