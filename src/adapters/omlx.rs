@@ -129,7 +129,10 @@ impl Omlx {
     }
 
     pub async fn models(&self) -> Result<Vec<String>, Error> {
-        self.models_for(&["audio_stt"]).await
+        let mut models = self.models_for(&["audio_stt"]).await?;
+        // Voxtral is made for live streams and was never tested with rolling windows.
+        models.retain(|model| !model.to_lowercase().contains("voxtral"));
+        Ok(models)
     }
 
     /// Leaves out models that oMLX says do something else.

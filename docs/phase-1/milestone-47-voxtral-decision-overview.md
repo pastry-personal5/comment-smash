@@ -4,7 +4,7 @@ Status: Dropped — on 2026-12-31 the owner chose to stay with Cohere without te
 
 Find out whether Voxtral gives better live captions than Cohere, and enable it only if it does. [Architecture](milestone-47-voxtral-decision-architecture.md)
 
-Design: [Caption qualification](../architecture/qualification.md) · [Conditional realtime adapter](../architecture/recognition-and-omlx.md#conditional-realtime-adapter)
+Design: [Caption qualification](../architecture/qualification.md)
 
 ## Scope
 

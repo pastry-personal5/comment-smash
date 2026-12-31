@@ -21,7 +21,7 @@ Keep name checking off and input processing identical across runs, including gai
 | Useful player names | Report mention precision and recall, correct names stable before the next player is named, wrong-player substitutions and invented names during crowd-only audio. Count repeated mentions as separate occurrences and use the same accepted spoken forms across runs. |
 | Continuity | Report provisional revisions per minute, the longest interval of reference speech without a corresponding caption, capture loss, uncovered recognition intervals, queue age, suppression and time from Stop or replay end to the terminal snapshot. |
 
-The word times come from ChatGPT Astra, so they are estimates. Check some by ear, record the errors found, and treat smaller differences between runs as no difference. No milestone plans to make them, because [P1-M47](../phase-1/milestone-47-voxtral-decision-overview.md) was dropped. Without them, compare two paths by when each confirmed the same word of the same recording.
+The word times come from ChatGPT Astra, so they are estimates. Check some by ear, record the errors found, and treat smaller differences between runs as no difference. No milestone plans to make them. Without them, compare two paths by when each confirmed the same word of the same recording.
 
 Use the same references and normalization for paired runs. For append-only baselines, count each correct word as stable from its first display. A provisional revision changes or removes words already shown. Mark absent word timings, incomplete trials and which observations came from server, replay or live UI. Existing [saved WER and phrase timing](../research/live-commentary-strategies.md) describe the old experiments.
 

@@ -9,7 +9,7 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Product specification](product-spec.md) | v1.0.0 viewer, features, privacy, exclusions and undecided items. |
 | [Software architecture](software-architecture.md) | Production layers, module boundaries, ports, data flow and implementation order. |
 | [Audio and session lifecycle](architecture/audio-and-session.md) | Capture, paced replay, buffering, Stop and restart. |
-| [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, local service and conditional realtime support. |
+| [Recognition and direct oMLX integration](architecture/recognition-and-omlx.md) | Rolling requests, backpressure, and the local service. |
 | [Caption assembly, name checking and translation](architecture/caption-assembly.md) | Stable and provisional text, optional name checks and Korean captions, and UI updates. |
 | [Rosters and persistent storage](architecture/rosters-and-storage.md) | Roster library, Wikipedia source, match sheets, and files kept on disk. |
 | [Match info](architecture/match-info.md) | Match list and Info panel data: components, ports, request schedule, live text, viewing delay and lineups. |

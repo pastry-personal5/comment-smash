@@ -118,7 +118,6 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 
 | Change | Expected to touch |
 |---|---|
-| Enable Voxtral realtime (not in v1.0.0) | A new recognizer in `adapters`, `main`, and committed text in the recognizer port and caption assembly. [Plan](phase-1/milestone-47-voxtral-decision-architecture.md#modules) |
 | Change the choices of window length or cadence | The settings values in `app` |
 | Add a saved setting | The settings values in `app`, and `ui` |
 | Replace Wikipedia or parse a new squad template | The roster source |

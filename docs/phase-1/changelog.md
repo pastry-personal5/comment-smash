@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner asked to remove Voxtral. Settings → Transcribe no longer lists its models, and the current design docs no longer describe it. Research, finished milestones and the dropped P1-M47 plan keep their records.
 - 2026-12-31 — P1-M46 and P1-M48 are built, meet every limit that Claude can check, and wait for the owner's review. Whether Hy-MT3 keeps to 10% serious mistakes is open until the blind review in P1-M64. [P1-M46 results](milestone-46-korean-translation-overview.md#results) · [P1-M48 results](milestone-48-ux-finish-overview.md#results)
 - 2026-12-31 — The owner accepted the P1-M45 results, dropped P1-M47, and approved the shortcuts, limits and scope of P1-M48. The app stays with rolling Cohere. The delay limits left open in [P1-M39](milestone-39-english-caption-qualification-overview.md#limits) stay unchecked, because only P1-M47 needed word times.
 - 2026-12-31 — P1-M45 meets its limits and waits for the owner’s review. [Results](milestone-45-name-checking-overview.md#results)

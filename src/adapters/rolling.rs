@@ -248,7 +248,7 @@ mod tests {
                     let request = read_request(&mut stream);
                     let (status, body) = if request.starts_with("GET /v1/models") {
                         let model = format!(
-                            r#"{{"data":[{{"id":"{MODEL}"}},{{"id":"other","model_type":"audio_stt"}},{{"id":"chat","model_type":"llm"}}]}}"#
+                            r#"{{"data":[{{"id":"{MODEL}"}},{{"id":"other","model_type":"audio_stt"}},{{"id":"Voxtral-Mini","model_type":"audio_stt"}},{{"id":"chat","model_type":"llm"}}]}}"#
                         );
                         (200, model)
                     } else {
@@ -372,7 +372,7 @@ mod tests {
         let sent = service.requests.lock().unwrap().join("");
         assert!(sent.contains("other") && !sent.contains(MODEL));
         recognizer.check(&settings).await.unwrap();
-        for missing in ["chat", "gone"] {
+        for missing in ["chat", "gone", "Voxtral-Mini"] {
             settings.model = missing.into();
             let checked = recognizer.check(&settings).await;
             assert_eq!(checked, Err(Failure::ModelMissing));
