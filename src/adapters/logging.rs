@@ -22,7 +22,9 @@ const CLEAN_EVERY: Duration = Duration::from_secs(60 * 60);
 static OPEN: Mutex<Option<(WorkerGuard, ErrorCounter)>> = Mutex::new(None);
 
 /// Starts logging. If it cannot, says so once and the app runs without log files.
-pub fn start() {
+///
+/// `debug` adds per-window detail.
+pub fn start(debug: bool) {
     let opened = env::home_dir()
         .ok_or(io::Error::from(io::ErrorKind::NotFound))
         .map(|home| home.join("Library/Logs/Comment Smash"))
@@ -39,7 +41,7 @@ pub fn start() {
         *open = Some((guard, writer.error_counter()));
     }
     // Only fails if logging has already started.
-    let _ = tracing::subscriber::set_global_default(subscriber(writer));
+    let _ = tracing::subscriber::set_global_default(subscriber(writer, debug));
     clean_up_hourly(folder);
 }
 
@@ -76,11 +78,16 @@ fn queue(writer: impl Write + Send + 'static) -> (NonBlocking, WorkerGuard) {
 }
 
 /// Other libraries are left out, because their messages can hold text that must not be logged.
-fn subscriber<W>(writer: W) -> impl tracing::Subscriber + Send + Sync
+fn subscriber<W>(writer: W, debug: bool) -> impl tracing::Subscriber + Send + Sync
 where
     W: for<'a> MakeWriter<'a> + Send + Sync + 'static,
 {
-    let ours = Targets::new().with_target(env!("CARGO_CRATE_NAME"), LevelFilter::INFO);
+    let level = if debug {
+        LevelFilter::DEBUG
+    } else {
+        LevelFilter::INFO
+    };
+    let ours = Targets::new().with_target(env!("CARGO_CRATE_NAME"), level);
     tracing_subscriber::registry().with(
         tracing_subscriber::fmt::layer()
             .json()
@@ -170,7 +177,7 @@ mod tests {
     fn logged(work: impl FnOnce()) -> Vec<String> {
         let memory = Memory::default();
         let writer = memory.clone();
-        tracing::subscriber::with_default(subscriber(move || writer.clone()), work);
+        tracing::subscriber::with_default(subscriber(move || writer.clone(), false), work);
         let bytes = memory.0.lock().unwrap().clone();
         let text = String::from_utf8(bytes).unwrap();
         text.lines().map(String::from).collect()

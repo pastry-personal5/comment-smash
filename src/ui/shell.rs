@@ -11,8 +11,9 @@ use super::style::Display;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, Delay, KoreanMode, LAYOUT_ID, Message, Popup, Screen,
-    SettingsPage, Topic, elapsed, help_id, panels, sample, status, style,
+    SettingsPage, Topic, elapsed, help_id, panels, status, style,
 };
+use crate::domain::session::{Failure, Outcome, State};
 
 const HELP_WIDTH: f32 = 320.0;
 const LAYOUTS_WIDTH: f32 = 180.0;
@@ -20,7 +21,7 @@ const FIXED: &str = "Can change after Stop.";
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
-        Screen::Transcribe => column![toolbar(app), panels::grid(app)].into(),
+        Screen::Transcribe => column![toolbar(app), message_bar(app), panels::grid(app)].into(),
         Screen::Status => status::view(app),
         Screen::Settings => settings(app),
     };
@@ -67,7 +68,7 @@ fn sidebar(app: &App) -> Element<'_, Message> {
     container(
         column![
             item(Screen::Transcribe, "Transcribe", 0),
-            item(Screen::Status, "Status", app.problems.new),
+            item(Screen::Status, "Status", app.status.problems.new),
             Space::new().height(Fill),
             item(Screen::Settings, "Settings", 0),
         ]
@@ -81,27 +82,95 @@ fn sidebar(app: &App) -> Element<'_, Message> {
 }
 
 pub fn session_state(app: &App) -> &'static str {
-    match app.session {
+    match app.session.as_ref().map(|session| session.snapshot.state) {
         None => "Ready",
-        Some(session) if session.listening => "Listening",
-        Some(_) => "Stopped",
+        Some(State::Starting) => "Starting",
+        Some(State::Listening) => "Listening",
+        Some(State::Finishing) => "Finishing",
+        Some(State::Ended(Outcome::Interrupted(_))) => "Interrupted",
+        Some(State::Ended(_)) => "Stopped",
+    }
+}
+
+/// What went wrong with the last session, under the toolbar.
+fn message_bar(app: &App) -> Option<Element<'_, Message>> {
+    let session = app.session.as_ref()?;
+    let State::Ended(outcome) = session.snapshot.state else {
+        return None;
+    };
+    let message = match outcome {
+        Outcome::Stopped | Outcome::Cancelled => return None,
+        Outcome::Incomplete => "The last few seconds could not be captioned.".to_owned(),
+        // Without a time, the session never started listening.
+        Outcome::Interrupted(failure) if session.listening_since.is_none() => {
+            reason(failure).to_owned()
+        }
+        Outcome::Interrupted(failure) => {
+            format!(
+                "Stopped at {}. {}",
+                elapsed(session.elapsed),
+                reason(failure)
+            )
+        }
+    };
+    let bar = container(text(message))
+        .padding([8, 12])
+        .width(Fill)
+        .style(style::boxed);
+    Some(container(bar).padding(padding::horizontal(10)).into())
+}
+
+fn reason(failure: Failure) -> &'static str {
+    match failure {
+        Failure::AudioPermission => {
+            "macOS does not allow this app to use the audio source. Allow it in System Settings → Privacy & Security, then press Start."
+        }
+        Failure::NoAudioDevice => {
+            "No audio device was found. Choose one in System Settings → Sound, then press Start."
+        }
+        Failure::DeviceNotOutputOnly => {
+            "System audio cannot be read from a device that also has a microphone. Choose the Mac speakers in System Settings → Sound → Output, then press Start."
+        }
+        Failure::AudioFormat => {
+            "The audio device uses a format this app cannot read. Choose another in System Settings → Sound, then press Start."
+        }
+        Failure::AudioLost => "The audio source stopped. Check it, then press Start.",
+        Failure::ServiceUnreachable => {
+            "oMLX is not running on this Mac. Open it, then press Start."
+        }
+        Failure::KeyRefused => {
+            "oMLX did not accept the key. Check the key in config/global_config.yaml, then open the app again."
+        }
+        Failure::ModelMissing => {
+            "oMLX does not have the transcription model cohere-transcribe-2.0-bf16. Add it there, then press Start."
+        }
+        Failure::RecognitionFailing => "Transcription kept failing. Check oMLX, then press Start.",
     }
 }
 
 fn toolbar(app: &App) -> Element<'_, Message> {
-    let listening = app.is_listening();
-    let start = button(text(if listening { "Stop" } else { "Start" }).center())
+    let running = app.is_running();
+    // Disabled while the last captions arrive.
+    let can_press = app
+        .session
+        .as_ref()
+        .is_none_or(|session| !session.is_running() || session.stop.is_some());
+    let start = button(text(if running { "Stop" } else { "Start" }).center())
         .width(70)
-        .style(if listening {
+        .style(if running {
             button::danger
         } else {
             button::primary
         })
-        .on_press(Message::StartOrStop);
-    let time = app.session.map(|session| elapsed(session.elapsed));
+        .on_press_maybe(can_press.then_some(Message::StartOrStop));
+    let time = app
+        .session
+        .as_ref()
+        .filter(|session| session.listening_since.is_some())
+        .map(|session| elapsed(session.elapsed));
     let state = row![
         text("●").size(10).style(move |theme: &iced::Theme| {
-            if listening {
+            if running {
                 text::success(theme)
             } else {
                 style::muted(theme)
@@ -113,7 +182,7 @@ fn toolbar(app: &App) -> Element<'_, Message> {
     .spacing(6)
     .align_y(Alignment::Center)
     .width(150);
-    let source: Element<'_, Message> = if listening {
+    let source: Element<'_, Message> = if running {
         fixed(app.audio_source)
     } else {
         pick_list(
@@ -133,8 +202,8 @@ fn toolbar(app: &App) -> Element<'_, Message> {
         state,
         source,
         // Opens Match setup, once that exists.
-        button(sample::CLUBS).style(style::outlined(false)),
-        listening.then(|| text(FIXED).size(12).style(style::muted)),
+        button("Choose match").style(style::outlined(false)),
+        running.then(|| text(FIXED).size(12).style(style::muted)),
         Space::new().width(Fill),
         shown(Panel::English, "English"),
         shown(Panel::Corrected, "Corrected"),
@@ -171,9 +240,9 @@ fn dialog<'a>(content: Element<'a, Message>, close: Message) -> Element<'a, Mess
 }
 
 fn more(app: &App) -> Element<'_, Message> {
-    let listening = app.is_listening();
+    let running = app.is_running();
     let help = |name, topic| with_help(text(name).into(), topic, app.display);
-    let korean: Element<'_, Message> = if listening {
+    let korean: Element<'_, Message> = if running {
         fixed(app.korean)
     } else {
         // After correction needs Name checking, and a pick list cannot dim one choice.
@@ -190,11 +259,10 @@ fn more(app: &App) -> Element<'_, Message> {
         text("More").size(17).font(style::BOLD),
         style::pair(
             help("Name checking", Topic::NameChecking),
-            toggler(app.name_checking)
-                .on_toggle_maybe((!listening).then_some(Message::NameChecking))
+            toggler(app.name_checking).on_toggle_maybe((!running).then_some(Message::NameChecking))
         ),
         style::pair(help("Korean translation", Topic::KoreanTranslation), korean),
-        listening.then(|| {
+        running.then(|| {
             text("Name checking and Korean translation can change after Stop.")
                 .size(12)
                 .style(style::muted)

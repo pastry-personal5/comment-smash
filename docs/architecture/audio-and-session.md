@@ -14,7 +14,7 @@ Handle permission denial, unsupported configurations and unavailable devices as 
 
 ## Audio frame contract
 
-A frame identifies the session, its start sample and its sample count. Audio is 16 kHz mono signed PCM16. Positions start at zero and count samples after conversion to 16 kHz. The frame covers the half-open interval from its start sample to its start sample plus the count. Replay advances the same sample positions and delivers frames at normal playback speed. Time reference word ends on the capture or replay clock and timestamp snapshot display against that clock so measurements include window collection, recognition and rendering.
+A frame gives its start sample and its sample count. It travels on a channel that belongs to one session. Audio is 16 kHz mono signed PCM16. Positions start at zero and count samples after conversion to 16 kHz. The frame covers the half-open interval from its start sample to its start sample plus the count. Replay advances the same sample positions and delivers frames at normal playback speed. Time reference word ends on the capture or replay clock and timestamp snapshot display against that clock so measurements include window collection, recognition and rendering.
 
 Hand capture input off through a bounded buffer and convert it outside the device callback. Advance the sample timeline across omitted input and report the resulting gap in 16 kHz sample positions. Carry the final source position through Stop so a dropped tail can be reported even if no later frame arrives. Keep the recent audio history bounded by samples and retain quiet frames around potential breaks. [Recognition scheduling](recognition-and-omlx.md#rolling-window-scheduling)
 

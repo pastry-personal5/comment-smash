@@ -7,11 +7,17 @@ description = "Live captions for English football commentary on macOS"
 publish = false
 
 [dependencies]
+cpal = "0.18"
 iced = { version = "0.14", default-features = false, features = ["advanced", "image-without-codecs", "tiny-skia", "tokio"] }
 # Iced decodes the icons through this crate, so only its PNG decoder is enabled.
 image = { version = "0.25", default-features = false, features = ["png"] }
 # The version Iced already uses. Lets the app answer when macOS asks to quit it.
 objc2 = "0.5"
+reqwest = { version = "0.13", default-features = false, features = ["multipart"] }
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = { version = "3", default-features = false, features = ["deserialize"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-appender = "0.2.6"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json"] }
@@ -19,3 +25,6 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 # Iced draws in software here, which is too slow to use without optimization.
 [profile.dev.package."*"]
 opt-level = 3
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }

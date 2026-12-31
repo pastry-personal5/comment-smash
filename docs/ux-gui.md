@@ -6,9 +6,9 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens on the panels and shows sample content only. It has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. Start and Stop run a sample session.
+The app opens on the panels. English shows real captions from System audio or Microphone. Corrected English, Korean and Info show sample content and are labeled “Sample”. Status shows real measurements for transcription and oMLX. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
 
-Settings has a General page and an empty Keyboard Shortcuts page. Its one choice, whether to ask before quitting, is the only one saved. Not built yet: Match setup, the other settings, the message bar, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has a General page and an empty Keyboard Shortcuts page. Its one choice, whether to ask before quitting, is the only one saved. Not built yet: Match setup, the other settings, smooth scrolling and links. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 

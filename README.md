@@ -8,9 +8,9 @@ Before a session, you will be able to pick the match from a list of the day's ga
 
 An optional Info panel is planned to show the score, match events, lineups and live text from web services. [Match info design](docs/architecture/match-info.md)
 
-A Status screen is planned to show response times, model speed, web requests used and recent problems. [Status design](docs/ux-gui.md#status)
+A Status screen shows response times, transcription speed and recent problems. Web requests will follow. [Status design](docs/ux-gui.md#status)
 
-The app does not caption anything yet. To see its window with sample content, run `cargo run` on a Mac with Rust and Xcode installed.
+The app shows live English captions using oMLX on the same Mac. Corrected English, Korean and Info still show sample content. Run `cargo run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)
 
 - [Product specification](docs/product-spec.md) for v1.0.0
 - [Roadmap](docs/roadmap.md), [production architecture](docs/software-architecture.md) and [design documentation](docs/README.md)

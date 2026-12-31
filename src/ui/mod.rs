@@ -1,9 +1,8 @@
-//! The main window, its panels and the floating panels, on sample content.
+//! The main window, its panels and the floating panels.
 
 mod info;
 mod measure;
 mod panels;
-mod problems;
 mod quit;
 mod sample;
 mod shell;
@@ -11,11 +10,13 @@ mod status;
 mod style;
 mod workspace;
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use iced::futures::stream;
 use iced::keyboard::{self, Key, key::Named};
 use iced::theme::Mode;
 use iced::widget::Id;
@@ -23,9 +24,13 @@ use iced::widget::operation::{scroll_to, snap_to_end};
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, time, window};
 
+use tokio::sync::oneshot;
+
+use crate::app::session::Sessions;
 use crate::app::settings::{Settings, SettingsStore};
+use crate::app::status::{ServiceStatus, Status};
+use crate::domain::session::{AudioSource, Failure, Snapshot, State};
 use info::{InfoItem, InfoTab};
-use problems::{Kind, Problems};
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
 
@@ -34,22 +39,37 @@ const MAIN_SIZE: Size = Size::new(1500.0, 900.0);
 const MAIN_MIN_SIZE: Size = Size::new(1200.0, 700.0);
 const FLOATING_SIZE: Size = Size::new(640.0, 420.0);
 const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
+const CHECK_SERVICE_EVERY: Duration = Duration::from_secs(5);
 const DRAG_THRESHOLD: f32 = 10.0;
 const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
 
 /// `before_quit` also runs when macOS ends the app without returning from here.
-pub fn run(store: Arc<dyn SettingsStore>, before_quit: fn()) -> iced::Result {
+pub fn run(
+    store: Arc<dyn SettingsStore>,
+    sessions: Arc<Sessions>,
+    status: Status,
+    before_quit: fn(),
+) -> iced::Result {
     quit::set_before_quit(before_quit);
-    iced::daemon(move || App::boot(store.clone()), App::update, App::view)
-        .title(App::title)
-        .theme(|app: &App, _: window::Id| style::theme(app.display.mode))
-        .subscription(App::subscription)
-        .settings(iced::Settings {
-            default_font: style::REGULAR,
-            default_text_size: 14.into(),
-            ..iced::Settings::default()
-        })
-        .run()
+    // Iced could start an app more than once, but never does for a daemon.
+    let status = Cell::new(Some(status));
+    iced::daemon(
+        move || {
+            let status = status.take().expect("the app starts once");
+            App::boot(store.clone(), sessions.clone(), status)
+        },
+        App::update,
+        App::view,
+    )
+    .title(App::title)
+    .theme(|app: &App, _: window::Id| style::theme(app.display.mode))
+    .subscription(App::subscription)
+    .settings(iced::Settings {
+        default_font: style::REGULAR,
+        default_text_size: 14.into(),
+        ..iced::Settings::default()
+    })
+    .run()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,12 +89,6 @@ enum SettingsPage {
 enum StatusPage {
     Overall,
     Problems,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum AudioSource {
-    SystemAudio,
-    Microphone,
 }
 
 impl std::fmt::Display for AudioSource {
@@ -140,12 +154,22 @@ enum Topic {
 }
 
 /// The newest session. Its options are fixed at Start.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 struct Session {
-    listening: bool,
+    snapshot: Snapshot,
+    /// Gone once Stop was pressed.
+    stop: Option<oneshot::Sender<()>>,
+    listening_since: Option<Instant>,
+    /// Seconds of listening.
     elapsed: u32,
     name_checking: bool,
     korean: KoreanMode,
+}
+
+impl Session {
+    fn is_running(&self) -> bool {
+        !matches!(self.snapshot.state, State::Ended(_))
+    }
 }
 
 /// A panel header held by the pointer. Points are in main window coordinates.
@@ -202,7 +226,6 @@ struct App {
     /// The last position and size of each floating panel.
     frames: [(Option<Point>, Size); 4],
     session: Option<Session>,
-    clock: u32,
     audio_source: AudioSource,
     name_checking: bool,
     korean: KoreanMode,
@@ -210,7 +233,10 @@ struct App {
     delay: Delay,
     caption_size: u32,
     show_times: bool,
-    problems: Problems,
+    status: Status,
+    /// The newest answer about the model service.
+    service: Option<Result<ServiceStatus, Failure>>,
+    checking_service: bool,
     highlighted: Option<usize>,
     reading: [Reading; 3],
     /// Set while panels are being placed, when Iced reports offsets that are not the viewer's.
@@ -223,6 +249,7 @@ struct App {
     skip_next_time: bool,
     settings: Settings,
     store: Arc<dyn SettingsStore>,
+    sessions: Arc<Sessions>,
     info_tab: InfoTab,
     info_item: InfoItem,
 }
@@ -233,6 +260,7 @@ enum Message {
     ShowStatus(StatusPage),
     ShowSettings(SettingsPage),
     StartOrStop,
+    Snapshot(u64, Snapshot),
     AudioSource(AudioSource),
     Toggle(Panel),
     Hide(Panel),
@@ -253,6 +281,8 @@ enum Message {
     Popup(Popup),
     ClosePopup,
     ClearProblems,
+    CheckService,
+    Service(Result<ServiceStatus, Failure>),
     PressHeader(Panel),
     GridMeasured(Rectangle),
     PointerMoved(window::Id, Point),
@@ -292,32 +322,13 @@ fn help_id(topic: Topic) -> Id {
 const GRID_ID: Id = Id::new("grid");
 const LAYOUT_ID: Id = Id::new("layout");
 
-fn sample_problems() -> Problems {
-    let mut problems = Problems::default();
-    for (kind, ago, source, message) in [
-        (
-            Kind::MissedAudio,
-            1526,
-            "Audio source",
-            "Gap of 1.2 s in the audio.",
-        ),
-        (Kind::Failed, 1325, "Highlightly", "Could not update."),
-        (Kind::Failed, 1025, "Highlightly", "Could not update."),
-        (
-            Kind::MissedAudio,
-            153,
-            "Transcription",
-            "2.0 s of audio was missed.",
-        ),
-        (Kind::NotChecked, 5, "Name checking", "No reply in time."),
-    ] {
-        problems.record(kind, sample::CLOCK - ago, source, message);
-    }
-    problems
-}
-
 impl App {
-    fn new(main: window::Id, store: Arc<dyn SettingsStore>) -> Self {
+    fn new(
+        main: window::Id,
+        store: Arc<dyn SettingsStore>,
+        sessions: Arc<Sessions>,
+        status: Status,
+    ) -> Self {
         Self {
             main,
             main_size: MAIN_SIZE,
@@ -332,7 +343,6 @@ impl App {
             floating: HashMap::new(),
             frames: [(None, FLOATING_SIZE); 4],
             session: None,
-            clock: sample::CLOCK,
             audio_source: AudioSource::SystemAudio,
             name_checking: false,
             korean: KoreanMode::Off,
@@ -340,7 +350,9 @@ impl App {
             delay: Delay(60),
             caption_size: 18,
             show_times: true,
-            problems: sample_problems(),
+            status,
+            service: None,
+            checking_service: false,
             highlighted: None,
             reading: [AT_LATEST; 3],
             settling: false,
@@ -351,12 +363,17 @@ impl App {
             skip_next_time: false,
             settings: store.load(),
             store,
+            sessions,
             info_tab: InfoTab::MatchData,
             info_item: InfoItem::Lineups,
         }
     }
 
-    fn boot(store: Arc<dyn SettingsStore>) -> (Self, Task<Message>) {
+    fn boot(
+        store: Arc<dyn SettingsStore>,
+        sessions: Arc<Sessions>,
+        status: Status,
+    ) -> (Self, Task<Message>) {
         let (main, open) = window::open(window::Settings {
             size: MAIN_SIZE,
             min_size: Some(MAIN_MIN_SIZE),
@@ -364,7 +381,7 @@ impl App {
             exit_on_close_request: false,
             ..window::Settings::default()
         });
-        let app = Self::new(main, store);
+        let app = Self::new(main, store, sessions, status);
         tracing::info!(
             ask_before_quitting = app.settings.ask_before_quitting,
             "settings in effect"
@@ -403,14 +420,18 @@ impl App {
             event::listen_with(held_pointer),
             Subscription::run(quit::requests).map(|()| Message::AskToQuit),
         ];
-        if self.is_listening() {
+        let status_open = self.screen == Screen::Status;
+        if self.is_running() || status_open {
             all.push(time::every(Duration::from_secs(1)).map(|_| Message::Tick));
+        }
+        if status_open {
+            all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
         }
         Subscription::batch(all)
     }
 
-    fn is_listening(&self) -> bool {
-        self.session.is_some_and(|session| session.listening)
+    fn is_running(&self) -> bool {
+        self.session.as_ref().is_some_and(Session::is_running)
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -418,7 +439,7 @@ impl App {
             Message::Show(screen) => {
                 self.screen = screen;
                 self.note_problems_seen();
-                return self.restore_scroll();
+                return Task::batch([self.restore_scroll(), self.check_open_service()]);
             }
             Message::ShowSettings(page) => self.settings_page = page,
             Message::ShowStatus(page) => {
@@ -426,7 +447,8 @@ impl App {
                 self.note_problems_seen();
             }
             Message::StartOrStop => return self.start_or_stop(),
-            Message::AudioSource(source) if !self.is_listening() => self.audio_source = source,
+            Message::Snapshot(id, snapshot) => return self.show_snapshot(id, snapshot),
+            Message::AudioSource(source) if !self.is_running() => self.audio_source = source,
             Message::Toggle(panel) => {
                 if self.workspace.is_visible(panel) {
                     self.workspace.hide(panel);
@@ -468,7 +490,7 @@ impl App {
                 self.more_open = open;
                 self.popup = None;
             }
-            Message::NameChecking(on) if !self.is_listening() => {
+            Message::NameChecking(on) if !self.is_running() => {
                 self.name_checking = on;
                 self.show_or_hide(Panel::Corrected, on);
                 if !on && self.korean == KoreanMode::AfterCorrection {
@@ -477,7 +499,7 @@ impl App {
                 }
                 return self.placed();
             }
-            Message::Korean(mode) if !self.is_listening() => {
+            Message::Korean(mode) if !self.is_running() => {
                 let was_on = self.korean != KoreanMode::Off;
                 let on = mode != KoreanMode::Off;
                 self.korean = mode;
@@ -508,7 +530,12 @@ impl App {
             }
             Message::Popup(popup) => self.popup = Some(popup),
             Message::ClosePopup => self.popup = None,
-            Message::ClearProblems => self.problems.clear(),
+            Message::ClearProblems => self.status.problems.clear(),
+            Message::CheckService => return self.check_service(),
+            Message::Service(service) => {
+                self.service = Some(service);
+                self.checking_service = false;
+            }
             Message::PressHeader(panel) => {
                 self.drag = Some(Drag {
                     panel,
@@ -629,13 +656,19 @@ impl App {
     }
 
     fn start_or_stop(&mut self) -> Task<Message> {
-        if let Some(session) = self.session.as_mut().filter(|session| session.listening) {
-            session.listening = false;
-            self.update_quit_question();
-            return self.follow();
+        if let Some(session) = self.session.as_mut().filter(|session| session.is_running()) {
+            if let Some(stop) = session.stop.take() {
+                let _ = stop.send(());
+            }
+            return Task::none();
         }
+        let started = self.sessions.start(self.audio_source);
+        let snapshot = started.snapshots.borrow().clone();
+        let id = snapshot.session;
         self.session = Some(Session {
-            listening: true,
+            snapshot,
+            stop: Some(started.stop),
+            listening_since: None,
             elapsed: 0,
             name_checking: self.name_checking,
             korean: self.korean,
@@ -643,11 +676,38 @@ impl App {
         self.highlighted = None;
         self.reading = [AT_LATEST; 3];
         self.update_quit_question();
-        Task::none()
+        let newest = stream::unfold(started.snapshots, |mut snapshots| async move {
+            snapshots.changed().await.ok()?;
+            let snapshot = snapshots.borrow_and_update().clone();
+            Some((snapshot, snapshots))
+        });
+        Task::batch([
+            Task::future(started.work).discard(),
+            Task::run(newest, move |snapshot| Message::Snapshot(id, snapshot)),
+        ])
+    }
+
+    fn show_snapshot(&mut self, id: u64, snapshot: Snapshot) -> Task<Message> {
+        let Some(session) = self
+            .session
+            .as_mut()
+            .filter(|session| session.snapshot.session == id)
+        else {
+            return Task::none();
+        };
+        if snapshot.state == State::Listening && session.listening_since.is_none() {
+            session.listening_since = Some(Instant::now());
+        }
+        session.snapshot = snapshot;
+        self.update_quit_question();
+        // The timer stops with the session, so take in its last reports here.
+        self.status.collect();
+        self.note_problems_seen();
+        self.follow()
     }
 
     fn must_ask_to_quit(&self) -> bool {
-        self.is_listening() && self.settings.ask_before_quitting
+        self.is_running() && self.settings.ask_before_quitting
     }
 
     fn update_quit_question(&self) {
@@ -662,48 +722,37 @@ impl App {
         })
     }
 
-    /// Moves the sample session on by a second.
     fn tick(&mut self) -> Task<Message> {
-        let Some(session) = self.session.as_mut().filter(|session| session.listening) else {
-            return Task::none();
-        };
-        let before = sample::confirmed_after(session.elapsed);
-        session.elapsed += 1;
-        self.clock += 1;
-        for index in before..sample::confirmed_after(session.elapsed) {
-            let caption = sample::caption(index);
-            if caption.gap_before.is_some() {
-                self.problems.record(
-                    Kind::MissedAudio,
-                    self.clock,
-                    "Audio source",
-                    "Gap of 1.2 s in the audio.",
-                );
-            }
-            if session.name_checking && matches!(caption.corrected, sample::Corrected::NotChecked) {
-                self.problems.record(
-                    Kind::NotChecked,
-                    self.clock,
-                    "Name checking",
-                    "No reply in time.",
-                );
-            }
-            if session.korean != KoreanMode::Off && caption.korean.is_none() {
-                self.problems.record(
-                    Kind::NoKorean,
-                    self.clock,
-                    "Korean translation",
-                    "No usable reply.",
-                );
-            }
-        }
+        self.status.collect();
         self.note_problems_seen();
+        if let Some(session) = &mut self.session
+            && let Some(since) = session.listening_since
+            && session.is_running()
+        {
+            session.elapsed = since.elapsed().as_secs() as u32;
+        }
         self.follow()
+    }
+
+    fn check_open_service(&mut self) -> Task<Message> {
+        if self.screen == Screen::Status {
+            self.check_service()
+        } else {
+            Task::none()
+        }
+    }
+
+    /// Asks the model service how it is, one request at a time.
+    fn check_service(&mut self) -> Task<Message> {
+        if std::mem::replace(&mut self.checking_service, true) {
+            return Task::none();
+        }
+        Task::perform(self.status.service.status(), Message::Service)
     }
 
     fn note_problems_seen(&mut self) {
         if self.screen == Screen::Status && self.status_page == StatusPage::Problems {
-            self.problems.new = 0;
+            self.status.problems.new = 0;
         }
     }
 
@@ -878,6 +927,10 @@ fn elapsed(seconds: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::session::{AudioInput, AudioInputs, Pending, Recognition, Recognizer};
+    use crate::app::status::ModelService;
+    use crate::domain::session::Outcome;
+    use crate::domain::status::Problem;
 
     #[derive(Debug)]
     struct Unsaved(Settings);
@@ -893,7 +946,45 @@ mod tests {
     }
 
     fn app() -> App {
-        App::new(window::Id::unique(), Arc::new(Unsaved(Settings::default())))
+        let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing));
+        let store = Arc::new(Unsaved(Settings::default()));
+        App::new(
+            window::Id::unique(),
+            store,
+            Arc::new(sessions),
+            Status::new(Arc::new(Nothing)).0,
+        )
+    }
+
+    /// A session that never leaves Starting by itself.
+    struct Nothing;
+
+    impl AudioInputs for Nothing {
+        fn open(&self, _: AudioSource) -> Pending<Result<AudioInput, Failure>> {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    impl Recognizer for Nothing {
+        fn check(&self) -> Pending<Result<(), Failure>> {
+            Box::pin(std::future::pending())
+        }
+
+        fn start(&self, _: u64) -> Recognition {
+            unreachable!()
+        }
+    }
+
+    impl ModelService for Nothing {
+        fn status(&self) -> Pending<Result<ServiceStatus, Failure>> {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    fn reach(app: &mut App, state: State) {
+        let mut snapshot = app.session.as_ref().unwrap().snapshot.clone();
+        snapshot.state = state;
+        send(app, [Message::Snapshot(snapshot.session, snapshot)]);
     }
 
     fn send(app: &mut App, messages: impl IntoIterator<Item = Message>) {
@@ -955,11 +1046,28 @@ mod tests {
         assert_eq!(app.korean, KoreanMode::Off);
         assert_eq!(app.audio_source, AudioSource::SystemAudio);
         assert!(app.match_info);
+        reach(&mut app, State::Listening);
         send(
             &mut app,
             [Message::StartOrStop, Message::NameChecking(true)],
         );
+        assert!(!app.name_checking, "still finishing");
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        send(&mut app, [Message::NameChecking(true)]);
         assert!(app.name_checking);
+    }
+
+    #[test]
+    fn a_snapshot_of_an_earlier_session_is_ignored() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        let mut old = app.session.as_ref().unwrap().snapshot.clone();
+        old.state = State::Listening;
+        reach(&mut app, State::Ended(Outcome::Cancelled));
+        send(&mut app, [Message::StartOrStop]);
+        send(&mut app, [Message::Snapshot(old.session, old)]);
+        let session = app.session.as_ref().unwrap();
+        assert_eq!(session.snapshot.state, State::Starting);
     }
 
     #[test]
@@ -1005,7 +1113,7 @@ mod tests {
         );
         assert!(app.quit_asked);
         send(&mut app, [Message::CancelQuit]);
-        assert!(!app.quit_asked && app.is_listening());
+        assert!(!app.quit_asked && app.is_running());
     }
 
     #[test]
@@ -1078,11 +1186,24 @@ mod tests {
     #[test]
     fn opening_problems_clears_the_new_count() {
         let mut app = app();
-        assert_eq!(app.problems.new, 5);
+        let gap = Problem::AudioGap(Duration::from_secs(1));
+        app.status.problems.record(Duration::ZERO, 0, gap);
         send(&mut app, [Message::Show(Screen::Status)]);
-        assert_eq!(app.problems.new, 5);
+        assert_eq!(app.status.problems.new, 1);
         send(&mut app, [Message::ShowStatus(StatusPage::Problems)]);
-        assert_eq!(app.problems.new, 0);
+        assert_eq!(app.status.problems.new, 0);
+    }
+
+    #[test]
+    fn the_service_is_asked_once_at_a_time() {
+        let mut app = app();
+        send(&mut app, [Message::Show(Screen::Settings)]);
+        assert!(!app.checking_service);
+        send(&mut app, [Message::Show(Screen::Status)]);
+        assert!(app.checking_service);
+        let gone = Err(Failure::ServiceUnreachable);
+        send(&mut app, [Message::Service(gone.clone())]);
+        assert!(!app.checking_service && app.service == Some(gone));
     }
 
     #[test]

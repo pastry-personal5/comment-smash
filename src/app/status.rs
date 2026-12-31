@@ -1,0 +1,130 @@
+//! Collects measurements and problems for the Status screen.
+
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+use std::time::{Duration, Instant, SystemTime};
+
+use super::session::Pending;
+use crate::domain::session::Failure;
+use crate::domain::status::{Problem, Problems, Response, Responses};
+
+/// Several minutes of reports, in case the UI is busy.
+const WAITING: usize = 1024;
+
+enum Report {
+    Response(Response),
+    Problem(Problem),
+}
+
+/// Sends measurements without ever waiting. They are dropped if too many are unread.
+#[derive(Clone)]
+pub struct Reporter(SyncSender<(Instant, SystemTime, Report)>);
+
+impl Reporter {
+    pub fn response(&self, response: Response) {
+        self.send(Report::Response(response));
+    }
+
+    pub fn problem(&self, problem: Problem) {
+        self.send(Report::Problem(problem));
+    }
+
+    fn send(&self, report: Report) {
+        let _ = self.0.try_send((Instant::now(), SystemTime::now(), report));
+    }
+}
+
+/// What the model service says about itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServiceStatus {
+    pub version: String,
+    pub models_loaded: u32,
+    pub memory_used: u64,
+    pub memory_max: u64,
+}
+
+pub trait ModelService: Send + Sync {
+    fn status(&self) -> Pending<Result<ServiceStatus, Failure>>;
+}
+
+pub struct Status {
+    began: Instant,
+    reports: Receiver<(Instant, SystemTime, Report)>,
+    pub transcription: Responses,
+    pub problems: Problems,
+    pub service: Arc<dyn ModelService>,
+}
+
+impl Status {
+    pub fn new(service: Arc<dyn ModelService>) -> (Self, Reporter) {
+        let (sender, reports) = sync_channel(WAITING);
+        let status = Self {
+            began: Instant::now(),
+            reports,
+            transcription: Responses::default(),
+            problems: Problems::default(),
+            service,
+        };
+        (status, Reporter(sender))
+    }
+
+    /// Time on the clock that the averages use.
+    pub fn now(&self) -> Duration {
+        self.began.elapsed()
+    }
+
+    /// Takes in what was reported since the last call.
+    pub fn collect(&mut self) {
+        for (when, wall, report) in self.reports.try_iter() {
+            let now = when.saturating_duration_since(self.began);
+            match report {
+                Report::Response(response) => self.transcription.add(now, response),
+                Report::Problem(problem) => {
+                    let at = wall.duration_since(SystemTime::UNIX_EPOCH);
+                    let at = at.unwrap_or_default().as_secs();
+                    self.problems.record(now, at, problem);
+                }
+            }
+        }
+        let now = self.now();
+        self.transcription.expire(now);
+        self.problems.expire(now);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::status::Kind;
+
+    pub struct Silent;
+
+    impl ModelService for Silent {
+        fn status(&self) -> Pending<Result<ServiceStatus, Failure>> {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    #[test]
+    fn too_many_reports_are_dropped_without_waiting() {
+        let (mut status, reporter) = Status::new(Arc::new(Silent));
+        for _ in 0..WAITING + 50 {
+            reporter.problem(Problem::AudioGap(Duration::from_secs(1)));
+        }
+        status.collect();
+        assert_eq!(status.problems.count(Kind::MissedAudio), WAITING);
+        assert_eq!(status.problems.list.len(), 1);
+        reporter.response(Response {
+            took: Duration::from_millis(200),
+            audio: Duration::from_secs(6),
+        });
+        status.collect();
+        assert_eq!(
+            status.transcription.latest(),
+            Some(Duration::from_millis(200))
+        );
+        drop(status);
+        // The app is closing, and this must not fail.
+        reporter.problem(Problem::AudioGap(Duration::ZERO));
+    }
+}

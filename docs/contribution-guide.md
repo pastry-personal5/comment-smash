@@ -10,7 +10,11 @@ Comment Smash targets macOS and uses Rust with Iced and Tokio. The [archived CLI
 
 For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo.toml) points at the local alt-ai checkout. Set `COMMENT_SMASH_ALT_AI_REVISION` at build time to the Git revision of the checkout when it is clean. Builds without that provenance field report a null revision. Run prototype commands from `assets/archive/prototype/` so they can locate evaluation data and the shared credential config.
 
-Run the main app with `cargo run` at the repository root. It shows [sample content](ux-gui.md#current-behavior) only.
+Run the main app with `cargo run` at the repository root. It needs oMLX with `cohere-transcribe-2.0-bf16`, and its key as `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`. [Current behavior](ux-gui.md#current-behavior)
+
+- `cargo run -- --replay <file.wav>` plays a 16-bit recording instead of capturing audio.
+- `COMMENT_SMASH_WAV=<file.wav> cargo test -- --ignored --nocapture qualify` prints the captions of a recording as they appear. It takes as long as the recording.
+- `config.logging.debug: true` adds detail to the [logs](architecture/logging.md).
 
 ## Required validation
 

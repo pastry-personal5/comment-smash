@@ -1,14 +1,29 @@
 //! The Status screen: Overall and Problems.
 
+use std::time::Duration;
+
 use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
 use iced::{Alignment, Element, Fill, FillPortion};
+use objc2::runtime::AnyObject;
+use objc2::{class, msg_send};
 
-use super::problems::Kind;
 use super::shell::{self, session_state};
-use super::{App, KoreanMode, Message, StatusPage, Topic, elapsed, sample, style};
+use super::{App, KoreanMode, Message, StatusPage, Topic, elapsed, style};
+use crate::domain::session::Failure;
+use crate::domain::status::{Kind, Problem, RequestFailure};
 
 /// Fits a title and three lines. Side-by-side cards need a height to be equally tall.
 const PAIR_HEIGHT: f32 = 140.0;
+const MINUTE: Duration = Duration::from_secs(60);
+/// Shown where nothing was measured.
+const NOTHING: &str = "–";
+
+const COUNTS: [(Kind, &str); 4] = [
+    (Kind::Failed, "Failed"),
+    (Kind::MissedAudio, "Missed audio"),
+    (Kind::NotChecked, "Not checked"),
+    (Kind::NoKorean, "No Korean"),
+];
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let item = |page, icon, name| {
@@ -73,6 +88,7 @@ fn value(value: &'static str) -> Element<'static, Message> {
 fn session(app: &App) -> container::Container<'static, Message> {
     let time = app
         .session
+        .as_ref()
         .map(|session| format!(" · {}", elapsed(session.elapsed)));
     style::card(
         title("Session"),
@@ -82,42 +98,37 @@ fn session(app: &App) -> container::Container<'static, Message> {
                 session_state(app),
                 time.unwrap_or_default()
             )),
-            text(sample::CLUBS),
+            text("No match chosen").style(style::muted),
             text(app.audio_source.to_string()),
         ]
         .spacing(6),
     )
 }
 
+/// Nothing asks the web for anything yet.
 fn web_requests(app: &App) -> container::Container<'static, Message> {
-    let used = |on: &'static str| if app.match_info { on } else { "–" };
     style::card(
         helped(app, "Web requests", Topic::WebRequests),
         column![
-            style::pair("Highlightly", value(used("37 of 100 at 16:24"))),
-            style::pair("Guardian", value(used("120 of 500 at 16:24"))),
-            style::pair("Wikipedia", value("3 this run")),
+            style::pair("Highlightly", value(NOTHING)),
+            style::pair("Guardian", value(NOTHING)),
+            style::pair("Wikipedia", value(NOTHING)),
         ]
         .spacing(6),
     )
 }
 
-/// The three models, and what to show in place of a measurement, if anything.
-fn models(app: &App) -> [(&'static str, Option<&'static str>); 3] {
-    let state = |on: bool| match app.session {
-        _ if !on => Some("Off"),
-        None => Some("–"),
-        Some(_) => None,
-    };
+/// What to show for the two features that have no measurements yet.
+fn unmeasured(app: &App) -> [(&'static str, &'static str); 2] {
+    let state = |on| if on { NOTHING } else { "Off" };
     [
-        ("Transcription", state(true)),
         ("Name checking", state(app.name_checking)),
         ("Korean translation", state(app.korean != KoreanMode::Off)),
     ]
 }
 
 fn response_time(app: &App) -> container::Container<'static, Message> {
-    let line = |name, values: [&'static str; 4]| {
+    let line = |name, values: [String; 4]| {
         row![text(name).width(FillPortion(2))]
             .extend(values.map(|value| {
                 text(value)
@@ -127,51 +138,86 @@ fn response_time(app: &App) -> container::Container<'static, Message> {
             }))
             .into()
     };
-    let rows = models(app)
-        .into_iter()
-        .zip(sample::RESPONSE_TIMES)
-        .map(|((name, instead), times)| line(name, instead.map_or(times, |instead| [instead; 4])));
+    let responses = &app.status.transcription;
+    let now = app.status.now();
+    let average = |minutes| seconds(responses.average(now, MINUTE * minutes));
+    let times = [
+        seconds(responses.latest()),
+        average(1),
+        average(3),
+        average(15),
+    ];
+    let others = unmeasured(app).map(|(name, state)| line(name, [state; 4].map(String::from)));
     style::card(
         helped(app, "Response time", Topic::ResponseTime),
-        Column::with_children(
-            std::iter::once(line("", ["Latest", "1 min", "3 min", "15 min"])).chain(rows),
-        )
+        column![
+            line("", ["Latest", "1 min", "3 min", "15 min"].map(String::from)),
+            line("Transcription", times),
+        ]
+        .extend(others)
         .spacing(6),
     )
 }
 
+fn seconds(time: Option<Duration>) -> String {
+    time.map_or(NOTHING.into(), |time| {
+        format!("{:.2} s", time.as_secs_f32())
+    })
+}
+
 fn speed(app: &App) -> container::Container<'static, Message> {
-    let rows = models(app)
-        .into_iter()
-        .zip(sample::SPEEDS)
-        .map(|((name, instead), speed)| style::pair(name, value(instead.unwrap_or(speed))));
+    let speed = app.status.transcription.speed(app.status.now(), MINUTE);
+    let speed = speed.map_or(NOTHING.into(), |speed| format!("{speed:.0}× real"));
+    let others = unmeasured(app).map(|(name, state)| style::pair(name, value(state)));
     style::card(
         helped(app, "Speed, last 1 min", Topic::Speed),
-        Column::with_children(rows).spacing(6),
+        column![style::pair("Transcription", text(speed))]
+            .extend(others)
+            .spacing(6),
     )
 }
 
 fn omlx(app: &App) -> container::Container<'static, Message> {
+    let state = match &app.service {
+        None => "Checking…".to_owned(),
+        Some(Ok(service)) => format!("Ready · {}", service.version),
+        Some(Err(Failure::ServiceUnreachable)) => "Not running".to_owned(),
+        Some(Err(Failure::KeyRefused)) => "Key not accepted".to_owned(),
+        Some(Err(_)) => "Not answering".to_owned(),
+    };
+    let service = app
+        .service
+        .as_ref()
+        .and_then(|service| service.as_ref().ok());
+    let loaded = service.map_or(NOTHING.into(), |service| service.models_loaded.to_string());
+    let memory = service.map_or(NOTHING.into(), |service| {
+        let gigabytes = |bytes: u64| bytes / 1_000_000_000;
+        format!(
+            "{} of {} GB",
+            gigabytes(service.memory_used),
+            gigabytes(service.memory_max)
+        )
+    });
     style::card(
         helped(app, "oMLX", Topic::Omlx),
         column![
             style::pair(
-                "Ready · 0.8.9",
-                // Nothing to check until the app connects to oMLX.
+                text(state),
                 button("Check again")
                     .padding([2, 10])
                     .style(style::outlined(false))
+                    .on_press(Message::CheckService)
             ),
-            style::pair("Models loaded", value("3")),
-            style::pair("Memory", value("21 of 96 GB")),
+            style::pair("Models loaded", text(loaded)),
+            style::pair("Memory", text(memory)),
         ]
         .spacing(6),
     )
 }
 
 fn problem_counts(app: &App) -> container::Container<'static, Message> {
-    let counts = Kind::ALL.map(|(kind, name)| {
-        text(format!("{name} {}", app.problems.count(kind)))
+    let counts = COUNTS.map(|(kind, name)| {
+        text(format!("{name} {}", app.status.problems.count(kind)))
             .width(FillPortion(1))
             .into()
     });
@@ -182,7 +228,8 @@ fn problem_counts(app: &App) -> container::Container<'static, Message> {
 }
 
 fn problem_page(app: &App) -> Element<'_, Message> {
-    let problems = &app.problems;
+    let problems = &app.status.problems;
+    let offset = utc_offset();
     let list: Element<'_, Message> = if problems.list.is_empty() {
         let since = if problems.cleared {
             "No problems since you cleared the list"
@@ -199,16 +246,11 @@ fn problem_page(app: &App) -> Element<'_, Message> {
                     String::new()
                 };
                 row![
-                    text(format!(
-                        "{:02}:{:02}:{:02}",
-                        problem.at / 3600,
-                        problem.at / 60 % 60,
-                        problem.at % 60
-                    ))
-                    .style(style::muted)
-                    .width(80),
-                    text(problem.source).width(160),
-                    text(format!("{}{times}", problem.message)).width(Fill),
+                    text(time_of_day(problem.at, offset))
+                        .style(style::muted)
+                        .width(80),
+                    text(source(problem.problem)).width(160),
+                    text(format!("{}{times}", message(problem.problem))).width(Fill),
                 ]
                 .into()
             }))
@@ -232,4 +274,58 @@ fn problem_page(app: &App) -> Element<'_, Message> {
     .spacing(12)
     .padding(16)
     .into()
+}
+
+fn source(problem: Problem) -> &'static str {
+    match problem {
+        Problem::AudioGap(_) => "Audio source",
+        Problem::NotTranscribed(_) | Problem::TranscriptionFailed(_) => "Transcription",
+    }
+}
+
+fn message(problem: Problem) -> String {
+    match problem {
+        Problem::AudioGap(time) => format!("Gap of {:.1} s.", time.as_secs_f32()),
+        Problem::NotTranscribed(time) => {
+            format!("{:.1} s of audio was missed.", time.as_secs_f32())
+        }
+        Problem::TranscriptionFailed(failure) => match failure {
+            RequestFailure::Unreachable => "oMLX is not running.",
+            RequestFailure::KeyRefused => "oMLX did not accept the key.",
+            RequestFailure::ModelMissing => "oMLX does not have the model.",
+            RequestFailure::TimedOut => "No reply in time.",
+            RequestFailure::Suppressed => "The reply was too long to be speech.",
+            RequestFailure::Unusable => "No usable reply.",
+        }
+        .to_owned(),
+    }
+}
+
+/// Seconds to add to UTC for the time on this Mac.
+fn utc_offset() -> i64 {
+    // SAFETY: both methods take no arguments. The first returns an object that lives as long as
+    // the current autorelease pool, and it is used only here. The second returns an `NSInteger`.
+    let offset: isize = unsafe {
+        let zone: *mut AnyObject = msg_send![class!(NSTimeZone), localTimeZone];
+        msg_send![zone, secondsFromGMT]
+    };
+    offset as i64
+}
+
+fn time_of_day(at: u64, offset: i64) -> String {
+    let seconds = (at as i64 + offset).rem_euclid(24 * 60 * 60);
+    let (hours, minutes) = (seconds / 3600, seconds / 60 % 60);
+    format!("{hours:02}:{minutes:02}:{:02}", seconds % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn times_follow_the_time_zone() {
+        assert_eq!(time_of_day(0, 9 * 3600), "09:00:00");
+        assert_eq!(time_of_day(3599, -3600), "23:59:59");
+        assert!(utc_offset().abs() <= 14 * 3600);
+    }
 }

@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — P1-M34 to P1-M38 are built, and wait for the owner's review. P1-M37 also needs a live check with the owner. The YAML library is `serde-saphyr`. [Choice](milestone-36-rolling-transcription-architecture.md#decisions)
 - 2026-12-31 — The owner approved the plan for P1-M34 to P1-M40 and asked for the work to continue until the owner is needed. Name checking and Translate settings pages move to P1-M45 and P1-M46. Corrected English, Korean and Info keep sample content with a “Sample” label until each feature works. The owner supplies the unseen match for P1-M39 when it starts, and marks its word times. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner approved `reqwest`, `serde`, `serde_json`, a maintained YAML library and `cpal` as dependencies, and Tokio as a direct dependency when first needed.
 - 2026-12-31 — The owner approved themes for P1-M34 to P1-M49 and extended Phase 1 to v1.0.0. Detailed plans come later, one milestone at a time. [Milestones](phase-1.md#milestones)

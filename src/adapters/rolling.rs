@@ -1,0 +1,439 @@
+//! Recognizes speech by sending overlapping windows of recent audio to oMLX.
+
+use std::future::pending;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::time::Duration;
+
+use tokio::sync::mpsc;
+use tokio::time::Instant;
+
+use super::omlx::{Error, Omlx, failure};
+use crate::app::session::{Pending, Recognition, Recognized, Recognizer};
+use crate::app::status::Reporter;
+use crate::domain::audio::{Audio, Interval, SAMPLE_RATE};
+use crate::domain::session::Failure;
+use crate::domain::status::{Problem, Response};
+use crate::domain::windows::{Step, Window, Windows};
+
+pub const MODEL: &str = "cohere-transcribe-2.0-bf16";
+const LENGTH: u64 = 6 * SAMPLE_RATE;
+const EVERY: u64 = SAMPLE_RATE;
+const LIST_DEADLINE: Duration = Duration::from_secs(5);
+/// The first request can wait for the model to load.
+const FIRST_DEADLINE: Duration = Duration::from_secs(50);
+const DEADLINE: Duration = Duration::from_secs(5);
+/// Requests that may fail in a row before the session ends.
+const MOST_UNREACHABLE: u32 = 3;
+const MOST_FAILED: u32 = 6;
+
+pub struct Rolling {
+    omlx: Arc<Omlx>,
+    status: Reporter,
+}
+
+impl Rolling {
+    pub fn new(omlx: Arc<Omlx>, status: Reporter) -> Self {
+        Self { omlx, status }
+    }
+}
+
+impl Recognizer for Rolling {
+    fn check(&self) -> Pending<Result<(), Failure>> {
+        let omlx = self.omlx.clone();
+        Box::pin(async move {
+            let models = omlx.models(LIST_DEADLINE).await.map_err(failure)?;
+            if !models.iter().any(|model| model == MODEL) {
+                return Err(Failure::ModelMissing);
+            }
+            // Being listed does not prove that a model works, and this also loads it.
+            let silence = vec![0; SAMPLE_RATE as usize];
+            match omlx.transcribe(MODEL, &silence, FIRST_DEADLINE).await {
+                // Made-up words for silence still prove that it runs.
+                Ok(_) | Err(Error::Suppressed) => Ok(()),
+                Err(error) => Err(failure(error)),
+            }
+        })
+    }
+
+    fn start(&self, session: u64) -> Recognition {
+        let (audio, input) = mpsc::channel(64);
+        let (sender, results) = mpsc::unbounded_channel();
+        let running = Running {
+            omlx: self.omlx.clone(),
+            status: self.status.clone(),
+            session,
+            sequence: 0,
+            failed_in_a_row: 0,
+            windows: Windows::new(LENGTH, EVERY),
+            results: sender,
+        };
+        tokio::spawn(running.run(input));
+        Recognition { audio, results }
+    }
+}
+
+struct Running {
+    omlx: Arc<Omlx>,
+    status: Reporter,
+    session: u64,
+    sequence: u64,
+    failed_in_a_row: u32,
+    windows: Windows,
+    results: mpsc::UnboundedSender<Recognized>,
+}
+
+struct Reply {
+    interval: Interval,
+    text: Result<String, Error>,
+}
+
+type Request = Pin<Box<dyn Future<Output = Reply> + Send>>;
+
+impl Running {
+    async fn run(mut self, mut input: mpsc::Receiver<Audio>) {
+        let results = self.results.clone();
+        let mut request: Option<Request> = None;
+        let mut finishing = false;
+        loop {
+            while request.is_none() {
+                match self.windows.next() {
+                    Some(Step::Recognize(window)) => request = Some(self.request(window)),
+                    Some(Step::Missed(interval)) => self.missed(interval),
+                    Some(Step::Gap(interval)) => {
+                        let gap = Duration::from_millis(interval.millis());
+                        self.status.problem(Problem::AudioGap(gap));
+                        self.send(Recognized::Missed(interval));
+                    }
+                    None if finishing => return,
+                    None => break,
+                }
+            }
+            tokio::select! {
+                // Dropping the request also ends its connection.
+                () = results.closed() => return,
+                audio = input.recv(), if !finishing => match audio {
+                    Some(Audio::Frame { start, samples }) => self.windows.push(start, &samples),
+                    Some(Audio::Gap(interval)) => self.windows.gap(interval),
+                    None => {
+                        self.windows.finish();
+                        finishing = true;
+                    }
+                },
+                reply = answered(&mut request) => {
+                    request = None;
+                    if let Some(failure) = self.apply(reply) {
+                        self.send(Recognized::Failed(failure));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    fn missed(&self, interval: Interval) {
+        let missed = Duration::from_millis(interval.millis());
+        self.status.problem(Problem::NotTranscribed(missed));
+        self.send(Recognized::Missed(interval));
+    }
+
+    fn send(&self, result: Recognized) {
+        // If the session is gone, `run` ends at its next step.
+        let _ = self.results.send(result);
+    }
+
+    fn request(&mut self, window: Window) -> Request {
+        self.sequence += 1;
+        let status = self.status.clone();
+        let (omlx, session_id, sequence) = (self.omlx.clone(), self.session, self.sequence);
+        let Window { interval, samples } = window;
+        let behind = Interval::new(interval.end, self.windows.end().max(interval.end));
+        Box::pin(async move {
+            let sent = Instant::now();
+            let text = omlx.transcribe(MODEL, &samples, DEADLINE).await;
+            let took = sent.elapsed();
+            if text.is_ok() {
+                let audio = Duration::from_millis(interval.millis());
+                status.response(Response { took, audio });
+            }
+            let result = text.as_ref().map_or_else(
+                |error| format!("{error:?}"),
+                |text| if text.is_empty() { "Empty" } else { "Text" }.to_owned(),
+            );
+            tracing::info!(
+                session_id,
+                sequence,
+                start = interval.start,
+                end = interval.end,
+                behind_ms = behind.millis(),
+                duration_ms = took.as_millis() as u64,
+                result,
+                "recognition request"
+            );
+            Reply { interval, text }
+        })
+    }
+
+    /// Passes a reply on. Returns why recognition cannot continue, if it cannot.
+    fn apply(&mut self, Reply { interval, text }: Reply) -> Option<Failure> {
+        let error = match text {
+            Ok(text) => {
+                self.failed_in_a_row = 0;
+                if let Some(missed) = self.windows.recognized(interval) {
+                    self.missed(missed);
+                }
+                self.send(Recognized::Reading { interval, text });
+                return None;
+            }
+            Err(error) => error,
+        };
+        self.windows.failed();
+        self.status.problem(Problem::TranscriptionFailed(error));
+        self.failed_in_a_row += 1;
+        let most = match error {
+            Error::KeyRefused | Error::ModelMissing => 1,
+            Error::Unreachable => MOST_UNREACHABLE,
+            Error::TimedOut | Error::Unusable => MOST_FAILED,
+            // The service works, so a noisy stretch must not end the session.
+            Error::Suppressed => {
+                self.failed_in_a_row = 0;
+                return None;
+            }
+        };
+        (self.failed_in_a_row >= most).then(|| failure(error))
+    }
+}
+
+async fn answered(request: &mut Option<Request>) -> Reply {
+    match request {
+        Some(request) => request.await,
+        None => pending().await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::status::{ModelService, Status};
+    use crate::domain::status::Kind;
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::Mutex;
+    use std::thread;
+
+    /// A local service that answers each transcription with the next scripted reply.
+    struct Service {
+        endpoint: String,
+        requests: Arc<Mutex<Vec<String>>>,
+    }
+
+    type Script = Box<dyn FnMut(usize) -> (u16, String) + Send>;
+
+    impl Service {
+        fn start(mut script: Script) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let endpoint = format!("http://{}", listener.local_addr().unwrap());
+            let requests = Arc::new(Mutex::new(Vec::new()));
+            let seen = requests.clone();
+            thread::spawn(move || {
+                let mut transcriptions = 0;
+                for stream in listener.incoming() {
+                    let mut stream = stream.unwrap();
+                    let request = read_request(&mut stream);
+                    let (status, body) = if request.starts_with("GET /v1/models") {
+                        let model = format!(r#"{{"data":[{{"id":"{MODEL}"}}]}}"#);
+                        (200, model)
+                    } else {
+                        transcriptions += 1;
+                        script(transcriptions)
+                    };
+                    seen.lock().unwrap().push(request);
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                }
+            });
+            Self { endpoint, requests }
+        }
+
+        fn recognizer(&self) -> Rolling {
+            rolling(Omlx::at(self.endpoint.clone(), Some("secret")))
+        }
+    }
+
+    fn rolling(omlx: Omlx) -> Rolling {
+        let omlx = Arc::new(omlx);
+        let (_, status) = Status::new(omlx.clone());
+        Rolling::new(omlx, status)
+    }
+
+    fn read_request(stream: &mut TcpStream) -> String {
+        let mut request = Vec::new();
+        let mut buffer = [0; 65_536];
+        loop {
+            let read = stream.read(&mut buffer).unwrap();
+            request.extend_from_slice(&buffer[..read]);
+            let text = String::from_utf8_lossy(&request);
+            let Some(head) = text.find("\r\n\r\n") else {
+                continue;
+            };
+            let length: usize = text[..head]
+                .lines()
+                .filter_map(|line| line.split_once(": "))
+                .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+                .map_or(0, |(_, length)| length.parse().unwrap());
+            if read == 0 || request.len() >= text[..head].len() + 4 + length {
+                return text.into_owned();
+            }
+        }
+    }
+
+    fn text(text: &str) -> (u16, String) {
+        (200, format!(r#"{{"text":"{text}","language":"en"}}"#))
+    }
+
+    async fn hear(recognition: &Recognition, second: u64) {
+        let frame = Audio::Frame {
+            start: second * SAMPLE_RATE,
+            samples: vec![0; SAMPLE_RATE as usize],
+        };
+        recognition.audio.send(frame).await.unwrap();
+    }
+
+    fn seconds(start: u64, end: u64) -> Interval {
+        Interval::new(start * SAMPLE_RATE, end * SAMPLE_RATE)
+    }
+
+    fn reading(end: u64, text: &str) -> Recognized {
+        Recognized::Reading {
+            interval: seconds(0, end),
+            text: text.into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn sends_growing_windows_and_finishes() {
+        let service = Service::start(Box::new(|count| text(&format!("reading {count}"))));
+        let recognizer = service.recognizer();
+        recognizer.check().await.unwrap();
+        let mut recognition = recognizer.start(1);
+        for second in 0..2 {
+            hear(&recognition, second).await;
+            let expected = reading(second + 1, &format!("reading {}", second + 2));
+            assert_eq!(recognition.results.recv().await, Some(expected));
+        }
+        drop(recognition.audio);
+        assert_eq!(recognition.results.recv().await, None);
+        let requests = service.requests.lock().unwrap();
+        let sent = requests.last().unwrap();
+        for part in ["authorization: Bearer secret", MODEL, "RIFF", "audio.wav"] {
+            assert!(sent.contains(part), "{part}");
+        }
+        assert!(!sent.contains("prompt"));
+    }
+
+    #[tokio::test]
+    async fn long_and_broken_replies_leave_audio_to_the_next_window() {
+        let service = Service::start(Box::new(|count| match count {
+            1 => text(&"go ".repeat(100)),
+            2 => (200, "not json".into()),
+            3 => (500, String::new()),
+            _ => text("now"),
+        }));
+        let omlx = Arc::new(Omlx::at(service.endpoint.clone(), Some("secret")));
+        let (mut status, reporter) = Status::new(omlx.clone());
+        let mut recognition = Rolling::new(omlx, reporter).start(1);
+        for second in 0..4 {
+            hear(&recognition, second).await;
+            while service.requests.lock().unwrap().len() <= second as usize {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert_eq!(recognition.results.recv().await, Some(reading(4, "now")));
+        status.collect();
+        assert_eq!(status.problems.count(Kind::Failed), 3);
+        assert_eq!(status.problems.count(Kind::MissedAudio), 0);
+        assert!(status.transcription.latest().is_some());
+    }
+
+    #[tokio::test]
+    async fn a_failed_last_window_is_missed_audio() {
+        let service = Service::start(Box::new(|_| (500, String::new())));
+        let mut recognition = service.recognizer().start(1);
+        hear(&recognition, 0).await;
+        drop(recognition.audio);
+        assert_eq!(
+            recognition.results.recv().await,
+            Some(Recognized::Missed(seconds(0, 1)))
+        );
+        assert_eq!(recognition.results.recv().await, None);
+    }
+
+    #[tokio::test]
+    async fn a_refused_key_or_missing_model_ends_recognition() {
+        for (status, failure) in [(401, Failure::KeyRefused), (404, Failure::ModelMissing)] {
+            let service = Service::start(Box::new(move |_| (status, String::new())));
+            assert_eq!(service.recognizer().check().await, Err(failure));
+            let mut recognition = service.recognizer().start(1);
+            hear(&recognition, 0).await;
+            assert_eq!(
+                recognition.results.recv().await,
+                Some(Recognized::Failed(failure))
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_service_status_is_read_or_its_failure_given() {
+        let service = Service::start(Box::new(|count| {
+            match count {
+            1 => (
+                200,
+                r#"{"version":"0.8.9","models_loaded":3,"model_memory_used":5,"model_memory_max":9,"x":0}"#
+                    .into(),
+            ),
+            _ => (500, "secret detail".into()),
+        }
+        }));
+        let omlx = Omlx::at(service.endpoint.clone(), Some("secret"));
+        let status = omlx.status().await.unwrap();
+        assert_eq!(
+            (status.version.as_str(), status.models_loaded),
+            ("0.8.9", 3)
+        );
+        assert_eq!(omlx.status().await, Err(Failure::RecognitionFailing));
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_service_is_reported() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        drop(listener);
+        let gone = rolling(Omlx::at(endpoint, Some("secret")));
+        assert_eq!(gone.check().await, Err(Failure::ServiceUnreachable));
+        let keyless = rolling(Omlx::new(None));
+        assert_eq!(keyless.check().await, Err(Failure::KeyRefused));
+    }
+
+    #[tokio::test]
+    async fn a_slow_reply_times_out_and_dropping_the_results_cancels_it() {
+        let service = Service::start(Box::new(|_| {
+            thread::sleep(Duration::from_millis(300));
+            text("late")
+        }));
+        let omlx = Omlx::at(service.endpoint.clone(), Some("secret"));
+        let result = omlx.transcribe(MODEL, &[0; 16_000], Duration::from_millis(50));
+        assert_eq!(result.await, Err(Error::TimedOut));
+
+        let recognition = service.recognizer().start(1);
+        hear(&recognition, 0).await;
+        drop(recognition.results);
+        // The task drops its input when it ends.
+        tokio::time::timeout(Duration::from_millis(200), recognition.audio.closed())
+            .await
+            .unwrap();
+    }
+}

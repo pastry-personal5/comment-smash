@@ -30,10 +30,10 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M24 | [Refine UX](milestone-24-refine-ux-overview.md) ([decisions](milestone-24-refine-ux-architecture.md)) | Done |
 | P1-M33 | [Scaffolding](milestone-33-scaffolding-overview.md) ([architecture](milestone-33-scaffolding-architecture.md)) | Done |
 | P1-M34 | [Logging](milestone-34-logging-overview.md) ([architecture](milestone-34-logging-architecture.md)) | Active |
-| P1-M35 | Live Session: session coordinator and caption assembly, driven by replayed audio | Planned |
-| P1-M36 | Rolling Transcription: Cohere through local oMLX | Planned |
-| P1-M37 | Audio Capture: System audio and Microphone | Planned |
-| P1-M38 | Status Measurements: real response times, speeds and problems | Planned |
+| P1-M35 | [Live Session](milestone-35-live-session-overview.md) ([architecture](milestone-35-live-session-architecture.md)) | Active |
+| P1-M36 | [Rolling Transcription](milestone-36-rolling-transcription-overview.md) ([architecture](milestone-36-rolling-transcription-architecture.md)) | Active |
+| P1-M37 | [Audio Capture](milestone-37-audio-capture-overview.md) ([architecture](milestone-37-audio-capture-architecture.md)) | Active |
+| P1-M38 | [Status Measurements](milestone-38-status-measurements-overview.md) ([architecture](milestone-38-status-measurements-architecture.md)) | Active |
 | P1-M39 | English Caption Qualification: accuracy, delay and first live check | Planned |
 | P1-M40 | Settings: General and Transcribe pages, and saved choices | Planned |
 | P1-M41 | Match Setup: the day's match list and choosing clubs | Planned |
@@ -46,7 +46,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
 | P1-M49 | v1.0.0 Match Trial: watch full matches, then the owner decides on release | Planned |
 
-P1-M35 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
+P1-M40 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
 
 Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).
 

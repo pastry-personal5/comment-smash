@@ -1,4 +1,4 @@
-//! Made-up content that stands in for the session and services until they exist.
+//! Made-up content for the panels whose features do not exist yet.
 
 /// One caption as each panel shows it.
 pub struct Sample {
@@ -94,28 +94,6 @@ pub fn started_at(index: usize) -> u32 {
 pub fn confirmed_after(elapsed: u32) -> usize {
     ((elapsed / SECONDS_PER_CAPTION) as usize).min(MOST_CAPTIONS)
 }
-
-/// The first half of the next caption, as if it were still being spoken.
-pub fn provisional_after(elapsed: u32) -> Option<String> {
-    let index = confirmed_after(elapsed);
-    if index == MOST_CAPTIONS {
-        return None;
-    }
-    let words: Vec<_> = caption(index).english.split(' ').collect();
-    Some(words[..words.len() / 2].join(" "))
-}
-
-/// The made-up time of day at launch, in seconds: 16:24:10.
-pub const CLOCK: u32 = 16 * 3600 + 24 * 60 + 10;
-
-pub const CLUBS: &str = "Arsenal – Ipswich";
-
-pub const RESPONSE_TIMES: [[&str; 4]; 3] = [
-    ["0.24 s", "0.25 s", "0.24 s", "0.26 s"],
-    ["0.61 s", "0.58 s", "0.60 s", "0.57 s"],
-    ["0.52 s", "0.50 s", "0.51 s", "0.53 s"],
-];
-pub const SPEEDS: [&str; 3] = ["24× real", "48 tok/s", "62 tok/s"];
 
 pub const LINEUPS: [(&str, &str, &[&str], &str); 2] = [
     (
@@ -213,11 +191,6 @@ mod tests {
     fn captions_arrive_over_time_then_stop() {
         assert_eq!(confirmed_after(0), 0);
         assert_eq!(confirmed_after(5), 2);
-        assert_eq!(
-            provisional_after(0).as_deref(),
-            Some("Arsenal win it back in")
-        );
         assert_eq!(confirmed_after(100_000), MOST_CAPTIONS);
-        assert_eq!(provisional_after(100_000), None);
     }
 }

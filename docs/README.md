@@ -57,6 +57,14 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M33 Architecture](phase-1/milestone-33-scaffolding-architecture.md) | Modules, and decisions about Iced, dragging, fonts and icons. |
 | [P1-M34 Logging](phase-1/milestone-34-logging-overview.md) | Scope and completion evidence for traces and logs. |
 | [P1-M34 Architecture](phase-1/milestone-34-logging-architecture.md) | How logging starts, filters and finishes. |
+| [P1-M35 Live Session](phase-1/milestone-35-live-session-overview.md) | Scope and completion evidence. |
+| [P1-M35 Architecture](phase-1/milestone-35-live-session-architecture.md) | How a session runs. |
+| [P1-M36 Rolling Transcription](phase-1/milestone-36-rolling-transcription-overview.md) | Scope and completion evidence. |
+| [P1-M36 Architecture](phase-1/milestone-36-rolling-transcription-architecture.md) | Scheduling, requests and failure rules. |
+| [P1-M37 Audio Capture](phase-1/milestone-37-audio-capture-overview.md) | Scope and completion evidence. |
+| [P1-M37 Architecture](phase-1/milestone-37-audio-capture-architecture.md) | Capture decisions. |
+| [P1-M38 Status Measurements](phase-1/milestone-38-status-measurements-overview.md) | Scope and completion evidence. |
+| [P1-M38 Architecture](phase-1/milestone-38-status-measurements-architecture.md) | How measurements reach the screen. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |
 | [P1-M10 Voxtral Realtime experiment design](archive/phase-1/milestone-10-voxtral-realtime-architecture.md) | Audio passage, runner, replay settings and scoring method. |
 | [P1-M2 File transcription CLI](archive/phase-1/milestone-02-file-transcription-cli-overview-for-prototype.md) | Archived scope, reference Mac, and acceptance evidence for WAV model evaluation. |

@@ -16,7 +16,7 @@ The Status screen shows response times, model speed, web request use, oMLX's sta
 | oMLX status (`adapters`) | Implement the port with `GET /api/status`. |
 | Status screen (`ui`) | Render the newest snapshot and word each problem. |
 
-Components that make requests send small measurement values to the status service. `main` connects them, so none of them depends on it. Sending never waits: when the queue is full, the measurement is dropped. A failure in Status never affects captions.
+Components that make requests send small measurement values to the status service. `main` connects them. Sending never waits: when the queue is full, the measurement is dropped. A failure in Status never affects captions.
 
 ## Sources
 
@@ -63,7 +63,7 @@ One transcription request a second gives about 900 samples in 15 minutes, so a p
 
 ## Snapshots
 
-Status snapshots are separate from session and match info snapshots. The service publishes one a second while a Status page is open. Otherwise it publishes only when the number of new problems changes.
+The UI reads the service directly, apart from session and match info snapshots. It takes in new reports once a second while a Status page is open or a session runs.
 
 ## Tests
 

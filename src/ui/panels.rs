@@ -8,9 +8,14 @@ use iced::{Alignment, Element, Fill, FillPortion, mouse, padding};
 
 use super::sample::{self, Corrected};
 use super::workspace::Panel;
-use super::{App, GRID_ID, KoreanMode, Message, caption_id, elapsed, info, list_id, style};
+use super::{
+    App, GRID_ID, KoreanMode, Message, Session, caption_id, elapsed, info, list_id, style,
+};
+use crate::domain::audio::SAMPLE_RATE;
 
 const GAP: f32 = 4.0;
+
+type Captions<'a> = Column<'a, Message>;
 
 pub fn grid(app: &App) -> Element<'_, Message> {
     let layout = app.workspace.layout();
@@ -76,10 +81,7 @@ fn cell(app: &App, index: usize, is_target: bool) -> Element<'_, Message> {
 
 fn header(app: &App, panel: Panel) -> Element<'_, Message> {
     let bar = row![
-        text(panel.name())
-            .font(style::BOLD)
-            .width(Fill)
-            .wrapping(text::Wrapping::None),
+        name(panel),
         header_button(
             "⇄",
             "Move to next cell",
@@ -94,6 +96,27 @@ fn header(app: &App, panel: Panel) -> Element<'_, Message> {
         .on_press(Message::PressHeader(panel))
         .interaction(mouse::Interaction::Grab)
         .into()
+}
+
+/// The panel's name, and a label while its content is made up.
+fn name(panel: Panel) -> Element<'static, Message> {
+    let sample = (panel != Panel::English).then(|| {
+        text("Sample")
+            .size(12)
+            .style(style::muted)
+            .wrapping(text::Wrapping::None)
+    });
+    row![
+        text(panel.name())
+            .font(style::BOLD)
+            .wrapping(text::Wrapping::None),
+        sample
+    ]
+    .spacing(8)
+    .align_y(Alignment::Center)
+    .width(Fill)
+    .clip(true)
+    .into()
 }
 
 fn header_button<'a>(
@@ -125,7 +148,7 @@ pub fn dragged(panel: Panel) -> Element<'static, Message> {
 
 pub fn floating(app: &App, panel: Panel) -> Element<'_, Message> {
     let bar = row![
-        text(panel.name()).font(style::BOLD).width(Fill),
+        name(panel),
         button("Dock")
             .padding([3, 10])
             .style(style::outlined(false))
@@ -154,7 +177,7 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
     if panel == Panel::Info {
         return responsive(move |size| info::view(app, size.width)).into();
     }
-    let Some(session) = app.session else {
+    let Some(session) = &app.session else {
         return note("Captions appear here after Start.");
     };
     let ran = match panel {
@@ -175,42 +198,15 @@ fn note(message: &str) -> Element<'_, Message> {
 }
 
 fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
-    let Some(session) = app.session else {
+    let Some(session) = &app.session else {
         return Space::new().into();
     };
-    let confirmed = sample::confirmed_after(session.elapsed);
-    // Name checking takes a moment, so its newest caption is still on the way.
-    let shown = match panel {
-        Panel::Corrected if session.listening => confirmed.saturating_sub(1),
-        _ => confirmed,
+    let list = Column::new().spacing(6).padding(padding::all(10).right(18));
+    let list = if panel == Panel::English {
+        english(app, session, list)
+    } else {
+        samples(app, session, panel, list)
     };
-    let mut list = Column::new().spacing(6).padding(padding::all(10).right(18));
-    for index in 0..shown {
-        let caption = sample::caption(index);
-        list = list.push(caption.gap_before.map(gap));
-        let content: Element<'_, Message> = match panel {
-            Panel::Corrected => corrected(app, caption),
-            Panel::Korean if session.listening && index + 1 == confirmed => {
-                quiet(app, "Translating…")
-            }
-            Panel::Korean => match caption.korean {
-                Some(korean) => text(unbroken_words(korean)).size(app.caption_size).into(),
-                None => quiet(app, "Translation unavailable"),
-            },
-            _ => text(caption.english).size(app.caption_size).into(),
-        };
-        list = list.push(line(app, panel, index, content));
-    }
-    if panel == Panel::English
-        && let Some(words) = sample::provisional_after(session.elapsed)
-    {
-        let words = if session.listening {
-            format!("{words}…")
-        } else {
-            format!("{words} (not confirmed)")
-        };
-        list = list.push(line(app, panel, confirmed, quiet(app, words)));
-    }
 
     let list = scrollable(list.width(Fill))
         .id(list_id(panel))
@@ -236,14 +232,87 @@ fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
     stack![list].push(latest).into()
 }
 
+fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Captions<'a> {
+    let snapshot = &session.snapshot;
+    for (index, caption) in snapshot.captions.iter().enumerate() {
+        let content = if caption.confirmed {
+            text(&*caption.text).size(app.caption_size).into()
+        } else {
+            quiet(app, format!("{} (not confirmed)", caption.text))
+        };
+        list = list.push(caption.gap_before.map(missing));
+        list = list.push(line(
+            app,
+            Panel::English,
+            index,
+            seconds(caption.start),
+            content,
+        ));
+    }
+    if let Some(tail) = &snapshot.tail {
+        let space = if tail.confirmed.is_empty() { "" } else { " " };
+        let muted = style::muted(&style::theme(app.display.mode)).color;
+        let content = rich_text![
+            span::<(), _>(&*tail.confirmed),
+            span(format!(
+                "{space}{}…",
+                tail.provisional.trim_end_matches(['.', ','])
+            ))
+            .color_maybe(muted),
+        ]
+        .size(app.caption_size);
+        list = list.push(tail.gap_before.map(missing));
+        list = list.push(line(
+            app,
+            Panel::English,
+            snapshot.captions.len(),
+            seconds(tail.start),
+            content.into(),
+        ));
+    }
+    list
+}
+
+fn seconds(samples: u64) -> u32 {
+    (samples / SAMPLE_RATE) as u32
+}
+
+fn missing<'a>(millis: u64) -> Element<'a, Message> {
+    gap(format!("{:.1} s of audio missing", millis as f64 / 1000.0))
+}
+
+fn samples<'a>(app: &App, session: &Session, panel: Panel, mut list: Captions<'a>) -> Captions<'a> {
+    let confirmed = sample::confirmed_after(session.elapsed);
+    // Name checking takes a moment, so its newest caption is still on the way.
+    let shown = match panel {
+        Panel::Corrected if session.is_running() => confirmed.saturating_sub(1),
+        _ => confirmed,
+    };
+    for index in 0..shown {
+        let caption = sample::caption(index);
+        list = list.push(caption.gap_before.map(gap));
+        let content: Element<'_, Message> = match panel {
+            Panel::Corrected => corrected(app, caption),
+            _ if session.is_running() && index + 1 == confirmed => quiet(app, "Translating…"),
+            _ => match caption.korean {
+                Some(korean) => text(unbroken_words(korean)).size(app.caption_size).into(),
+                None => quiet(app, "Translation unavailable"),
+            },
+        };
+        list = list.push(line(app, panel, index, sample::started_at(index), content));
+    }
+    list
+}
+
 fn line<'a>(
     app: &App,
     panel: Panel,
     index: usize,
+    start: u32,
     content: Element<'a, Message>,
 ) -> Element<'a, Message> {
     let time = app.show_times.then(|| {
-        text(elapsed(sample::started_at(index)))
+        text(elapsed(start))
             .size(app.caption_size as f32 * 0.75)
             .style(style::muted)
             .width(app.caption_size as f32 * 2.4)
@@ -289,7 +358,7 @@ fn corrected<'a>(app: &App, caption: &'static sample::Sample) -> Element<'a, Mes
     }
 }
 
-fn gap(label: &str) -> Element<'_, Message> {
+fn gap<'a>(label: impl text::IntoFragment<'a>) -> Element<'a, Message> {
     let rule = || {
         container(Space::new())
             .width(Fill)
