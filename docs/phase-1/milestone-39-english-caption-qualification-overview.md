@@ -65,6 +65,8 @@ What the runs also show:
 
 - On noisy audio, the start of a 12-second window keeps changing between readings. Nothing after it is confirmed until it settles or leaves the window. The words are still on screen, but as provisional text.
 - Provisional text changes more often with 12 seconds: 12 to 25 times a minute, against 9 to 19.
+- The errors differ in kind. Over all recordings, phrases miss 497 words and add 237 extra ones, and rolling 12 seconds misses 224 and adds 523.
+- Caption start times in the saved rolling runs can be up to 12 seconds too early after a quiet stretch. This was fixed after the runs. A repeat of EPL-0003 with 12 seconds gave the same text, so the scores stand.
 - More than half of the player names shown are wrong in every run, even on the clear unseen recording. Cohere writes “Isaac” for Isak and “Sobers lie” for Szoboszlai. A longer window does not fix this. [Name checking](milestone-45-name-checking-overview.md) has to.
 
 ## Completion checklist

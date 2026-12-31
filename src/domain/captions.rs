@@ -56,6 +56,8 @@ pub struct Assembly {
     /// Where a silent window began. Later windows from there on hold no earlier words.
     silent_from: Option<u64>,
     last_end: u64,
+    /// Words that first appear in the next reading were said after this.
+    heard: u64,
     /// The last reading shared no words with the text before it.
     lost: bool,
 }
@@ -77,10 +79,14 @@ impl Assembly {
 
     /// Applies the text read from one window. Windows arrive in order.
     pub fn read(&mut self, interval: Interval, text: &str) {
-        let words = words(interval, text);
+        let mut words = words(interval, text);
         if words.is_empty() {
             self.silent_from = Some(interval.start);
+            self.heard = interval.end;
             return;
+        }
+        for word in &mut words {
+            word.at = word.at.max(self.heard);
         }
         let silent = self
             .silent_from
@@ -95,6 +101,7 @@ impl Assembly {
             self.close();
         }
         if self.confirmed.is_empty() && self.tail.is_empty() {
+            self.heard = interval.end;
             self.tail = words;
             return;
         }
@@ -112,6 +119,10 @@ impl Assembly {
                     self.close();
                     self.tail = rest;
                 }
+                for (word, known) in words[next..].iter_mut().zip(&self.tail) {
+                    word.at = known.at;
+                }
+                self.heard = interval.end;
                 let new = &words[next..];
                 let agreed = self
                     .tail
@@ -128,6 +139,7 @@ impl Assembly {
             // One odd reading is ignored. After a second one, the old text is out of reach.
             Place::Unknown if self.lost => {
                 self.close();
+                self.heard = interval.end;
                 self.tail = words;
             }
             Place::Unknown => self.lost = true,
@@ -421,6 +433,24 @@ mod tests {
         );
         let captions = assembly.captions();
         assert!(captions[0].start < captions[1].start);
+    }
+
+    #[test]
+    fn a_word_keeps_the_time_it_was_first_read() {
+        let mut assembly = Assembly::default();
+        assembly.read(seconds(0, 11), "");
+        // The window holds eleven seconds of silence, so the words are from its last second.
+        assembly.read(seconds(0, 12), "Good hands.");
+        assert_eq!(assembly.tail().unwrap().start, 11 * SAMPLE_RATE);
+        assembly.read(seconds(8, 20), "Good hands.");
+        assembly.read(seconds(9, 21), "Good hands. Corner");
+        assembly.read(seconds(10, 22), "Good hands. Corner");
+        assert_eq!(assembly.captions()[0].start, 11 * SAMPLE_RATE);
+        assert_eq!(assembly.tail().unwrap().start, 20 * SAMPLE_RATE);
+        // The first reading that shares no words is ignored, so the second counts from before it.
+        assembly.read(seconds(11, 23), "Saka shoots");
+        assembly.read(seconds(12, 24), "Saka shoots wide");
+        assert_eq!(assembly.tail().unwrap().start, 22 * SAMPLE_RATE);
     }
 
     #[test]

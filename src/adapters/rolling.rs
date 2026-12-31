@@ -30,7 +30,7 @@ const MOST_FAILED: u32 = 6;
 pub struct Rolling {
     omlx: Arc<Omlx>,
     status: Reporter,
-    /// Samples in a full window, and between the starts of two windows.
+    /// Samples in a full window, and between the ends of two windows.
     pub length: u64,
     pub every: u64,
 }
