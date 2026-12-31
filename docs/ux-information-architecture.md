@@ -135,4 +135,4 @@ Audio source, Name checking, Korean translation and Match info appear in Match s
 | Transcribe | Transcription model, Audio in each request, Send a request every, Restore |
 | Name checking | Name checking model, Restore |
 | Translate | Translation model status, Earlier captions sent, Temperature, Top-p, Top-k, Repetition penalty, Longest reply, Restore |
-| Keyboard Shortcuts | Empty until the shortcuts are defined |
+| Keyboard Shortcuts | A list of every shortcut, to read only |

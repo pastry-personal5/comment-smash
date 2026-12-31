@@ -182,6 +182,8 @@ pub struct Problems {
     /// Newest first.
     pub list: VecDeque<Line>,
     pub new: u32,
+    /// Lines since launch.
+    pub added: u64,
     pub cleared: bool,
     recent: VecDeque<(Duration, Kind)>,
 }
@@ -203,12 +205,18 @@ impl Problems {
             };
             return;
         }
+        self.added += 1;
         self.list.push_front(Line {
             at,
             problem,
             times: 1,
         });
         self.list.truncate(MOST_LINES);
+    }
+
+    /// A number that stays with a line while others come and go.
+    pub fn number(&self, index: usize) -> u64 {
+        self.added - index as u64
     }
 
     /// How many there were in the last 15 minutes, as of the last `expire`.

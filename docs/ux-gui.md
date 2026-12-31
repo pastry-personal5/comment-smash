@@ -6,9 +6,9 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. It has no buttons yet.
+The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
 
-Settings has General, with the oMLX connection and the Highlightly key, Transcribe, Name checking and Translate pages, and an empty Keyboard Shortcuts page. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. Not built yet: smooth scrolling. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has General, with the oMLX connection and the Highlightly key, Transcribe, Name checking, Translate and Keyboard Shortcuts pages. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -363,9 +363,9 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | Stopped | Status “Stopped”. Captions stay until the next Start. |
 | Interrupted | Message bar with the reason and time. Start is available. |
 | Incomplete finalization | “The last few seconds could not be captioned.” |
-| Audio permission denied | What to allow, and a button that opens the macOS setting |
-| oMLX not reachable | “oMLX is not running on this Mac.” with **Check again** |
-| Transcription model missing | The model's name, and a link to Settings → Transcribe |
+| Audio permission denied | What to allow, and **Open System Settings**, which opens the page for that audio source |
+| oMLX not reachable | “oMLX is not running on this Mac.” with **Check again**. Once oMLX answers: “oMLX is running. Press Start.” |
+| Transcription model missing | The model's name, and **Open Settings**, which opens Settings → Transcribe |
 | Name checking or translation model missing | The panel affected says so. English captions still start. |
 | Match info on, no clubs | Info says “Choose a match first”. |
 | No match today | “No match between these clubs today.” with **Try again** |
@@ -400,8 +400,10 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | ⌥⌘1, ⌥⌘2, ⌥⌘3, ⌥⌘4 | Show or hide English, Corrected English, Korean, Info |
 | ⌘+ and ⌘− | Larger or smaller captions |
 | ⌘, | Open Settings |
+| ⌘W | Close the active floating panel, which hides it. In the main window it does nothing. |
+| ⌘M | Minimize the active window |
 | ⌘Q | Quit, asking first during a session |
 | ↑ and ↓ | Choose a match in Match setup |
 | Esc | Close the open help message, dialog or menu, cancel a drag, or return from Match setup to the captions |
 
-These work while any app window is active. The final set of shortcuts will be defined later.
+These work while any app window is active. They cannot be changed. Settings → Keyboard Shortcuts lists them. A key that a text field uses does nothing else, and the question before quitting stops every shortcut except Esc.

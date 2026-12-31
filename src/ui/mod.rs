@@ -1,13 +1,16 @@
 //! The main window, its panels and the floating panels.
 
 mod displays;
+mod glide;
 mod info;
 mod measure;
+mod motion;
 mod panels;
 mod quit;
 mod settings;
 mod setup;
 mod shell;
+mod shortcuts;
 mod status;
 mod style;
 mod workspace;
@@ -20,7 +23,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use iced::futures::stream;
-use iced::keyboard::{self, Key, key::Named};
+use iced::keyboard::{self, Key};
 use iced::theme::Mode;
 use iced::widget::Id;
 use iced::widget::operation::{scroll_to, snap_to_end};
@@ -48,9 +51,11 @@ use crate::app::translation::{Game, Translating};
 use crate::domain::clubs::{Club, Side};
 use crate::domain::matches::Competition;
 use crate::domain::roster::{ClubRoster, MatchRoster};
-use crate::domain::session::{AudioSource, Failure, Snapshot, State};
+use crate::domain::session::{AudioSource, Failure, Outcome, Snapshot, State};
 use crate::domain::status::{Feature, RequestFailure};
+use glide::Glide;
 use settings::{Draft, Notice, Typed};
+use shortcuts::Action;
 use style::Display;
 use workspace::{Layout, Panel, Workspace};
 
@@ -180,6 +185,8 @@ enum Topic {
 #[derive(Debug)]
 struct Session {
     snapshot: Snapshot,
+    /// The newest answer about oMLX, if the session ended because it was not reachable.
+    checked: Option<Result<(), Failure>>,
     /// Gone once Stop was pressed.
     stop: Option<oneshot::Sender<()>>,
     listening_since: Option<Instant>,
@@ -235,13 +242,26 @@ enum Popup {
 #[derive(Debug, Clone, Copy)]
 struct Reading {
     following: bool,
+    /// During a scroll, where it goes.
     offset: f32,
+    /// The largest offset.
+    end: f32,
 }
 
 const AT_LATEST: Reading = Reading {
     following: true,
     offset: 0.0,
+    end: 0.0,
 };
+
+/// Where the Problem list is scrolled to.
+#[derive(Debug, Clone, Copy, Default)]
+struct ProblemScroll {
+    offset: f32,
+    /// Unless the list is at its top, the number of a line near it, and how far down that line is.
+    /// New lines and longer ones above it move it.
+    anchor: Option<(u64, Option<f32>)>,
+}
 
 /// Where Info is scrolled to, and what it held then.
 #[derive(Debug, Clone, Copy, Default)]
@@ -275,6 +295,7 @@ struct App {
     /// Whether Match setup lists the Korean pages.
     korean_credits_open: bool,
     info_scroll: InfoScroll,
+    problem_scroll: ProblemScroll,
     status: Status,
     /// The newest answer about the model service.
     service: Option<Result<ServiceStatus, Failure>>,
@@ -296,6 +317,9 @@ struct App {
     text_models: Option<Vec<String>>,
     highlighted: Option<usize>,
     reading: [Reading; 3],
+    /// The scrolls in progress.
+    glides: [Option<Glide>; 3],
+    is_motion_reduced: fn() -> bool,
     /// Set while panels are being placed, when Iced reports offsets that are not the viewer's.
     settling: bool,
     drag: Option<Drag>,
@@ -359,6 +383,9 @@ enum Message {
     ClosePopup,
     ClearProblems,
     CheckService,
+    ShowAudioSetting(AudioSource),
+    /// Opens Settings → Transcribe.
+    ChooseModel,
     Service(u32, Result<ServiceStatus, Failure>),
     Models(u32, Result<Vec<String>, RequestFailure>),
     TextModels(u32, Result<Vec<String>, RequestFailure>),
@@ -387,6 +414,7 @@ enum Message {
     PointerMoved(window::Id, Point),
     PointerReleased,
     Scrolled(Panel, f32, f32),
+    Frame(Instant),
     Settled,
     Latest(Panel),
     Highlight(Panel, usize),
@@ -399,11 +427,14 @@ enum Message {
     OpenLink(String),
     /// The offset and the height of the content.
     InfoScrolled(f32, f32),
+    ProblemsScrolled(f32),
+    /// How far down the line with this number is.
+    ProblemPlaced(u64, f32),
     InfoTab(InfoTab),
     InfoItem(InfoItem),
     Tick,
     Window(window::Id, window::Event),
-    Pressed(Key, keyboard::Modifiers),
+    Shortcut(window::Id, Action),
     Mode(Mode),
     Scale(f32),
     AskToQuit,
@@ -462,6 +493,7 @@ impl App {
             sheet_problem: None,
             korean_credits_open: false,
             info_scroll: InfoScroll::default(),
+            problem_scroll: ProblemScroll::default(),
             status,
             service: None,
             checking_service: false,
@@ -477,6 +509,8 @@ impl App {
             text_models: None,
             highlighted: None,
             reading: [AT_LATEST; 3],
+            glides: [const { None }; 3],
+            is_motion_reduced: motion::is_reduced,
             settling: false,
             drag: None,
             popup: None,
@@ -552,7 +586,7 @@ impl App {
     fn subscription(&self) -> Subscription<Message> {
         let mut all = vec![
             window::events().map(|(id, event)| Message::Window(id, event)),
-            keyboard::listen().filter_map(pressed),
+            event::listen_with(pressed),
             iced::system::theme_changes().map(Message::Mode),
             event::listen_with(held_pointer),
             Subscription::run(quit::requests).map(|()| Message::AskToQuit),
@@ -566,6 +600,9 @@ impl App {
         }
         if self.shows_service() {
             all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
+        }
+        if self.glides.iter().any(Option::is_some) {
+            all.push(window::frames().map(Message::Frame));
         }
         Subscription::batch(all)
     }
@@ -657,6 +694,9 @@ impl App {
             Message::Show(screen) => {
                 let entered = self.screen != screen;
                 self.screen = screen;
+                if entered {
+                    self.problem_scroll = ProblemScroll::default();
+                }
                 self.setup_open |= screen == Screen::Transcribe && !self.is_running();
                 self.note_problems_seen();
                 return Task::batch([
@@ -764,6 +804,9 @@ impl App {
                 return self.opened(entered);
             }
             Message::ShowStatus(page) => {
+                if self.status_page != page {
+                    self.problem_scroll = ProblemScroll::default();
+                }
                 self.status_page = page;
                 self.note_problems_seen();
             }
@@ -861,21 +904,36 @@ impl App {
             Message::CaptionSize(size) => {
                 self.settings.caption_size =
                     size.clamp(*CAPTION_SIZES.start(), *CAPTION_SIZES.end());
-                return self.follow();
             }
-            Message::ShowTimes(show) => {
-                self.settings.show_times = show;
-                return self.follow();
-            }
+            Message::ShowTimes(show) => self.settings.show_times = show,
             Message::Help(topic) => {
                 return measure::bounds(help_id(topic))
                     .map(move |bounds| Message::Popup(Popup::Help(topic, bounds)));
             }
             Message::Popup(popup) => self.popup = Some(popup),
             Message::ClosePopup => self.popup = None,
-            Message::ClearProblems => self.status.problems.clear(),
+            Message::ClearProblems => {
+                self.status.problems.clear();
+                self.problem_scroll = ProblemScroll::default();
+            }
+            Message::ProblemsScrolled(offset) => return self.problems_scrolled(offset),
+            Message::ProblemPlaced(number, y) => return self.problem_placed(number, y),
+            Message::ShowAudioSetting(source) => {
+                let links = self.services.links.clone();
+                return Task::future(async move { links.show_audio_setting(source) }).discard();
+            }
+            Message::ChooseModel => {
+                self.settings_page = SettingsPage::Transcribe;
+                return self.update(Message::Show(Screen::Settings));
+            }
             Message::CheckService => return self.check_service(),
             Message::Service(attempt, service) if attempt == self.attempt => {
+                if let Some(session) = &mut self.session
+                    && session.snapshot.state
+                        == State::Ended(Outcome::Interrupted(Failure::ServiceUnreachable))
+                {
+                    session.checked = Some(service.as_ref().map(|_| ()).map_err(|why| *why));
+                }
                 self.service = Some(service);
                 self.checking_service = false;
             }
@@ -980,25 +1038,13 @@ impl App {
                 return self.finish_drag();
             }
             Message::Scrolled(panel, offset, below) => {
-                if self.settling {
-                    return Task::none();
-                }
-                let reading = &mut self.reading[panel as usize];
-                if below <= 1.0 {
-                    reading.following = true;
-                } else if offset < reading.offset - 0.5 {
-                    // New captions and resizing never reduce the offset, so the viewer scrolled up.
-                    reading.following = false;
-                }
-                reading.offset = offset;
-                if reading.following && below > 1.0 {
-                    return snap_to_end(list_id(panel));
-                }
+                return self.scrolled(panel, offset, below);
             }
+            Message::Frame(now) => return self.glide(now),
             Message::Settled => self.settling = false,
             Message::Latest(panel) => {
                 self.reading[panel as usize].following = true;
-                return snap_to_end(list_id(panel));
+                return self.glide_to(panel, self.reading[panel as usize].end);
             }
             Message::Highlight(panel, index) => {
                 if self.highlighted == Some(index) {
@@ -1014,11 +1060,8 @@ impl App {
                 ));
             }
             Message::Centered(panel, offset, largest) => {
-                self.reading[panel as usize] = Reading {
-                    following: largest - offset <= 1.0,
-                    offset,
-                };
-                return scroll_to(list_id(panel), AbsoluteOffset { x: 0.0, y: offset });
+                self.reading[panel as usize].following = largest - offset <= 1.0;
+                return self.glide_to(panel, offset);
             }
             Message::InfoTab(tab) => {
                 self.settings.info_tab = tab;
@@ -1030,7 +1073,7 @@ impl App {
             }
             Message::Tick => return self.tick(),
             Message::Window(id, event) => return self.window_event(id, event),
-            Message::Pressed(key, modifiers) => return self.key(&key, modifiers),
+            Message::Shortcut(window, action) => return self.shortcut(window, action),
             Message::Mode(mode) => {
                 self.system_mode = mode;
                 self.use_appearance();
@@ -1121,6 +1164,7 @@ impl App {
         let id = snapshot.session;
         self.session = Some(Session {
             snapshot,
+            checked: None,
             stop: Some(started.stop),
             listening_since: None,
             elapsed: 0,
@@ -1132,6 +1176,7 @@ impl App {
         });
         self.highlighted = None;
         self.reading = [AT_LATEST; 3];
+        self.glides = [const { None }; 3];
         self.update_quit_question();
         let newest = stream::unfold(started.snapshots, |mut snapshots| async move {
             snapshots.changed().await.ok()?;
@@ -1158,9 +1203,7 @@ impl App {
         session.snapshot = snapshot;
         self.update_quit_question();
         // The timer stops with the session, so take in its last reports here.
-        self.status.collect();
-        self.note_problems_seen();
-        self.follow()
+        self.collect_reports()
     }
 
     fn must_ask_to_quit(&self) -> bool {
@@ -1283,8 +1326,7 @@ impl App {
     }
 
     fn tick(&mut self) -> Task<Message> {
-        self.status.collect();
-        self.note_problems_seen();
+        let reports = self.collect_reports();
         if let Some(session) = &mut self.session
             && let Some(since) = session.listening_since
             && session.is_running()
@@ -1301,7 +1343,63 @@ impl App {
         let live = live.map_or_else(Task::none, |request| {
             Task::perform(request, Message::LiveText)
         });
-        Task::batch([self.follow(), self.open_matches(), info, live])
+        Task::batch([reports, self.open_matches(), info, live])
+    }
+
+    /// Takes in new measurements and problems, and finds how far the problems being read moved.
+    fn collect_reports(&mut self) -> Task<Message> {
+        let newest = |app: &Self| {
+            let problems = &app.status.problems;
+            (problems.added, problems.list.front().map(|line| line.times))
+        };
+        let before = newest(self);
+        self.status.collect();
+        self.note_problems_seen();
+        if newest(self) == before {
+            return Task::none();
+        }
+        self.place_problems()
+    }
+
+    fn place_problems(&self) -> Task<Message> {
+        let Some((number, _)) = self.problem_scroll.anchor else {
+            return Task::none();
+        };
+        measure::top(status::PROBLEMS_ID, status::problem_id(number))
+            .map(move |y| Message::ProblemPlaced(number, y))
+    }
+
+    fn problems_scrolled(&mut self, offset: f32) -> Task<Message> {
+        self.problem_scroll.offset = offset;
+        // At the top, the viewer follows the newest line.
+        if offset <= 1.0 {
+            self.problem_scroll.anchor = None;
+            return Task::none();
+        }
+        let problems = &self.status.problems;
+        let oldest = problems.number(problems.list.len().saturating_sub(1));
+        let anchor = self.problem_scroll.anchor;
+        if anchor.is_some_and(|(number, _)| number >= oldest) || problems.list.len() < 2 {
+            return Task::none();
+        }
+        // The newest line can still grow when its problem repeats, so take the next one.
+        self.problem_scroll.anchor = Some((problems.number(1), None));
+        self.place_problems()
+    }
+
+    /// Keeps the text being read in place when lines above it are new or grew.
+    fn problem_placed(&mut self, number: u64, y: f32) -> Task<Message> {
+        let ProblemScroll { offset, anchor } = &mut self.problem_scroll;
+        let Some((_, before)) = anchor.as_mut().filter(|anchor| anchor.0 == number) else {
+            return Task::none();
+        };
+        let moved = before.replace(y).map_or(0.0, |before| y - before);
+        if moved == 0.0 {
+            return Task::none();
+        }
+        *offset += moved;
+        let to = AbsoluteOffset { x: 0.0, y: *offset };
+        scroll_to(status::PROBLEMS_ID, to)
     }
 
     /// Keeps the text being read in place when newer lines arrive above it.
@@ -1423,8 +1521,11 @@ impl App {
     /// Puts every caption panel back where the viewer was, because Iced forgets it on a move.
     fn restore_scroll(&mut self) -> Task<Message> {
         self.settling = true;
+        self.glides = [const { None }; 3];
         let scrolls = Panel::CAPTIONS.into_iter().map(|panel| {
-            let Reading { following, offset } = self.reading[panel as usize];
+            let Reading {
+                following, offset, ..
+            } = self.reading[panel as usize];
             if following {
                 snap_to_end(list_id(panel))
             } else {
@@ -1434,14 +1535,77 @@ impl App {
         Task::batch(scrolls).chain(Task::done(Message::Settled))
     }
 
-    /// Keeps panels at their newest caption unless the viewer scrolled up.
-    fn follow(&self) -> Task<Message> {
-        Task::batch(
-            Panel::CAPTIONS
-                .into_iter()
-                .filter(|panel| self.reading[*panel as usize].following)
-                .map(|panel| snap_to_end(list_id(panel))),
-        )
+    /// Keeps a panel at its newest caption unless the viewer scrolled up. Iced reports the offset
+    /// also when only the text changed its height.
+    fn scrolled(&mut self, panel: Panel, offset: f32, below: f32) -> Task<Message> {
+        let reading = &mut self.reading[panel as usize];
+        reading.end = offset + below;
+        if self.settling {
+            return Task::none();
+        }
+        let glide = &mut self.glides[panel as usize];
+        if let Some(glide) = glide.as_mut().filter(|glide| glide.has_sent(offset)) {
+            if reading.following {
+                reading.offset = reading.end;
+                glide.aim(reading.end, Instant::now());
+            }
+            return Task::none();
+        }
+        // The viewer scrolled, which ends a scroll of the app.
+        if let Some(glide) = glide.take() {
+            reading.offset = glide.last();
+        }
+        if below <= 1.0 {
+            reading.following = true;
+        } else if offset < reading.offset - 0.5 {
+            // New captions and resizing never reduce the offset, so the viewer scrolled up.
+            reading.following = false;
+        }
+        reading.offset = offset;
+        let Reading { following, end, .. } = *reading;
+        if !following {
+            Task::none()
+        } else if below > 1.0 {
+            self.glide_to(panel, end)
+        } else if (self.is_motion_reduced)() {
+            Task::none()
+        } else {
+            // After `snap_to_end`, Iced holds a panel at its end, so new captions would jump.
+            scroll_to(list_id(panel), AbsoluteOffset { x: 0.0, y: offset })
+        }
+    }
+
+    fn glide_to(&mut self, panel: Panel, target: f32) -> Task<Message> {
+        let reading = &mut self.reading[panel as usize];
+        let glide = self.glides[panel as usize].take();
+        let from = glide.map_or(reading.offset, |glide| glide.last());
+        reading.offset = target;
+        if (self.is_motion_reduced)() && reading.following {
+            return snap_to_end(list_id(panel));
+        }
+        if (self.is_motion_reduced)() || (target - from).abs() < 1.0 {
+            let to = AbsoluteOffset { x: 0.0, y: target };
+            return scroll_to(list_id(panel), to);
+        }
+        self.glides[panel as usize] = Some(Glide::new(from, target, Instant::now()));
+        Task::none()
+    }
+
+    /// Moves every scroll in progress on.
+    fn glide(&mut self, now: Instant) -> Task<Message> {
+        let mut tasks = Vec::new();
+        for panel in Panel::CAPTIONS {
+            let slot = &mut self.glides[panel as usize];
+            let Some(glide) = slot else {
+                continue;
+            };
+            let (y, is_done) = glide.step(now);
+            if is_done {
+                *slot = None;
+            }
+            tasks.push(scroll_to(list_id(panel), AbsoluteOffset { x: 0.0, y }));
+        }
+        Task::batch(tasks)
     }
 
     fn window_event(&mut self, id: window::Id, event: window::Event) -> Task<Message> {
@@ -1491,8 +1655,8 @@ impl App {
         }
     }
 
-    fn key(&mut self, key: &Key, modifiers: keyboard::Modifiers) -> Task<Message> {
-        if *key == Key::Named(Named::Escape) {
+    fn shortcut(&mut self, window: window::Id, action: Action) -> Task<Message> {
+        if action == Action::Escape {
             if self.drag.take().is_none() && self.popup.take().is_none() {
                 if self.quit_asked {
                     self.quit_asked = false;
@@ -1504,26 +1668,39 @@ impl App {
             }
             return Task::none();
         }
-        let Key::Character(character) = key else {
-            return Task::none();
-        };
-        if !modifiers.command() || self.quit_asked {
+        if self.quit_asked {
             return Task::none();
         }
-        let message = match character.as_str() {
-            "r" => Message::StartOrStop,
-            "1" if modifiers.alt() => Message::Toggle(Panel::English),
-            "2" if modifiers.alt() => Message::Toggle(Panel::Corrected),
-            "3" if modifiers.alt() => Message::Toggle(Panel::Korean),
-            "4" if modifiers.alt() => Message::Toggle(Panel::Info),
-            "1" => Message::Show(Screen::Transcribe),
-            "2" => Message::Show(Screen::Status),
-            "+" | "=" => Message::CaptionSize(self.settings.caption_size + 2),
-            "-" => Message::CaptionSize(self.settings.caption_size - 2),
-            "," => Message::Show(Screen::Settings),
-            _ => return Task::none(),
+        let message = match action {
+            Action::StartOrStop => Message::StartOrStop,
+            Action::Show(screen) => Message::Show(screen),
+            Action::Toggle(panel) => Message::Toggle(panel),
+            Action::LargerCaptions => Message::CaptionSize(self.settings.caption_size + 2),
+            Action::SmallerCaptions => Message::CaptionSize(self.settings.caption_size - 2),
+            // Closing the main window would quit the app.
+            Action::ClosePanel => match self.floating.get(&window) {
+                Some(panel) => Message::Hide(*panel),
+                None => return Task::none(),
+            },
+            Action::Minimize => return window::minimize(window, true),
+            Action::NextMatch => return self.step_match(true),
+            Action::PreviousMatch => return self.step_match(false),
+            Action::Escape => return Task::none(),
         };
         self.update(message)
+    }
+
+    fn step_match(&mut self, is_down: bool) -> Task<Message> {
+        if !self.shows_setup() || self.more_open || self.popup.is_some() {
+            return Task::none();
+        }
+        let Some(id) = self.matches.step(is_down) else {
+            return Task::none();
+        };
+        let line = setup::match_id(&id);
+        let show = measure::centering_offset(setup::LIST_ID, line)
+            .then(|(y, _)| scroll_to(setup::LIST_ID, AbsoluteOffset { x: 0.0, y }));
+        Task::batch([self.update(Message::ChooseMatch(id)), show])
     }
 }
 
@@ -1533,23 +1710,28 @@ fn size_of(frame: Frame, first: Size, least: Size) -> Size {
 }
 
 /// A held key repeats only for the caption size. Otherwise holding ⌘R would stop the session that
-/// it just started.
-fn pressed(event: keyboard::Event) -> Option<Message> {
-    let keyboard::Event::KeyPressed {
+/// it just started, and holding an arrow key would fetch the squads of every match.
+fn pressed(event: iced::Event, status: event::Status, window: window::Id) -> Option<Message> {
+    let iced::Event::Keyboard(keyboard::Event::KeyPressed {
         key,
         physical_key,
         modifiers,
         repeat,
         ..
-    } = event
+    }) = event
     else {
         return None;
     };
+    // A text field used it.
+    if status == event::Status::Captured {
+        return None;
+    }
     // While typing Korean, the R key gives “ㄱ”, but ⌘R must still work.
     let latin = key.to_latin(physical_key);
     let key = latin.map_or(key, |latin| Key::Character(latin.to_string().into()));
-    let can_repeat = matches!(key.as_ref(), Key::Character("+" | "=" | "-"));
-    (!repeat || can_repeat).then_some(Message::Pressed(key, modifiers))
+    let action = shortcuts::action(&key, modifiers)?;
+    let can_repeat = matches!(action, Action::LargerCaptions | Action::SmallerCaptions);
+    (!repeat || can_repeat).then_some(Message::Shortcut(window, action))
 }
 
 /// Reports the pointer while the left button is down. It listens all the time, because a
@@ -1592,15 +1774,16 @@ fn elapsed(seconds: u32) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
+    use iced::keyboard::key::Named;
+
     use crate::app::connection::{KeySource, tests::Memory};
     use crate::app::match_info::tests::Stub;
     use crate::app::match_list::tests::Script;
     use crate::app::session::{AudioInput, AudioInputs, Recognition, Recognizer};
     use crate::app::settings::{Address, SettingsStore, Transcription};
     use crate::app::status::ModelService;
-    use crate::domain::session::Outcome;
     use crate::domain::status::Problem;
 
     struct Unsaved;
@@ -1615,7 +1798,7 @@ mod tests {
         }
     }
 
-    fn app() -> App {
+    pub(super) fn app() -> App {
         app_with(Arc::new(Stub::default()))
     }
 
@@ -1642,7 +1825,10 @@ mod tests {
             highlightly_key: key(),
         };
         let status = Status::new(Arc::new(Nothing)).0;
-        App::new(window::Id::unique(), services, Settings::default(), status)
+        let mut app = App::new(window::Id::unique(), services, Settings::default(), status);
+        // The setting of this Mac must not matter.
+        app.is_motion_reduced = || false;
+        app
     }
 
     /// A session that never leaves Starting by itself.
@@ -1650,6 +1836,8 @@ mod tests {
 
     impl Links for Nothing {
         fn show_logs(&self) {}
+
+        fn show_audio_setting(&self, _: AudioSource) {}
 
         fn open(&self, _: &str) {}
     }
@@ -1686,20 +1874,22 @@ mod tests {
         fn connect(&self, _: Address, _: Option<&ServiceKeyText>) {}
     }
 
-    fn reach(app: &mut App, state: State) {
+    pub(super) fn reach(app: &mut App, state: State) {
         let mut snapshot = app.session.as_ref().unwrap().snapshot.clone();
         snapshot.state = state;
         send(app, [Message::Snapshot(snapshot.session, snapshot)]);
     }
 
-    fn send(app: &mut App, messages: impl IntoIterator<Item = Message>) {
+    pub(super) fn send(app: &mut App, messages: impl IntoIterator<Item = Message>) {
         for message in messages {
             let _ = app.update(message);
         }
     }
 
     fn press(app: &mut App, key: Key, modifiers: keyboard::Modifiers) {
-        send(app, [Message::Pressed(key, modifiers)]);
+        if let Some(action) = shortcuts::action(&key, modifiers) {
+            send(app, [Message::Shortcut(app.main, action)]);
+        }
     }
 
     #[tokio::test]
@@ -2085,7 +2275,7 @@ mod tests {
 
     #[test]
     fn shortcuts_work_while_typing_korean() {
-        let sent = pressed(keyboard::Event::KeyPressed {
+        let r = keyboard::Event::KeyPressed {
             key: Key::Character("ㄱ".into()),
             modified_key: Key::Character("ㄱ".into()),
             physical_key: keyboard::key::Physical::Code(keyboard::key::Code::KeyR),
@@ -2093,8 +2283,12 @@ mod tests {
             modifiers: keyboard::Modifiers::COMMAND,
             text: None,
             repeat: false,
-        });
+        };
         let mut app = app();
+        let sent = |status| pressed(iced::Event::Keyboard(r.clone()), status, app.main);
+        // A text field that used the key keeps it.
+        assert!(sent(event::Status::Captured).is_none());
+        let sent = sent(event::Status::Ignored);
         send(&mut app, sent);
         assert!(app.is_running());
     }
@@ -2103,7 +2297,7 @@ mod tests {
     fn a_held_key_repeats_only_for_the_caption_size() {
         let is_sent = |key: &str, repeat| {
             let key = Key::Character(key.into());
-            pressed(keyboard::Event::KeyPressed {
+            let event = keyboard::Event::KeyPressed {
                 modified_key: key.clone(),
                 key,
                 physical_key: keyboard::key::Physical::Unidentified(
@@ -2113,8 +2307,9 @@ mod tests {
                 modifiers: keyboard::Modifiers::COMMAND,
                 text: None,
                 repeat,
-            })
-            .is_some()
+            };
+            let window = window::Id::unique();
+            pressed(iced::Event::Keyboard(event), event::Status::Ignored, window).is_some()
         };
         assert!(is_sent("r", false) && !is_sent("r", true));
         assert!(is_sent("=", true) && is_sent("-", true));
@@ -2408,5 +2603,260 @@ mod tests {
     fn times_are_short_until_an_hour() {
         assert_eq!(elapsed(62), "1:02");
         assert_eq!(elapsed(3723), "1:02:03");
+    }
+
+    #[tokio::test]
+    async fn command_w_closes_only_a_floating_panel() {
+        let mut app = app();
+        send(&mut app, [Message::Float(Panel::English)]);
+        let floating = *app.floating.keys().next().unwrap();
+        let main = app.main;
+        let is_shown = |app: &App| app.settings.workspace.is_visible(Panel::English);
+        send(&mut app, [Message::Shortcut(main, Action::ClosePanel)]);
+        assert!(is_shown(&app));
+        send(&mut app, [Message::AskToQuit]);
+        send(&mut app, [Message::Shortcut(floating, Action::ClosePanel)]);
+        assert!(is_shown(&app) && app.quit_asked);
+        send(&mut app, [Message::CancelQuit]);
+        // Minimizing changes nothing in the app, and asks only for the window it is for.
+        for window in [main, floating] {
+            assert_eq!(app.shortcut(window, Action::Minimize).units(), 1);
+        }
+        send(&mut app, [Message::AskToQuit]);
+        assert_eq!(app.shortcut(main, Action::Minimize).units(), 0);
+        send(&mut app, [Message::CancelQuit]);
+        send(&mut app, [Message::Shortcut(floating, Action::ClosePanel)]);
+        assert!(!is_shown(&app) && app.floating.is_empty());
+        // It comes back where it was.
+        send(&mut app, [Message::Toggle(Panel::English)]);
+        assert!(app.settings.workspace.is_floating(Panel::English));
+        assert!(!app.quit_asked);
+    }
+
+    #[tokio::test]
+    async fn arrow_keys_choose_a_match_only_in_match_setup() {
+        use crate::app::match_list::Day;
+        use crate::domain::matches::tests::game;
+        let mut app = app();
+        let (up, down) = (Action::PreviousMatch, Action::NextMatch);
+        let step = |app: &mut App, action| {
+            let main = app.main;
+            send(app, [Message::Shortcut(main, action)]);
+            let choice = app.matches.choice.as_ref();
+            choice.and_then(|choice| Some(choice.game.as_ref()?.id.clone()))
+        };
+        assert_eq!(step(&mut app, down), None);
+        // Opening Match setup asks for a list only once a day, and would empty this one.
+        drop(app.matches.open(Timestamp::now()));
+        let day = |matches| Day {
+            matches,
+            is_tomorrow: false,
+            is_partial: false,
+        };
+        app.matches.day = Some(day(Vec::new()));
+        assert_eq!((step(&mut app, down), step(&mut app, up)), (None, None));
+        let clubs = ["arsenal", "everton"];
+        let matches = ["a", "b", "c"].map(|id| game(id, Competition::FaCup, clubs, 0));
+        app.matches.day = Some(day(matches.into()));
+        let id = |id: &str| Some(id.to_owned());
+        for (action, expected) in [
+            (down, "a"),
+            (up, "a"),
+            (down, "b"),
+            (down, "c"),
+            (down, "c"),
+        ] {
+            assert_eq!(step(&mut app, action), id(expected));
+        }
+        send(&mut app, [Message::NoMatch]);
+        assert_eq!(step(&mut app, up), id("c"));
+        // Not behind a dialog, a help message or the question, and not on another screen.
+        let help = Popup::Help(Topic::InfoDelay, Rectangle::default());
+        for (open, close) in [
+            (Message::More(true), Message::More(false)),
+            (Message::Popup(help), Message::ClosePopup),
+            (Message::AskToQuit, Message::CancelQuit),
+            (
+                Message::Show(Screen::Status),
+                Message::Show(Screen::Transcribe),
+            ),
+        ] {
+            send(&mut app, [open]);
+            assert_eq!(step(&mut app, up), id("c"));
+            send(&mut app, [close]);
+        }
+        send(&mut app, [Message::StartOrStop]);
+        assert_eq!(step(&mut app, up), id("c"));
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        // The captions show, not Match setup.
+        assert_eq!(step(&mut app, up), id("c"));
+        send(&mut app, [Message::OpenSetup]);
+        assert_eq!(step(&mut app, up), id("b"));
+    }
+
+    /// Reports each offset back as Iced does, until the scroll ends.
+    fn glide(app: &mut App, panel: Panel) -> Vec<f32> {
+        let mut offsets = Vec::new();
+        let mut now = Instant::now();
+        while let Some(glide) = &app.glides[panel as usize] {
+            let y = glide.clone().step(now).0;
+            let end = app.reading[panel as usize].end;
+            send(app, [Message::Frame(now)]);
+            send(app, [Message::Scrolled(panel, y, end - y)]);
+            offsets.push(y);
+            now += Duration::from_millis(16);
+            assert!(offsets.len() < 20, "never ends");
+        }
+        offsets
+    }
+
+    #[test]
+    fn a_new_caption_glides_in_and_following_goes_on() {
+        let mut app = app();
+        let english = Panel::English;
+        send(&mut app, [Message::Scrolled(english, 300.0, 0.0)]);
+        assert!(app.glides.iter().all(Option::is_none));
+        send(&mut app, [Message::Scrolled(english, 300.0, 40.0)]);
+        // Another caption arrives before and during the scroll.
+        send(&mut app, [Message::Scrolled(english, 300.0, 60.0)]);
+        let half = Instant::now() + Duration::from_millis(50);
+        send(&mut app, [Message::Frame(half)]);
+        let at = app.glides[0].as_ref().unwrap().last();
+        assert!(at > 300.0 && at < 360.0);
+        send(&mut app, [Message::Scrolled(english, at, 400.0 - at)]);
+        let offsets = glide(&mut app, english);
+        assert!(offsets.is_sorted() && offsets[0] >= at);
+        assert_eq!(offsets.last(), Some(&400.0));
+        assert!(app.reading[0].following);
+        // With no scroll left, nothing asks for frames.
+        assert!(app.glides.iter().all(Option::is_none));
+    }
+
+    #[test]
+    fn the_viewer_ends_a_scroll() {
+        let mut app = app();
+        let english = Panel::English;
+        let grow = |app: &mut App| {
+            send(app, [Message::Scrolled(english, 300.0, 0.0)]);
+            send(app, [Message::Scrolled(english, 300.0, 90.0)]);
+            let half = Instant::now() + Duration::from_millis(50);
+            send(app, [Message::Frame(half)]);
+        };
+        grow(&mut app);
+        // Up from where the scroll was, but still below where it began.
+        let up = app.glides[0].as_ref().unwrap().last() - 10.0;
+        assert!(up > 300.0);
+        send(&mut app, [Message::Scrolled(english, up, 390.0 - up)]);
+        assert!(app.glides[0].is_none() && !app.reading[0].following);
+        assert_eq!(app.reading[0].offset, up);
+        // Scrolling down goes on to the end.
+        grow(&mut app);
+        let down = app.glides[0].as_ref().unwrap().last() + 5.0;
+        send(&mut app, [Message::Scrolled(english, down, 390.0 - down)]);
+        assert!(app.reading[0].following);
+        assert_eq!(glide(&mut app, english).last(), Some(&390.0));
+    }
+
+    #[test]
+    fn a_scroll_to_an_earlier_caption_is_not_the_viewers() {
+        let mut app = app();
+        let korean = Panel::Korean;
+        send(&mut app, [Message::Scrolled(korean, 900.0, 0.0)]);
+        send(&mut app, [Message::Centered(korean, 200.0, 900.0)]);
+        assert!(!app.reading[2].following);
+        // A new caption does not pull the panel back.
+        send(&mut app, [Message::Scrolled(korean, 900.0, 40.0)]);
+        assert_eq!(glide(&mut app, korean).last(), Some(&200.0));
+        assert!(!app.reading[2].following);
+        send(&mut app, [Message::Latest(korean)]);
+        assert_eq!(glide(&mut app, korean).last(), Some(&940.0));
+        assert!(app.reading[2].following);
+    }
+
+    #[test]
+    fn a_panel_moved_during_a_scroll_goes_straight_to_its_place() {
+        let mut app = app();
+        let english = Panel::English;
+        send(&mut app, [Message::Scrolled(english, 900.0, 0.0)]);
+        send(&mut app, [Message::Centered(english, 200.0, 900.0)]);
+        send(&mut app, [Message::Float(english)]);
+        assert!(app.glides.iter().all(Option::is_none));
+        assert_eq!((app.reading[0].offset, app.settling), (200.0, true));
+        // Offsets from placing the panel are not the viewer's.
+        send(&mut app, [Message::Scrolled(english, 0.0, 900.0)]);
+        assert!(app.glides[0].is_none() && !app.reading[0].following);
+        assert_eq!(app.reading[0].offset, 200.0);
+    }
+
+    #[test]
+    fn reduce_motion_is_read_at_each_scroll() {
+        thread_local!(static REDUCED: Cell<bool> = const { Cell::new(false) });
+        let mut app = app();
+        app.is_motion_reduced = || REDUCED.get();
+        let english = Panel::English;
+        for reduced in [false, true, false] {
+            REDUCED.set(reduced);
+            send(&mut app, [Message::Scrolled(english, 300.0, 0.0)]);
+            for scroll in [
+                Message::Scrolled(english, 300.0, 40.0),
+                Message::Centered(english, 100.0, 340.0),
+                Message::Latest(english),
+            ] {
+                app.glides[0] = None;
+                send(&mut app, [scroll]);
+                assert_eq!(app.glides[0].is_none(), reduced);
+            }
+            assert!(app.reading[0].following);
+            app.glides[0] = None;
+        }
+    }
+
+    #[test]
+    fn new_problems_do_not_move_the_list_being_read() {
+        let mut app = app();
+        let mut at = 0;
+        let mut add = |app: &mut App, count: u64| {
+            for _ in 0..count {
+                at += 1;
+                let gap = Problem::AudioGap(Duration::from_secs(at));
+                let other = Problem::NameChecksBehind;
+                let problem = if at % 2 == 0 { gap } else { other };
+                app.status.problems.record(Duration::ZERO, at, problem);
+            }
+        };
+        send(&mut app, [Message::Show(Screen::Status)]);
+        send(&mut app, [Message::ShowStatus(StatusPage::Problems)]);
+        add(&mut app, 10);
+        // At the top, the newest stays visible.
+        assert_eq!(app.place_problems().units(), 0);
+        send(&mut app, [Message::ProblemsScrolled(50.0)]);
+        assert_eq!(app.problem_scroll.anchor, Some((9, None)));
+        send(&mut app, [Message::ProblemPlaced(9, 30.0)]);
+        assert_eq!(app.problem_scroll.offset, 50.0);
+        // Two lines arrive one after the other, and both answers come late.
+        add(&mut app, 2);
+        assert_eq!(app.place_problems().units(), 1);
+        send(&mut app, [Message::ProblemPlaced(9, 60.0)]);
+        send(&mut app, [Message::ProblemPlaced(9, 90.0)]);
+        assert_eq!(app.problem_scroll.offset, 110.0);
+        // The newest line repeats, and wraps because of its count.
+        send(&mut app, [Message::ProblemPlaced(9, 110.0)]);
+        assert_eq!(app.problem_scroll.offset, 130.0);
+        // With a full list, each new line still counts, until the line is gone.
+        add(&mut app, 190);
+        assert_eq!(app.status.problems.list.len(), 200);
+        send(&mut app, [Message::ProblemPlaced(9, 5_000.0)]);
+        assert_eq!(app.problem_scroll.offset, 5_020.0);
+        send(&mut app, [Message::ProblemsScrolled(4_000.0)]);
+        assert_eq!(app.problem_scroll.anchor, Some((9, Some(5_000.0))));
+        add(&mut app, 10);
+        send(&mut app, [Message::ProblemsScrolled(4_000.0)]);
+        assert_eq!(app.problem_scroll.anchor, Some((211, None)));
+        send(&mut app, [Message::ProblemsScrolled(0.0)]);
+        assert_eq!(app.problem_scroll.anchor, None);
+        send(&mut app, [Message::ProblemsScrolled(70.0)]);
+        send(&mut app, [Message::ClearProblems]);
+        assert_eq!(app.problem_scroll.anchor, None);
+        assert_eq!(app.problem_scroll.offset, 0.0);
     }
 }

@@ -3,12 +3,12 @@
 use std::fmt;
 
 use iced::widget::{
-    button, column, container, pick_list, row, scrollable, text, text_input, toggler,
+    Column, button, column, container, pick_list, row, scrollable, text, text_input, toggler,
 };
 use iced::{Alignment, Element, Fill, padding};
 
 use super::shell::FIXED;
-use super::{App, Message, SettingsPage, status, style};
+use super::{App, Message, SettingsPage, shortcuts, status, style};
 use crate::app::connection::KeySource;
 use crate::app::settings::{
     Address, Appearance, CONTEXT_CAPTIONS, Host, INTERVAL_SECONDS, MOST_TOKENS,
@@ -157,12 +157,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
         SettingsPage::Transcribe => transcribe(app),
         SettingsPage::NameChecking => name_checking(app),
         SettingsPage::Translate => translate(app),
-        SettingsPage::KeyboardShortcuts => column![
-            text("Keyboard Shortcuts").size(17).font(style::BOLD),
-            text("Nothing here yet.").style(style::muted),
-        ]
-        .spacing(16)
-        .into(),
+        SettingsPage::KeyboardShortcuts => keyboard_shortcuts(),
     };
     row![
         container(sidebar).height(Fill).style(style::surface),
@@ -170,6 +165,26 @@ pub fn view(app: &App) -> Element<'_, Message> {
             .width(Fill)
             .height(Fill)
     ]
+    .into()
+}
+
+fn keyboard_shortcuts<'a>() -> Element<'a, Message> {
+    let list = shortcuts::ALL.map(|shortcut| {
+        row![
+            text(shortcut.shown).font(style::BOLD).width(200),
+            text(shortcut.about).width(Fill)
+        ]
+        .into()
+    });
+    column![
+        text("Keyboard Shortcuts").size(17).font(style::BOLD),
+        text("These work while any window of the app is active. They cannot be changed.")
+            .size(12)
+            .style(style::muted),
+        Column::with_children(list).spacing(12),
+    ]
+    .spacing(16)
+    .max_width(PAGE_WIDTH)
     .into()
 }
 

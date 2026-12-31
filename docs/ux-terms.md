@@ -16,7 +16,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
 | General | `general` | Settings page for appearance, oMLX status and logs. |
 | Translate | `translate` | Settings page for Korean translation. |
-| Keyboard Shortcuts | `keyboard_shortcuts` | Settings page for shortcuts. Empty for now. |
+| Keyboard Shortcuts | `keyboard_shortcuts` | Settings page that lists the shortcuts. They cannot be changed. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
 | More | `more_dialog` | The ⋯ button, and the dialog of quick settings it opens. |
 | Done | `close_more` | Close the More dialog. |

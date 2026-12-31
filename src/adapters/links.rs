@@ -4,6 +4,7 @@ use std::process::Command;
 
 use super::{logging, markup};
 use crate::app::links::Links;
+use crate::domain::session::AudioSource;
 
 pub struct MacLinks;
 
@@ -13,6 +14,19 @@ impl Links for MacLinks {
             .and_then(|folder| Command::new("/usr/bin/open").arg(folder).status().ok());
         if !opened.is_some_and(|status| status.success()) {
             tracing::warn!("log folder not opened");
+        }
+    }
+
+    fn show_audio_setting(&self, source: AudioSource) {
+        // Not a documented interface. With an unknown page, macOS opens Privacy & Security.
+        let page = match source {
+            AudioSource::SystemAudio => "Privacy_AudioCapture",
+            AudioSource::Microphone => "Privacy_Microphone",
+        };
+        let address = format!("x-apple.systempreferences:com.apple.preference.security?{page}");
+        let opened = Command::new("/usr/bin/open").arg(address).status();
+        if !opened.is_ok_and(|status| status.success()) {
+            tracing::warn!("audio setting not opened");
         }
     }
 

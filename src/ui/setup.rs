@@ -1,6 +1,8 @@
 //! Match setup: choosing the match and checking the session settings before Start.
 
-use iced::widget::{Column, Space, button, column, container, pick_list, row, scrollable, text};
+use iced::widget::{
+    Column, Id, Space, button, column, container, pick_list, row, scrollable, text,
+};
 use iced::widget::{rich_text, span, text::Span, text::Wrapping, toggler};
 use iced::{Alignment, Element, Fill, padding};
 use jiff::tz::TimeZone;
@@ -93,6 +95,12 @@ pub fn view(app: &App) -> Element<'_, Message> {
         .into()
 }
 
+pub const LIST_ID: Id = Id::new("matches");
+
+pub fn match_id(id: &str) -> Id {
+    Id::from(format!("match-{id}"))
+}
+
 fn note<'a>(message: impl text::IntoFragment<'a>) -> Element<'a, Message> {
     text(message).style(style::muted).into()
 }
@@ -165,9 +173,14 @@ fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<
             lines = lines.push(container(name).padding(padding::top(8)));
         }
         let is_chosen = chosen.is_some_and(|chosen| chosen.id == game.id);
-        lines = lines.push(line(game, is_chosen, now.as_second(), today, zone));
+        let line = line(game, is_chosen, now.as_second(), today, zone);
+        lines = lines.push(container(line).id(match_id(&game.id)));
     }
-    scrollable(lines).width(Fill).height(Fill).into()
+    scrollable(lines)
+        .id(LIST_ID)
+        .width(Fill)
+        .height(Fill)
+        .into()
 }
 
 fn line<'a>(

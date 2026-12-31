@@ -54,7 +54,17 @@ impl Operation<Rectangle> for Bounds {
 
 /// The offset that centers the container `item` in the scrollable `list`, and the largest offset.
 pub fn centering_offset(list: Id, item: Id) -> Task<(f32, f32)> {
-    operate(Centering {
+    place(list, item).map(|(view, content, item)| center(view.height, content, item))
+}
+
+/// How far the container `item` is below the start of the content of the scrollable `list`.
+pub fn top(list: Id, item: Id) -> Task<f32> {
+    place(list, item).map(|(_, content, item)| item.y - content.y)
+}
+
+/// The bounds of the scrollable `list`, of its content, and of the container `item` in it.
+fn place(list: Id, item: Id) -> Task<Place> {
+    operate(Placing {
         list,
         item,
         view: None,
@@ -62,15 +72,17 @@ pub fn centering_offset(list: Id, item: Id) -> Task<(f32, f32)> {
     })
 }
 
-struct Centering {
+type Place = (Rectangle, Rectangle, Rectangle);
+
+struct Placing {
     list: Id,
     item: Id,
     view: Option<(Rectangle, Rectangle)>,
     found: Option<Rectangle>,
 }
 
-impl Operation<(f32, f32)> for Centering {
-    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<(f32, f32)>)) {
+impl Operation<Place> for Placing {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<Place>)) {
         operate(self);
     }
 
@@ -93,11 +105,9 @@ impl Operation<(f32, f32)> for Centering {
         }
     }
 
-    fn finish(&self) -> Outcome<(f32, f32)> {
+    fn finish(&self) -> Outcome<Place> {
         match (self.view, self.found) {
-            (Some((view, content)), Some(item)) => {
-                Outcome::Some(center(view.height, content, item))
-            }
+            (Some((view, content)), Some(item)) => Outcome::Some((view, content, item)),
             _ => Outcome::None,
         }
     }

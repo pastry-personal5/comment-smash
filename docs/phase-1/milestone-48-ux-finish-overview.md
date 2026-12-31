@@ -44,20 +44,36 @@ If the first limit fails, new captions keep jumping, and only **Latest** and a c
 ## Completion checklist
 
 - [x] The owner approved the shortcuts, the limits and the scope.
-- [ ] Tests cover each shortcut, ⌘W and ⌘M in the main and a floating window, and that ⌘W never quits the app.
-- [ ] Tests cover ↑ and ↓ in Match setup: the first and last match, no choice yet, an empty list, a running session, and another screen or a dialog open.
-- [ ] A test shows that the Keyboard Shortcuts page lists every shortcut the app handles.
-- [ ] Tests show that shortcuts work with Korean input on, and that a key used by a text field does nothing else.
-- [ ] Tests cover a scroll that ends at its target, one interrupted by the viewer, a new caption during a scroll, and a panel moved during a scroll.
-- [ ] Tests show that following never stops by itself, that a glide to an earlier caption is not taken for the viewer scrolling up, and that no timer runs once scrolling has ended.
-- [ ] Tests show that Reduce Motion is read again at each scroll, and that scrolling then jumps.
-- [ ] The result for each limit is recorded.
-- [ ] Tests show that each message bar button appears only with the problem it can fix, and what it asks for.
-- [ ] Tests show that a new problem does not move a scrolled Problem list, also when a line repeats, when the list is full at 200 lines and after **Clear**. At the top, the newest stays visible.
-- [ ] A test shows that one toolbar click sends one message. What the code explains about the double clicks is recorded.
-- [ ] A live session on the reference Mac, run by Claude with System audio, covers capture, captions, smooth scrolling, Stop and a restart.
-- [ ] `make check` passes, and affected docs are updated.
+- [x] Tests cover each shortcut, ⌘W and ⌘M in the main and a floating window, and that ⌘W never quits the app.
+- [x] Tests cover ↑ and ↓ in Match setup: the first and last match, no choice yet, an empty list, a running session, and another screen or a dialog open.
+- [x] A test shows that the Keyboard Shortcuts page lists every shortcut the app handles.
+- [x] Tests show that shortcuts work with Korean input on, and that a key used by a text field does nothing else.
+- [x] Tests cover a scroll that ends at its target, one interrupted by the viewer, a new caption during a scroll, and a panel moved during a scroll.
+- [x] Tests show that following never stops by itself, that a glide to an earlier caption is not taken for the viewer scrolling up, and that no timer runs once scrolling has ended.
+- [x] Tests show that Reduce Motion is read again at each scroll, and that scrolling then jumps.
+- [x] The result for each limit is recorded.
+- [x] Tests show that each message bar button appears only with the problem it can fix, and what it asks for.
+- [x] Tests show that a new problem does not move a scrolled Problem list, also when a line repeats, when the list is full at 200 lines and after **Clear**. At the top, the newest stays visible.
+- [x] A test shows that one toolbar click sends one message. What the code explains about the double clicks is recorded.
+- [x] A live session on the reference Mac, run by Claude with System audio, covers capture, captions, smooth scrolling, Stop and a restart.
+- [x] `make check` passes, and affected docs are updated.
 - [ ] The owner reviewed the result.
+
+## Results
+
+Measured on 2026-12-31 on the reference Mac, in release builds.
+
+| Limit | Result |
+|---|---|
+| Time between frames, p95 at most 33 ms | Passed: 23 ms, with a median of 15 ms, over 1,163 frames. Three docked panels of 800 captions at 1500 × 900 scrolled at the same time, 100 times. One frame took 54 ms. |
+| One scroll, at most 0.2 seconds | Passed: 0.15 seconds, set in code |
+| Recognition with `--replay` | Passed: no audio missed. With waiting, the median was 205 ms and p95 239 ms, against 197 and 235 ms before. Each build played the first 3 minutes of Hull City–Liverpool once, with From transcription on. |
+
+**Live session:** with System audio, new captions followed, **Latest** and a clicked caption scrolled to the right place, and Stop and a restart worked. ⌘R worked with Korean input on, ↓ chose a match, ⌘W closed a floating panel and did nothing in the main window, and ⌘M minimized the window. Both macOS audio pages opened.
+
+So new captions, **Latest** and a clicked caption all glide.
+
+**Toolbar clicks:** the code gives no cause for the double clicks seen in P1-M33. Iced passes each mouse event to the widgets once, and a button sends its message only on a release that follows a press on it. In a test that clicks every 6 points along the toolbar, at the widths it has in a 1200 and a 1500 point window, no click sent more than one message. Nothing was changed. The remaining check by hand is in P1-M64.
 
 ## Needed from the owner
 

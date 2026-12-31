@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
+use iced::widget::{Column, Id, Row, button, column, container, row, scrollable, text};
 use iced::{Alignment, Element, Fill, FillPortion};
 
 use super::shell::{self, session_state};
@@ -272,6 +272,12 @@ fn problem_counts(app: &App) -> container::Container<'static, Message> {
     )
 }
 
+pub const PROBLEMS_ID: Id = Id::new("problems");
+
+pub fn problem_id(number: u64) -> Id {
+    Id::from(format!("problem-{number}"))
+}
+
 fn problem_page(app: &App) -> Element<'_, Message> {
     let problems = &app.status.problems;
     let list: Element<'_, Message> = if problems.list.is_empty() {
@@ -283,22 +289,26 @@ fn problem_page(app: &App) -> Element<'_, Message> {
         text(since).style(style::muted).into()
     } else {
         scrollable(
-            Column::with_children(problems.list.iter().map(|problem| {
+            Column::with_children(problems.list.iter().enumerate().map(|(index, problem)| {
                 let times = if problem.times > 1 {
                     format!(" ×{}", problem.times)
                 } else {
                     String::new()
                 };
-                row![
+                let line = row![
                     text(time_of_day(problem.at)).style(style::muted).width(80),
                     text(source(problem.problem)).width(160),
                     text(format!("{}{times}", message(problem.problem))).width(Fill),
-                ]
-                .into()
+                ];
+                container(line)
+                    .id(problem_id(problems.number(index)))
+                    .into()
             }))
             .spacing(8)
             .padding(iced::padding::right(16)),
         )
+        .id(PROBLEMS_ID)
+        .on_scroll(|view| Message::ProblemsScrolled(view.absolute_offset().y))
         .height(Fill)
         .into()
     };

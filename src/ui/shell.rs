@@ -99,30 +99,62 @@ pub fn session_state(app: &App) -> &'static str {
 
 /// What went wrong with the last session, under the toolbar.
 fn message_bar(app: &App) -> Option<Element<'_, Message>> {
+    let (message, fix) = problem(app)?;
+    let fix = fix.map(|(name, message)| {
+        button(name)
+            .style(style::outlined(false))
+            .on_press_maybe(message)
+    });
+    let bar = container(
+        row![text(message).width(Fill), fix]
+            .spacing(12)
+            .align_y(Alignment::Center),
+    )
+    .padding([8, 12])
+    .width(Fill)
+    .style(style::boxed);
+    Some(container(bar).padding(padding::horizontal(10)).into())
+}
+
+/// A button's name, and what it does unless it is disabled.
+type Fix = (&'static str, Option<Message>);
+
+/// What to say about the last session, and the button that can help.
+fn problem(app: &App) -> Option<(String, Option<Fix>)> {
     let session = app.session.as_ref()?;
     let State::Ended(outcome) = session.snapshot.state else {
         return None;
     };
-    let message = match outcome {
+    let failure = match outcome {
         Outcome::Stopped | Outcome::Cancelled => return None,
-        Outcome::Incomplete => "The last few seconds could not be captioned.".to_owned(),
-        // Without a time, the session never started listening.
-        Outcome::Interrupted(failure) if session.listening_since.is_none() => {
-            reason(failure, &session.model)
+        Outcome::Incomplete => {
+            return Some(("The last few seconds could not be captioned.".into(), None));
         }
-        Outcome::Interrupted(failure) => {
-            format!(
-                "Stopped at {}. {}",
-                elapsed(session.elapsed),
-                reason(failure, &session.model)
-            )
-        }
+        Outcome::Interrupted(failure) => failure,
     };
-    let bar = container(text(message))
-        .padding([8, 12])
-        .width(Fill)
-        .style(style::boxed);
-    Some(container(bar).padding(padding::horizontal(10)).into())
+    // Only a failure to reach oMLX is checked again.
+    let failure = match session.checked {
+        Some(Ok(())) => return Some(("oMLX is running. Press Start.".into(), None)),
+        Some(Err(newer)) => newer,
+        None => failure,
+    };
+    let fix = match failure {
+        Failure::AudioPermission => Some((
+            "Open System Settings",
+            Some(Message::ShowAudioSetting(session.snapshot.source)),
+        )),
+        Failure::ServiceUnreachable if app.checking_service => Some(("Checking…", None)),
+        Failure::ServiceUnreachable => Some(("Check again", Some(Message::CheckService))),
+        Failure::ModelMissing => Some(("Open Settings", Some(Message::ChooseModel))),
+        _ => None,
+    };
+    let reason = reason(failure, &session.model);
+    // Without a time, the session never started listening.
+    let message = match session.listening_since {
+        Some(_) => format!("Stopped at {}. {reason}", elapsed(session.elapsed)),
+        None => reason,
+    };
+    Some((message, fix))
 }
 
 fn reason(failure: Failure, model: &str) -> String {
@@ -528,5 +560,124 @@ mod tests {
             (corner.x, corner.bottom, corner.above),
             (1172.0, 44.0, true)
         );
+    }
+
+    #[tokio::test]
+    async fn each_button_appears_only_with_the_problem_it_can_fix() {
+        use crate::ui::tests::{app, reach, send};
+        let mut app = app();
+        app.settings.audio_source = AudioSource::Microphone;
+        send(&mut app, [Message::StartOrStop]);
+        assert!(problem(&app).is_none());
+        // The source of the session counts, not the next one.
+        let fix = |app: &mut App, failure| {
+            reach(app, State::Ended(Outcome::Interrupted(failure)));
+            send(app, [Message::AudioSource(AudioSource::SystemAudio)]);
+            problem(app).unwrap().1
+        };
+        assert!(matches!(
+            fix(&mut app, Failure::AudioPermission),
+            Some((_, Some(Message::ShowAudioSetting(AudioSource::Microphone))))
+        ));
+        assert!(matches!(
+            fix(&mut app, Failure::ServiceUnreachable),
+            Some(("Check again", Some(Message::CheckService)))
+        ));
+        assert!(matches!(
+            fix(&mut app, Failure::ModelMissing),
+            Some((_, Some(Message::ChooseModel)))
+        ));
+        for failure in [
+            Failure::NoAudioDevice,
+            Failure::DeviceNotOutputOnly,
+            Failure::AudioFormat,
+            Failure::AudioLost,
+            Failure::KeyRefused,
+            Failure::RecognitionFailing,
+        ] {
+            assert!(fix(&mut app, failure).is_none());
+        }
+        for outcome in [Outcome::Stopped, Outcome::Cancelled] {
+            reach(&mut app, State::Ended(outcome));
+            assert!(problem(&app).is_none());
+        }
+        reach(&mut app, State::Ended(Outcome::Incomplete));
+        assert!(problem(&app).unwrap().1.is_none());
+        send(&mut app, [Message::ChooseModel]);
+        assert_eq!(app.screen, Screen::Settings);
+        assert_eq!(app.settings_page, crate::ui::SettingsPage::Transcribe);
+    }
+
+    #[tokio::test]
+    async fn checking_again_says_whether_omlx_is_back() {
+        use crate::app::status::ServiceStatus;
+        use crate::ui::tests::{app, reach, send};
+        let mut app = app();
+        let running = || ServiceStatus {
+            version: "1".into(),
+            models_loaded: 1,
+            memory_used: 1,
+            memory_max: None,
+        };
+        send(&mut app, [Message::StartOrStop]);
+        // An answer from before the failure says nothing about it.
+        send(&mut app, [Message::Service(0, Ok(running()))]);
+        let gone = Failure::ServiceUnreachable;
+        reach(&mut app, State::Ended(Outcome::Interrupted(gone)));
+        assert!(problem(&app).unwrap().0.contains("not running"));
+        send(&mut app, [Message::CheckService]);
+        assert!(matches!(problem(&app).unwrap().1, Some((_, None))));
+        send(&mut app, [Message::Service(0, Err(gone))]);
+        assert!(matches!(problem(&app).unwrap().1, Some((_, Some(_)))));
+        send(&mut app, [Message::Service(0, Ok(running()))]);
+        let (message, fix) = problem(&app).unwrap();
+        assert_eq!(message, "oMLX is running. Press Start.");
+        assert!(fix.is_none() && !app.is_running());
+    }
+
+    /// Clicks every place along the toolbar of a real layout.
+    #[tokio::test]
+    async fn one_toolbar_click_sends_one_message() {
+        use crate::ui::tests::app;
+        use iced::advanced::renderer::Headless;
+        use iced::advanced::widget::Tree;
+        use iced::advanced::{Layout, Shell, clipboard, layout};
+        let app = app();
+        let renderer = <iced::Renderer as Headless>::new(style::REGULAR, 16.0.into(), None);
+        let renderer = renderer.await.unwrap();
+        for size in [Size::new(1050.0, 60.0), Size::new(1350.0, 60.0)] {
+            let mut bar = toolbar(&app);
+            let mut tree = Tree::new(&bar);
+            let limits = layout::Limits::new(Size::ZERO, size);
+            let node = bar.as_widget_mut().layout(&mut tree, &renderer, &limits);
+            let mut toggled = Vec::new();
+            for x in (0..size.width as u32).step_by(6) {
+                let at = Point::new(x as f32, node.size().height / 2.0);
+                let mut sent = Vec::new();
+                for event in [
+                    mouse::Event::CursorMoved { position: at },
+                    mouse::Event::ButtonPressed(mouse::Button::Left),
+                    mouse::Event::ButtonReleased(mouse::Button::Left),
+                ] {
+                    bar.as_widget_mut().update(
+                        &mut tree,
+                        &iced::Event::Mouse(event),
+                        Layout::new(&node),
+                        mouse::Cursor::Available(at),
+                        &renderer,
+                        &mut clipboard::Null,
+                        &mut Shell::new(&mut sent),
+                        &Rectangle::with_size(size),
+                    );
+                }
+                assert!(sent.len() <= 1, "{sent:?}");
+                if let Some(Message::Toggle(panel)) = sent.pop()
+                    && toggled.last() != Some(&panel)
+                {
+                    toggled.push(panel);
+                }
+            }
+            assert_eq!(toggled, Panel::ALL);
+        }
     }
 }

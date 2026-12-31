@@ -35,12 +35,12 @@ No new dependency is needed. New file names are proposals.
 | What moves the panel? | Iced has no smooth scrolling, but it has `Animation` for timing and `window::frames` for redraws. The app sends `scroll_to` for each frame, and listens for frames only during a scroll. |
 | Which scrolls glide? | `follow`, **Latest** and a clicked caption. Restoring a place after a panel moves, and opening a window, still jump. |
 | What if a caption arrives during a scroll? | The scroll continues from where it is to the new end, without starting over from the old place. |
-| What if the viewer scrolls during a scroll? | The viewer wins, and the scroll ends at once. An offset that differs from the last one sent marks this. Two rules in `Message::Scrolled` must ignore offsets the app sent itself: a smaller offset stops following, and a panel that follows but is not at its end snaps there. The second would cut every glide short. |
-| How does a scroll to the newest caption end? | With `snap_to_end`, as now. Iced then keeps the panel at the end when text changes its height. |
+| What if the viewer scrolls during a scroll? | The viewer wins, and the scroll ends at once. An offset that the app did not send during this scroll marks this. Two rules in `Message::Scrolled` must ignore offsets the app sent itself: a smaller offset stops following, and a panel that follows but is not at its end snaps there. The second would cut every glide short. |
+| How does a scroll to the newest caption end? | At an exact offset, not with `snap_to_end`. After `snap_to_end`, Iced holds the panel at its end while the text grows, so the next caption would jump. Iced reports each change of the text's height, and that starts the next scroll. Restoring a place and Reduce Motion still use `snap_to_end`. |
 | How is Reduce Motion read? | From `NSWorkspace` through `objc2`, as `displays.rs` reads displays. It is read at the start of each scroll, so no notification is needed. |
 | What does **Check again** do after a failed Start? | It asks oMLX for its status. If oMLX answers, the message says “oMLX is running. Press Start.” It does not start a session. |
 | Which problem gets which button? | Audio permission denied opens the macOS page for the audio source in use. oMLX not reachable gets **Check again**. A missing transcription model links to Settings → Transcribe. No other problem gets one. |
-| How does the Problem list stay in place? | Like Info: keep the distance from the end when the content grows. At 200 lines each new line removes the last, so the height hardly changes. Then move by the height of the new top line, measured as `measure.rs` does for captions. |
+| How does the Problem list stay in place? | Like Info: keep the distance from the end when the content grows. At 200 lines each new line removes the last, so the height hardly changes. So follow one line near the top instead: measure how far down it is, as `measure.rs` does for captions, and move by the change. This also covers a line that repeats and grows. |
 
 ## Order of work
 
