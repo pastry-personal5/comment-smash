@@ -30,11 +30,19 @@ const MOST_FAILED: u32 = 6;
 pub struct Rolling {
     omlx: Arc<Omlx>,
     status: Reporter,
+    /// Samples in a full window, and between the starts of two windows.
+    pub length: u64,
+    pub every: u64,
 }
 
 impl Rolling {
     pub fn new(omlx: Arc<Omlx>, status: Reporter) -> Self {
-        Self { omlx, status }
+        Self {
+            omlx,
+            status,
+            length: LENGTH,
+            every: EVERY,
+        }
     }
 }
 
@@ -65,7 +73,7 @@ impl Recognizer for Rolling {
             session,
             sequence: 0,
             failed_in_a_row: 0,
-            windows: Windows::new(LENGTH, EVERY),
+            windows: Windows::new(self.length, self.every),
             results: sender,
         };
         tokio::spawn(running.run(input));

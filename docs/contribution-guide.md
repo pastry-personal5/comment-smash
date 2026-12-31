@@ -13,7 +13,8 @@ For the CLI on the reference Mac, [Cargo.toml](../assets/archive/prototype/Cargo
 Run the main app with `make run` at the repository root, or `make rel-run-mac` for the release build. `make` lists all targets. The app needs oMLX with `cohere-transcribe-2.0-bf16`, and its key as `config.ai_backend.omlx.api_key` in the ignored `config/global_config.yaml`. [Current behavior](ux-gui.md#current-behavior)
 
 - `make replay WAV=<file.wav>` plays a 16-bit recording instead of capturing audio.
-- `COMMENT_SMASH_WAV=<file.wav> cargo test -- --ignored --nocapture qualify` prints the captions of a recording as they appear. It takes as long as the recording.
+- `COMMENT_SMASH_WAV=<file.wav> cargo test -- --ignored --nocapture qualify::replay` prints the captions of a recording as they appear. It takes as long as the recording. [`src/qualify.rs`](../src/qualify.rs) lists the settings for other windows and for saving a run.
+- `cargo test -- --ignored --nocapture qualify::score` scores the runs saved in `data/p1-m39/`.
 - `config.logging.debug: true` adds detail to the [logs](architecture/logging.md).
 
 ## Required validation

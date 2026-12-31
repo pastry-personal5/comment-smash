@@ -34,7 +34,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M36 | [Rolling Transcription](milestone-36-rolling-transcription-overview.md) ([architecture](milestone-36-rolling-transcription-architecture.md)) | Active |
 | P1-M37 | [Audio Capture](milestone-37-audio-capture-overview.md) ([architecture](milestone-37-audio-capture-architecture.md)) | Active |
 | P1-M38 | [Status Measurements](milestone-38-status-measurements-overview.md) ([architecture](milestone-38-status-measurements-architecture.md)) | Active |
-| P1-M39 | [English Caption Qualification](milestone-39-english-caption-qualification-overview.md): accuracy, delay and first live check | Planned |
+| P1-M39 | [English Caption Qualification](milestone-39-english-caption-qualification-overview.md) ([architecture](milestone-39-english-caption-qualification-architecture.md)): accuracy, delay and first live check | Active |
 | P1-M40 | [Settings](milestone-40-settings-overview.md) ([architecture](milestone-40-settings-architecture.md)): General and Transcribe pages, and saved choices | Planned |
 | P1-M41 | [Match Setup](milestone-41-match-setup-overview.md) ([architecture](milestone-41-match-setup-architecture.md)): the day's match list and choosing clubs | Planned |
 | P1-M42 | [Match Info](milestone-42-match-info-overview.md) ([architecture](milestone-42-match-info-architecture.md)): score, events, lineups, statistics and viewing delay | Planned |
