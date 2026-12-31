@@ -13,6 +13,15 @@ impl Default for Settings {
     }
 }
 
+impl Settings {
+    /// Logs a failure without its text, which can hold a path.
+    pub fn save_to(self, store: &dyn SettingsStore) {
+        if let Err(error) = store.save(self) {
+            tracing::error!(kind = ?error.kind(), "settings not saved");
+        }
+    }
+}
+
 pub trait SettingsStore: Send + Sync {
     /// The saved settings, or the first-launch ones if they are missing or unreadable.
     fn load(&self) -> Settings;

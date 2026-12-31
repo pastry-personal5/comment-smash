@@ -20,11 +20,18 @@ impl SettingsFile {
 
 impl SettingsStore for SettingsFile {
     fn load(&self) -> Settings {
-        self.path
-            .as_ref()
-            .and_then(|path| fs::read_to_string(path).ok())
-            .and_then(|yaml| parse(&yaml))
-            .unwrap_or_default()
+        let Some(path) = &self.path else {
+            return Settings::default();
+        };
+        let settings = match fs::read_to_string(path) {
+            Ok(yaml) => parse(&yaml),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Settings::default(),
+            Err(_) => None,
+        };
+        settings.unwrap_or_else(|| {
+            tracing::warn!("saved settings unreadable, using the first-launch ones");
+            Settings::default()
+        })
     }
 
     fn save(&self, settings: Settings) -> io::Result<()> {

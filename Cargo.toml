@@ -12,6 +12,9 @@ iced = { version = "0.14", default-features = false, features = ["advanced", "im
 image = { version = "0.25", default-features = false, features = ["png"] }
 # The version Iced already uses. Lets the app answer when macOS asks to quit it.
 objc2 = "0.5"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-appender = "0.2.6"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json"] }
 
 # Iced draws in software here, which is too slow to use without optimization.
 [profile.dev.package."*"]

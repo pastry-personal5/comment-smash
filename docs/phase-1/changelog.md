@@ -4,6 +4,8 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner approved the plan for P1-M34 to P1-M40 and asked for the work to continue until the owner is needed. Name checking and Translate settings pages move to P1-M45 and P1-M46. Corrected English, Korean and Info keep sample content with a “Sample” label until each feature works. The owner supplies the unseen match for P1-M39 when it starts, and marks its word times. [Milestones](phase-1.md#milestones)
+- 2026-12-31 — The owner approved `reqwest`, `serde`, `serde_json`, a maintained YAML library and `cpal` as dependencies, and Tokio as a direct dependency when first needed.
 - 2026-12-31 — The owner approved themes for P1-M34 to P1-M49 and extended Phase 1 to v1.0.0. Detailed plans come later, one milestone at a time. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner marked P1-M33 done. [Handoff](milestone-33-scaffolding-overview.md#handoff)
 - 2026-12-31 — The owner changed the shortcuts that show or hide panels from ⌘1–⌘4 to ⌥⌘1–⌥⌘4. ⌘1 and ⌘2 now open Transcribe and Status, and ⌘, stays the only shortcut for Settings. The final shortcuts will be defined later, and Settings has an empty Keyboard Shortcuts page for them. [Shortcuts](../ux-gui.md#appearance-and-keyboard)

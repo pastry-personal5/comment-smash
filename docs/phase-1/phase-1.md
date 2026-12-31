@@ -29,24 +29,24 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M23 | [Refine UX](milestone-23-refine-ux-overview.md) ([decisions](milestone-23-refine-ux-architecture.md)) | Done |
 | P1-M24 | [Refine UX](milestone-24-refine-ux-overview.md) ([decisions](milestone-24-refine-ux-architecture.md)) | Done |
 | P1-M33 | [Scaffolding](milestone-33-scaffolding-overview.md) ([architecture](milestone-33-scaffolding-architecture.md)) | Done |
-| P1-M34 | Logging: local traces and logs, kept for one day | Planned |
+| P1-M34 | [Logging](milestone-34-logging-overview.md) ([architecture](milestone-34-logging-architecture.md)) | Active |
 | P1-M35 | Live Session: session coordinator and caption assembly, driven by replayed audio | Planned |
 | P1-M36 | Rolling Transcription: Cohere through local oMLX | Planned |
 | P1-M37 | Audio Capture: System audio and Microphone | Planned |
 | P1-M38 | Status Measurements: real response times, speeds and problems | Planned |
 | P1-M39 | English Caption Qualification: accuracy, delay and first live check | Planned |
-| P1-M40 | Settings: remaining Settings pages and saved choices | Planned |
+| P1-M40 | Settings: General and Transcribe pages, and saved choices | Planned |
 | P1-M41 | Match Setup: the day's match list and choosing clubs | Planned |
 | P1-M42 | Match Info: score, events, lineups, statistics and viewing delay | Planned |
 | P1-M43 | Live Text: Guardian posts and the BBC Sport button | Planned |
 | P1-M44 | Rosters: Wikipedia squads, Korean names and match-sheet files | Planned |
-| P1-M45 | Name Checking: model choice, corrected captions and matchday lineups | Planned |
-| P1-M46 | Korean Translation: both translation modes and their qualification | Planned |
+| P1-M45 | Name Checking: model choice and its Settings page, corrected captions and matchday lineups | Planned |
+| P1-M46 | Korean Translation: both translation modes, the Translate settings page and their qualification | Planned |
 | P1-M47 | Voxtral Realtime Decision: compare with Cohere; enable only if it qualifies | Planned |
 | P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
 | P1-M49 | v1.0.0 Match Trial: watch full matches, then the owner decides on release | Planned |
 
-P1-M34 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
+P1-M35 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
 
 Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).
 

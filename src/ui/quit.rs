@@ -3,8 +3,8 @@
 //! Iced's window library has no event for this, so the app adds the missing answer,
 //! `applicationShouldTerminate:`, to that library's application delegate.
 
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 use iced::futures::Stream;
 use iced::futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
@@ -12,11 +12,17 @@ use objc2::runtime::{AnyClass, AnyObject, Sel};
 use objc2::{class, ffi, msg_send, sel};
 
 static MUST_ASK: AtomicBool = AtomicBool::new(false);
+static BEFORE_QUIT: OnceLock<fn()> = OnceLock::new();
 static REQUESTS: Mutex<Option<UnboundedSender<()>>> = Mutex::new(None);
 
 /// Sets whether the next attempt to quit is held back and reported by [`requests`].
 pub fn set_question(must_ask: bool) {
     MUST_ASK.store(must_ask, Ordering::Relaxed);
+}
+
+/// Sets what to do just before macOS may end the app, because `main` might not run again.
+pub fn set_before_quit(action: fn()) {
+    let _ = BEFORE_QUIT.set(action);
 }
 
 /// One item for each attempt to quit that was held back.
@@ -39,7 +45,13 @@ extern "C" fn should_terminate(_: *mut AnyObject, _: Sel, _: *mut AnyObject) -> 
                 .as_ref()
                 .is_some_and(|sender| sender.unbounded_send(()).is_ok())
         });
-    if asked { CANCEL } else { NOW }
+    if asked {
+        return CANCEL;
+    }
+    if let Some(action) = BEFORE_QUIT.get() {
+        action();
+    }
+    NOW
 }
 
 /// Call on the main thread, once the first window is open.

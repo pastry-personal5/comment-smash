@@ -37,7 +37,9 @@ const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
 const DRAG_THRESHOLD: f32 = 10.0;
 const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
 
-pub fn run(store: Arc<dyn SettingsStore>) -> iced::Result {
+/// `before_quit` also runs when macOS ends the app without returning from here.
+pub fn run(store: Arc<dyn SettingsStore>, before_quit: fn()) -> iced::Result {
+    quit::set_before_quit(before_quit);
     iced::daemon(move || App::boot(store.clone()), App::update, App::view)
         .title(App::title)
         .theme(|app: &App, _: window::Id| style::theme(app.display.mode))
@@ -362,9 +364,14 @@ impl App {
             exit_on_close_request: false,
             ..window::Settings::default()
         });
+        let app = Self::new(main, store);
+        tracing::info!(
+            ask_before_quitting = app.settings.ask_before_quitting,
+            "settings in effect"
+        );
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
         (
-            Self::new(main, store),
+            app,
             Task::batch([ready, iced::system::theme().map(Message::Mode)]),
         )
     }
@@ -650,10 +657,7 @@ impl App {
     /// Saves away from the UI thread. If it fails, the choice still holds for this run.
     fn save(&self) -> Task<Message> {
         let (store, settings) = (self.store.clone(), self.settings);
-        Task::perform(async move { store.save(settings) }, |saved| {
-            if let Err(error) = saved {
-                eprintln!("Could not save the settings: {error}");
-            }
+        Task::perform(async move { settings.save_to(&*store) }, |()| {
             Message::Saved
         })
     }
