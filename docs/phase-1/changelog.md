@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2026-12-31 — The owner accepted the P1-M39 results, and P1-M39 is done.
 - 2026-12-31 — The owner exempted P1-M39 from following a live match and moved it to P1-M49, the last milestone. [Milestones](phase-1.md#milestones)
 - 2026-12-31 — The owner chose to see words as soon as possible, even if some then change, so the default window is now 12 seconds. This accepts that the P1-M39 rule for 12 over 6 seconds is only partly met. [Results](milestone-39-english-caption-qualification-overview.md#results)
 - 2026-12-31 — The owner approved the `serialize` feature of `serde-saphyr`, to save settings in P1-M40. [Decisions](milestone-40-settings-architecture.md#decisions)

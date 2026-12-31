@@ -1,6 +1,6 @@
 # P1-M39 English Caption Qualification
 
-Status: Active
+Status: Done
 
 Measure accuracy and delay on recordings, and choose the default window. [Architecture](milestone-39-english-caption-qualification-architecture.md) · [Protocol](../architecture/qualification.md)
 
@@ -76,4 +76,4 @@ What the runs also show:
 - [x] Each limit that can be checked without word times has a recorded result.
 - [x] The owner chose the default window: 12 seconds.
 - [x] The formatting, Clippy, test and build gate passes.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.

@@ -1,6 +1,6 @@
 # P1-M39 Architecture
 
-Status: Active
+Status: Done
 
 How the recordings are replayed and scored. Settings and scoring rules were fixed on 2026-12-31, before any recording was scored.
 
