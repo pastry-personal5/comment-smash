@@ -1,6 +1,6 @@
 //! Finds the names to send with a caption, and checks the Korean that comes back.
 
-use super::names::{fold, words};
+use super::names::{LEAST_SIMILAR_WORD, fold, resemblance, words};
 use super::roster::{MatchRoster, Person};
 
 /// What can follow a name within the same Korean word.
@@ -64,6 +64,8 @@ pub struct Named<'a> {
     /// The words of the caption, and their Korean spelling.
     pub spellings: Vec<(&'a str, &'a str)>,
     people: Vec<&'a Person>,
+    /// The other words with a capital, which can be misheard names.
+    unknown: Vec<&'a str>,
 }
 
 /// Finds whole names, longest first, so a full name also covers its surname.
@@ -103,6 +105,14 @@ pub fn named<'a>(caption: &'a str, roster: &'a MatchRoster) -> Named<'a> {
             }
         }
     }
+    let unknown = spoken
+        .iter()
+        .zip(&taken)
+        .filter(|(_, is_taken)| !**is_taken);
+    let unknown = unknown.map(|(word, _)| &caption[word.at.clone()]);
+    named.unknown = unknown
+        .filter(|word| word.starts_with(char::is_uppercase))
+        .collect();
     named
 }
 
@@ -135,13 +145,20 @@ pub fn checked(
             .iter()
             .any(|named| std::ptr::eq(*named, person))
     };
+    // The model writes “Dan Byrne” as it writes Dan Burn, who is the one meant.
+    let is_misheard = |person: &Person| {
+        let surname = person.surname.split_whitespace().last().unwrap_or_default();
+        let mut heard = named.unknown.iter();
+        heard.any(|word| resemblance(word, surname) >= LEAST_SIMILAR_WORD)
+    };
     let right: Vec<_> = named
         .people
         .iter()
         .filter_map(|p| p.korean.as_ref())
         .collect();
     let others = roster.into_iter().flat_map(MatchRoster::people);
-    let wrong = others.filter(|person| !is_named(person)).any(|person| {
+    let mut others = others.filter(|person| !is_named(person) && !is_misheard(person));
+    let wrong = others.any(|person| {
         let korean = person.korean.iter();
         let mut forms = korean.flat_map(|korean| [Some(&korean.full), korean.surname.as_ref()]);
         forms.any(|form| {
@@ -251,6 +268,18 @@ pub mod tests {
         ] {
             assert_eq!(check("Rice shoots", reply), Err(rejection), "{reply}");
         }
+    }
+
+    #[test]
+    fn a_misheard_name_is_not_a_wrong_one() {
+        let squads = squads();
+        let check = |caption: &str, reply: &str| {
+            checked(reply, &named(caption, &squads), Some(&squads)).is_ok()
+        };
+        assert!(check("Back for Daniel Munos", "다니엘 무뇨스에게 갑니다"));
+        assert!(!check("Back for Daniel Munos", "부카요 사카에게 갑니다"));
+        // Rice is Rice, and an ordinary word is not a name.
+        assert!(!check("Rice shoots at a soccer goal", "사카가 찹니다"));
     }
 
     #[test]

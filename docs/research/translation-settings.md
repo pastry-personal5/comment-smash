@@ -90,7 +90,7 @@ Hy-MT3 produced no foreign text, but keep the check because the test was small. 
 
 One reply still contained “quite”, so oMLX did not enforce the pattern fully. The pattern also blocks legitimate Latin text such as “VAR”, and forcing Korean letters does not make a name correct.
 
-Check each reply in code as well. Reject it if it is empty, stopped for `length`, contains characters outside the allowed set, or names a listed player who is not in the English. Then mark that Korean caption unavailable, as the [translation contract](../architecture/caption-assembly.md#optional-korean-translation) already allows. Whether one retry is worth the delay is worth testing.
+Check each reply in code as well. Reject it if it is empty, stopped for `length`, contains characters outside the allowed set, or names a listed player who is not in the English. A player whose surname sounds like another capitalized word of the caption is not a wrong name: the recognizer writes “Dan Byrne” for Dan Burn, and the model spells both the same way. Then mark that Korean caption unavailable, as the [translation contract](../architecture/caption-assembly.md#optional-korean-translation) already allows. Whether one retry is worth the delay is worth testing.
 
 ## Limits
 

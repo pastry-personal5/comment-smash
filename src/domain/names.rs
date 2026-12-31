@@ -13,7 +13,7 @@ use super::roster::MatchRoster;
 /// How closely words must resemble the name that replaces them, from 0 to 1.
 const LEAST_SIMILAR: f32 = 0.6;
 /// The same for a single word, which says less about whose name it is.
-const LEAST_SIMILAR_WORD: f32 = 0.68;
+pub const LEAST_SIMILAR_WORD: f32 = 0.68;
 /// The most words that one name is misheard as.
 const MOST_WORDS: usize = 4;
 /// Words that say what happened. Changing them could change the score or the action.
@@ -245,7 +245,6 @@ impl<'a> Names<'a> {
 }
 
 /// For setting the limit.
-#[cfg(test)]
 pub fn resemblance(heard: &str, name: &str) -> f32 {
     similarity(&sound(&fold(heard)), &sound(&fold(name)))
 }

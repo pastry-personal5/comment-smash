@@ -8,4 +8,4 @@ The blind review sheet and the replays used to qualify [Korean translation](../.
 
 - `review.csv` has 126 rows. Each has the English, two Korean versions, A and B, and boxes for meaning, names, score and negation. Put an `x` in a box for a serious mistake: a wrong player, club or score, or a meaning turned around. Leave it empty otherwise.
 - The first 104 rows are the confirmed captions of Hull City–Liverpool from the [saved 12-second run](../p1-m39/epl-0006-hull-city-vs-liverpool--rolling-12.json). The last 22 compare something else, which the key explains.
-- The `.json` files are replays with name checking on, and translation off, from transcription and after correction. `src/qualify.rs` describes their fields.
+- The `.json` files are replays with name checking on, and translation off, from transcription and after correction. Those with `stop-101.3` stop in the middle of speech. The EPL-0003 run from transcription was repeated after a [fix to the wrong-name check](../../docs/phase-1/milestone-46-korean-translation-overview.md#results). The other runs with translation used the first version of that check. `src/qualify.rs` describes their fields.

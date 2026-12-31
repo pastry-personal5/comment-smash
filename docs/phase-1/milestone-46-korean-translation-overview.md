@@ -27,24 +27,52 @@ The owner approved these on 2026-12-31, before the review and the replays. A ser
 
 ## Completion checklist
 
-- [ ] Tests cover the English sent in each mode, including when a name check changes, keeps or cannot finish a caption.
-- [ ] Tests cover each reply check, and late, failed and slow replies, and a full queue.
-- [ ] Tests cover a caption that needs no name check and so is ready before an earlier one that is still being checked. Each Korean caption stays in its own place.
-- [ ] Tests cover Stop and a restart with translations outstanding. No caption is left as “Translating…”.
-- [ ] Tests show that only names in the caption are sent, that earlier captions are sent in English only, and that nothing from an earlier session is sent.
-- [ ] Tests cover a session without a match, and a match sheet, which has no Korean names.
-- [ ] Tests cover the saved mode and Translate page values, and **Restore**.
-- [ ] With the model missing, the panel says so and English captions still start.
-- [ ] The result for each limit is recorded, except the blind review.
-- [ ] The same commentary was replayed with **Off**, **From transcription** and **After correction**, with name checking on in both modes.
-- [ ] The blind review sheet and its separate key are saved in `data/p1-m46/`, ready for the owner.
-- [ ] A script counted, for every row and both models, listed names spelled as listed, numbers kept, and replies that failed a check. Claude also read the Hy-MT3 rows for serious mistakes. Both are recorded as provisional, and do not replace the review.
-- [ ] Delay and memory with Hy-MT3, Qwen4 and Cohere together are recorded for the paired replays.
-- [ ] Tests show that an unconfirmed caption is not sent, keeps its place with “(not confirmed)”, and does not count as No Korean.
-- [ ] Both modes worked in a live session on the reference Mac.
-- [ ] Korean no longer shows sample content, and the “Sample” label is gone from the app.
-- [ ] `make check` passes, and affected docs are updated.
+- [x] Tests cover the English sent in each mode, including when a name check changes, keeps or cannot finish a caption.
+- [x] Tests cover each reply check, and late, failed and slow replies, and a full queue.
+- [x] Tests cover a caption that needs no name check and so is ready before an earlier one that is still being checked. Each Korean caption stays in its own place.
+- [x] Tests cover Stop and a restart with translations outstanding. No caption is left as “Translating…”.
+- [x] Tests show that only names in the caption are sent, that earlier captions are sent in English only, and that nothing from an earlier session is sent.
+- [x] Tests cover a session without a match, and a match sheet, which has no Korean names.
+- [x] Tests cover the saved mode and Translate page values, and **Restore**.
+- [x] With the model missing, the panel says so and English captions still start.
+- [x] The result for each limit is recorded, except the blind review.
+- [x] The same commentary was replayed with **Off**, **From transcription** and **After correction**, with name checking on in both modes.
+- [x] The blind review sheet and its separate key are saved in `data/p1-m46/`, ready for the owner.
+- [x] A script counted, for every row and both models, listed names spelled as listed, numbers kept, and replies that failed a check. Claude also read the Hy-MT3 rows for serious mistakes. Both are recorded as provisional, and do not replace the review.
+- [x] Delay and memory with Hy-MT3, Qwen4 and Cohere together are recorded for the paired replays.
+- [x] Tests show that an unconfirmed caption is not sent, keeps its place with “(not confirmed)”, and does not count as No Korean.
+- [x] Both modes worked in a live session on the reference Mac.
+- [x] Korean no longer shows sample content, and the “Sample” label is gone from the app.
+- [x] `make check` passes, and affected docs are updated.
 - [ ] The owner reviewed the result.
+
+## Results
+
+Measured on 2026-12-31 on the reference Mac with oMLX 0.8.9, with name checking on in every replay. [Saved runs and the review sheet](../../data/p1-m46/README.md)
+
+| Limit | Result |
+|---|---|
+| Serious mistakes, at most 10% | Open until the owner's blind review in P1-M64. Claude's own reading found 6 of 104 clearly serious, and 10 of 104 with every doubtful one. That is close to the limit. |
+| Captions without Korean, at most 2% | Passed after a fix: at most 2 of 106 (1.9%) in any replay |
+| From transcription, p95 at most 3 s | Passed: 1.6 s |
+| After correction, p95 at most 4 s | Passed: 1.6 s |
+| Original English | Passed: the same text in all paired replays, with median and p95 time to confirm at most 0.01 seconds later, no audio missed, and no request waited |
+| Stop, at most 0.2 s longer | Passed: at most 0.05 s longer |
+
+| Recording | Mode | Confirmed captions | Without Korean | To Korean, median / p95 | Time to confirm English, median / p95 | Stop |
+|---|---|---:|---:|---:|---:|---:|
+| Hull City–Liverpool | Off | 103 | – | – | 4.24 / 13.23 s | 0.17 s |
+| | From transcription | 103 | 1 | 0.61 / 1.62 s | 4.24 / 13.23 s | 0.18 s |
+| | After correction | 103 | 0 | 0.70 / 1.60 s | 4.24 / 13.20 s | 0.22 s |
+| EPL-0003, noisy | Off | 106 | – | – | 6.21 / 13.48 s | 0.24 s |
+| | From transcription | 106 | 0 | 0.47 / 1.43 s | 6.21 / 13.49 s | 0.24 s |
+| | After correction | 106 | 2 | 0.52 / 1.47 s | 6.21 / 13.48 s | 0.25 s |
+
+The counts leave out the last caption after Stop, which never has Korean in a replay. Hy-MT3, Qwen4 and Cohere together used 64.1 GB in oMLX.
+
+**The fix:** at first, From transcription on EPL-0003 lost 4 of 106 captions (3.8%) and missed the limit. The wrong-name check had rejected right names: the recognizer writes “Dan Byrne” for Dan Burn, and the model spells both the same way in Korean. A player whose surname sounds like another capitalized word of the caption now passes. That replay was repeated and lost none. The other three replays that translated to the end were not, because the new check only accepts more.
+
+**Live session:** both modes worked with System audio, one after the other in the same run of the app, with corrected names, Korean spellings from the squads, Stop and a restart. No problem was counted.
 
 ## Needed from the owner
 
