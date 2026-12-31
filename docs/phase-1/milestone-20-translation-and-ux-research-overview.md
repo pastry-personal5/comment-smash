@@ -10,7 +10,7 @@ In scope: candidate models and licenses, model settings such as context, tempera
 
 Out of scope: choosing the model for the owner, designing the layout, and application code.
 
-The owner exempted this milestone from [tests and other automated validation](phase-1.md#milestones).
+The owner exempted this milestone from [tests and other automated validation](../archive/phase-1/phase-1-historical-notes.md#milestone-notes).
 
 ## Completion checklist
 

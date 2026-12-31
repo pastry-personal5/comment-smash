@@ -1,8 +1,8 @@
 # Phase 1 follow-ups
 
-Status: Active
+Status: Archived
 
-This list tracks work done after P1-M5 on the GUI prototype and its move to the archive. Unchecked items still need a check on the reference Mac. [Phase 1](phase-1.md)
+This list tracks work done after P1-M5 on the GUI prototype and its move to the archive. Unchecked items were still open when this list was archived. [Phase 1](../../phase-1/phase-1.md)
 
 ## P1-M5 GUI prototype model follow-up
 

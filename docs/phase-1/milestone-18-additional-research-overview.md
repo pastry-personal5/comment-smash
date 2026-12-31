@@ -17,4 +17,4 @@ Out of scope: buying a plan, creating accounts, choosing the provider for the ow
 - [x] Recommend a provider, a fallback and the checks to make before building. [Recommendation](../research/roster-providers.md#original-recommendation)
 - [x] Link the research from the documentation index and the contributor rules, and renumber the later milestones.
 
-P1-M18 is research only, so it is [exempt](phase-1.md#milestones) from builds and tests. The owner then chose [Wikipedia for v1.0.0](../research/roster-providers.md#decision).
+P1-M18 is research only, so it is [exempt](../archive/phase-1/phase-1-historical-notes.md#milestone-notes) from builds and tests. The owner then chose [Wikipedia for v1.0.0](../research/roster-providers.md#decision).

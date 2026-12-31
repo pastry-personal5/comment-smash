@@ -14,7 +14,7 @@ Work is organized into numbered phases and milestones. General documentation rul
 
 ## Definition of done
 
-[Phase 1](phase-1/phase-1.md) exempts P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, P1-M23, and P1-M24 from step 2.
+[Phase 1](archive/phase-1/phase-1-historical-notes.md#milestone-notes) exempts P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, P1-M23, and P1-M24 from step 2.
 
 A milestone is done when:
 

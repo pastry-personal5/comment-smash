@@ -10,7 +10,7 @@ In scope: lineups with the starting formation, live score, events, live commenta
 
 Out of scope: application code and purchases. The owner first chose to use documentation only, then supplied keys for both services, which allowed a check during live matches.
 
-The owner exempted this milestone from [tests and other automated validation](phase-1.md#milestones).
+The owner exempted this milestone from [tests and other automated validation](../archive/phase-1/phase-1-historical-notes.md#milestone-notes).
 
 ## Completion checklist
 

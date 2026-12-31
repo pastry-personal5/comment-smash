@@ -12,7 +12,7 @@ In scope: layers and dependency rules, component responsibilities, ports, the ro
 
 Out of scope: application code, new dependencies, UX layout and labels, the translation model, and changes to the v1.0.0 features.
 
-The owner exempted this milestone from [tests and other automated validation](phase-1.md#milestones).
+The owner exempted this milestone from [tests and other automated validation](../archive/phase-1/phase-1-historical-notes.md#milestone-notes).
 
 ## Completion checklist
 

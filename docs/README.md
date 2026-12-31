@@ -36,8 +36,9 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [Translation settings](research/translation-settings.md) | Temperature, top-k, penalties, context, prompts and reply checks for live translation. |
 | [Live caption UX](research/live-caption-ux.md) | macOS 27 Live Captions, other products, reading research and suggestions for P1-M21. |
 | [Roadmap](roadmap.md) | Phase order and active phase. |
-| [Phase 1](phase-1/phase-1.md) | Milestone themes and validation requirements. |
-| [Phase 1 follow-ups](phase-1/phase-1-follow-ups.md) | GUI prototype work after P1-M5, with open reference-Mac checks. |
+| [Phase 1](phase-1/phase-1.md) | Milestone themes, status and exit criteria. |
+| [Phase 1 historical notes](archive/phase-1/phase-1-historical-notes.md) | Validation exemptions, milestone notes and P1-M1 checklist. |
+| [Phase 1 follow-ups](archive/phase-1/phase-1-follow-ups.md) | Archived GUI prototype work after P1-M5, with reference-Mac checks left open. |
 | [P1-M17 Software Architecture](phase-1/milestone-17-software-architecture-overview.md) | Scope, decisions and completion evidence for the production design. |
 | [P1-M17 Architecture decisions](phase-1/milestone-17-software-architecture-architecture.md) | Research and prototype evidence for the production design. |
 | [P1-M18 Additional Research](phase-1/milestone-18-additional-research-overview.md) | Scope and completion evidence for the roster provider research. |

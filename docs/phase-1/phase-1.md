@@ -2,7 +2,7 @@
 
 Status: Active
 
-Prepare Comment Smash for implementation through research, file transcription model evaluation, software architecture, UX design, and scaffolding.
+Take Comment Smash from research, model evaluation, architecture and UX design through scaffolding to a complete v1.0.0.
 
 The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choice between translating the English transcription directly and translating after correction. [Translation design](../architecture/caption-assembly.md#optional-korean-translation) It also includes an optional Info panel. [Match info](../architecture/match-info.md)
 
@@ -29,34 +29,27 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M23 | [Refine UX](milestone-23-refine-ux-overview.md) ([decisions](milestone-23-refine-ux-architecture.md)) | Done |
 | P1-M24 | [Refine UX](milestone-24-refine-ux-overview.md) ([decisions](milestone-24-refine-ux-architecture.md)) | Done |
 | P1-M33 | [Scaffolding](milestone-33-scaffolding-overview.md) ([architecture](milestone-33-scaffolding-architecture.md)) | Done |
+| P1-M34 | Logging: local traces and logs, kept for one day | Planned |
+| P1-M35 | Live Session: session coordinator and caption assembly, driven by replayed audio | Planned |
+| P1-M36 | Rolling Transcription: Cohere through local oMLX | Planned |
+| P1-M37 | Audio Capture: System audio and Microphone | Planned |
+| P1-M38 | Status Measurements: real response times, speeds and problems | Planned |
+| P1-M39 | English Caption Qualification: accuracy, delay and first live check | Planned |
+| P1-M40 | Settings: remaining Settings pages and saved choices | Planned |
+| P1-M41 | Match Setup: the day's match list and choosing clubs | Planned |
+| P1-M42 | Match Info: score, events, lineups, statistics and viewing delay | Planned |
+| P1-M43 | Live Text: Guardian posts and the BBC Sport button | Planned |
+| P1-M44 | Rosters: Wikipedia squads, Korean names and match-sheet files | Planned |
+| P1-M45 | Name Checking: model choice, corrected captions and matchday lineups | Planned |
+| P1-M46 | Korean Translation: both translation modes and their qualification | Planned |
+| P1-M47 | Voxtral Realtime Decision: compare with Cohere; enable only if it qualifies | Planned |
+| P1-M48 | UX Finish: final shortcuts, smooth scrolling and leftover window issues | Planned |
+| P1-M49 | v1.0.0 Match Trial: watch full matches, then the owner decides on release | Planned |
 
-P1-M1, P1-M17, P1-M18, P1-M19, P1-M20, P1-M21, P1-M22, P1-M23, and P1-M24 are exempt from linting, builds, tests, and other automated validation. Scaffolding (P1-M33) requires the standard gate.
+P1-M34 to P1-M49 are themes only. Each gets its overview and architecture plan before work on it starts.
 
-P1-M33 delivers the main window and its panels with sample content: docking, floating, hiding and layouts. It also includes the full sidebar, both Status pages, the More dialog and help buttons. It has no audio, web or oMLX connection, and no Match setup, so the app opens on the panels. Later milestones are not planned yet.
-
-P1-M4 was dropped because [caption qualification](../architecture/qualification.md#metrics) covers its remaining name annotation and scoring.
-
-Prototype work after P1-M5 is tracked in [Phase 1 follow-ups](phase-1-follow-ups.md).
-
-## P1-M1 completion checklist
-
-- [x] Document [capture and streaming options](../research/audio-and-captions.md) with primary sources.
-- [x] Identify [vocabulary sources and a way to measure name recognition](../research/football-names.md).
-- [x] Reconcile the [exported conversation](../research/match-feasibility.md) with project decisions and document corrections.
-- [x] Trace player-name context and live audio through [oMLX](../research/omlx-and-models.md) and its pinned runtime.
-- [x] Prioritize unresolved questions in the [comparison plan](../research/match-feasibility.md#further-research-in-decision-order).
-
-### [Reopened review](../research/model-review.md)
-
-- [x] Compare saved WER and live failures with published contextual ASR work.
-- [x] Rank models and specify roster controls, settings and evaluation criteria.
-
-### [Alternative live ASR models](../research/alternative-live-asr-models.md)
-
-- [x] Compare Voxtral Realtime and other candidates using published benchmarks and documented Mac runtime and roster support.
-- [x] Document a paced replay against the existing baselines and link the research from the documentation index.
-- [x] Verify the installed Mac runner and the alt-ai audio interface from source, then [document recommended runners and the gaps by layer](../research/mac-asr-runners.md).
+Historical validation exemptions, milestone notes and the P1-M1 checklist are in the [historical notes](../archive/phase-1/phase-1-historical-notes.md).
 
 ## Exit criteria
 
-All milestones are complete, the file transcription CLI has been exercised on the reference Mac, and scaffolding passes the standard gate.
+All milestones are done or dropped, the file transcription CLI has been exercised on the reference Mac, the app passes the standard gate, and the owner has made the [v1.0.0 release decision](../product-spec.md#release-decision).

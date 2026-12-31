@@ -14,7 +14,7 @@ Deliver the [software architecture](../software-architecture.md), close the conn
 - [x] Specify production module boundaries and contracts for audio, caption updates, backpressure, Stop, partial failure and restart.
 - [x] Record the approved direct oMLX policy and Cargo validation gate in the contributor and phase records.
 - [x] Specify the comparison fixtures, controls, metrics and promotion criteria. Separate archived measurements from future live acceptance.
-- [x] Link the architecture, record handoffs to P1-M21 and P1-M33, and update the phase status. The [planning exemption](phase-1.md#milestones) applies.
+- [x] Link the architecture, record handoffs to P1-M21 and P1-M33, and update the phase status. The [planning exemption](../archive/phase-1/phase-1-historical-notes.md#milestone-notes) applies.
 - [x] Specify opt-in English-to-Korean captions for Phase 1 v1.0.0, with a choice between translating the transcription directly and translating after correction. Document the caption lifecycle and the UX and qualification handoffs.
 
 ## Completion evidence

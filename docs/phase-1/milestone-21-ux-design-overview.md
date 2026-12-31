@@ -10,7 +10,7 @@ In scope: starting and stopping a session, choosing a match, reading and matchin
 
 Out of scope: application code, VoiceOver support, and anything the [product specification](../product-spec.md#out-of-scope-for-v100) excludes.
 
-This milestone is exempt from [tests and other automated validation](phase-1.md#milestones).
+This milestone is exempt from [tests and other automated validation](../archive/phase-1/phase-1-historical-notes.md#milestone-notes).
 
 ## Completion checklist
 

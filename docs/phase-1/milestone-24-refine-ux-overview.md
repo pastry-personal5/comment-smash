@@ -10,7 +10,7 @@ In scope: the Status pages, their cards, the problem list, the More dialog, help
 
 Out of scope: application code, icon files, new dependencies and the frozen GUI prototype.
 
-The owner exempted this milestone from [tests and other automated validation](phase-1.md#milestones).
+The owner exempted this milestone from [tests and other automated validation](../archive/phase-1/phase-1-historical-notes.md#milestone-notes).
 
 ## Completion checklist
 
