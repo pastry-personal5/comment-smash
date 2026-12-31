@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — The owner chose “GUI Polish” as the P1-M49 theme and deferred planning. P1-M49 closes only when the owner approves it. The number was free because the Match Trial moved to P1-M64. [Milestones](phase-1.md#milestones)
 - 2027-01-01 — The owner keeps Hy-MT3 after it missed its limit. Football phrases now go with their Korean. The owner exempted a second blind review of this. [Second review](milestone-46-korean-translation-overview.md#second-review)
 - 2027-01-01 — The owner's blind review found serious mistakes in 14 of 104 Hy-MT3 captions (13.5%), over the limit of 10%, and in 28 of 104 for Qwen4 (26.9%). Whether Hy-MT3 stays is not decided. [Result](milestone-46-korean-translation-overview.md#blind-review)
 - 2026-12-31 — The owner approved moving the dropped P1-M47 plan to the archive.
