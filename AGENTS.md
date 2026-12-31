@@ -16,6 +16,7 @@ See [README.md](README.md) for the overview and [docs/product-spec.md](docs/prod
 - Before implementation, add a verifiable completion checklist to the milestone overview. Check items only when evidence exists.
 - Keep implementation, tests, and affected docs together. A milestone is done only when its checklist is complete and the [validation gate](docs/contribution-guide.md#required-validation) passes where required. If a command cannot run, leave its item unchecked and report the blocker.
 - Ask before building on an undecided item, changing dependencies or build tools, deleting user data, or broadly restructuring the repository. Other work within the approved task and milestone may proceed.
+- Use the Peekaboo skills when a task needs to see or operate the running app. Ask the owner before taking control of the foreground mouse and keyboard.
 - Follow the active phase and milestone order in `docs/roadmap.md` unless the phase plan says otherwise.
 
 ## Decided — ask before changing
