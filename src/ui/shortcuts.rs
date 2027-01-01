@@ -9,6 +9,7 @@ use super::workspace::Panel;
 pub enum Action {
     StartOrStop,
     Show(Screen),
+    OpenSettings,
     Toggle(Panel),
     LargerCaptions,
     SmallerCaptions,
@@ -79,7 +80,7 @@ pub const ALL: [Shortcut; 11] = [
     shortcut(
         "⌘,",
         "Open Settings",
-        &[(Command(","), Action::Show(Screen::Settings))],
+        &[(Command(","), Action::OpenSettings)],
     ),
     shortcut(
         "⌘W",
@@ -104,7 +105,7 @@ pub const ALL: [Shortcut; 11] = [
     ),
     shortcut(
         "Esc",
-        "Close a message, dialog or menu, cancel a drag, or go back to the captions",
+        "Close a message, dialog or menu, or cancel a drag",
         &[(Plain(Named::Escape), Action::Escape)],
     ),
 ];

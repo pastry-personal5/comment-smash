@@ -25,7 +25,7 @@ The app remembers these choices and the panel layout for the next launch. The ma
 
 A **Status** screen shows response times, model speed, web requests used and recent problems, during a session or without one.
 
-A Settings screen holds [choices that rarely change](ux-information-architecture.md#settings-pages), such as models and translation settings. [UX terms](ux-terms.md) holds the labels.
+A Settings dialog holds [choices that rarely change](ux-information-architecture.md#settings-pages), such as models and translation settings. [UX terms](ux-terms.md) holds the labels.
 
 ## Behavior
 

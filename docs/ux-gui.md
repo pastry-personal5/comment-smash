@@ -6,7 +6,7 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
+The app opens with the Match setup dialog, with **No match**, the day’s matches, **Choose clubs…** and **Last used**. Settings is a dialog too, opened by the gear in the sidebar. The sidebar, dialogs, pages and help messages have short [transitions](#transitions). It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
 
 Settings has General, with the oMLX connection and the Highlightly key, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts pages. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
@@ -16,8 +16,9 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 
 ### Main window
 
-- Opens at 1500 × 900, or at the size and position last used. The viewer can resize it down to 1200 × 700, where the toolbar still fits in one row. Floating panels can be smaller.
-- The main sidebar is on the left, with **Transcribe** and **Status** at the top and **Settings** at the bottom. Transcribe is selected at launch and opens [Match setup](#match-setup).
+- Opens at 1500 × 900, or at the size and position last used. The viewer can resize it down to 1200 × 700, where the toolbar still fits in one row. A long match name is cut off there, never the buttons after it. Floating panels can be smaller.
+- The main sidebar is on the left, with **Transcribe** and **Status** at the top, each with an icon. A gear at its bottom right opens [Settings](#settings). Transcribe is selected at launch, with [Match setup](#match-setup) open over it.
+- The main sidebar is tinted. The sidebars of Status and Settings are plain, with a thin line beside them, so the two levels look different.
 - Switching screens never affects a running session.
 - Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**. ⌘Q, Quit in the menu or the Dock, and logging out ask in the same way.
 - The question has a checkbox, **Quit without asking next time**. It counts only with **Stop and quit**, and is saved. **Ask before quitting during a session** in Settings → General turns the question on again.
@@ -25,50 +26,36 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 ### Match setup
 
 ```text
-┌ Match setup ─────────────────────────────────────────────────┐
-│ Saturday 2 January · 23:35                       Refresh     │
-│                                                              │
-│                  Your time    Stadium time                   │
-│ PREMIER LEAGUE                                               │
-│ ○ Brighton – Manchester United                               │
-│                  21:30        12:30            Finished      │
-│ ● Arsenal – Ipswich                                          │
-│                  Sun 00:00    15:00            in 25 min     │
-│                                                              │
-│ FA CUP                                                       │
-│ ○ Leeds – Wrexham                                            │
-│                  Sun 02:30    17:30            in 2 h 55     │
-│                                                              │
-│ CHAMPIONS LEAGUE                                             │
-│ ○ Real Madrid – Liverpool                                    │
-│                  Sun 05:00    21:00            in 5 h 25     │
-│                                                              │
-│ Choose clubs…    Load match sheet…    No match               │
-│ Squads ready · fetched today 23:35 · Wikipedia               │
-│ ──────────────────────────────────────────────────────────── │
-│ Audio source         [ System audio ▾ ]                      │
-│ Name checking        [ On  ]                                 │
-│ Korean translation   [ After correction ▾ ]                  │
-│ Match info           [ On  ]                                 │
-│                                                              │
-│ Back to captions                              [ Start ]      │
-└──────────────────────────────────────────────────────────────┘
+┌ Match setup ───────────────────────────── Saturday 2 January · 23:35 ┐
+│ ┌ Match (i) ─────────────── Refresh ┐ ┌ Squads (i) ────────────────┐ │
+│ │ ○ No match                        │ │ Full squads, fetched 23:35 │ │
+│ │   Your time   Stadium time        │ │ Names from Wikipedia       │ │
+│ │ PREMIER LEAGUE                    │ └────────────────────────────┘ │
+│ │ ○ Brighton – Manchester United    │ ┌ Session settings ──────────┐ │
+│ │   21:30       12:30      Finished │ │ Audio source (i)  [ … ▾ ]  │ │
+│ │ ● Arsenal – Ipswich               │ │ Name checking (i)  [ On ]  │ │
+│ │   Sun 00:00   15:00     in 25 min │ │ Korean translation (i) […] │ │
+│ │                                   │ │ Match info (i)     [ On ]  │ │
+│ │ Choose clubs…  Load match sheet…  │ └────────────────────────────┘ │
+│ └───────────────────────────────────┘                                │
+│ Done                                                       [ Start ] │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 The matches are made up, and the Mac is set to Seoul time.
 
-Match setup is where the viewer picks the match and checks the session settings before Start. It is a centered pane about 640 points wide, shown in place of the toolbar and panel grid. It is not a separate window. At the minimum window size, the match list scrolls and **Start** stays visible.
+Match setup is where the viewer picks the match and checks the session settings before Start. It is a [large dialog](#large-dialogs) over the captions view. The match list and the cards beside it scroll, and **Start** stays visible.
 
 **When it shows**
 
-- At launch, and when the viewer clicks **Transcribe** or the toolbar's **Match** button with no session running.
-- During a session, Transcribe shows the captions.
-- After Stop, the captions stay on screen. **Back to captions** or Esc returns to them from Match setup, and is offered only when there are captions.
-- **Start** opens the caption panels. Floating panels stay open throughout.
+- At launch, and when the viewer clicks the toolbar's **Match** button with no session running. **Transcribe** never opens it.
+- **Done**, Esc or a click outside closes it. The choices stay.
+- **Start** closes it and begins the session. Floating panels stay open throughout.
 
 **Match list**
 
 - It holds every match with a Premier League club, and loads each time Match setup opens unless it already has [that day's list](architecture/match-info.md#match-list). This happens even with Match info off.
+- The first row is **No match**. It is there even while the list loads or when it fails, and is selected until the viewer or the app selects a match.
 - It covers today's date in the UK, or tomorrow's if no match is left today.
 - Matches are grouped under a heading for each competition, in this order: Premier League, FA Cup, League Cup, Champions League, Europa League, Conference League, then **Other**. The earliest kickoff comes first. A competition without a match is not shown.
 - **Your time** is the kickoff in the Mac's time zone. **Stadium time** is the kickoff where the match is played. A weekday appears when the date differs from today's on the Mac. Stadium time shows “–” when the app does not know the zone.
@@ -77,17 +64,17 @@ Match setup is where the viewer picks the match and checks the session settings 
 
 **Choosing a match**
 
-- If exactly one match is playing now or starts within an hour, it is selected. If several qualify, none is. A list that arrives late never changes the viewer's own choice.
+- If exactly one match is playing now or starts within an hour, it is selected. If several qualify, **No match** stays selected. A list that arrives late never changes the viewer's own choice.
 - The last match's clubs or match sheet are not selected again unless both clubs are playing each other in the list. If the list cannot load, **Last used** offers them.
 - Choosing a match sets both clubs and fetches their squads. The line below the list shows the date and time they were fetched, **Refresh squads**, the names in use (**Full squads** or **Matchday lineup**), and a credit linking to each club’s Wikipedia page and the license. **Show Korean pages** lists the Korean pages behind the Korean names.
 - For a club outside the Premier League, the line also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing was found.
 - If a club has no squad, name checking is off for that match and says why.
-- **Choose clubs…** offers two lists of Premier League clubs, which cannot hold the same club. **Load match sheet…** replaces both clubs. **No match** clears them.
+- **Choose clubs…** offers two lists of Premier League clubs, which cannot hold the same club. **Load match sheet…** replaces both clubs. The row **No match** clears them.
 
 **Session settings**
 
 - Match setup shows Audio source, Name checking, Korean translation and Match info. These are the same settings as in the toolbar and More, so a change in one place shows in the other.
-- Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking or choosing **No match** changes After correction to Off. The Name checking choice itself is kept for the next match.
+- Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking changes After correction to Off. **No match** keeps both choices for the next match, and a session without a match runs without them.
 - At launch, before a match is chosen, the saved choices for both are kept and come back once squads are ready. Starting before then runs without them, and Match setup says so.
 - **Start** works at any time, including while the list or squads load.
 
@@ -126,12 +113,26 @@ Session settings are fixed at Start. During a session, Audio source, Match, Name
 - Changes apply at once. **Done**, Esc or a click outside closes it.
 - Settings that are fixed during a session are disabled, with the same line as elsewhere.
 
+### Large dialogs
+
+Match setup and Settings are dialogs inside the main window, with the window dimmed behind them.
+
+- Each is 1200 × 700 at first. Dragging the bottom right corner resizes it, down to 800 × 500, and the app saves its size. Esc during the drag brings the old size back. The window always leaves 24 points around it, so it is smaller in a small window.
+- Settings can open over Match setup. Closing it shows Match setup again.
+- The captions keep running behind a dialog. Choosing a screen with ⌘1 or ⌘2 closes every dialog.
+
+### Transitions
+
+- A dialog slides in and out while the window behind it dims. The selection in a sidebar moves to its new item. Status and Settings pages and help messages slide a little into place. Each takes 150 ms.
+- The captions view, panels and floating windows do not move, because that would disturb following the newest caption. Scrolling in the panels has [its own rule](#captions).
+- With Reduce Motion on in macOS, everything appears at once.
+
 ### Help buttons
 
 A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in these sketches. It is used only where a label does not explain itself.
 
 - Clicking it opens a short message beside it. Another click, Esc or a click elsewhere closes it. Hovering does nothing.
-- Only one message is open at a time. Inside the More dialog, the first Esc closes the message and the next closes the dialog.
+- Only one message is open at a time. Inside a dialog, the first Esc closes the message and the next closes the dialog.
 - A message is plain text, 320 points wide at most, and stays inside the window.
 
 | Beside | Message |
@@ -140,6 +141,12 @@ A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in the
 | Korean translation | “From transcription” translates the original English and is faster. “After correction” waits for name checking, so names are more reliable. |
 | Match info | Gets the score, events, lineups and live text from Highlightly and the Guardian. Your audio and captions are never sent. |
 | Info delay | Holds back the score and events so they do not appear before your video shows them. |
+| Match | The list holds every match today with a Premier League club. The match tells the app which players to expect. Without one, English captions still work, but names are not checked. |
+| Squads | The players and managers of both clubs, from Wikipedia or your match sheet. Name checking and translation use their names. |
+| Audio source | System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room. |
+| Highlightly | The service that lists the matches and sends scores, events and lineups. Its free plan limits the requests in a day. Status shows how many are used. |
+| Requests | The app sends the last seconds of audio again and again. Words that stay the same between requests are confirmed. |
+| Word choice | How the model picks each word. At temperature 0 it always takes the likeliest one, so Top-p and Top-k do nothing. |
 | Web requests | Requests used today, and the daily limit. The service reports them, so use outside this app counts too. Wikipedia has no daily limit here, so its number covers only this run of the app. |
 | Response time | Time from sending a request to receiving the full reply. Latest is the newest reply, and the others are averages. Failed requests are left out. The first reply can be slow while a model loads. |
 | Speed | Tokens are the small pieces of text a model writes. Transcription does not report tokens, so its speed is compared with real time: 24× means 24 seconds of audio handled in 1 second. |
@@ -148,6 +155,8 @@ A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in the
 | Problem list | Up to 200 recent problems, kept until the app quits. Clear empties the list but not the numbers above it. |
 
 **Icons.** The help button and the two Status sidebar items use bitmap icons: a circled i, a gauge and a warning triangle. Each is a PNG of our own at 16 × 16 and 32 × 32 pixels, for light and for dark. They are shown at 16 points. The click area of a help button is 24 × 24 points.
+
+The main sidebar and the corner of a large dialog use SF Symbols. macOS draws them as bitmaps while the app runs, in the text color, so no file of Apple's is in the repository. Hovering over the gear shows the name **Settings**.
 
 ### Layouts
 
@@ -340,7 +349,7 @@ The message bar still announces problems that need attention. [How values are me
 
 ### Settings
 
-The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
+Settings is a [large dialog](#large-dialogs). The gear in the main sidebar, ⌘, and the buttons of some messages open it. **Done**, Esc or a click outside closes it. Its controls are in cards, and it has its own sidebar: General, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
 
 - Changes are saved as they are made. There is no Save button, except for the [oMLX connection](#omlx-connection).
 - Each setting has a one-line explanation. **Restore** returns that page to the recommended values.
@@ -410,6 +419,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | oMLX not reachable | “oMLX is not running on this Mac.” with **Check again**. Once oMLX answers: “oMLX is running. Press Start.” |
 | Transcription model missing | The model's name, and **Open Settings**, which opens Settings → Transcribe |
 | Name checking or translation model missing | The panel affected says so. English captions still start. |
+| After correction on, no match | Korean says “Choose a match before Start. After correction needs its squads.” |
 | Match info on, no clubs | Info says “Choose a match first”. |
 | No match today | “No match between these clubs today.” with **Try again** |
 | Lineups not published | “Lineups usually appear about 40 minutes before kickoff.” |
@@ -446,7 +456,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | ⌘W | Close the active floating panel, which hides it. In the main window it does nothing. |
 | ⌘M | Minimize the active window |
 | ⌘Q | Quit, asking first during a session |
-| ↑ and ↓ | Choose a match in Match setup |
-| Esc | Close the open help message, dialog or menu, cancel a drag, or return from Match setup to the captions |
+| ↑ and ↓ | Choose a match or **No match** in Match setup |
+| Esc | Close the open help message, dialog or menu, or cancel a drag |
 
 These work while any app window is active. They cannot be changed. Settings → Keyboard Shortcuts lists them. A key that a text field uses does nothing else, and the question before quitting stops every shortcut except Esc.

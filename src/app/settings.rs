@@ -361,6 +361,9 @@ pub struct Windows {
     pub main: Frame,
     /// In the same order as [`Workspace::places`].
     pub panels: [Frame; 4],
+    /// The sizes of the two large dialogs.
+    pub match_setup: Option<(f32, f32)>,
+    pub settings: Option<(f32, f32)>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]

@@ -2,7 +2,7 @@
 
 Status: Active
 
-Choose how captions look, and clear old captions automatically. The owner adds more tasks later, and the milestone stays open until the owner closes it. [Architecture](milestone-49-gui-polish-architecture.md)
+Choose how captions look, clear old captions automatically, and give the window a modern sidebar, dialogs and transitions. The owner adds more tasks later, and the milestone stays open until the owner closes it. [Architecture](milestone-49-gui-polish-architecture.md)
 
 Design: [Captions](../ux-gui.md#captions) · [Caption styles](../ux-gui.md#caption-styles) · [Clearing captions](../ux-gui.md#clearing-captions) · [Appearance page](../ux-gui.md#appearance-page)
 
@@ -13,6 +13,11 @@ In scope:
 - **Task 1, caption styles:** Simple, Traditional and Vivid, and the colors of names in Vivid.
 - **Task 2, clearing captions:** the three caption panels start a fresh page after a set time.
 - **Appearance page:** a new Settings page for both, which also takes the light and dark choice from General.
+
+- **Task 3, transitions:** dialogs, sidebar selections, Status and Settings pages, and help messages move briefly.
+- **Task 4, Settings dialog:** a gear at the bottom right of the sidebar opens Settings as a dialog, 1200 × 700 at first.
+- **Task 5, Match setup dialog:** the same kind of dialog, with cards, help buttons, and **No match** as the first row of the match list.
+- **Task 6, sidebar:** a tinted main sidebar with SF Symbols, unlike the sidebar beside it.
 
 Out of scope: styles for Info, colors chosen by the viewer, and deleting captions.
 
@@ -25,6 +30,13 @@ The owner decided these on 2027-01-01.
 - The viewer chooses between home and away colors and club colors.
 - Clearing is on at first, every 120 seconds.
 - The last old caption moves to the top of the new page. After Stop, the last page stays.
+
+For Tasks 3 to 6, the owner also decided on 2027-01-01:
+
+- Both dialogs are inside the main window, not separate macOS windows.
+- **No match** is the default only when the app selects no match by itself. That selection stays as it was.
+- **Transcribe** shows the captions and never opens Match setup.
+- The main sidebar is tinted, with icon and text, at about the width it had.
 
 ## Limit
 
@@ -42,7 +54,17 @@ Vivid keeps the P1-M48 limit of 33 ms for p95 between frames, with 800 captions 
 - [x] The time to draw a frame is measured.
 - [x] `make check` passes, and affected docs are updated.
 - [x] A live session on the reference Mac covers all styles, clearing in all three panels, Stop and a restart.
+- [x] The owner approved the plan for Tasks 3 to 6.
+- [x] Tests cover opening and closing each dialog, the order of Esc, Settings over Match setup, and Settings during a session.
+- [x] Tests cover **No match** at launch, against the automatic selection, and with the arrow keys.
+- [x] Tests cover the size of a dialog: the first one, a saved one, resizing, and a small window.
+- [x] Tests show that Reduce Motion turns every transition off, and that frames are asked for only during one.
+- [x] Pictures of the sidebar and both dialogs in light and dark, also at the smallest window size, were drawn and checked.
+- [x] The time to draw a frame while a dialog opens is measured.
+- [x] `make check` passes with Tasks 3 to 6, and affected docs are updated.
+- [x] A live check on the reference Mac covers Tasks 3 to 6: both dialogs, a help message, the arrow keys, resizing, Settings and Status during a session of 41 seconds, and Stop. A second check after the code review covered its fixes, More, a click outside a dialog, a window of 1200 × 700 and dark mode. ↑ with an empty match list has only a test. Transitions were not judged by eye, and Reduce Motion was not checked live.
 - [ ] The owner reviewed Tasks 1 and 2.
+- [ ] The owner reviewed Tasks 3 to 6.
 - [ ] The owner approved closing P1-M49.
 
 ## Results
@@ -55,3 +77,14 @@ Measured on 2027-01-01 on the reference Mac in a release build, drawn offscreen 
 | Vivid | 14.1 ms | 14.8 ms |
 
 This leaves out the time macOS takes to show a frame, so it is not the same measure as in P1-M48. It was measured before the Vivid colors changed, and the live session did not measure it.
+
+### Transitions
+
+Measured on 2027-01-01 in the same way, 30 frames each, with an empty captions view and the Settings dialog on its way in.
+
+| Appearance | Median | p95 |
+|---|---|---|
+| Light | 15.5 ms | 16.0 ms |
+| Dark | 15.6 ms | 16.8 ms |
+
+This leaves out running captions behind the dialog, and the time macOS takes to show a frame.

@@ -2,7 +2,7 @@
 
 Status: Active
 
-How caption styles and clearing fit into the current code. Both only change what the panels draw.
+How the tasks of this milestone fit into the current code. Caption styles and clearing only change what the panels draw. The other tasks change only the window around them.
 
 [Milestone overview](milestone-49-gui-polish-overview.md)
 
@@ -33,6 +33,26 @@ No new dependency is needed.
 | Where does a page begin? | At the first caption that starts the set time or more after the first new caption of the page before. It then never moves, because the time of the live caption can still change. |
 | When does a panel clear? | English as soon as a page begins. The others when every caption up to the first one of the new page is finished. A failed one counts as finished. |
 | How does following go on? | A shorter list looks as if the viewer had scrolled up. So a cleared panel starts over at its newest caption, and offsets are ignored until it is placed, as when a panel moves. |
+
+## Sidebar, dialogs and transitions
+
+| File | Change |
+|---|---|
+| `src/ui/symbols.rs` | New. Asks macOS for SF Symbols and turns them into bitmaps |
+| `src/ui/motion.rs` | The transitions in progress |
+| `src/ui/shell.rs` | The sidebar, and one frame for every dialog |
+| `src/ui/setup.rs`, `src/ui/settings.rs` | Cards and help buttons |
+| `src/ui/mod.rs` | The open dialogs, and resizing them |
+| `src/app/match_list.rs` | **No match** as a row for the arrow keys |
+| `src/app/settings.rs` | The size of both dialogs |
+
+| Question | Decision |
+|---|---|
+| Why are the SF Symbols not files? | Apple's terms do not allow them in an Apache-2.0 repository. macOS draws them while the app runs. |
+| How are dialogs kept? | As a stack. Settings can open over Match setup, which comes back after **Done**. Only the top one is drawn. |
+| Where do transitions begin? | In one place. After each message, the app compares what is shown with what was shown before. |
+| Why do dialogs slide and not fade? | Iced cannot fade a group of widgets. Only the backdrop fades. |
+| Why does the captions view not move? | Moving it changes the height of the panels, which would disturb following the newest caption. |
 
 ## Risks and open points
 

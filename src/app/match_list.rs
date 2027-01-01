@@ -165,18 +165,23 @@ impl MatchList {
         self.day = Some(day);
     }
 
-    /// The match below or above the chosen one, or the first or last if the list has no choice.
-    pub fn step(&self, is_down: bool) -> Option<String> {
-        let matches = &self.day.as_ref()?.matches;
-        let chosen = self.choice.as_ref().and_then(|choice| choice.game.as_ref());
-        let chosen = chosen.and_then(|game| matches.iter().position(|other| other.id == game.id));
-        let next = match chosen {
-            Some(at) if is_down => at + 1,
-            Some(at) => at.checked_sub(1)?,
-            None if is_down => 0,
-            None => matches.len().checked_sub(1)?,
+    /// The row below or above the chosen one. `Some(None)` is the first row, **No match**. If the
+    /// list does not show the choice, this is its first or last row.
+    pub fn step(&self, is_down: bool) -> Option<Option<String>> {
+        let matches = self.day.as_ref().map_or(&[][..], |day| &day.matches);
+        let game = |at: usize| matches.get(at).map(|game| Some(game.id.clone()));
+        let Some(choice) = &self.choice else {
+            return game(0).filter(|_| is_down);
         };
-        matches.get(next).map(|game| game.id.clone())
+        let chosen = choice.game.as_ref();
+        let chosen = chosen.and_then(|game| matches.iter().position(|other| other.id == game.id));
+        match chosen {
+            Some(at) if is_down => game(at + 1),
+            Some(0) => Some(None),
+            Some(at) => game(at - 1),
+            None if is_down => game(0),
+            None => Some(matches.last().map(|game| game.id.clone())),
+        }
     }
 
     /// The viewer's own choice. `None` is **No match**.

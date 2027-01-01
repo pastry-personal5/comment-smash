@@ -181,8 +181,13 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
         }
         return responsive(move |size| info::view(app, size.width)).into();
     }
+    let needs_match = panel == Panel::Korean
+        && app.settings.korean_translation == KoreanMode::AfterCorrection
+        && app.matches.choice.is_none();
+    let needs_match =
+        needs_match.then_some("Choose a match before Start. After correction needs its squads.");
     let Some(session) = &app.session else {
-        return note("Captions appear here after Start.");
+        return note(needs_match.unwrap_or("Captions appear here after Start."));
     };
     let ran = match panel {
         Panel::Corrected => session.name_checking,
@@ -190,7 +195,10 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
         _ => true,
     };
     if !ran {
-        return note("This was off in the last session. Captions appear here after Start.");
+        return note(
+            needs_match
+                .unwrap_or("This was off in the last session. Captions appear here after Start."),
+        );
     }
     if panel == Panel::Corrected && session.snapshot.checks.is_none() {
         return note(

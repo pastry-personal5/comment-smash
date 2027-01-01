@@ -4,12 +4,12 @@ use iced::widget::{
     Column, Id, Space, button, column, container, pick_list, row, scrollable, text,
 };
 use iced::widget::{rich_text, span, text::Span, text::Wrapping, toggler};
-use iced::{Alignment, Element, Fill, padding};
+use iced::{Alignment, Element, Fill, FillPortion, padding};
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, civil::Date};
 use std::path::Path;
 
-use super::{App, AudioSource, Message, local_time, shell, style};
+use super::{App, AudioSource, Message, Topic, local_time, shell, style};
 use crate::app::match_list::MatchList;
 use crate::app::rosters::{SheetProblem, Squad};
 use crate::domain::clubs::{CLUBS, Club, Side};
@@ -17,10 +17,10 @@ use crate::domain::matches::{Competition, Match, MatchStatus};
 use crate::domain::roster::{ClubRoster, Page};
 use crate::domain::web::{WebFailure, WebSource};
 
-const WIDTH: f32 = 640.0;
-/// Under the match names, so that both kickoff times line up.
-const INDENT: f32 = 130.0;
-const TIME_WIDTH: f32 = 130.0;
+/// To the start of the match names. The times begin there too, so that the time left still fits in
+/// the smallest dialog.
+const INDENT: f32 = 32.0;
+const TIME_WIDTH: f32 = 110.0;
 const LICENSE: &str = "https://creativecommons.org/licenses/by-sa/4.0/";
 
 impl std::fmt::Display for Club {
@@ -36,18 +36,10 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let now = Timestamp::now();
     let zone = TimeZone::system();
     let list = &app.matches;
+    let today = now.to_zoned(zone.clone());
     let heading = row![
-        text(
-            now.to_zoned(zone.clone())
-                .strftime("%A %-d %B · %H:%M")
-                .to_string()
-        )
-        .size(17)
-        .font(style::BOLD)
-        .width(Fill),
-        button("Refresh")
-            .style(style::outlined(false))
-            .on_press_maybe((!list.is_loading).then_some(Message::RefreshMatches)),
+        text("Match setup").size(20).font(style::BOLD).width(Fill),
+        text(today.strftime("%A %-d %B · %H:%M").to_string()).style(style::muted),
     ]
     .align_y(Alignment::Center);
     let ways = row![
@@ -57,48 +49,73 @@ pub fn view(app: &App) -> Element<'_, Message> {
         button("Load match sheet…")
             .style(style::outlined(false))
             .on_press(Message::PickSheet),
-        button("No match")
-            .style(style::outlined(list.choice.is_none()))
-            .on_press(Message::NoMatch),
     ]
     .spacing(8);
-    let page = column![
+    let match_title = row![
+        container(title(app, "Match", Topic::Match)).width(Fill),
+        button(text("Refresh").size(12))
+            .padding([3, 10])
+            .style(style::outlined(false))
+            .on_press_maybe((!list.is_loading).then_some(Message::RefreshMatches)),
+    ]
+    .align_y(Alignment::Center);
+    let match_card = style::card(
+        match_title.into(),
+        column![
+            container(matches(list, now, &zone)).height(Fill),
+            ways,
+            app.by_hand.map(by_hand),
+            chosen(list),
+        ]
+        .spacing(12),
+    )
+    .height(Fill);
+    let squads = squads(app).unwrap_or_else(|| note("Choose a match to get its squads."));
+    let others = column![
+        style::card(title(app, "Squads", Topic::Squads), squads),
+        style::card(
+            text("Session settings").size(15).font(style::BOLD).into(),
+            session_settings(app)
+        ),
+    ]
+    .spacing(12);
+    let actions = row![
+        button("Done")
+            .style(style::outlined(false))
+            .on_press(Message::CloseDialog),
+        Space::new().width(Fill),
+        button(text("Start").center())
+            .width(90)
+            .on_press(Message::StartOrStop),
+    ];
+    column![
         heading,
-        container(matches(list, now, &zone)).height(Fill),
-        ways,
-        app.by_hand.map(by_hand),
-        chosen(list),
-        squads(app),
-        container(Space::new())
-            .width(Fill)
-            .height(1)
-            .style(style::line),
-        session_settings(app),
         row![
-            app.session.is_some().then(|| {
-                button("Back to captions")
-                    .style(style::outlined(false))
-                    .on_press(Message::BackToCaptions)
-            }),
-            Space::new().width(Fill),
-            button(text("Start").center())
-                .width(90)
-                .on_press(Message::StartOrStop),
-        ],
+            container(match_card).width(FillPortion(3)),
+            scrollable(others)
+                .spacing(4)
+                .width(FillPortion(2))
+                .height(Fill),
+        ]
+        .spacing(12)
+        .height(Fill),
+        actions,
     ]
     .spacing(14)
-    .max_width(WIDTH);
-    container(page)
-        .center_x(Fill)
-        .height(Fill)
-        .padding(20)
-        .into()
+    .padding(20)
+    .into()
+}
+
+fn title<'a>(app: &App, name: &'a str, topic: Topic) -> Element<'a, Message> {
+    let name = text(name).size(15).font(style::BOLD);
+    shell::with_help(name.into(), topic, app.display)
 }
 
 pub const LIST_ID: Id = Id::new("matches");
 
-pub fn match_id(id: &str) -> Id {
-    Id::from(format!("match-{id}"))
+/// `None` is the row **No match**.
+pub fn row_id(game: Option<&str>) -> Id {
+    game.map_or(Id::new("no-match"), |id| Id::from(format!("match-{id}")))
 }
 
 fn note<'a>(message: impl text::IntoFragment<'a>) -> Element<'a, Message> {
@@ -116,7 +133,22 @@ fn chosen(list: &MatchList) -> Option<Element<'_, Message>> {
 }
 
 fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<'a, Message> {
-    let mut lines = Column::new().spacing(6).padding(padding::right(16));
+    let none = choice_row(
+        list.choice.is_none(),
+        column![
+            text("No match"),
+            text("Captions only, without names to check.")
+                .size(12)
+                .style(style::muted),
+        ]
+        .spacing(2)
+        .into(),
+    )
+    .on_press(Message::NoMatch);
+    let mut lines = Column::new()
+        .spacing(6)
+        .padding(padding::right(16))
+        .push(container(none).id(row_id(None)));
     if list.is_loading {
         lines = lines.push(note("Finding matches…"));
     }
@@ -145,7 +177,11 @@ fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<
             );
     }
     let Some(day) = &list.day else {
-        return scrollable(lines).width(Fill).height(Fill).into();
+        return scrollable(lines)
+            .id(LIST_ID)
+            .width(Fill)
+            .height(Fill)
+            .into();
     };
     if day.matches.is_empty() && !list.is_loading {
         lines = lines.push(note("No matches today or tomorrow."));
@@ -174,7 +210,7 @@ fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<
         }
         let is_chosen = chosen.is_some_and(|chosen| chosen.id == game.id);
         let line = line(game, is_chosen, now.as_second(), today, zone);
-        lines = lines.push(container(line).id(match_id(&game.id)));
+        lines = lines.push(container(line).id(row_id(Some(&game.id))));
     }
     scrollable(lines)
         .id(LIST_ID)
@@ -204,26 +240,29 @@ fn line<'a>(
             time(Some(zone)),
             time(stadium.as_ref()),
             text(status_name(status)).wrapping(Wrapping::None)
-        ]
-        .padding(padding::left(INDENT - 32.0)),
+        ],
     ]
     .spacing(2);
-    let mark = if is_chosen { "◉" } else { "○" };
-    let content = container(row![text(mark).width(22), details]);
-    let content = if status.is_over() {
-        content.style(|theme| container::Style {
+    let details = container(details);
+    let details = if status.is_over() {
+        details.style(|theme| container::Style {
             text_color: style::muted(theme).color,
             ..container::Style::default()
         })
     } else {
-        content
+        details
     };
-    button(content)
+    choice_row(is_chosen, details.into())
+        .on_press_with(|| Message::ChooseMatch(game.id.clone()))
+        .into()
+}
+
+fn choice_row(is_chosen: bool, content: Element<'_, Message>) -> button::Button<'_, Message> {
+    let mark = if is_chosen { "◉" } else { "○" };
+    button(row![text(mark).width(22), content])
         .width(Fill)
         .padding([4, 10])
         .style(style::choice(is_chosen))
-        .on_press_with(|| Message::ChooseMatch(game.id.clone()))
-        .into()
 }
 
 /// Whether Info covers the result of the chosen match.
@@ -521,20 +560,27 @@ fn by_hand(picked: ByHand) -> Element<'static, Message> {
 }
 
 fn session_settings(app: &App) -> Element<'_, Message> {
+    let help = |name, topic| shell::with_help(text(name).into(), topic, app.display);
     column![
         style::pair(
-            "Audio source",
+            help("Audio source", Topic::AudioSource),
             pick_list(
                 [AudioSource::SystemAudio, AudioSource::Microphone],
                 Some(app.settings.audio_source),
                 Message::AudioSource,
             )
         ),
-        style::pair("Name checking", shell::name_switch(app)),
-        shell::needs_match(app),
-        style::pair("Korean translation", shell::korean_choice(app)),
         style::pair(
-            "Match info",
+            help("Name checking", Topic::NameChecking),
+            shell::name_switch(app)
+        ),
+        shell::needs_match(app),
+        style::pair(
+            help("Korean translation", Topic::KoreanTranslation),
+            shell::korean_choice(app)
+        ),
+        style::pair(
+            help("Match info", Topic::MatchInfo),
             toggler(app.settings.match_info).on_toggle(Message::MatchInfo),
         ),
         hides_result(app).then(|| {

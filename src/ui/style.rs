@@ -125,8 +125,40 @@ pub fn line(theme: &Theme) -> container::Style {
     container::background(line_color(theme))
 }
 
-pub fn backdrop(_theme: &Theme) -> container::Style {
-    container::background(Color::BLACK.scale_alpha(0.4))
+/// `part` is how much of it is there, up to 1.
+pub fn backdrop(part: f32) -> impl Fn(&Theme) -> container::Style {
+    move |_| container::background(Color::BLACK.scale_alpha(0.4 * part))
+}
+
+/// A dialog, rounder than the boxes in it.
+pub fn dialog(theme: &Theme) -> container::Style {
+    container::Style {
+        border: boxed(theme).border.rounded(12),
+        ..boxed(theme)
+    }
+}
+
+/// The main sidebar. Its tint sets it apart from the plain sidebar of a page.
+fn tinted_color(theme: &Theme) -> Color {
+    let (surface, tint) = (surface_color(theme), theme.palette().primary);
+    let mix = |a: f32, b: f32| a * 0.88 + b * 0.12;
+    Color::from_rgb(
+        mix(surface.r, tint.r),
+        mix(surface.g, tint.g),
+        mix(surface.b, tint.b),
+    )
+}
+
+pub fn tinted(theme: &Theme) -> container::Style {
+    container::background(tinted_color(theme))
+}
+
+/// Behind the selected item of a sidebar.
+pub fn selection(theme: &Theme) -> container::Style {
+    container::Style {
+        border: Border::default().rounded(8),
+        ..container::background(theme.palette().primary.scale_alpha(0.2))
+    }
 }
 
 /// A sidebar item or tab: plain text until it is selected or hovered.
@@ -368,7 +400,8 @@ mod tests {
         for mode in [Mode::Light, Mode::Dark] {
             let theme = theme(mode);
             let palette = theme.palette();
-            for background in [palette.background, surface_color(&theme)] {
+            let backgrounds = [surface_color(&theme), tinted_color(&theme)];
+            for background in [palette.background].into_iter().chain(backgrounds) {
                 for foreground in [palette.text, muted_color(&theme), palette.danger] {
                     let contrast = foreground.relative_contrast(background);
                     assert!(contrast >= 4.5, "{mode:?} {foreground:?} {contrast}");

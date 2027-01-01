@@ -3,12 +3,12 @@
 use std::fmt;
 
 use iced::widget::{
-    Column, button, column, container, pick_list, row, scrollable, text, text_input, toggler,
+    Column, Space, button, column, container, pick_list, row, scrollable, text, text_input, toggler,
 };
 use iced::{Alignment, Element, Fill, padding};
 
-use super::shell::FIXED;
-use super::{App, Message, SettingsPage, shortcuts, status, style};
+use super::shell::{self, FIXED};
+use super::{App, Message, SettingsPage, Topic, shortcuts, status, style};
 use crate::app::connection::KeySource;
 use crate::app::settings::{
     Address, Appearance, CLEAR_SECONDS, CONTEXT_CAPTIONS, CaptionStyle, Host, INTERVAL_SECONDS,
@@ -17,7 +17,7 @@ use crate::app::settings::{
 };
 use crate::domain::status::RequestFailure;
 
-const PAGE_WIDTH: f32 = 560.0;
+const PAGE_WIDTH: f32 = 640.0;
 
 /// Text from the key field. It never appears in debug output.
 #[derive(Clone, Default, PartialEq, Eq)]
@@ -154,24 +154,16 @@ fn models(chosen: &str, listed: Option<&[String]>) -> Vec<Model> {
 }
 
 pub fn view(app: &App) -> Element<'_, Message> {
-    let item = |page, name| {
-        button(text(name))
-            .width(Fill)
-            .padding([8, 10])
-            .style(style::choice(app.settings_page == page))
-            .on_press(Message::ShowSettings(page))
-    };
-    let sidebar = column![
-        item(SettingsPage::General, "General"),
-        item(SettingsPage::Appearance, "Appearance"),
-        item(SettingsPage::Transcribe, "Transcribe"),
-        item(SettingsPage::NameChecking, "Name checking"),
-        item(SettingsPage::Translate, "Translate"),
-        item(SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
-    ]
-    .spacing(4)
-    .padding(8)
-    .width(180);
+    // In the order of `SettingsPage`.
+    let items = [
+        (SettingsPage::General, "General"),
+        (SettingsPage::Appearance, "Appearance"),
+        (SettingsPage::Transcribe, "Transcribe"),
+        (SettingsPage::NameChecking, "Name checking"),
+        (SettingsPage::Translate, "Translate"),
+        (SettingsPage::KeyboardShortcuts, "Keyboard Shortcuts"),
+    ];
+    let items = items.map(|(page, name)| (text(name).into(), Message::ShowSettings(page)));
     let page = match app.settings_page {
         SettingsPage::General => general(app),
         SettingsPage::Appearance => appearance(app),
@@ -180,13 +172,45 @@ pub fn view(app: &App) -> Element<'_, Message> {
         SettingsPage::Translate => translate(app),
         SettingsPage::KeyboardShortcuts => keyboard_shortcuts(),
     };
-    row![
-        container(sidebar).height(Fill).style(style::surface),
-        scrollable(container(page).padding(24))
+    let page = scrollable(container(page).center_x(Fill).padding(24))
+        .width(Fill)
+        .height(Fill);
+    let motion = &app.motion;
+    let (selected, shown) = (motion.settings_pages(), motion.settings());
+    let line = || {
+        container(Space::new())
             .width(Fill)
-            .height(Fill)
+            .height(1)
+            .style(style::line)
+    };
+    let done = button("Done").on_press(Message::CloseDialog);
+    column![
+        container(text("Settings").size(20).font(style::BOLD)).padding([14, 20]),
+        line(),
+        container(shell::with_choices(
+            items.into(),
+            selected,
+            page.into(),
+            shown
+        ))
+        .height(Fill),
+        line(),
+        container(done).align_right(Fill).padding([12, 20]),
     ]
     .into()
+}
+
+fn title(name: &str) -> Element<'_, Message> {
+    text(name).size(15).font(style::BOLD).into()
+}
+
+fn helped<'a>(app: &App, name: &'a str, topic: Topic) -> Element<'a, Message> {
+    shell::with_help(title(name), topic, app.display)
+}
+
+/// The settings of a card.
+fn rows<'a, const N: usize>(rows: [Element<'a, Message>; N]) -> Column<'a, Message> {
+    Column::with_children(rows).spacing(16)
 }
 
 fn keyboard_shortcuts<'a>() -> Element<'a, Message> {
@@ -202,7 +226,10 @@ fn keyboard_shortcuts<'a>() -> Element<'a, Message> {
         text("These work while any window of the app is active. They cannot be changed.")
             .size(12)
             .style(style::muted),
-        Column::with_children(list).spacing(12),
+        style::card(
+            title("All shortcuts"),
+            Column::with_children(list).spacing(12)
+        ),
     ]
     .spacing(16)
     .max_width(PAGE_WIDTH)
@@ -239,7 +266,7 @@ fn appearance(app: &App) -> Element<'_, Message> {
         )
         .into()
     } else {
-        super::shell::fixed(settings.name_colors)
+        shell::fixed(settings.name_colors)
     };
     let seconds = Seconds(settings.clear_seconds);
     let every: Element<'_, Message> = if settings.clear_captions {
@@ -248,55 +275,68 @@ fn appearance(app: &App) -> Element<'_, Message> {
         })
         .into()
     } else {
-        super::shell::fixed(seconds)
+        shell::fixed(seconds)
     };
     column![
         text("Appearance").size(17).font(style::BOLD),
-        style::pair(
-            labeled("Appearance", "Light or dark colors in every window."),
-            pick_list(
-                [Appearance::MatchMacos, Appearance::Light, Appearance::Dark],
-                Some(settings.appearance),
-                Message::Appearance
-            )
+        style::card(
+            title("Theme"),
+            rows([style::pair(
+                labeled("Appearance", "Light or dark colors in every window."),
+                pick_list(
+                    [Appearance::MatchMacos, Appearance::Light, Appearance::Dark],
+                    Some(settings.appearance),
+                    Message::Appearance
+                )
+            ),])
         ),
-        style::pair(
-            labeled(
-                "Caption style",
-                "Simple: only confirmed words, so they come a little later.\n\
+        style::card(
+            title("Captions"),
+            rows([
+                style::pair(
+                    labeled(
+                        "Caption style",
+                        "Simple: only confirmed words, so they come a little later.\n\
                  Traditional: words that can still change are gray.\n\
                  Vivid: names, big moments and times in color."
-            ),
-            pick_list(
-                [
-                    CaptionStyle::Simple,
-                    CaptionStyle::Traditional,
-                    CaptionStyle::Vivid
-                ],
-                Some(settings.caption_style),
-                Message::CaptionStyle
-            )
+                    ),
+                    pick_list(
+                        [
+                            CaptionStyle::Simple,
+                            CaptionStyle::Traditional,
+                            CaptionStyle::Vivid
+                        ],
+                        Some(settings.caption_style),
+                        Message::CaptionStyle
+                    )
+                ),
+                style::pair(
+                    labeled(
+                        "Name colors",
+                        "For Vivid. Club colors change if the two clubs look alike."
+                    ),
+                    colors
+                ),
+            ])
         ),
-        style::pair(
-            labeled(
-                "Name colors",
-                "For Vivid. Club colors change if the two clubs look alike."
-            ),
-            colors
-        ),
-        style::pair(
-            labeled(
-                "Clear captions automatically",
-                "Old captions are only hidden. Turn this off to see them all."
-            ),
-            toggler(settings.clear_captions).on_toggle(Message::ClearCaptions)
-        ),
-        style::pair(
-            labeled(
-                "Clear every",
-                "Corrected English and Korean follow when they are ready."
-            ),
-            every
+        style::card(
+            title("Clearing"),
+            rows([
+                style::pair(
+                    labeled(
+                        "Clear captions automatically",
+                        "Old captions are only hidden. Turn this off to see them all."
+                    ),
+                    toggler(settings.clear_captions).on_toggle(Message::ClearCaptions)
+                ),
+                style::pair(
+                    labeled(
+                        "Clear every",
+                        "Corrected English and Korean follow when they are ready."
+                    ),
+                    every
+                ),
+            ])
         ),
         restore(SettingsPage::Appearance, app),
     ]
@@ -308,23 +348,29 @@ fn appearance(app: &App) -> Element<'_, Message> {
 fn general(app: &App) -> Element<'_, Message> {
     column![
         text("General").size(17).font(style::BOLD),
-        style::pair(
-            labeled(
-                "Ask before quitting during a session",
-                "When off, the app stops the session and quits at once."
-            ),
-            toggler(app.settings.ask_before_quitting).on_toggle(Message::AskBeforeQuitting)
+        style::card(
+            title("Quitting"),
+            rows([style::pair(
+                labeled(
+                    "Ask before quitting during a session",
+                    "When off, the app stops the session and quits at once."
+                ),
+                toggler(app.settings.ask_before_quitting).on_toggle(Message::AskBeforeQuitting)
+            ),])
         ),
         omlx(app),
         highlightly(app),
-        style::pair(
-            labeled(
-                "Logs",
-                "Kept for one day. They never hold captions or keys."
-            ),
-            button("Show in Finder")
-                .style(style::outlined(false))
-                .on_press(Message::ShowLogs)
+        style::card(
+            title("Logs"),
+            rows([style::pair(
+                labeled(
+                    "Log files",
+                    "Kept for one day. They never hold captions or keys."
+                ),
+                button("Show in Finder")
+                    .style(style::outlined(false))
+                    .on_press(Message::ShowLogs)
+            ),])
         ),
         restore(SettingsPage::General, app),
     ]
@@ -386,7 +432,7 @@ fn highlightly(app: &App) -> Element<'_, Message> {
         .align_y(Alignment::Center),
     ]
     .spacing(12);
-    style::card(text("Highlightly").font(style::BOLD).into(), body).into()
+    style::card(helped(app, "Highlightly", Topic::Highlightly), body).into()
 }
 
 fn omlx(app: &App) -> Element<'_, Message> {
@@ -399,7 +445,7 @@ fn omlx(app: &App) -> Element<'_, Message> {
             .width(220)
             .into()
     } else {
-        super::shell::fixed(app.draft.host)
+        shell::fixed(app.draft.host)
     };
     let port = text_input("8196", &app.draft.port)
         .width(220)
@@ -447,7 +493,7 @@ fn omlx(app: &App) -> Element<'_, Message> {
         .align_y(Alignment::Center),
     ]
     .spacing(12);
-    style::card(text("oMLX").font(style::BOLD).into(), body).into()
+    style::card(helped(app, "oMLX", Topic::Omlx), body).into()
 }
 
 /// The choice of a model, and what is wrong with it.
@@ -462,7 +508,7 @@ fn model_choice<'a>(
     let selected = models.iter().find(|model| model.id == chosen).cloned();
     let missing = selected.as_ref().is_some_and(|model| model.missing);
     let control = if app.is_running() {
-        super::shell::fixed(chosen)
+        shell::fixed(chosen)
     } else {
         pick_list(models, selected, move |model: Model| message(model.id))
             .width(330)
@@ -489,15 +535,18 @@ fn name_checking(app: &App) -> Element<'_, Message> {
     column![
         text("Name checking").size(17).font(style::BOLD),
         fixed_note(app),
-        model_choice(
-            app,
-            labeled(
-                "Name checking model",
-                "Finds misheard names. Pick a model that can chat."
-            ),
-            &app.settings.name_checking.model,
-            app.text_models.as_deref(),
-            Message::NameModel,
+        style::card(
+            helped(app, "Model", Topic::NameChecking),
+            model_choice(
+                app,
+                labeled(
+                    "Name checking model",
+                    "Finds misheard names. Pick a model that can chat."
+                ),
+                &app.settings.name_checking.model,
+                app.text_models.as_deref(),
+                Message::NameModel,
+            )
         ),
         restore(SettingsPage::NameChecking, app),
     ]
@@ -525,7 +574,7 @@ fn choice<'a, T: Clone + PartialEq + 'a>(
     message: impl Fn(T) -> Message + 'a,
 ) -> Element<'a, Message> {
     if !can_change {
-        return super::shell::fixed(name(&chosen));
+        return shell::fixed(name(&chosen));
     }
     let named = |value: &T| Named(value.clone(), name(value));
     let values: Vec<_> = values.iter().map(named).collect();
@@ -556,85 +605,95 @@ fn translate(app: &App) -> Element<'_, Message> {
     column![
         text("Translate").size(17).font(style::BOLD),
         fixed_note(app),
-        style::pair(labeled("Translation model", TRANSLATION_MODEL), text(state)),
-        style::pair(
-            labeled(
-                "Earlier captions sent",
-                "They help the model understand who and what is meant."
-            ),
-            choice(
-                can_change,
-                &CONTEXT_CAPTIONS.map(|count| count as u32),
-                chosen.context_captions as u32,
-                u32::to_string,
-                changed(app, |t, count| t.context_captions = count as usize),
-            )
+        style::card(
+            helped(app, "Translation", Topic::KoreanTranslation),
+            rows([
+                style::pair(labeled("Translation model", TRANSLATION_MODEL), text(state)),
+                style::pair(
+                    labeled(
+                        "Earlier captions sent",
+                        "They help the model understand who and what is meant."
+                    ),
+                    choice(
+                        can_change,
+                        &CONTEXT_CAPTIONS.map(|count| count as u32),
+                        chosen.context_captions as u32,
+                        u32::to_string,
+                        changed(app, |t, count| t.context_captions = count as usize),
+                    )
+                ),
+                style::pair(
+                    labeled("Longest reply", "A longer translation is not shown."),
+                    choice(
+                        can_change,
+                        &MOST_TOKENS,
+                        chosen.max_tokens,
+                        |count| format!("{count} tokens"),
+                        changed(app, |t, count| t.max_tokens = count),
+                    )
+                ),
+            ])
         ),
-        style::pair(
-            labeled(
-                "Temperature",
-                "0 always gives the same Korean for the same English."
-            ),
-            choice(
-                can_change,
-                &TEMPERATURES,
-                chosen.temperature,
-                decimal,
-                changed(app, |t, value| t.temperature = value),
-            )
-        ),
-        style::pair(
-            labeled(
-                "Top-p",
-                "Leaves out unlikely words. No effect at temperature 0."
-            ),
-            choice(
-                can_sample,
-                &TOP_PS,
-                chosen.top_p,
-                decimal,
-                changed(app, |t, value| t.top_p = value),
-            )
-        ),
-        style::pair(
-            labeled(
-                "Top-k",
-                "How many words the model picks from. No effect at temperature 0."
-            ),
-            choice(
-                can_sample,
-                &TOP_KS,
-                chosen.top_k,
-                |count| if *count == 0 {
-                    "Off".into()
-                } else {
-                    count.to_string()
-                },
-                changed(app, |t, count| t.top_k = count),
-            )
-        ),
-        style::pair(
-            labeled(
-                "Repetition penalty",
-                "Above 1, the model repeats itself less."
-            ),
-            choice(
-                can_change,
-                &REPETITION_PENALTIES,
-                chosen.repetition_penalty,
-                decimal,
-                changed(app, |t, value| t.repetition_penalty = value),
-            )
-        ),
-        style::pair(
-            labeled("Longest reply", "A longer translation is not shown."),
-            choice(
-                can_change,
-                &MOST_TOKENS,
-                chosen.max_tokens,
-                |count| format!("{count} tokens"),
-                changed(app, |t, count| t.max_tokens = count),
-            )
+        style::card(
+            helped(app, "Word choice", Topic::Sampling),
+            rows([
+                style::pair(
+                    labeled(
+                        "Temperature",
+                        "0 always gives the same Korean for the same English."
+                    ),
+                    choice(
+                        can_change,
+                        &TEMPERATURES,
+                        chosen.temperature,
+                        decimal,
+                        changed(app, |t, value| t.temperature = value),
+                    )
+                ),
+                style::pair(
+                    labeled(
+                        "Top-p",
+                        "Leaves out unlikely words. No effect at temperature 0."
+                    ),
+                    choice(
+                        can_sample,
+                        &TOP_PS,
+                        chosen.top_p,
+                        decimal,
+                        changed(app, |t, value| t.top_p = value),
+                    )
+                ),
+                style::pair(
+                    labeled(
+                        "Top-k",
+                        "How many words the model picks from. No effect at temperature 0."
+                    ),
+                    choice(
+                        can_sample,
+                        &TOP_KS,
+                        chosen.top_k,
+                        |count| if *count == 0 {
+                            "Off".into()
+                        } else {
+                            count.to_string()
+                        },
+                        changed(app, |t, count| t.top_k = count),
+                    )
+                ),
+                style::pair(
+                    labeled(
+                        "Repetition penalty",
+                        "Above 1, the model repeats itself less."
+                    ),
+                    choice(
+                        can_change,
+                        &REPETITION_PENALTIES,
+                        chosen.repetition_penalty,
+                        decimal,
+                        changed(app, |t, value| t.repetition_penalty = value),
+                    )
+                ),
+            ])
         ),
         restore(SettingsPage::Translate, app),
     ]
@@ -648,7 +707,7 @@ fn transcribe(app: &App) -> Element<'_, Message> {
     let window = Seconds(chosen.window_seconds);
     let interval = Seconds(chosen.interval_seconds);
     let controls: [Element<'_, Message>; 2] = if app.is_running() {
-        [super::shell::fixed(window), super::shell::fixed(interval)]
+        [shell::fixed(window), shell::fixed(interval)]
     } else {
         [
             pick_list(WINDOW_SECONDS.map(Seconds), Some(window), |seconds| {
@@ -665,26 +724,34 @@ fn transcribe(app: &App) -> Element<'_, Message> {
     column![
         text("Transcribe").size(17).font(style::BOLD),
         fixed_note(app),
-        model_choice(
-            app,
-            labeled("Transcription model", "Turns speech into English text."),
-            &chosen.model,
-            app.models.as_deref(),
-            Message::Model,
+        style::card(
+            title("Model"),
+            model_choice(
+                app,
+                labeled("Transcription model", "Turns speech into English text."),
+                &chosen.model,
+                app.models.as_deref(),
+                Message::Model,
+            )
         ),
-        style::pair(
-            labeled(
-                "Audio in each request",
-                "More audio shows words sooner, but they change more often."
-            ),
-            window
-        ),
-        style::pair(
-            labeled(
-                "Send a request every",
-                "2 seconds is less work for the Mac, but captions come later."
-            ),
-            interval
+        style::card(
+            helped(app, "Requests", Topic::Requests),
+            rows([
+                style::pair(
+                    labeled(
+                        "Audio in each request",
+                        "More audio shows words sooner, but they change more often."
+                    ),
+                    window
+                ),
+                style::pair(
+                    labeled(
+                        "Send a request every",
+                        "2 seconds is less work for the Mac, but captions come later."
+                    ),
+                    interval
+                ),
+            ])
         ),
         restore(SettingsPage::Transcribe, app),
     ]

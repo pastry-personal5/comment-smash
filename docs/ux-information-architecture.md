@@ -18,14 +18,8 @@ Main window
 ├── Main sidebar
 │   ├── Transcribe
 │   ├── Status, with a count of new problems
-│   └── Settings, at the bottom
-├── Transcribe screen: Match setup, or the captions view
-│   ├── Match setup
-│   │   ├── Match list, grouped by competition
-│   │   ├── Choose clubs, Load match sheet, No match
-│   │   ├── Squad status and credits
-│   │   ├── Audio source, Name checking, Korean translation, Match info
-│   │   └── Back to captions, Start
+│   └── Gear at the bottom right, which opens Settings
+├── Transcribe screen: the captions view
 │   ├── Toolbar: Start/Stop, status, Audio source, Match, panel buttons, Layout, More
 │   ├── More dialog (only when opened)
 │   ├── Message bar (only when something needs attention)
@@ -43,7 +37,14 @@ Main window
 │   │   ├── Overall
 │   │   └── Problems
 │   └── Cards of the selected page
-└── Settings screen
+├── Match setup dialog (only when opened)
+│   ├── Match card: No match, match list grouped by competition,
+│   │   Choose clubs, Load match sheet
+│   ├── Squads card: squad status and credits
+│   ├── Session settings card:
+│   │   Audio source, Name checking, Korean translation, Match info
+│   └── Done, Start
+└── Settings dialog (only when opened)
     ├── Settings sidebar
     │   ├── General
     │   ├── Appearance
@@ -51,22 +52,23 @@ Main window
     │   ├── Name checking
     │   ├── Translate
     │   └── Keyboard Shortcuts
-    └── Selected page
+    ├── Cards of the selected page
+    └── Done
 Floating panel: English, Corrected English, Korean or Info
 ```
 
 ## Match setup
 
-Shown before a session, in place of the toolbar and panel grid. [Behavior](ux-gui.md#match-setup)
+A dialog shown before a session, over the captions view. [Behavior](ux-gui.md#match-setup)
 
 | Part | Contains |
 |---|---|
-| Heading | Today's date and time on the Mac, and **Refresh** |
-| Match list | For each match: clubs, Your time, Stadium time and status, under a heading for its competition. Never a score. |
-| Other ways to choose | **Choose clubs…**, **Load match sheet…**, **No match**, and **Last used** when the list cannot load |
+| Heading | Today's date and time on the Mac |
+| Match list | **No match** first, and **Refresh**. For each match: clubs, Your time, Stadium time and status, under a heading for its competition. Never a score. |
+| Other ways to choose | **Choose clubs…**, **Load match sheet…**, and **Last used** when the list cannot load |
 | Squads | Fetch time, **Refresh squads**, names in use, Wikipedia credits, and **Change…** for an opponent outside the Premier League |
 | Session settings | Audio source, Name checking, Korean translation, Match info |
-| Actions | **Back to captions** and **Start** |
+| Actions | **Done** and **Start** |
 
 ## Caption panels
 

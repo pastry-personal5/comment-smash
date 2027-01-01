@@ -27,28 +27,21 @@ const COUNTS: [(Kind, &str); 4] = [
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let item = |page, icon, name| {
-        button(
-            row![style::icon(icon, app.display), text(name)]
-                .spacing(8)
-                .align_y(Alignment::Center),
-        )
-        .width(Fill)
-        .padding([8, 10])
-        .style(style::choice(app.status_page == page))
-        .on_press(Message::ShowStatus(page))
+        let label = row![style::icon(icon, app.display), text(name)]
+            .spacing(8)
+            .align_y(Alignment::Center);
+        (label.into(), Message::ShowStatus(page))
     };
-    let sidebar = column![
+    let items = vec![
         item(StatusPage::Overall, style::Icon::Overall, "Overall"),
         item(StatusPage::Problems, style::Icon::Problems, "Problems"),
-    ]
-    .spacing(4)
-    .padding(8)
-    .width(160);
+    ];
     let page = match app.status_page {
         StatusPage::Overall => overall(app),
         StatusPage::Problems => problem_page(app),
     };
-    row![container(sidebar).height(Fill).style(style::surface), page].into()
+    let motion = &app.motion;
+    shell::with_choices(items, motion.status_pages(), page, motion.status())
 }
 
 fn overall(app: &App) -> Element<'_, Message> {

@@ -3,29 +3,30 @@
 use iced::theme::Mode;
 use iced::widget::{
     Column, Row, Space, button, center, checkbox, column, container, mouse_area, opaque, pick_list,
-    pin, row, stack, text, toggler,
+    pin, row, stack, text, toggler, tooltip,
 };
 use iced::{Alignment, Color, Element, Fill, FillPortion, Point, Rectangle, Size, mouse, padding};
 
 use super::style::Display;
+use super::symbols::Symbol;
 use super::workspace::{Layout, Panel};
 use super::{
-    App, AudioSource, CAPTION_SIZES, Delay, LAYOUT_ID, Message, Popup, Screen, Topic, elapsed,
-    help_id, panels, settings, setup, status, style,
+    App, AudioSource, CAPTION_SIZES, DIALOG_MARGIN, Delay, Dialog, LAYOUT_ID, Message, Popup,
+    Screen, Topic, elapsed, help_id, panels, settings, setup, status, style,
 };
 use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
 
 const HELP_WIDTH: f32 = 320.0;
+/// How far a page or a message moves into its place.
+const PAGE_SLIDE: f32 = 12.0;
 const LAYOUTS_WIDTH: f32 = 180.0;
 pub const FIXED: &str = "Can change after Stop.";
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
-        Screen::Transcribe if app.shows_setup() => setup::view(app),
         Screen::Transcribe => column![toolbar(app), message_bar(app), panels::grid(app)].into(),
         Screen::Status => status::view(app),
-        Screen::Settings => settings::view(app),
     };
     let mut layers = stack![row![
         sidebar(app),
@@ -46,14 +47,20 @@ pub fn view(app: &App) -> Element<'_, Message> {
             .interaction(mouse::Interaction::Grabbing),
         );
     }
-    if app.more_open {
-        layers = layers.push(dialog(more(app), Message::More(false)));
+    if let Some(dialog) = app.dialog().or(app.motion.closing) {
+        layers = layers.push(dialog_view(app, dialog));
+    }
+    if app.motion.is_dialog_moving() {
+        // A second click on **Start** or **Done** must not do anything. **Start** of Match setup
+        // is where **Done** of Settings was.
+        layers = layers.push(opaque(Space::new().width(Fill).height(Fill)));
     }
     if let Some(popup) = app.popup {
         layers = layers.push(popup_view(app, popup));
     }
     if app.quit_asked {
-        layers = layers.push(dialog(quit(app), Message::CancelQuit));
+        let question = container(quit(app)).padding(20).width(460);
+        layers = layers.push(over(question, Message::CancelQuit, 1.0, 1.0));
     }
     if let Some(notice) = &app.notice {
         layers = layers.push(settings::notice(notice));
@@ -62,27 +69,97 @@ pub fn view(app: &App) -> Element<'_, Message> {
 }
 
 fn sidebar(app: &App) -> Element<'_, Message> {
-    let item = |screen, name: &'static str, count: u32| {
-        let count = (count > 0).then(|| text(count).size(12).font(style::BOLD));
-        button(row![text(name).width(Fill), count].align_y(Alignment::Center))
-            .width(Fill)
-            .padding([8, 12])
-            .style(style::choice(app.screen == screen))
-            .on_press(Message::Show(screen))
-    };
-    container(
-        column![
-            item(Screen::Transcribe, "Transcribe", 0),
-            item(Screen::Status, "Status", app.status.problems.new),
-            Space::new().height(Fill),
-            item(Screen::Settings, "Settings", 0),
+    let new = app.status.problems.new;
+    let count = (new > 0).then(|| text(new).size(12).font(style::BOLD));
+    let item = |symbol, name, count| {
+        row![
+            app.symbols.view(symbol, 18.0, ""),
+            text(name).width(Fill),
+            count
         ]
-        .spacing(4),
-    )
-    .padding(8)
-    .width(150)
+        .spacing(10)
+        .align_y(Alignment::Center)
+        .into()
+    };
+    let items = vec![
+        (
+            item(Symbol::Transcribe, "Transcribe", None),
+            Message::Show(Screen::Transcribe),
+        ),
+        (
+            item(Symbol::Status, "Status", count),
+            Message::Show(Screen::Status),
+        ),
+    ];
+    let gear = button(center(app.symbols.view(Symbol::Settings, 18.0, "⚙")))
+        .width(ITEM_HEIGHT)
+        .height(ITEM_HEIGHT)
+        .padding(0)
+        .style(style::choice(false))
+        .on_press(Message::Open(Dialog::Settings));
+    let name = container(text("Settings").size(12))
+        .padding([4, 8])
+        .style(style::boxed);
+    let gear = tooltip(gear, name, tooltip::Position::Top).gap(4);
+    container(column![
+        choices(items, app.motion.screens()),
+        Space::new().height(Fill),
+        container(gear).align_right(Fill),
+    ])
+    .padding(10)
+    .width(160)
     .height(Fill)
-    .style(style::surface)
+    .style(style::tinted)
+    .into()
+}
+
+const ITEM_HEIGHT: f32 = 36.0;
+const ITEM_SPACING: f32 = 4.0;
+
+/// The items of a sidebar, one below the other. `selected` counts from the first, and is between
+/// two items while the selection moves.
+pub fn choices<'a>(
+    items: Vec<(Element<'a, Message>, Message)>,
+    selected: f32,
+) -> Element<'a, Message> {
+    let selection = container(Space::new())
+        .width(Fill)
+        .height(ITEM_HEIGHT)
+        .style(style::selection);
+    let y = selected * (ITEM_HEIGHT + ITEM_SPACING);
+    let items = items.into_iter().map(|(content, message)| {
+        button(container(content).center_y(Fill))
+            .width(Fill)
+            .height(ITEM_HEIGHT)
+            .padding([0, 10])
+            .style(style::choice(false))
+            .on_press(message)
+            .into()
+    });
+    stack![Column::with_children(items).spacing(ITEM_SPACING)]
+        .push_under(pin(selection).y(y))
+        .into()
+}
+
+/// A page beside its own sidebar, which is plain to differ from the main one.
+pub fn with_choices<'a>(
+    items: Vec<(Element<'a, Message>, Message)>,
+    selected: f32,
+    page: Element<'a, Message>,
+    shown: f32,
+) -> Element<'a, Message> {
+    let divider = container(Space::new())
+        .width(1)
+        .height(Fill)
+        .style(style::line);
+    row![
+        container(choices(items, selected)).padding(10).width(200),
+        divider,
+        container(page)
+            .width(Fill)
+            .height(Fill)
+            .padding(padding::top(PAGE_SLIDE * (1.0 - shown))),
+    ]
     .into()
 }
 
@@ -237,15 +314,23 @@ fn toolbar(app: &App) -> Element<'_, Message> {
             .style(style::outlined(app.settings.workspace.is_visible(panel)))
             .on_press(Message::Toggle(panel))
     };
-    let bar = row![
+    let session = row![
         start,
         state,
         source,
         button(text(match_name(app)).wrapping(text::Wrapping::None))
             .style(style::outlined(false))
-            .on_press_maybe((!running).then_some(Message::OpenSetup)),
-        running.then(|| text(FIXED).size(12).style(style::muted)),
-        Space::new().width(Fill),
+            .on_press_maybe((!running).then_some(Message::Open(Dialog::Setup))),
+        running.then(|| {
+            let note = text(FIXED).size(12).style(style::muted);
+            note.wrapping(text::Wrapping::None)
+        }),
+    ]
+    .spacing(8)
+    .align_y(Alignment::Center);
+    let bar = row![
+        // In a small window, a long match name must not push the buttons out.
+        container(session).width(Fill).clip(true),
         shown(Panel::English, "English"),
         shown(Panel::Corrected, "Corrected"),
         shown(Panel::Korean, "Korean"),
@@ -258,7 +343,7 @@ fn toolbar(app: &App) -> Element<'_, Message> {
         .id(LAYOUT_ID),
         button("⋯")
             .style(style::outlined(false))
-            .on_press(Message::More(true)),
+            .on_press(Message::Open(Dialog::More)),
     ]
     .spacing(8)
     .align_y(Alignment::Center);
@@ -286,12 +371,46 @@ pub fn fixed<'a>(value: impl ToString) -> Element<'a, Message> {
         .into()
 }
 
-fn dialog<'a>(content: Element<'a, Message>, close: Message) -> Element<'a, Message> {
-    let content = container(content)
-        .padding(20)
-        .width(460)
-        .style(style::boxed);
-    opaque(mouse_area(center(opaque(content)).style(style::backdrop)).on_press(close))
+fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
+    let content = match dialog {
+        Dialog::More => container(more(app)).padding(20).width(460),
+        Dialog::Setup => sized(app, dialog, setup::view(app)),
+        Dialog::Settings => sized(app, dialog, settings::view(app)),
+    };
+    let (place, backdrop) = (app.motion.dialog(), app.motion.backdrop());
+    over(content, Message::CloseDialog, place, backdrop)
+}
+
+/// A large dialog, with a corner to drag.
+fn sized<'a>(
+    app: &'a App,
+    dialog: Dialog,
+    content: Element<'a, Message>,
+) -> container::Container<'a, Message> {
+    let corner = mouse_area(container(app.symbols.view(Symbol::Resize, 10.0, "")).padding(5))
+        .on_press(Message::PressCorner(dialog))
+        .interaction(mouse::Interaction::ResizingDiagonallyDown);
+    let corner = container(corner).align_right(Fill).align_bottom(Fill);
+    let size = app.dialog_size(dialog);
+    container(stack![content, corner])
+        .width(size.width)
+        .height(size.height)
+}
+
+/// Shows a dialog over the window. `place` and `backdrop` go from 0 to 1 while it opens.
+fn over<'a>(
+    content: container::Container<'a, Message>,
+    close: Message,
+    place: f32,
+    backdrop: f32,
+) -> Element<'a, Message> {
+    // The content is in the middle of what the padding leaves, so it moves by half of it. No
+    // dialog is closer to the edge than that.
+    let slide = padding::top(2.0 * DIALOG_MARGIN * (1.0 - place));
+    let area = center(opaque(content.style(style::dialog)))
+        .padding(slide)
+        .style(style::backdrop(backdrop));
+    opaque(mouse_area(area).on_press(close))
 }
 
 fn more(app: &App) -> Element<'_, Message> {
@@ -336,7 +455,7 @@ fn more(app: &App) -> Element<'_, Message> {
                 .style(style::outlined(false))
                 .on_press(Message::ResetLayout),
             Space::new().width(Fill),
-            button("Done").on_press(Message::More(false)),
+            button("Done").on_press(Message::CloseDialog),
         ],
     ]
     .spacing(14)
@@ -424,10 +543,14 @@ fn popup_view(app: &App, popup: Popup) -> Element<'_, Message> {
             .style(style::boxed),
     );
     let place = beside(anchor, width, app.main_size);
-    let area = container(content)
-        .width(Fill)
-        .height(Fill)
-        .padding(padding::left(place.x).top(place.top).bottom(place.bottom));
+    // It moves away from its button.
+    let slide = PAGE_SLIDE * (1.0 - app.motion.popup());
+    let (top, bottom) = (place.top - slide, place.bottom - slide);
+    let area = container(content).width(Fill).height(Fill).padding(
+        padding::left(place.x)
+            .top(top.max(0.0))
+            .bottom(bottom.max(0.0)),
+    );
     let area = if place.above {
         area.align_bottom(Fill)
     } else {
@@ -524,6 +647,24 @@ fn help_message(topic: Topic) -> &'static str {
         Topic::InfoDelay => {
             "Holds back the score and events so they do not appear before your video shows them."
         }
+        Topic::Match => {
+            "The list holds every match today with a Premier League club. The match tells the app which players to expect. Without one, English captions still work, but names are not checked."
+        }
+        Topic::Squads => {
+            "The players and managers of both clubs, from Wikipedia or your match sheet. Name checking and translation use their names."
+        }
+        Topic::AudioSource => {
+            "System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room."
+        }
+        Topic::Highlightly => {
+            "The service that lists the matches and sends scores, events and lineups. Its free plan limits the requests in a day. Status shows how many are used."
+        }
+        Topic::Requests => {
+            "The app sends the last seconds of audio again and again. Words that stay the same between requests are confirmed."
+        }
+        Topic::Sampling => {
+            "How the model picks each word. At temperature 0 it always takes the likeliest one, so Top-p and Top-k do nothing."
+        }
         Topic::WebRequests => {
             "Requests used today, and the daily limit. The service reports them, so use outside this app counts too. Wikipedia has no daily limit here, so its number covers only this run of the app."
         }
@@ -604,7 +745,7 @@ mod tests {
         reach(&mut app, State::Ended(Outcome::Incomplete));
         assert!(problem(&app).unwrap().1.is_none());
         send(&mut app, [Message::ChooseModel]);
-        assert_eq!(app.screen, Screen::Settings);
+        assert_eq!(app.dialog(), Some(Dialog::Settings));
         assert_eq!(app.settings_page, crate::ui::SettingsPage::Transcribe);
     }
 

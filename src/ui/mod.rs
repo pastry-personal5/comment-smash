@@ -13,6 +13,7 @@ mod shell;
 mod shortcuts;
 mod status;
 mod style;
+mod symbols;
 mod workspace;
 
 use std::cell::Cell;
@@ -28,7 +29,9 @@ use iced::theme::Mode;
 use iced::widget::Id;
 use iced::widget::operation::{scroll_to, snap_to_end};
 use iced::widget::scrollable::AbsoluteOffset;
-use iced::{Element, Point, Rectangle, Size, Subscription, Task, event, mouse, time, window};
+use iced::{
+    Element, Point, Rectangle, Size, Subscription, Task, Vector, event, mouse, time, window,
+};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
@@ -44,7 +47,7 @@ use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, Sheet
 use crate::app::session::{Pending, Sessions};
 use crate::app::settings::{
     Appearance, CAPTION_SIZES, CaptionStyle, Frame, Host, InfoItem, InfoTab, KoreanMode,
-    NameColors, Saver, Settings, Translation,
+    NameColors, Saver, Settings, Translation, Windows,
 };
 use crate::app::status::{ServiceStatus, Status};
 use crate::app::translation::{Game, Translating};
@@ -58,14 +61,21 @@ use crate::domain::session::{
 };
 use crate::domain::status::{Feature, RequestFailure};
 use glide::Glide;
+use motion::{Motion, Shown};
 use settings::{Draft, Notice, Typed};
 use shortcuts::Action;
 use style::Display;
+use symbols::Symbols;
 use workspace::{Layout, Panel, Workspace};
 
 const MAIN_SIZE: Size = Size::new(1500.0, 900.0);
 /// Fits the toolbar in one row during a session.
 const MAIN_MIN_SIZE: Size = Size::new(1200.0, 700.0);
+/// Of Settings and Match setup.
+const DIALOG_SIZE: Size = Size::new(1200.0, 700.0);
+const DIALOG_MIN_SIZE: Size = Size::new(800.0, 500.0);
+/// Around a dialog, at least.
+const DIALOG_MARGIN: f32 = 24.0;
 const FLOATING_SIZE: Size = Size::new(640.0, 420.0);
 const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
 const CHECK_SERVICE_EVERY: Duration = Duration::from_secs(5);
@@ -124,6 +134,12 @@ pub fn run(
 enum Screen {
     Transcribe,
     Status,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Dialog {
+    More,
+    Setup,
     Settings,
 }
 
@@ -178,6 +194,12 @@ enum Topic {
     KoreanTranslation,
     MatchInfo,
     InfoDelay,
+    Match,
+    Squads,
+    AudioSource,
+    Highlightly,
+    Requests,
+    Sampling,
     WebRequests,
     ResponseTime,
     Speed,
@@ -333,6 +355,16 @@ impl Drag {
     }
 }
 
+/// The corner of a dialog held by the pointer.
+#[derive(Debug, Clone, Copy)]
+struct Resize {
+    dialog: Dialog,
+    from: Size,
+    /// What was saved before, for Esc.
+    saved: Option<(f32, f32)>,
+    pressed_at: Option<Point>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Popup {
     Help(Topic, Rectangle),
@@ -379,8 +411,10 @@ struct App {
     system_mode: Mode,
     display: Display,
     screen: Screen,
-    /// Whether Transcribe shows Match setup when no session is running.
-    setup_open: bool,
+    /// The open dialogs. Only the last one is shown.
+    dialogs: Vec<Dialog>,
+    motion: Motion,
+    symbols: Symbols,
     matches: MatchList,
     /// The two lists of **Choose clubs…**, while they are open.
     by_hand: Option<setup::ByHand>,
@@ -424,8 +458,8 @@ struct App {
     /// Set while panels are being placed, when Iced reports offsets that are not the viewer's.
     settling: bool,
     drag: Option<Drag>,
+    resize: Option<Resize>,
     popup: Option<Popup>,
-    more_open: bool,
     quit_asked: bool,
     /// The checkbox in the quit question.
     skip_next_time: bool,
@@ -440,8 +474,9 @@ enum Message {
     Show(Screen),
     ShowStatus(StatusPage),
     ShowSettings(SettingsPage),
-    OpenSetup,
-    BackToCaptions,
+    Open(Dialog),
+    CloseDialog,
+    PressCorner(Dialog),
     RefreshMatches,
     Matches(Loaded),
     ChooseMatch(String),
@@ -472,7 +507,6 @@ enum Message {
     OpenLayouts,
     SetLayout(Layout),
     ResetLayout,
-    More(bool),
     NameChecking(bool),
     Korean(KoreanMode),
     MatchInfo(bool),
@@ -573,20 +607,31 @@ const INFO_ID: Id = Id::new("info");
 
 impl App {
     fn new(main: window::Id, services: Services, settings: Settings, status: Status) -> Self {
+        let display = Display {
+            mode: Mode::Light,
+            scale: 2.0,
+        };
+        let dialogs = vec![Dialog::Setup];
+        let shown = Shown {
+            dialog: dialogs.last().copied(),
+            popup: None,
+            screen: Screen::Transcribe,
+            status_page: StatusPage::Overall,
+            settings_page: SettingsPage::General,
+        };
         let mut app = Self {
             main,
             main_size: size_of(settings.windows.main, MAIN_SIZE, MAIN_MIN_SIZE),
             system_mode: Mode::Light,
-            display: Display {
-                mode: Mode::Light,
-                scale: 2.0,
-            },
-            screen: Screen::Transcribe,
-            setup_open: true,
+            display,
+            screen: shown.screen,
+            dialogs,
+            motion: Motion::new(shown),
+            symbols: Symbols::new(display),
             matches: MatchList::new(services.match_source.clone(), settings.last_clubs()),
             by_hand: None,
-            status_page: StatusPage::Overall,
-            settings_page: SettingsPage::General,
+            status_page: shown.status_page,
+            settings_page: shown.settings_page,
             floating: HashMap::new(),
             session: None,
             info: MatchInfo::new(services.info_source.clone()),
@@ -618,8 +663,8 @@ impl App {
             is_motion_reduced: motion::is_reduced,
             settling: false,
             drag: None,
+            resize: None,
             popup: None,
-            more_open: false,
             quit_asked: false,
             skip_next_time: false,
             saved: settings.clone(),
@@ -706,7 +751,7 @@ impl App {
         if self.shows_service() {
             all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
         }
-        if self.glides.iter().any(Option::is_some) {
+        if self.motion.is_moving() || self.glides.iter().any(Option::is_some) {
             all.push(window::frames().map(Message::Frame));
         }
         Subscription::batch(all)
@@ -750,13 +795,46 @@ impl App {
     }
 
     fn shows_setup(&self) -> bool {
-        self.screen == Screen::Transcribe && self.setup_open && !self.is_running()
+        self.dialog() == Some(Dialog::Setup)
+    }
+
+    /// The dialog in front.
+    fn dialog(&self) -> Option<Dialog> {
+        self.dialogs.last().copied()
+    }
+
+    /// As last chosen, as far as the window has room.
+    fn dialog_size(&self, dialog: Dialog) -> Size {
+        let windows = &self.settings.windows;
+        let size = match dialog {
+            Dialog::Setup => windows.match_setup,
+            _ => windows.settings,
+        };
+        let (width, height) = size.unwrap_or((DIALOG_SIZE.width, DIALOG_SIZE.height));
+        let room = |side: f32| side - 2.0 * DIALOG_MARGIN;
+        Size::new(
+            width
+                .max(DIALOG_MIN_SIZE.width)
+                .min(room(self.main_size.width)),
+            height
+                .max(DIALOG_MIN_SIZE.height)
+                .min(room(self.main_size.height)),
+        )
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
         let mut has_news = matches!(message, Message::Snapshot(..));
         let has_squads = matches!(message, Message::Squads(_));
         let task = self.handle(message);
+        let shown = Shown {
+            dialog: self.dialog(),
+            popup: self.popup,
+            screen: self.screen,
+            status_page: self.status_page,
+            settings_page: self.settings_page,
+        };
+        self.motion
+            .follow(shown, self.is_motion_reduced, Instant::now());
         let choice = self.matches.choice.as_ref();
         let squads = self.rosters.follow(choice, Timestamp::now());
         let task = Task::batch([task, squads_task(squads)]);
@@ -836,21 +914,36 @@ impl App {
                 if entered {
                     self.problem_scroll = ProblemScroll::default();
                 }
-                self.setup_open |= screen == Screen::Transcribe && !self.is_running();
+                self.dialogs.clear();
+                self.popup = None;
                 self.note_problems_seen();
-                return Task::batch([
-                    self.restore_scroll(),
-                    self.opened(entered),
-                    self.open_matches(),
-                ]);
+                return Task::batch([self.restore_scroll(), self.opened(entered)]);
             }
-            Message::OpenSetup if !self.is_running() => {
-                self.setup_open = true;
+            Message::Open(Dialog::Setup) if self.is_running() => {}
+            Message::Open(dialog) => {
+                let entered = !self.dialogs.contains(&dialog);
+                self.dialogs.retain(|open| *open != dialog);
+                self.dialogs.push(dialog);
+                self.popup = None;
+                return match dialog {
+                    Dialog::More => Task::none(),
+                    Dialog::Setup => self.open_matches(),
+                    Dialog::Settings => self.opened(entered),
+                };
+            }
+            Message::CloseDialog => {
+                self.dialogs.pop();
+                self.popup = None;
+                // Settings can have been over Match setup, with a new key.
                 return self.open_matches();
             }
-            Message::BackToCaptions => {
-                self.setup_open = false;
-                return self.restore_scroll();
+            Message::PressCorner(dialog) => {
+                self.resize = Some(Resize {
+                    dialog,
+                    from: self.dialog_size(dialog),
+                    saved: *saved_size(&mut self.settings.windows, dialog),
+                    pressed_at: None,
+                });
             }
             Message::RefreshMatches => {
                 return Task::perform(self.matches.refresh(Timestamp::now()), Message::Matches);
@@ -918,9 +1011,9 @@ impl App {
             Message::NoMatch if !self.is_running() => {
                 self.sheet_problem = None;
                 self.by_hand = None;
+                // **After correction** stays, as at launch. The arrow keys pass over this row, and
+                // Start leaves it out without a match.
                 self.matches.choose(None);
-                self.leave_after_correction();
-                return self.placed();
             }
             Message::UseLast if !self.is_running() => {
                 self.sheet_problem = None;
@@ -991,10 +1084,6 @@ impl App {
                 self.settings.workspace = Workspace::default();
                 return self.placed();
             }
-            Message::More(open) => {
-                self.more_open = open;
-                self.popup = None;
-            }
             Message::NameChecking(on) if !self.is_running() => {
                 self.settings.name_checking.is_on = on;
                 self.show_or_hide(Panel::Corrected, on);
@@ -1011,7 +1100,6 @@ impl App {
             Message::AudioSource(_)
             | Message::NameChecking(_)
             | Message::Korean(_)
-            | Message::OpenSetup
             | Message::ChooseMatch(_)
             | Message::ChooseClub(..)
             | Message::NoMatch
@@ -1067,7 +1155,7 @@ impl App {
             }
             Message::ChooseModel => {
                 self.settings_page = SettingsPage::Transcribe;
-                return self.update(Message::Show(Screen::Settings));
+                return self.update(Message::Open(Dialog::Settings));
             }
             Message::CheckService => return self.check_service(),
             Message::Service(attempt, service) if attempt == self.attempt => {
@@ -1172,12 +1260,16 @@ impl App {
                 return self.finish_drag();
             }
             Message::PointerMoved(window, pointer) => {
+                if window == self.main {
+                    self.resize_to(pointer);
+                }
                 if let Some(drag) = self.drag.as_mut().filter(|_| window == self.main) {
                     drag.pressed_at.get_or_insert(pointer);
                     drag.pointer = pointer;
                 }
             }
             Message::PointerReleased => {
+                self.resize = None;
                 if let Some(drag) = &mut self.drag {
                     drag.released = true;
                 }
@@ -1186,7 +1278,10 @@ impl App {
             Message::Scrolled(panel, offset, below) => {
                 return self.scrolled(panel, offset, below);
             }
-            Message::Frame(now) => return self.glide(now),
+            Message::Frame(now) => {
+                self.motion.advance(now);
+                return self.glide(now);
+            }
             Message::Settled => self.settling = false,
             Message::Latest(panel) => {
                 self.reading[panel as usize].following = true;
@@ -1224,7 +1319,7 @@ impl App {
                 self.system_mode = mode;
                 self.use_appearance();
             }
-            Message::Scale(scale) => self.display.scale = scale,
+            Message::Scale(scale) => self.use_scale(scale),
             Message::CancelQuit => self.quit_asked = false,
             Message::AskToQuit => {
                 self.quit_asked = true;
@@ -1272,7 +1367,10 @@ impl App {
             }
             return Task::none();
         }
-        self.setup_open = false;
+        if self.shows_setup() {
+            self.popup = None;
+        }
+        self.dialogs.retain(|dialog| *dialog != Dialog::Setup);
         self.matches.note_used();
         let transcription = self.settings.transcription.clone();
         let model = transcription.model.clone();
@@ -1373,6 +1471,30 @@ impl App {
             Appearance::MatchMacos if self.system_mode == Mode::Dark => Mode::Dark,
             Appearance::MatchMacos => Mode::Light,
         };
+        self.symbols = Symbols::new(self.display);
+    }
+
+    fn use_scale(&mut self, scale: f32) {
+        self.display.scale = scale;
+        self.symbols = Symbols::new(self.display);
+    }
+
+    /// The dialog stays in the middle, so each side moves half as far as its size changes.
+    fn resize_to(&mut self, pointer: Point) {
+        let Some(resize) = &mut self.resize else {
+            return;
+        };
+        let moved = pointer - *resize.pressed_at.get_or_insert(pointer);
+        if moved == Vector::ZERO {
+            // A click keeps the saved size, which can be larger than the window has room for.
+            return;
+        }
+        let Resize { dialog, from, .. } = *resize;
+        let size = (from.width + 2.0 * moved.x, from.height + 2.0 * moved.y);
+        *saved_size(&mut self.settings.windows, dialog) = Some(size);
+        // Kept within its limits, so that the next drag begins where this one ends.
+        let fitting = self.dialog_size(dialog);
+        *saved_size(&mut self.settings.windows, dialog) = Some((fitting.width, fitting.height));
     }
 
     /// Saves the connection fields, uses them, and asks oMLX for its models as the test.
@@ -1580,7 +1702,8 @@ impl App {
     /// Whether the viewer can see how oMLX is.
     fn shows_service(&self) -> bool {
         self.screen == Screen::Status
-            || self.screen == Screen::Settings && self.settings_page == SettingsPage::General
+            || self.dialog() == Some(Dialog::Settings)
+                && self.settings_page == SettingsPage::General
     }
 
     /// Refreshes what the open page shows about oMLX.
@@ -1589,26 +1712,30 @@ impl App {
             self.draft = Draft::new(self.settings.omlx);
             self.connection_problem = None;
         }
-        if self.shows_service() {
+        let service = if self.shows_service() {
             self.check_service()
-        } else if self.screen == Screen::Settings {
-            let (attempt, service) = (self.attempt, &self.services.connection.service);
-            match self.settings_page {
-                SettingsPage::Transcribe => Task::perform(service.speech_models(), move |result| {
-                    Message::Models(attempt, result)
-                }),
-                SettingsPage::NameChecking | SettingsPage::Translate => {
-                    Task::perform(service.text_models(), move |result| {
-                        Message::TextModels(attempt, result)
-                    })
-                }
-                SettingsPage::General
-                | SettingsPage::Appearance
-                | SettingsPage::KeyboardShortcuts => Task::none(),
-            }
         } else {
             Task::none()
+        };
+        // Status can be behind Settings.
+        if self.dialog() != Some(Dialog::Settings) {
+            return service;
         }
+        let (attempt, connection) = (self.attempt, &self.services.connection.service);
+        let models = match self.settings_page {
+            SettingsPage::Transcribe => Task::perform(connection.speech_models(), move |result| {
+                Message::Models(attempt, result)
+            }),
+            SettingsPage::NameChecking | SettingsPage::Translate => {
+                Task::perform(connection.text_models(), move |result| {
+                    Message::TextModels(attempt, result)
+                })
+            }
+            SettingsPage::General | SettingsPage::Appearance | SettingsPage::KeyboardShortcuts => {
+                Task::none()
+            }
+        };
+        Task::batch([service, models])
     }
 
     /// Asks the model service how it is, one request at a time.
@@ -1772,7 +1899,7 @@ impl App {
                 window::Event::Moved(position) => {
                     self.settings.windows.main.position = Some((position.x, position.y));
                 }
-                window::Event::Rescaled(scale) => self.display.scale = scale,
+                window::Event::Rescaled(scale) => self.use_scale(scale),
                 window::Event::Opened { .. } => quit::install(),
                 window::Event::CloseRequested if self.must_ask_to_quit() => {
                     return self.update(Message::AskToQuit);
@@ -1811,13 +1938,13 @@ impl App {
 
     fn shortcut(&mut self, window: window::Id, action: Action) -> Task<Message> {
         if action == Action::Escape {
-            if self.drag.take().is_none() && self.popup.take().is_none() {
+            if let Some(Resize { dialog, saved, .. }) = self.resize.take() {
+                *saved_size(&mut self.settings.windows, dialog) = saved;
+            } else if self.drag.take().is_none() && self.popup.take().is_none() {
                 if self.quit_asked {
                     self.quit_asked = false;
-                } else if self.more_open {
-                    self.more_open = false;
-                } else if self.shows_setup() && self.session.is_some() {
-                    return self.update(Message::BackToCaptions);
+                } else if self.dialog().is_some() {
+                    return self.update(Message::CloseDialog);
                 }
             }
             return Task::none();
@@ -1828,6 +1955,7 @@ impl App {
         let message = match action {
             Action::StartOrStop => Message::StartOrStop,
             Action::Show(screen) => Message::Show(screen),
+            Action::OpenSettings => Message::Open(Dialog::Settings),
             Action::Toggle(panel) => Message::Toggle(panel),
             Action::LargerCaptions => Message::CaptionSize(self.settings.caption_size + 2),
             Action::SmallerCaptions => Message::CaptionSize(self.settings.caption_size - 2),
@@ -1845,16 +1973,24 @@ impl App {
     }
 
     fn step_match(&mut self, is_down: bool) -> Task<Message> {
-        if !self.shows_setup() || self.more_open || self.popup.is_some() {
+        if !self.shows_setup() || self.popup.is_some() {
             return Task::none();
         }
-        let Some(id) = self.matches.step(is_down) else {
+        let Some(row) = self.matches.step(is_down) else {
             return Task::none();
         };
-        let line = setup::match_id(&id);
+        let line = setup::row_id(row.as_deref());
         let show = measure::centering_offset(setup::LIST_ID, line)
             .then(|(y, _)| scroll_to(setup::LIST_ID, AbsoluteOffset { x: 0.0, y }));
-        Task::batch([self.update(Message::ChooseMatch(id)), show])
+        let choose = row.map_or(Message::NoMatch, Message::ChooseMatch);
+        Task::batch([self.update(choose), show])
+    }
+}
+
+fn saved_size(windows: &mut Windows, dialog: Dialog) -> &mut Option<(f32, f32)> {
+    match dialog {
+        Dialog::Setup => &mut windows.match_setup,
+        _ => &mut windows.settings,
     }
 }
 
@@ -2208,7 +2344,12 @@ pub mod tests {
         reach(&mut app, State::Ended(Outcome::Stopped));
 
         send(&mut app, [Message::NoMatch]);
-        assert_eq!(app.settings.korean_translation, KoreanMode::Off);
+        let kept = app.settings.korean_translation;
+        assert_eq!(kept, KoreanMode::AfterCorrection);
+        assert!(app.settings.workspace.is_visible(Panel::Korean));
+        send(&mut app, [Message::StartOrStop]);
+        assert_eq!(app.session.as_ref().unwrap().korean, KoreanMode::Off);
+        reach(&mut app, State::Ended(Outcome::Stopped));
         // Squads that are still loading do not hold up Start.
         let club = |id| crate::domain::clubs::by_id(id).unwrap();
         let choose = [
@@ -2364,12 +2505,16 @@ pub mod tests {
     fn escape_closes_the_help_message_before_the_dialog() {
         let mut app = app();
         let help = Popup::Help(Topic::InfoDelay, Rectangle::default());
-        send(&mut app, [Message::More(true), Message::Popup(help)]);
+        send(
+            &mut app,
+            [Message::Open(Dialog::More), Message::Popup(help)],
+        );
         let none = keyboard::Modifiers::empty();
         press(&mut app, Key::Named(Named::Escape), none);
-        assert!(app.popup.is_none() && app.more_open);
+        assert!(app.popup.is_none());
+        assert_eq!(app.dialog(), Some(Dialog::More));
         press(&mut app, Key::Named(Named::Escape), none);
-        assert!(!app.more_open);
+        assert_ne!(app.dialog(), Some(Dialog::More));
     }
 
     #[test]
@@ -2539,12 +2684,13 @@ pub mod tests {
         for (n, screen) in [
             ("2", Screen::Status),
             ("3", Screen::Status), // ⌘3 does nothing
-            (",", Screen::Settings),
             ("1", Screen::Transcribe),
         ] {
             press(&mut app, number(n), keyboard::Modifiers::COMMAND);
-            assert_eq!(app.screen, screen);
+            assert_eq!((app.screen, app.dialog()), (screen, None));
         }
+        press(&mut app, number(","), keyboard::Modifiers::COMMAND);
+        assert_eq!(app.dialog(), Some(Dialog::Settings));
         assert!(!app.settings.workspace.is_visible(Panel::Corrected));
         press(&mut app, number("2"), both);
         assert!(app.settings.workspace.is_visible(Panel::Corrected));
@@ -2704,19 +2850,92 @@ pub mod tests {
     }
 
     #[test]
-    fn match_setup_shows_until_start_and_returns_on_request() {
+    fn match_setup_opens_at_launch_and_from_the_toolbar_only() {
         let mut app = app();
-        assert!(app.shows_setup());
+        assert!(app.shows_setup() && app.matches.choice.is_none());
         press(&mut app, Key::Named(Named::Escape), Default::default());
-        assert!(app.shows_setup(), "there are no captions to go back to");
-        send(&mut app, [Message::StartOrStop, Message::OpenSetup]);
-        assert!(!app.setup_open);
-        reach(&mut app, State::Ended(Outcome::Stopped));
-        assert!(!app.shows_setup());
+        assert_eq!(app.dialog(), None);
         send(&mut app, [Message::Show(Screen::Transcribe)]);
+        assert_eq!(app.dialog(), None);
+        send(&mut app, [Message::Open(Dialog::Setup)]);
         assert!(app.shows_setup());
+        send(&mut app, [Message::StartOrStop]);
+        assert!(app.is_running() && app.dialog().is_none());
+        send(&mut app, [Message::Open(Dialog::Setup)]);
+        assert_eq!(app.dialog(), None, "the match is fixed");
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        assert_eq!(app.dialog(), None);
+        send(&mut app, [Message::Open(Dialog::Setup)]);
+        assert!(app.shows_setup());
+    }
+
+    #[test]
+    fn settings_open_over_anything_and_give_it_back() {
+        let mut app = app();
+        send(&mut app, [Message::Open(Dialog::Settings)]);
+        // Opening it again does not open it twice.
+        send(&mut app, [Message::Open(Dialog::Settings)]);
+        assert_eq!(app.dialog(), Some(Dialog::Settings));
         press(&mut app, Key::Named(Named::Escape), Default::default());
-        assert!(!app.shows_setup());
+        assert!(app.shows_setup());
+        send(&mut app, [Message::StartOrStop]);
+        send(&mut app, [Message::Open(Dialog::Settings)]);
+        reach(&mut app, State::Listening);
+        assert!(app.is_running() && app.dialog() == Some(Dialog::Settings));
+        assert_eq!(app.screen, Screen::Transcribe);
+        send(&mut app, [Message::CloseDialog]);
+        assert!(app.is_running() && app.dialog().is_none());
+    }
+
+    #[test]
+    fn a_dialog_keeps_its_size_and_fits_the_window() {
+        let mut app = app();
+        let main = app.main;
+        assert_eq!(app.dialog_size(Dialog::Setup), DIALOG_SIZE);
+        let drag = |app: &mut App, to: (f32, f32)| {
+            let moved = |(x, y): (f32, f32)| Message::PointerMoved(main, Point::new(x, y));
+            send(app, [Message::PressCorner(Dialog::Settings)]);
+            send(app, [moved((500.0, 500.0)), moved(to)]);
+            send(app, [Message::PointerReleased, moved((0.0, 0.0))]);
+            app.dialog_size(Dialog::Settings)
+        };
+        assert_eq!(drag(&mut app, (450.0, 480.0)), Size::new(1100.0, 660.0));
+        assert_eq!(app.settings.windows.settings, Some((1100.0, 660.0)));
+        assert_eq!(app.dialog_size(Dialog::Setup), DIALOG_SIZE);
+        assert_eq!(drag(&mut app, (0.0, 0.0)), DIALOG_MIN_SIZE);
+        assert_eq!(drag(&mut app, (2000.0, 2000.0)), Size::new(1452.0, 852.0));
+        // A smaller window makes it smaller, but does not change what was chosen.
+        let resized = window::Event::Resized(MAIN_MIN_SIZE);
+        send(&mut app, [Message::Window(main, resized)]);
+        assert_eq!(app.dialog_size(Dialog::Settings), Size::new(1152.0, 652.0));
+        assert_eq!(app.settings.windows.settings, Some((1452.0, 852.0)));
+        // Neither does a click on the corner, or Esc during a drag.
+        let moved = |x| Message::PointerMoved(main, Point::new(x, 500.0));
+        send(&mut app, [Message::PressCorner(Dialog::Settings)]);
+        send(&mut app, [moved(500.0), Message::PointerReleased]);
+        assert_eq!(app.settings.windows.settings, Some((1452.0, 852.0)));
+        send(&mut app, [Message::Open(Dialog::Settings)]);
+        send(&mut app, [Message::PressCorner(Dialog::Settings)]);
+        send(&mut app, [moved(500.0), moved(450.0)]);
+        assert_eq!(app.dialog_size(Dialog::Settings).width, 1052.0);
+        press(&mut app, Key::Named(Named::Escape), Default::default());
+        send(&mut app, [moved(400.0)]);
+        assert_eq!(app.settings.windows.settings, Some((1452.0, 852.0)));
+        assert_eq!(app.dialog(), Some(Dialog::Settings));
+    }
+
+    #[test]
+    fn a_closed_dialog_leaves_after_its_transition() {
+        let mut app = app();
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.motion.closing, Some(Dialog::Setup));
+        let later = Instant::now() + Duration::from_secs(1);
+        send(&mut app, [Message::Frame(later)]);
+        assert!(app.motion.closing.is_none() && !app.motion.is_moving());
+        app.is_motion_reduced = || true;
+        send(&mut app, [Message::Open(Dialog::Settings)]);
+        send(&mut app, [Message::CloseDialog]);
+        assert!(app.motion.closing.is_none() && !app.motion.is_moving());
     }
 
     #[test]
@@ -2983,27 +3202,38 @@ pub mod tests {
         let matches = ["a", "b", "c"].map(|id| game(id, Competition::FaCup, clubs, 0));
         app.matches.day = Some(day(matches.into()));
         let id = |id: &str| Some(id.to_owned());
+        assert!(app.matches.choice.is_none());
         for (action, expected) in [
-            (down, "a"),
-            (up, "a"),
-            (down, "b"),
-            (down, "c"),
-            (down, "c"),
+            (up, None),
+            (down, id("a")),
+            (up, None),
+            (up, None),
+            (down, id("a")),
+            (down, id("b")),
+            (down, id("c")),
+            (down, id("c")),
         ] {
-            assert_eq!(step(&mut app, action), id(expected));
+            assert_eq!(step(&mut app, action), expected);
         }
-        send(&mut app, [Message::NoMatch]);
+        // Two clubs that are not in the list.
+        let others = ["chelsea", "fulham"].map(|id| crate::domain::clubs::by_id(id).unwrap());
+        let choose = || [0, 1].map(|side| Message::ChooseClub(side, others[side]));
+        let shown = app.matches.day.replace(day(Vec::new()));
+        send(&mut app, choose());
+        assert!(app.matches.choice.is_some());
+        step(&mut app, up);
+        assert!(app.matches.choice.is_none(), "**No match** is the only row");
+        app.matches.day = shown;
+        send(&mut app, choose());
         assert_eq!(step(&mut app, up), id("c"));
         // Not behind a dialog, a help message or the question, and not on another screen.
         let help = Popup::Help(Topic::InfoDelay, Rectangle::default());
         for (open, close) in [
-            (Message::More(true), Message::More(false)),
+            (Message::Open(Dialog::More), Message::CloseDialog),
+            (Message::Open(Dialog::Settings), Message::CloseDialog),
             (Message::Popup(help), Message::ClosePopup),
             (Message::AskToQuit, Message::CancelQuit),
-            (
-                Message::Show(Screen::Status),
-                Message::Show(Screen::Transcribe),
-            ),
+            (Message::CloseDialog, Message::Open(Dialog::Setup)),
         ] {
             send(&mut app, [open]);
             assert_eq!(step(&mut app, up), id("c"));
@@ -3014,7 +3244,7 @@ pub mod tests {
         reach(&mut app, State::Ended(Outcome::Stopped));
         // The captions show, not Match setup.
         assert_eq!(step(&mut app, up), id("c"));
-        send(&mut app, [Message::OpenSetup]);
+        send(&mut app, [Message::Open(Dialog::Setup)]);
         assert_eq!(step(&mut app, up), id("b"));
     }
 

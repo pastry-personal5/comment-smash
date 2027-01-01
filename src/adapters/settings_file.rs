@@ -224,6 +224,8 @@ mod tests {
         ];
         settings.workspace.last_cells = [Some(1), None, None, Some(0)];
         settings.windows.main.size = Some((1300.0, 800.5));
+        settings.windows.match_setup = Some((900.0, 600.0));
+        settings.windows.settings = Some((1000.5, 650.0));
         settings.windows.panels[1] = Frame {
             position: Some((-200.0, 40.0)),
             size: Some((640.0, 420.0)),

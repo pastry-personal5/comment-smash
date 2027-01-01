@@ -9,17 +9,17 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Proposed UI label or term | Identifier | Meaning |
 |---|---|---|
 | Main window | `main_window` | The window with the main sidebar. |
-| Main sidebar | `main_sidebar` | Switches between Transcribe, Status and Settings. |
+| Main sidebar | `main_sidebar` | Switches between Transcribe and Status. Its gear opens Settings. |
 | Transcribe | `transcribe` | The screen for a session and its captions. Also the Settings page for transcription. |
 | Status | `status` | The screen that shows how the app and its services are doing. Call the toolbar's state **session status**. |
-| Settings | `settings` | The screen for settings that rarely change. |
+| Settings | `settings` | The dialog for settings that rarely change. The main sidebar shows it as a gear. |
 | Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
 | General | `general` | Settings page for oMLX, the Highlightly key and logs. |
 | Translate | `translate` | Settings page for Korean translation. |
 | Keyboard Shortcuts | `keyboard_shortcuts` | Settings page that lists the shortcuts. They cannot be changed. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
 | More | `more_dialog` | The ⋯ button, and the dialog of quick settings it opens. |
-| Done | `close_more` | Close the More dialog. |
+| Done | `close_dialog` | Close the More, Match setup or Settings dialog. |
 | Help button | `help_button` | The bitmap ⓘ that opens a help message. Do not call it **Info**, which is a panel. |
 | Help message | `help_message` | The short text a help button opens. |
 | Message bar | `message_bar` | Appears under the toolbar when something needs attention. |
@@ -51,7 +51,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 
 | Proposed UI label or term | Identifier | Meaning |
 |---|---|---|
-| Match setup | `match_setup` | The pane for choosing a match and checking settings before Start. Not **Setup**, which is too close to **Settings**. |
+| Match setup | `match_setup` | The dialog for choosing a match and checking settings before Start. Not **Setup**, which is too close to **Settings**. |
 | Match list | `match_list` | The matches found for the day. |
 | Competition | `competition` | A heading in the match list, such as Premier League or FA Cup. |
 | Other | `other_competition` | Heading for any competition without its own. |
@@ -63,7 +63,6 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Change… | `change_opponent_page` | Pick another club found on Wikipedia for an opponent outside the Premier League. |
 | None of these | `no_opponent_page` | None of the clubs found is right, so the opponent has no squad. |
 | Last used | `last_used_match` | The previous clubs or match sheet, offered when the list cannot load. |
-| Back to captions | `back_to_captions` | Leave Match setup for the last session's captions. |
 
 ## Panels and layout
 
@@ -100,7 +99,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Show | `show_result` | Uncover Info for a match that was over when it was chosen. |
 | Show Korean pages | `korean_credits` | List the Korean Wikipedia pages that gave the names. |
 | Load match sheet… | `load_match_sheet` | Use a local YAML file in place of the clubs. |
-| No match | `no_match` | Clear the clubs or match sheet. |
+| No match | `no_match` | The first row of the match list. Go without clubs or a match sheet. |
 | Start | `start` | Begin a session with the selected settings. |
 | Stop | `stop` | End capture and let the app finish the captions it can. During startup, Stop cancels the attempt. |
 | Name checking | `name_checking` | Optional check of names in confirmed English captions using the selected match roster. Defaults to off. |
@@ -169,6 +168,7 @@ Use **transcription** for converting speech to English text and **translation** 
 | Name colors | `name_colors` | The colors of names in Vivid: Home and away, or Club colors. |
 | Clear captions automatically | `clear_captions` | Start a fresh page of captions after a set time. |
 | Clear every | `clear_seconds` | The time before captions clear. |
+| Theme, Captions, Clearing, Quitting, Logs, Model, Requests, Translation, Word choice | `settings_card` | Titles of the cards in Settings. |
 | Ask before quitting during a session | `ask_before_quitting` | Whether quitting during a session asks first. |
 | Host | `host` | The address of oMLX, always on this Mac. |
 | Port | `port` | The port oMLX listens on. |
