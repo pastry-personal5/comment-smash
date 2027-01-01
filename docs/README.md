@@ -91,6 +91,9 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M50 Architecture](phase-1/milestone-50-sqlite-storage-architecture.md) | Tables, import of earlier files and damaged data. |
 | [P1-M51 Recordings](phase-1/milestone-51-recordings-overview.md) | Scope, decisions and checklist. |
 | [P1-M51 Architecture](phase-1/milestone-51-recordings-architecture.md) | Files, recorder, index and playback. |
+| [P1-M64 v1.0.0 Match Trial](phase-1/milestone-64-match-trial-overview.md) | Scope, limits, open questions and checklist. |
+| [P1-M64 Architecture](phase-1/milestone-64-match-trial-architecture.md) | Measurements, evidence and how faults are handled. |
+| [P1-M64 Execution plan](phase-1/milestone-64-match-trial-execution-plan.md) | Steps, who does each one, and commands. |
 | [P1-M47 Voxtral Realtime Decision](archive/phase-1/milestone-47-voxtral-decision-overview.md) | Dropped. The plan for a first check and a comparison. |
 | [P1-M47 Architecture](archive/phase-1/milestone-47-voxtral-decision-architecture.md) | Dropped. How the two paths were to be compared. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |

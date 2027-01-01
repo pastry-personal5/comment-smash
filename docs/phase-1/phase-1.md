@@ -47,9 +47,7 @@ The v1.0.0 feature scope includes opt-in English-to-Korean captions, with a choi
 | P1-M49 | [GUI Polish](milestone-49-gui-polish-overview.md) ([architecture](milestone-49-gui-polish-architecture.md)): caption styles, clearing old captions, transitions, dialogs, the sidebar and auto-correction | Done |
 | P1-M50 | [SQLite Storage](milestone-50-sqlite-storage-overview.md) ([architecture](milestone-50-sqlite-storage-architecture.md)): settings, auto-correction entries and squads in one database | Done |
 | P1-M51 | [Recordings](milestone-51-recordings-overview.md) ([architecture](milestone-51-recordings-architecture.md)): saving audio, captions and translations, and a screen to browse them | Active |
-| P1-M64 | v1.0.0 Match Trial: finish the [deferred capture checks](milestone-37-audio-capture-overview.md#completion-checklist), finish the [deferred Settings checks](milestone-40-settings-overview.md#completion-checklist), follow the live match moved from P1-M39, run a full match with [name checking](milestone-45-name-checking-overview.md) and [Korean translation](milestone-46-korean-translation-overview.md) on and record delay and memory, finish the [checks moved from P1-M46 and P1-M48](#checks-that-need-the-owner), watch full matches, then the owner decides on release | Planned |
-
-P1-M64 is a theme only. It gets its overview and architecture plan before work on it starts.
+| P1-M64 | [v1.0.0 Match Trial](milestone-64-match-trial-overview.md) ([architecture](milestone-64-match-trial-architecture.md), [execution plan](milestone-64-match-trial-execution-plan.md)): the remaining checks by hand, two full matches with delay and memory measured, and the release decision | Planned |
 
 ### Checks that need the owner
 

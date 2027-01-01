@@ -34,6 +34,7 @@ Create a phase directory when planning that phase.
 | `docs/phase-N/phase-N.md` | Phase goal, exit criteria, and brief milestone entries. |
 | `docs/phase-N/milestone-NN-<theme>-overview.md` | Milestone goal, in/out scope, and completion checklist. |
 | `docs/phase-N/milestone-NN-<theme>-architecture.md` | Affected modules, interfaces, approach, and sequencing. |
+| `docs/phase-N/milestone-NN-<theme>-execution-plan.md` | Optional. Steps in order, who does each one, and commands. |
 | `docs/phase-N/changelog.md` | Reverse-chronological decisions and plan changes not clear from commits. |
 
 `N` is the phase number. `NN` is the zero-padded milestone number matching its ID; `<theme>` is kebab-case. For GUI and CLI prototype plans, append `-for-prototype` after `-overview` or `-architecture` in all filename templates. Do not use a generic `phase.md` filename.

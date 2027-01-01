@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — Claude wrote the P1-M64 plan at the owner's request, with a separate execution plan. It waits for the owner's approval and two answers. [Open questions](milestone-64-match-trial-overview.md#open-questions)
 - 2027-01-01 — The owner approved and started P1-M51. It is built and waits for the owner's review. [Results](milestone-51-recordings-overview.md#results)
 - 2027-01-01 — The owner marked P1-M1 and P1-M9 done. [Milestones](phase-1.md#milestones)
 - 2027-01-01 — The owner accepted the results of P1-M34, P1-M35, P1-M36, P1-M38 and P1-M46, and they are done. [Milestones](phase-1.md#milestones)
