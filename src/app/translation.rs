@@ -288,7 +288,8 @@ impl Translator {
             }
             (Some(index), Ok(reply)) => match self.checked(index, &reply.text) {
                 Ok(korean) => {
-                    self.translations.list[index] = Translation::Korean(korean.into());
+                    self.translations.list[index] =
+                        Translation::Korean(self.options.rules.correct_korean(&korean));
                 }
                 Err(rejection) => {
                     result = format!("{rejection:?}");
@@ -389,7 +390,7 @@ pub mod tests {
     fn shown(translator: &Translator) -> Vec<String> {
         let list = translator.translations.list.iter();
         let shown = list.map(|translation| match translation {
-            Translation::Korean(korean) => korean.to_string(),
+            Translation::Korean(korean) => korean.text.to_string(),
             other => format!("{other:?}"),
         });
         shown.collect()
@@ -669,5 +670,29 @@ pub mod tests {
                 assert_eq!(prompt.matches(" translates to ").count(), 1, "{prompt}");
             }
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn korean_words_are_replaced_after_the_reply_is_checked() {
+        use crate::domain::corrections::{Entries, tests::entries};
+        let script = Arc::new(Script::default());
+        // “사카” is nobody in this caption, so only the entry may write it.
+        let korean = ["감독이 웃습니다", "사카가 웃습니다"];
+        replies(&script, &korean.map(|korean| (10, Ok(korean))));
+        let home = entries(&[], &[("감독", "사카")]);
+        let options = Translating {
+            rules: Arc::new(Rules::new(&home, &Entries::default())),
+            roster: Some(squads()),
+            ..translating(false)
+        };
+        let (mut translator, _status) = translator(&script, options);
+        translator.note(&captions(&["The gaffer smiles", "He smiles"]), None);
+        run(&mut translator, 1000).await;
+        assert_eq!(shown(&translator), ["사카가 웃습니다", "Unavailable"]);
+        let Translation::Korean(korean) = &translator.translations.list[0] else {
+            panic!("not translated")
+        };
+        let place = korean.names[0].clone();
+        assert_eq!(&korean.text[place], "사카");
     }
 }

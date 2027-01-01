@@ -107,7 +107,7 @@ Use one small YAML file per club and one for settings. The data is a handful of 
 
 ## Auto-correction entries
 
-`auto-correction.yaml`, beside `settings.yaml`, holds the entries of every team under the team's name, with `schema_version: 1`. Only this account can read it. Every Add and Delete saves the whole file. A file that cannot be read, or has another version, counts as damaged: the app uses no entries and never overwrites it. Logs get only the number of entries.
+`auto-correction.yaml`, beside `settings.yaml`, holds the entries of every team under the team's name, with `schema_version: 1`. Only this account can read it. Every change saves the whole file. A Korean entry whose heard word is in Hangul is [replaced after translation](caption-assembly.md#auto-correction-entries). A file that cannot be read, or has another version, counts as damaged: the app uses no entries and never overwrites it. Logs get only the number of entries.
 
 ## Saved settings
 

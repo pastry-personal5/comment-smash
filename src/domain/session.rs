@@ -1,7 +1,5 @@
 //! What a session is doing and what the viewer sees of it.
 
-use std::sync::Arc;
-
 use serde::{Deserialize, Serialize};
 
 use super::captions::{Caption, Tail};
@@ -90,7 +88,8 @@ impl Checks {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Translation {
     Waiting,
-    Korean(Arc<str>),
+    /// With the words that the viewer's entries replaced.
+    Korean(Corrected),
     /// It failed, came too late, or failed a check.
     Unavailable,
     /// Only confirmed captions are translated.

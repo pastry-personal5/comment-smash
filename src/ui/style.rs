@@ -1,7 +1,7 @@
 //! Colors, icons and small building blocks shared by every screen.
 
 use iced::theme::{Mode, Palette};
-use iced::widget::{button, column, container, image, row, text};
+use iced::widget::{button, column, container, image, row, text, text_input};
 use iced::{Alignment, Border, Color, Element, Fill, Font, Theme, color, font};
 
 use crate::domain::clubs::Club;
@@ -193,6 +193,20 @@ pub fn outlined(on: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
             .width(1)
             .color(line_color(theme)),
         ..choice(on)(theme, status)
+    }
+}
+
+/// Looks like plain text, and shows what is selected.
+pub fn read_only(theme: &Theme, status: text_input::Status) -> text_input::Style {
+    let style = text_input::default(theme, text_input::Status::Active);
+    let border = match status {
+        text_input::Status::Focused { .. } => line_color(theme),
+        _ => Color::TRANSPARENT,
+    };
+    text_input::Style {
+        background: Color::TRANSPARENT.into(),
+        border: Border::default().rounded(4).width(1).color(border),
+        ..style
     }
 }
 

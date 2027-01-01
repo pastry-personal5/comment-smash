@@ -12,7 +12,8 @@ use super::symbols::Symbol;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, DIALOG_MARGIN, Delay, Dialog, LAYOUT_ID, Message, Popup,
-    Screen, Topic, corrections, elapsed, help_id, panels, settings, setup, status, style,
+    Screen, Topic, corrections, elapsed, help_id, panels, quick_edit, settings, setup, status,
+    style,
 };
 use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
@@ -372,6 +373,7 @@ pub fn fixed<'a>(value: impl ToString) -> Element<'a, Message> {
 }
 
 fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
+    let (place, backdrop) = (app.motion.dialog(), app.motion.backdrop());
     let content = match dialog {
         Dialog::More => container(more(app)).padding(20).width(460),
         Dialog::Setup => sized(app, dialog, setup::view(app)),
@@ -383,9 +385,17 @@ fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
             .padding(20)
             .width(corrections::EDITOR_SIZE.width)
             .height(corrections::EDITOR_SIZE.height),
+        Dialog::Quick => {
+            let both = container(quick_edit::view(app));
+            return over(both, Message::CloseDialog, place, backdrop);
+        }
     };
-    let (place, backdrop) = (app.motion.dialog(), app.motion.backdrop());
-    over(content, Message::CloseDialog, place, backdrop)
+    over(
+        content.style(style::dialog),
+        Message::CloseDialog,
+        place,
+        backdrop,
+    )
 }
 
 /// A large dialog, with a corner to drag.
@@ -414,7 +424,7 @@ fn over<'a>(
     // The content is in the middle of what the padding leaves, so it moves by half of it. No
     // dialog is closer to the edge than that.
     let slide = padding::top(2.0 * DIALOG_MARGIN * (1.0 - place));
-    let area = center(opaque(content.style(style::dialog)))
+    let area = center(opaque(content))
         .padding(slide)
         .style(style::backdrop(backdrop));
     opaque(mouse_area(area).on_press(close))

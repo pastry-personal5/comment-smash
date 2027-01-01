@@ -236,7 +236,7 @@ async fn replay() {
             if shown == "Waiting" {
                 *settled = now;
                 *shown = match translation {
-                    Translation::Korean(korean) => korean.to_string(),
+                    Translation::Korean(korean) => korean.text.to_string(),
                     other => format!("{other:?}"),
                 };
             }

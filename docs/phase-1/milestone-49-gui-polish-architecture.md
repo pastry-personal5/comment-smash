@@ -101,7 +101,77 @@ The clubs, **Done** and **Start** stay visible. The match list and the right col
 | How do the dialogs close? | Esc and **Done** close only the top one. |
 | What about privacy? | Entries stay on this Mac, go only to local oMLX, and are not logged. |
 
+## Quick Edit
+
+Task 8, built as planned. [Behavior](../ux-gui.md#quick-edit)
+
+```text
+Match setup → Squads → Advanced
+└─ "Edit auto-correction" dialog
+   ├─ [Quick Edit]   top right, available whenever a match is chosen
+   │  └─ opens two dialogs together, side by side
+   │     ├─ (1) "Squad names" dialog, read-only
+   │     │  └─ Two rows per person, English | Korean: surname, then full name
+   │     │     Each name has a [Copy] button, and can be selected and copied
+   │     └─ (2) "Quick Edit auto-correction" dialog
+   │        ├─ Team tabs: Home team | Away team (switch both dialogs)
+   │        ├─ Language tabs: English | Korean
+   │        │  ├─ English: Before (empty)       | After (English name)
+   │        │  └─ Korean:  Before (Korean name) | After (empty)
+   │        ├─ Rows by surname, A to Z, then added rows
+   │        ├─ [+ Add row]   always visible, both cells empty
+   │        └─ "Saved" and Done (closes both dialogs)
+   └─ Team tabs, two lists, Add, Delete, Done   (as now)
+```
+
+```text
+┌ Squad names ─────────────────────┐ ┌ Quick Edit auto-correction ───┐
+│ Arsenal                          │ │ [Arsenal] [Everton]           │
+│ English            Korean        │ │ [English] [Korean]            │
+│ Rice [⧉]           라이스 [✓]     │ │ 라이스        → [           ] │
+│ Declan Rice [⧉]    데클런 라이스 [⧉] │ │ 데클런 라이스  → [           ] │
+│ Saka [⧉]           사카 [⧉]       │ │ 사카          → [싸카        ] │
+│ Bukayo Saka [⧉]    부카요 사카 [⧉]  │ │ 부카요 사카    → [           ] │
+│ …                                │ │ [감독       ] → [감독님      ] │
+│                                  │ │ [+ Add row]                   │
+│                                  │ │ Saved                [ Done ] │
+└──────────────────────────────────┘ └───────────────────────────────┘
+```
+
+On the English tab, a row is `[Sacker] → Saka`.
+
+| File | Change |
+|---|---|
+| `src/domain/corrections.rs` | Changing an entry in place, and replacing Korean words with their endings |
+| `src/domain/session.rs`, `src/app/translation.rs` | Korean captions keep the places of replaced words |
+| `src/ui/quick_edit.rs` | Both dialogs, auto-save, and unfinished Korean syllables |
+| `src/ui/corrections.rs` | The **Quick Edit** button, and Korean words in the editor |
+| `src/ui/app_keys.rs` | Keeps ⌘R and other shortcuts of the app away from text fields, which would type the letter |
+| `src/ui/mod.rs`, `src/ui/shell.rs` | Both dialogs as one step of the stack, and saving on every way out |
+| `src/ui/symbols.rs` | The copy icon and the check mark |
+| `src/ui/panels.rs` | The underline in the Korean panel |
+
+| Question | Decision |
+|---|---|
+| How are two dialogs shown? | As one step of the dialog stack that draws both, so they always open and close together. Both fit in a window of 1200 × 700. |
+| How can names be selected? | Each is a text field without an input handler. In Iced 0.14 it ignores typing and pasting, but still selects and copies. Double-click takes only “Dijk” of “van Dijk”, so surnames have their own row and button. |
+| Which squad fills a tab? | The team's own. The match roster exists only when both squads are loaded. Names are shown as the source gives them, without the viewer's spelling. |
+| What if a player has no Korean name? | Before shows the English name. Filling in After sets the spelling. |
+| What about a shared surname? | Within a team it has no Korean row, because it does not tell who is meant. Shared by the two teams, it has a row that says it changes both. |
+| When is a cell saved? | One second after typing stops, and at once on Return, which also moves to the next row, and on every way out: a tab, **Done**, Esc, a click outside, ⌘R, ⌘1, ⌘2 and quitting. |
+| What if a cell is refused? | The last good entry stays saved, and the row says why. **Done**, Esc, a click outside or another tab stops once, and the next one drops the cell. Only an empty cell deletes an entry. |
+| What about a Korean syllable that is still open? | It is saved as shown after the pause. A click elsewhere puts it into its own cell and ends it in macOS, so it cannot go on in the next cell. |
+| What if the pair typed in the editor is not added yet? | **Quick Edit** adds it first, as **Done** does. If it is refused, the editor stays open. |
+| How are the two kinds of Korean entry told apart? | By the script of the saved word. A squad name is saved as its English name and goes to the model. A word in Hangul is replaced after translation. A Korean name that two people share is such a word too. |
+| How is a Korean word replaced? | After the check for wrong names. Whole words only, with or without an ending. The longest entry goes first, each word changes once, and the home team wins. |
+| Which endings change? | 이/가, 은/는, 을/를, 과/와, 으로/로 (로 also after ㄹ), 이랑/랑, 이나/나, 이었습니다/였습니다 and 이죠/죠. With 감독 to 코치, “감독이” becomes “코치가”. |
+| Does the file change? | No. The normal editor shows and accepts these entries too. |
+
 ## Risks and open points
+
+- A short Korean word can be replaced where it means something else. “수” also matches “수도”, because “도” is an ending.
+- While a Korean syllable is still underlined, the first ⌘R, ⌘1 or ⌘2 only finishes it, and the second one works. winit gives that key to the input method.
+- All rows are drawn, also those out of view. That is [fast enough](milestone-49-gui-polish-overview.md#quick-edit) for 36 people.
 
 - The first Korean syllable typed after the app opens can split, as in “ㅅㅏ” for “사”. Iced or winit causes it, and only once. The editor refuses such an entry.
 - Iced drops a Korean syllable that is still being typed when a click takes the focus away. The editor keeps it and puts it at the end of the Korean field, also if the cursor was in the middle.

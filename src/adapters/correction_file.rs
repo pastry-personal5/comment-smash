@@ -68,9 +68,9 @@ mod tests {
         assert_eq!(store.load(), Ok(Teams::new()));
         let mut entries = Entries::default();
         for (heard, written) in [("No: \"Sacker\"", "#Saka"), ("null", "~a"), ("1", "- 2")] {
-            entries.add(List::English, heard, written).unwrap();
+            entries.put(List::English, None, heard, written).unwrap();
         }
-        entries.add(List::Korean, "Saka", "사카").unwrap();
+        entries.put(List::Korean, None, "Saka", "사카").unwrap();
         let teams = Teams::from([("1. FC Köln: II".into(), entries)]);
         store.save(&teams).unwrap();
         assert_eq!(store.load(), Ok(teams));

@@ -34,7 +34,7 @@ A caption with no words that could pass these rules is not sent, and counts as c
 
 ## Auto-correction entries
 
-The viewer's entries of both teams are fixed at Start as `Rules`. They change a confirmed caption before its name check, and name checking cannot change those words or propose them as misheard. They are kept beside the result of the check, so they also apply when the check fails or is off. Translation uses the corrected text in both modes. A caption whose check fails still gets no Korean with **After correction**. A Korean entry goes to the model like a Korean name, and replaces the roster's spelling of that player, also in the check for wrong names. [Behavior](../ux-gui.md#auto-correction) · [Storage](rosters-and-storage.md#auto-correction-entries)
+The viewer's entries of both teams are fixed at Start as `Rules`. They change a confirmed caption before its name check, and name checking cannot change those words or propose them as misheard. They are kept beside the result of the check, so they also apply when the check fails or is off. Translation uses the corrected text in both modes. A caption whose check fails still gets no Korean with **After correction**. A Korean entry goes to the model like a Korean name, and replaces the roster's spelling of that player, also in the check for wrong names. An entry for a word in Hangul does not go to the model. It replaces the word in the translation after that check, and the caption keeps the places of the replaced words for the underline. [Behavior](../ux-gui.md#auto-correction) · [Storage](rosters-and-storage.md#auto-correction-entries)
 
 ## Optional Korean translation
 

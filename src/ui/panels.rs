@@ -495,7 +495,7 @@ fn korean<'a>(
     let captions = captions.enumerate().take(look.visible.end);
     for (index, (caption, translation)) in captions.skip(look.visible.start) {
         let content = match translation {
-            Translation::Korean(korean) => look.words(korean, &[]),
+            Translation::Korean(korean) => look.words(&korean.text, &korean.names),
             // As high as one line of text.
             Translation::Waiting if look.is_simple() => look.quiet(" "),
             Translation::Waiting => look.quiet("Translating…"),

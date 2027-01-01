@@ -1,5 +1,6 @@
 //! The main window, its panels and the floating panels.
 
+mod app_keys;
 mod corrections;
 mod displays;
 mod glide;
@@ -7,6 +8,7 @@ mod info;
 mod measure;
 mod motion;
 mod panels;
+mod quick_edit;
 mod quit;
 mod settings;
 mod setup;
@@ -25,6 +27,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use iced::advanced::input_method;
+use iced::advanced::widget::{operate, operation::focusable::find_focused};
 use iced::futures::stream;
 use iced::keyboard::{self, Key};
 use iced::theme::Mode;
@@ -67,6 +70,7 @@ use crate::domain::status::{Feature, RequestFailure};
 use corrections::Editing;
 use glide::Glide;
 use motion::{Motion, Shown};
+use quick_edit::Quick;
 use settings::{Draft, Notice, Typed};
 use shortcuts::Action;
 use style::Display;
@@ -151,6 +155,8 @@ enum Dialog {
     Advanced,
     /// The editor of the auto-correction entries, over Advanced.
     Corrections,
+    /// The names of a squad and the quick editor, over the editor.
+    Quick,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -321,7 +327,7 @@ impl Session {
             .enumerate()
             .filter(|(index, _)| visible(Panel::Korean).contains(index))
             .filter_map(|(_, translated)| match translated {
-                Translated::Korean(korean) => Some(korean),
+                Translated::Korean(korean) => Some(&korean.text),
                 _ => None,
             });
         let finder = Finder::new(self.players.as_ref());
@@ -444,6 +450,8 @@ struct App {
     korean_credits_open: bool,
     corrections: Corrections,
     editing: Editing,
+    quick: Quick,
+    stop_composing: fn(),
     info_scroll: InfoScroll,
     problem_scroll: ProblemScroll,
     status: Status,
@@ -520,6 +528,19 @@ enum Message {
     FinishCorrections,
     /// The syllable an input method is building, or `None` when it closed.
     Composing(Option<Typed>),
+    /// The field it is in.
+    ComposingIn(Id),
+    /// The left button went down, which ends a syllable.
+    Pressed,
+    /// The entries of a side, in the list shown or another one.
+    QuickShow(usize, Option<List>),
+    /// A row by its key, and a side of it.
+    QuickTyped(u64, usize, Typed),
+    QuickPaused(u64),
+    QuickNext(u64, usize),
+    QuickAdd,
+    CopyName(Typed),
+    CopyShown(u64),
     StartOrStop,
     Snapshot(u64, Snapshot),
     AudioSource(AudioSource),
@@ -668,6 +689,8 @@ impl App {
             korean_credits_open: false,
             corrections: Corrections::load(services.correction_store.clone()),
             editing: Editing::default(),
+            quick: Quick::default(),
+            stop_composing: quick_edit::stop_composing,
             info_scroll: InfoScroll::default(),
             problem_scroll: ProblemScroll::default(),
             status,
@@ -755,7 +778,7 @@ impl App {
     fn view(&self, id: window::Id) -> Element<'_, Message> {
         match self.floating.get(&id) {
             Some(panel) => panels::floating(self, *panel),
-            None => shell::view(self),
+            None => app_keys::app_keys(shell::view(self), self.dialog() == Some(Dialog::Quick)),
         }
     }
 
@@ -942,13 +965,16 @@ impl App {
                 if entered {
                     self.problem_scroll = ProblemScroll::default();
                 }
+                self.save_quick();
                 self.dialogs.clear();
                 self.popup = None;
                 self.note_problems_seen();
                 return Task::batch([self.restore_scroll(), self.opened(entered)]);
             }
-            Message::Open(Dialog::Setup | Dialog::Advanced | Dialog::Corrections)
-                if self.is_running() => {}
+            Message::Open(
+                Dialog::Setup | Dialog::Advanced | Dialog::Corrections | Dialog::Quick,
+            ) if self.is_running() => {}
+            Message::Open(Dialog::Quick) => return self.open_quick(),
             Message::Open(Dialog::Advanced) if self.matches.choice.is_none() => {}
             Message::Open(dialog) => {
                 let entered = !self.dialogs.contains(&dialog);
@@ -956,7 +982,7 @@ impl App {
                 self.dialogs.push(dialog);
                 self.popup = None;
                 return match dialog {
-                    Dialog::More | Dialog::Advanced => Task::none(),
+                    Dialog::More | Dialog::Advanced | Dialog::Quick => Task::none(),
                     Dialog::Corrections => {
                         let choice = self.matches.choice.as_ref();
                         let teams = choice.map(|choice| {
@@ -966,13 +992,16 @@ impl App {
                             teams: teams.unwrap_or_default(),
                             ..Editing::default()
                         };
-                        focus(corrections::field_id(List::English))
+                        focus(corrections::field_id(List::English, 0))
                     }
                     Dialog::Setup => self.open_matches(),
                     Dialog::Settings => self.opened(entered),
                 };
             }
             Message::CloseDialog => {
+                if !self.close_quick() {
+                    return Task::none();
+                }
                 self.dialogs.pop();
                 self.popup = None;
                 // Settings can have been over Match setup, with a new key.
@@ -1014,7 +1043,10 @@ impl App {
                 }
             }
             Message::SheetPicked(None) | Message::Sheet(..) => {}
-            Message::Squads(loaded) => self.rosters.loaded(loaded),
+            Message::Squads(loaded) => {
+                self.rosters.loaded(loaded);
+                self.refresh_quick();
+            }
             Message::RefreshSquads => return squads_task(self.rosters.refresh(Timestamp::now())),
             Message::Opponent(side, index) if !self.is_running() => {
                 return squads_task(self.rosters.select(side, index));
@@ -1035,7 +1067,7 @@ impl App {
             }
             Message::AddCorrection(list) => {
                 if self.add_correction(list) {
-                    return focus(corrections::field_id(list));
+                    return focus(corrections::field_id(list, 0));
                 }
             }
             Message::DeleteCorrection(list, index) => {
@@ -1043,8 +1075,33 @@ impl App {
                 self.corrections.delete(&team, list, index);
                 self.editing.refusal = None;
             }
-            Message::Composing(Some(syllable)) => self.editing.composing = syllable,
-            Message::Composing(None) => self.editing.keep_composed(),
+            Message::Composing(Some(syllable)) => {
+                let begins = self.editing.composing.0.is_empty() && !syllable.0.is_empty();
+                self.editing.composing = syllable;
+                if begins {
+                    self.editing.composing_in = None;
+                    return operate(find_focused()).map(Message::ComposingIn);
+                }
+                return self.compose_quick();
+            }
+            Message::ComposingIn(field) => {
+                self.editing.composing_in = Some(field);
+                return self.compose_quick();
+            }
+            Message::Composing(None) => return self.keep_composed(),
+            Message::Pressed => {
+                if !self.editing.composing.0.is_empty() {
+                    (self.stop_composing)();
+                    return self.keep_composed();
+                }
+            }
+            Message::QuickShow(side, list) => self.show_quick(side, list),
+            Message::QuickTyped(key, side, typed) => return self.type_quick(key, side, typed),
+            Message::QuickPaused(typed) => self.pause_quick(typed),
+            Message::QuickNext(key, side) => return self.next_quick(key, side),
+            Message::QuickAdd => return self.add_quick_row(),
+            Message::CopyName(name) => return self.copy_name(name),
+            Message::CopyShown(count) => self.end_copy(count),
             Message::FinishCorrections => {
                 if self.add_typed_corrections() {
                     return self.update(Message::CloseDialog);
@@ -1393,6 +1450,12 @@ impl App {
             Message::Scale(scale) => self.use_scale(scale),
             Message::CancelQuit => self.quit_asked = false,
             Message::AskToQuit => {
+                let was_held = self.quick.is_changed();
+                self.save_quick();
+                // macOS waited only for the cell.
+                if was_held && !self.must_ask_to_quit() {
+                    return iced::exit();
+                }
                 self.quit_asked = true;
                 self.skip_next_time = false;
                 return Task::batch([
@@ -1441,7 +1504,13 @@ impl App {
         if self.shows_setup() {
             self.popup = None;
         }
-        let of_setup = [Dialog::Setup, Dialog::Advanced, Dialog::Corrections];
+        self.save_quick();
+        let of_setup = [
+            Dialog::Setup,
+            Dialog::Advanced,
+            Dialog::Corrections,
+            Dialog::Quick,
+        ];
         self.dialogs.retain(|dialog| !of_setup.contains(dialog));
         self.matches.note_used();
         let transcription = self.settings.transcription.clone();
@@ -1537,7 +1606,8 @@ impl App {
     }
 
     fn update_quit_question(&self) {
-        quit::set_question(self.must_ask_to_quit());
+        // With a cell to save, quitting goes through the app as well.
+        quit::set_question(self.must_ask_to_quit() || self.quick.is_changed());
     }
 
     fn use_appearance(&mut self) {
@@ -1980,7 +2050,10 @@ impl App {
                 window::Event::CloseRequested if self.must_ask_to_quit() => {
                     return self.update(Message::AskToQuit);
                 }
-                window::Event::CloseRequested => return iced::exit(),
+                window::Event::CloseRequested => {
+                    self.save_quick();
+                    return iced::exit();
+                }
                 _ => {}
             }
             return Task::none();
@@ -2125,8 +2198,12 @@ fn held_pointer(event: iced::Event, _: event::Status, window: window::Id) -> Opt
 
 /// What an input method is building. A text field forgets it when a click takes the focus away.
 fn composed(event: iced::Event, _: event::Status, _: window::Id) -> Option<Message> {
-    let iced::Event::InputMethod(event) = event else {
-        return None;
+    let event = match event {
+        iced::Event::InputMethod(event) => event,
+        iced::Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
+            return Some(Message::Pressed);
+        }
+        _ => return None,
     };
     match event {
         input_method::Event::Preedit(syllable, _) => {
@@ -2156,6 +2233,7 @@ fn elapsed(seconds: u32) -> String {
 #[cfg(test)]
 pub mod tests {
     use super::*;
+    use crate::domain::corrections::Rules;
     use iced::keyboard::key::Named;
 
     use crate::app::connection::{KeySource, tests::Memory};
@@ -2209,6 +2287,7 @@ pub mod tests {
         let mut app = App::new(window::Id::unique(), services, Settings::default(), status);
         // The setting of this Mac must not matter.
         app.is_motion_reduced = || false;
+        app.stop_composing = || {};
         app
     }
 
@@ -2638,7 +2717,7 @@ pub mod tests {
         checks.list.resize(finished.min(count), Check::Kept);
         checks.list.resize(count, Check::Waiting);
         let mut translations = Translations::default();
-        let korean = Translated::Korean("골".into());
+        let korean = Translated::Korean(Rules::default().correct_korean("골"));
         translations.list.resize(finished.min(count), korean);
         translations.list.resize(count, Translated::Waiting);
         snapshot.checks = Some(checks);
@@ -3563,9 +3642,15 @@ pub mod tests {
         // A click on **Done** ends a syllable that the input method was still building.
         send(&mut app, typed(List::Korean, ["Leeds", "리즈"]));
         let composing = |syllable: &str| Message::Composing(Some(Typed(syllable.into())));
+        let in_korean = || Message::ComposingIn(corrections::field_id(List::Korean, 1));
         send(
             &mut app,
-            [composing("티"), composing("팀"), Message::Composing(None)],
+            [
+                composing("티"),
+                in_korean(),
+                composing("팀"),
+                Message::Composing(None),
+            ],
         );
         send(&mut app, [Message::FinishCorrections]);
         assert_eq!(app.corrections.of("Arsenal").korean[0].written, "리즈팀");
@@ -3575,12 +3660,16 @@ pub mod tests {
         send(&mut app, typed(List::Korean, ["Leeds", "리즈"]));
         send(
             &mut app,
-            [composing("팀"), Message::AddCorrection(List::Korean)],
+            [
+                composing("팀"),
+                in_korean(),
+                Message::AddCorrection(List::Korean),
+            ],
         );
         send(&mut app, [Message::Composing(None)]);
         assert_eq!(app.corrections.of("Arsenal").korean[0].written, "리즈팀");
         assert_eq!(app.editing.drafts[1], <[Typed; 2]>::default());
-        send(&mut app, [composing("팀"), composing("")]);
+        send(&mut app, [composing("팀"), in_korean(), composing("")]);
         send(&mut app, typed(List::Korean, ["Leeds", "팀"]));
         send(&mut app, [Message::Composing(None)]);
         assert_eq!(app.editing.drafts[1][1].0, "팀");
@@ -3597,5 +3686,224 @@ pub mod tests {
         send(&mut app, [Message::NoMatch, Message::StartOrStop]);
         let session = app.session.as_ref().unwrap();
         assert!(session.snapshot.checks.is_none());
+    }
+
+    /// A match sheet with two players in each team, and Quick Edit open.
+    fn quick_edit() -> App {
+        use crate::domain::roster::tests::{person, roster};
+        let mut app = app();
+        let home = vec![
+            person("Bukayo Saka", "ENG", "부카요 사카"),
+            person("Dan Burn", "ENG", ""),
+        ];
+        let away = vec![
+            person("Tom Burn", "ENG", ""),
+            person("Wu Lei", "CHN", "우 레이"),
+        ];
+        let clubs = [roster("Arsenal", home), roster("Wrexham", away)];
+        let sheet = Message::Sheet(Box::new(None), PathBuf::from("sheet.yaml"), Ok(clubs));
+        let dialogs = [
+            Dialog::Setup,
+            Dialog::Advanced,
+            Dialog::Corrections,
+            Dialog::Quick,
+        ];
+        send(&mut app, [sheet]);
+        send(&mut app, dialogs.map(Message::Open));
+        assert_eq!(app.dialog(), Some(Dialog::Quick));
+        app
+    }
+
+    /// Types into the cell of the row that shows `name`, or of the last row without one.
+    fn type_into(app: &mut App, name: &str, side: usize, text: &str) {
+        let key = app.quick.key_of(name);
+        send(app, [Message::QuickTyped(key, side, Typed(text.into()))]);
+    }
+
+    fn pairs(app: &App, team: &str, list: List) -> Vec<String> {
+        let entries = app.corrections.of(team);
+        let entries = entries.list(list).iter();
+        entries
+            .map(|entry| format!("{} > {}", entry.heard, entry.written))
+            .collect()
+    }
+
+    #[test]
+    fn a_filled_cell_is_saved_after_a_pause() {
+        use List::{English, Korean};
+        let mut app = quick_edit();
+        type_into(&mut app, "Saka", 0, "Sack");
+        let early = app.quick.pauses();
+        type_into(&mut app, "Saka", 0, "Sacker");
+        send(&mut app, [Message::QuickPaused(early)]);
+        assert!(pairs(&app, "Arsenal", English).is_empty(), "still typing");
+        let pause = |app: &mut App| {
+            let newest = app.quick.pauses();
+            send(app, [Message::QuickPaused(newest)]);
+        };
+        pause(&mut app);
+        assert_eq!(pairs(&app, "Arsenal", English), ["Sacker > Saka"]);
+        // It changes in place. An empty cell deletes it.
+        type_into(&mut app, "Saka", 0, "Saker");
+        pause(&mut app);
+        assert_eq!(pairs(&app, "Arsenal", English), ["Saker > Saka"]);
+        type_into(&mut app, "Saka", 0, " ");
+        pause(&mut app);
+        assert!(pairs(&app, "Arsenal", English).is_empty());
+
+        send(&mut app, [Message::QuickShow(0, Some(Korean))]);
+        type_into(&mut app, "사카", 1, "싸카");
+        pause(&mut app);
+        assert_eq!(pairs(&app, "Arsenal", Korean), ["Saka > 싸카"]);
+        // The last good one stays while a cell is refused.
+        type_into(&mut app, "사카", 1, "싸ㅋ");
+        pause(&mut app);
+        assert_eq!(pairs(&app, "Arsenal", Korean), ["Saka > 싸카"]);
+        type_into(&mut app, "사카", 1, "싸카");
+
+        // An added row is saved once both sides are filled. A Korean name is saved as its
+        // English one, and another Korean word as it is.
+        for (before, after) in [("부카요 사카", "부카요 싸카"), ("감독", "코치")] {
+            send(&mut app, [Message::QuickAdd]);
+            type_into(&mut app, "", 0, before);
+            pause(&mut app);
+            type_into(&mut app, "", 1, after);
+            pause(&mut app);
+        }
+        let all = ["Saka > 싸카", "Bukayo Saka > 부카요 싸카", "감독 > 코치"];
+        assert_eq!(pairs(&app, "Arsenal", Korean), all);
+        assert!(!app.quick.is_changed());
+    }
+
+    #[test]
+    fn every_way_out_of_quick_edit_saves() {
+        let ways: [(Vec<Message>, Option<Dialog>); 7] = [
+            (vec![Message::CloseDialog], Some(Dialog::Corrections)),
+            (vec![Message::QuickShow(1, None)], Some(Dialog::Quick)),
+            (
+                vec![Message::QuickShow(0, Some(List::Korean))],
+                Some(Dialog::Quick),
+            ),
+            (vec![Message::Show(Screen::Status)], None),
+            (vec![Message::StartOrStop], None),
+            (vec![Message::AskToQuit], Some(Dialog::Quick)),
+            (vec![Message::QuickNext(0, 0)], Some(Dialog::Quick)),
+        ];
+        for (way, dialog) in ways {
+            let mut app = quick_edit();
+            type_into(&mut app, "Saka", 0, "Sacker");
+            assert!(app.quick.is_changed());
+            let name = format!("{way:?}");
+            send(&mut app, way);
+            assert_eq!(
+                pairs(&app, "Arsenal", List::English),
+                ["Sacker > Saka"],
+                "{name}"
+            );
+            assert_eq!(app.dialog(), dialog, "{name}");
+            if let Some(session) = &app.session {
+                assert!(session.snapshot.checks.is_some(), "the session uses it");
+            }
+        }
+    }
+
+    #[test]
+    fn a_refused_cell_holds_the_dialogs_once() {
+        let mut app = quick_edit();
+        type_into(&mut app, "Saka", 0, "Saka");
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.dialog(), Some(Dialog::Quick));
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.dialog(), Some(Dialog::Corrections));
+        assert!(pairs(&app, "Arsenal", List::English).is_empty());
+        // A pair that is refused in the editor keeps Quick Edit closed.
+        let typed =
+            |side, text: &str| Message::CorrectionTyped(List::Korean, side, Typed(text.into()));
+        send(
+            &mut app,
+            [
+                typed(0, "Saka"),
+                typed(1, "Saka!"),
+                Message::Open(Dialog::Quick),
+            ],
+        );
+        assert_eq!(app.dialog(), Some(Dialog::Corrections));
+        send(&mut app, [typed(1, "싸카"), Message::Open(Dialog::Quick)]);
+        assert_eq!(app.dialog(), Some(Dialog::Quick));
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Saka > 싸카"]);
+        // A half-filled row is not refused, only dropped.
+        send(&mut app, [Message::QuickAdd]);
+        type_into(&mut app, "", 0, "Sacker");
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.dialog(), Some(Dialog::Corrections));
+        assert!(pairs(&app, "Arsenal", List::English).is_empty());
+    }
+
+    #[test]
+    fn an_unfinished_syllable_goes_to_its_own_cell() {
+        let mut app = quick_edit();
+        send(&mut app, [Message::QuickShow(0, Some(List::Korean))]);
+        type_into(&mut app, "사카", 1, "싸");
+        let syllable = || Message::Composing(Some(Typed("카".into())));
+        let field = app.quick.cell("사카", 1);
+        send(
+            &mut app,
+            [syllable(), Message::ComposingIn(field), Message::Pressed],
+        );
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Saka > 싸카"]);
+        // A pause saves what the cell shows, and the syllable stays open.
+        send(&mut app, [Message::Open(Dialog::Quick)]);
+        send(&mut app, [Message::QuickShow(0, Some(List::Korean))]);
+        type_into(&mut app, "사카", 1, "싸");
+        let field = app.quick.cell("사카", 1);
+        send(&mut app, [syllable(), Message::ComposingIn(field)]);
+        let newest = app.quick.pauses();
+        send(&mut app, [Message::QuickPaused(newest)]);
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Saka > 싸카"]);
+        assert_eq!(app.editing.composing.0, "카");
+        type_into(&mut app, "사카", 1, "싸카");
+        send(&mut app, [Message::Composing(Some(Typed::default()))]);
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Saka > 싸카"]);
+        // In a name that can only be read, no field is found.
+        send(
+            &mut app,
+            [Message::Open(Dialog::Quick), syllable(), Message::Pressed],
+        );
+        send(&mut app, [syllable(), Message::CloseDialog]);
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Saka > 싸카"]);
+        assert_eq!(app.editing.drafts, <[[Typed; 2]; 2]>::default());
+    }
+
+    #[test]
+    fn names_can_be_missing_shared_or_late() {
+        let mut app = quick_edit();
+        let squads = std::mem::take(&mut app.rosters.squads);
+        send(&mut app, [Message::QuickShow(0, Some(List::Korean))]);
+        send(&mut app, [Message::QuickAdd]);
+        assert_eq!(app.quick.names(), [""], "only the added row");
+        type_into(&mut app, "", 0, "감독");
+        app.rosters.squads = squads;
+        app.refresh_quick();
+        // Both teams have a Burn, so the row stays and the dialog tells about the other one.
+        let names = ["Burn", "Dan Burn", "사카", "부카요 사카", "감독"];
+        assert_eq!(app.quick.names(), names);
+        // Words in Korean that are nobody's name stay as they are.
+        assert_eq!(app.saved_words(List::Korean, "감독"), "감독");
+        assert_eq!(
+            app.saved_words(List::Korean, " 부카요  사카 "),
+            "Bukayo Saka"
+        );
+    }
+
+    #[test]
+    fn a_damaged_file_leaves_quick_edit_to_read() {
+        let mut app = quick_edit();
+        app.corrections.trouble = Some(crate::app::corrections::Trouble::Unreadable);
+        type_into(&mut app, "Saka", 0, "Sacker");
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.dialog(), Some(Dialog::Corrections));
+        assert!(pairs(&app, "Arsenal", List::English).is_empty());
     }
 }

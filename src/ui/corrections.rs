@@ -27,34 +27,28 @@ pub struct Editing {
     pub refusal: Option<(List, Refusal)>,
     /// The Korean syllable that is not in its field yet.
     pub composing: Typed,
+    /// The field it belongs to. `None` for a name that can only be read.
+    pub composing_in: Option<Id>,
 }
 
 impl Editing {
     pub fn team(&self) -> &str {
         &self.teams[self.side]
     }
-
-    /// Puts an unfinished syllable into the Korean field, as macOS apps do when a field closes.
-    /// shortcut: it goes to the end of the text, read the cursor if people edit in the middle.
-    pub fn keep_composed(&mut self) {
-        let syllable = std::mem::take(&mut self.composing);
-        self.drafts[List::Korean as usize][1]
-            .0
-            .push_str(&syllable.0);
-    }
 }
 
-pub fn field_id(list: List) -> Id {
-    Id::from(format!("correction-{list:?}"))
+pub fn field_id(list: List, side: usize) -> Id {
+    Id::from(format!("correction-{list:?}-{side}"))
 }
 
 impl App {
     /// Adds what was typed into one list. Returns whether nothing was refused.
     pub fn add_correction(&mut self, list: List) -> bool {
-        self.editing.keep_composed();
+        let _ = self.keep_composed();
         let [heard, written] = &self.editing.drafts[list as usize];
+        let heard = self.saved_words(list, &heard.0);
         let team = self.editing.team();
-        let added = self.corrections.add(team, list, &heard.0, &written.0);
+        let added = self.corrections.add(team, list, &heard, &written.0);
         self.editing.refusal = added.err().map(|refusal| (list, refusal));
         if added.is_ok() && self.corrections.can_change() {
             self.editing.drafts[list as usize] = Default::default();
@@ -64,7 +58,7 @@ impl App {
 
     /// Adds the entries that were typed on both sides but not added yet.
     pub fn add_typed_corrections(&mut self) -> bool {
-        self.editing.keep_composed();
+        let _ = self.keep_composed();
         LISTS.into_iter().all(|list| {
             let draft = &self.editing.drafts[list as usize];
             let is_complete = draft.iter().all(|side| !side.0.trim().is_empty());
@@ -77,8 +71,34 @@ fn done(message: Message) -> Element<'static, Message> {
     row![Space::new().width(Fill), button("Done").on_press(message)].into()
 }
 
-fn small<'a>(message: impl text::IntoFragment<'a>) -> text::Text<'a> {
+pub fn small<'a>(message: impl text::IntoFragment<'a>) -> text::Text<'a> {
     text(message).size(12).style(style::muted)
+}
+
+pub fn trouble<'a>(trouble: Trouble) -> text::Text<'a> {
+    let message = match trouble {
+        Trouble::Unreadable => {
+            "The saved entries cannot be read, so none are used and none can be added. Repair or remove auto-correction.yaml in ~/Library/Application Support/Comment Smash, then open the app again."
+        }
+        Trouble::NotSaved => "The last change could not be saved. It works until you quit.",
+    };
+    text(message).style(text::danger)
+}
+
+pub fn refused<'a>(refusal: Refusal) -> text::Text<'a> {
+    let message = match refusal {
+        Refusal::Empty => "Fill in both sides.",
+        Refusal::Duplicate => "These words already have an entry. Change or delete that one.",
+        Refusal::NoChange => "Both sides are the same.",
+        Refusal::NotKorean => "Write the Korean side in whole Hangul syllables, such as 사카.",
+    };
+    text(message).size(12).style(text::danger)
+}
+
+pub fn conflict<'a>(other: &str, home: &str) -> text::Text<'a> {
+    small(format!(
+        "{other} has another entry for this. In this match, the one of {home} is used."
+    ))
 }
 
 pub fn advanced(app: &App) -> Element<'_, Message> {
@@ -140,20 +160,23 @@ pub fn editor(app: &App) -> Element<'_, Message> {
             .into()
     });
     let state = match app.corrections.trouble {
-        Some(Trouble::Unreadable) => text(
-            "The saved entries cannot be read, so none are used and none can be added. Repair or remove auto-correction.yaml in ~/Library/Application Support/Comment Smash, then open the app again.",
-        )
-        .style(text::danger),
-        Some(Trouble::NotSaved) => {
-            text("The last change could not be saved. It works until you quit.").style(text::danger)
-        }
+        Some(trouble) => self::trouble(trouble),
         None => small(format!(
             "Saved for {team}, and used in every match of {team}.",
             team = editing.team()
         )),
     };
     column![
-        text("Edit auto-correction").size(17).font(style::BOLD),
+        row![
+            text("Edit auto-correction")
+                .size(17)
+                .font(style::BOLD)
+                .width(Fill),
+            button("Quick Edit")
+                .style(style::outlined(false))
+                .on_press(Message::Open(Dialog::Quick)),
+        ]
+        .align_y(Alignment::Center),
         row(tabs).spacing(8),
         list(app, List::English),
         list(app, List::Korean),
@@ -177,8 +200,8 @@ fn list(app: &App, list: List) -> Element<'_, Message> {
         ),
         List::Korean => (
             "English → Korean",
-            "The spelling to use in translations. Enter the corrected English.",
-            ["English, such as Saka", "Korean, such as 사카"],
+            "An English word sets the spelling in translations. Other Korean words are replaced there.",
+            ["Saka, or a Korean word", "Korean, such as 사카"],
         ),
     };
     let editing = &app.editing;
@@ -192,9 +215,7 @@ fn list(app: &App, list: List) -> Element<'_, Message> {
         let conflict = other.disagree(list, entry).then(|| {
             let [home, away] = &editing.teams;
             let other = [away, home][editing.side];
-            small(format!(
-                "{other} has another entry for this. In this match, the one of {home} is used."
-            ))
+            conflict(other, home)
         });
         lines = lines.push(line(list, index, entry, conflict.map(Into::into)));
     }
@@ -207,22 +228,10 @@ fn list(app: &App, list: List) -> Element<'_, Message> {
                     .then_some(move |typed| Message::CorrectionTyped(list, side, Typed(typed))),
             )
             .on_submit(Message::AddCorrection(list));
-        if side == 0 {
-            field.id(field_id(list))
-        } else {
-            field
-        }
+        field.id(field_id(list, side))
     };
     let refusal = editing.refusal.filter(|(refused, _)| *refused == list);
-    let refusal = refusal.map(|(_, refusal)| {
-        let message = match refusal {
-            Refusal::Empty => "Fill in both sides.",
-            Refusal::Duplicate => "These words already have an entry. Delete it first.",
-            Refusal::NoChange => "Both sides are the same.",
-            Refusal::NotKorean => "Write the Korean side in whole Hangul syllables, such as 사카.",
-        };
-        text(message).size(12).style(text::danger)
-    });
+    let refusal = refusal.map(|(_, refusal)| refused(refusal));
     let body = column![
         small(about),
         scrollable(lines).width(Fill).height(Fill),

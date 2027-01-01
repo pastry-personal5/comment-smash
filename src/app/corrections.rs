@@ -64,10 +64,28 @@ impl Corrections {
         heard: &str,
         written: &str,
     ) -> Result<(), Refusal> {
+        self.put(team, list, None, [heard, written])
+    }
+
+    /// Changes the entry for the words `old`, or adds one.
+    pub fn put(
+        &mut self,
+        team: &str,
+        list: List,
+        old: Option<&str>,
+        [heard, written]: [&str; 2],
+    ) -> Result<(), Refusal> {
         if self.can_change() {
-            let mut entries = self.of(team);
-            entries.add(list, heard, written)?;
-            self.set(team, entries);
+            let before = self.of(team);
+            let mut entries = before.clone();
+            let index = entries
+                .list(list)
+                .iter()
+                .position(|e| Some(&*e.heard) == old);
+            entries.put(list, index, heard, written)?;
+            if entries != before {
+                self.set(team, entries);
+            }
         }
         Ok(())
     }

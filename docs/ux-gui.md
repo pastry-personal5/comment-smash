@@ -87,10 +87,11 @@ Match info needs a match from the list, two clubs, or a match sheet whose teams 
 
 **Advanced** in the Squads card opens **Advanced squad settings**, a small dialog over Match setup. It is disabled without a match. It shows how many entries each team has, **Edit auto-correction…**, and **Show Korean pages**, which lists the Korean pages behind the Korean names.
 
-**Edit auto-correction** has a tab for each team and two lists. Return or **Add** adds an entry, and **Delete** removes it. Each change is saved at once, for every match of that team.
+**Edit auto-correction** has a tab for each team, two lists and [**Quick Edit**](#quick-edit). Return or **Add** adds an entry, and **Delete** removes it. Each change is saved at once, for every match of that team.
 
 - **English → Corrected English** changes misheard words in Corrected English, such as “Sacker” to “Saka”. It works with Name checking on or off, and Korean is translated from the corrected words. Name checking cannot change them again.
 - **English → Korean** tells the translation model which spelling to use, such as “Saka” to “사카”. It matches the corrected English. The model can still write another spelling. “Bukayo Saka” needs its own entry. For a player, it replaces the spelling from Wikipedia.
+- A Korean word there, such as “감독” to “코치”, is replaced in the finished translation and underlined. Its ending changes with it, so “감독이” becomes “코치가”. A word can have another meaning: “수” also changes “수도”. A Korean name of one person in the squad counts as that person’s English name.
 - Entries match whole words in confirmed captions. An entry typed in lowercase also matches capitals. One typed with a capital matches only capitals. The longest entry is used first, and each word changes once.
 - The app writes the corrected words as typed, so “holiday” stays lowercase at the start of a sentence.
 - A match uses the entries of both teams. If they disagree, the home team’s is used and the editor says so.
@@ -100,6 +101,22 @@ Match info needs a match from the list, two clubs, or a match sheet whose teams 
 - If the saved file cannot be read, the editor says so, uses no entries and never overwrites the file. If a change cannot be saved, it says that too.
 
 With Name checking off, or when the squads were not ready at Start, Corrected English says that only the auto-corrections are used.
+
+### Quick Edit
+
+**Quick Edit**, at the top right of **Edit auto-correction**, opens two dialogs side by side. It first adds a pair typed on both sides of the editor. **Done**, Esc or a click outside closes both and returns to the editor.
+
+**Squad names** lists the English and Korean names of one team, by surname. Each person has a row for the surname and one for the full name. The button beside a name copies it. A name can also be selected and copied with ⌘C. These are the names from Wikipedia or the match sheet, without the viewer’s own spellings. Nothing can be changed here.
+
+**Quick Edit auto-correction** has tabs for the teams, which switch both dialogs, and for English and Korean.
+
+- **English** rows have the name in After. The viewer fills in Before with what was heard.
+- **Korean** rows have the Korean name in Before, or the English one if there is none. The viewer fills in After. A surname that two people of the team share has no row.
+- **+ Add row** adds a row with both sides empty. Entries for other words are shown as such rows.
+- A row says when the other team has the same name or a different entry.
+- A team without a squad says so, and has only **+ Add row**. Names that load later appear without moving the cursor.
+- A cell is saved one second after typing stops, on Return, which goes to the next cell, and whenever the viewer leaves: with a tab, **Done**, Esc, a click outside, ⌘R, ⌘1, ⌘2 or by quitting.
+- An empty cell deletes its entry. A refused cell says why, and the last good entry stays. **Done**, Esc, a click outside or a tab then stops once, and the next one drops the cell.
 
 ### Toolbar
 
@@ -139,7 +156,7 @@ Session settings are fixed at Start. During a session, Audio source, Match, Name
 Match setup and Settings are dialogs inside the main window, with the window dimmed behind them.
 
 - Each is 1200 × 700 at first. Dragging the bottom right corner resizes it, down to 800 × 500, and the app saves its size. Esc during the drag brings the old size back. The window always leaves 24 points around it, so it is smaller in a small window.
-- **Advanced squad settings** and **Edit auto-correction** open over Match setup at a fixed size, without a corner to drag.
+- **Advanced squad settings**, **Edit auto-correction** and [**Quick Edit**](#quick-edit) open over Match setup at a fixed size, without a corner to drag.
 - Settings can open over Match setup. Closing it shows Match setup again.
 - The captions keep running behind a dialog. Choosing a screen with ⌘1 or ⌘2 closes every dialog.
 
@@ -165,7 +182,7 @@ A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in the
 | Info delay | Holds back the score and events so they do not appear before your video shows them. |
 | Match | The list holds every match today with a Premier League club. The match tells the app which players to expect. Without one, English captions still work, but names are not checked. |
 | Squads | The players and managers of both clubs, from Wikipedia or your match sheet. Name checking and translation use their names. |
-| Auto-correction | Your own corrections for each team, such as Sacker → Saka. English ones show in Corrected English. Korean ones tell the translation which spelling to use. They apply to confirmed captions from the next Start. |
+| Auto-correction | Your own corrections for each team, such as Sacker → Saka. English ones show in Corrected English. Korean ones tell the translation which spelling to use, or replace a Korean word in it. They apply to confirmed captions from the next Start. |
 | Audio source | System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room. |
 | Highlightly | The service that lists the matches and sends scores, events and lineups. Its free plan limits the requests in a day. Status shows how many are used. |
 | Requests | The app sends the last seconds of audio again and again. Words that stay the same between requests are confirmed. |
@@ -225,7 +242,7 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 
 **Corrected English** adds a caption when its name check finishes, in transcript order. Changed names and the viewer’s [auto-corrections](#auto-correction) are underlined. If a check cannot complete, the original English appears with “Not checked”. An unconfirmed caption is not checked, and appears unchanged with “(not confirmed)”.
 
-**Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. If translation fails, that place says “Translation unavailable”. An unconfirmed caption is not translated, and its place says “(not confirmed)”. If the squads were not ready at Start, After correction cannot run, and the panel says so.
+**Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. Words that an [auto-correction](#auto-correction) replaced are underlined. If translation fails, that place says “Translation unavailable”. An unconfirmed caption is not translated, and its place says “(not confirmed)”. If the squads were not ready at Start, After correction cannot run, and the panel says so.
 
 #### Caption styles
 
@@ -482,4 +499,4 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | ↑ and ↓ | Choose a match or **No match** in Match setup |
 | Esc | Close the open help message, dialog or menu, or cancel a drag |
 
-These work while any app window is active. They cannot be changed. Settings → Keyboard Shortcuts lists them. A key that a text field uses does nothing else, and the question before quitting stops every shortcut except Esc.
+These work while any app window is active. They cannot be changed. Settings → Keyboard Shortcuts lists them. ⌘ shortcuts also work from a text field, which keeps only ⌘A, ⌘C, ⌘V and ⌘X. A key that a text field uses does nothing else, and the question before quitting stops every shortcut except Esc.

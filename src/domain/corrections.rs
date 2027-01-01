@@ -8,13 +8,13 @@ use serde::{Deserialize, Serialize};
 
 use super::names::{Corrected, Word, words};
 use super::roster::{KoreanName, MatchRoster};
-use super::translation::{is_capital, is_foreign, places_of};
+use super::translation::{fitting, is_capital, is_foreign, korean_words, places, places_of};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum List {
     /// English as heard to corrected English.
     English,
-    /// Corrected English to Korean.
+    /// Corrected English to Korean for the model, or Korean to replace in its translation.
     Korean,
 }
 
@@ -44,7 +44,20 @@ pub enum Refusal {
     NotKorean,
 }
 
+pub fn is_hangul(text: &str) -> bool {
+    text.contains(|letter| matches!(letter, '가'..='힣'))
+}
+
 impl Entry {
+    /// Whether it changes exactly these words.
+    pub fn is_for(&self, words: &str) -> bool {
+        let words = Self {
+            heard: words.to_owned(),
+            written: String::new(),
+        };
+        self.parts() == words.parts()
+    }
+
     /// What it looks for: each folded word, and whether only a word with a capital fits.
     fn parts(&self) -> Vec<(String, bool)> {
         let parts = words(&self.heard).into_iter();
@@ -69,7 +82,14 @@ impl Entries {
         }
     }
 
-    pub fn add(&mut self, list: List, heard: &str, written: &str) -> Result<(), Refusal> {
+    /// Changes the entry at `index`, or adds one. A refused one changes nothing.
+    pub fn put(
+        &mut self,
+        list: List,
+        index: Option<usize>,
+        heard: &str,
+        written: &str,
+    ) -> Result<(), Refusal> {
         let tidy = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
         let entry = Entry {
             heard: tidy(heard),
@@ -82,17 +102,18 @@ impl Entries {
         if entry.heard == entry.written {
             return Err(Refusal::NoChange);
         }
-        let is_hangul = |letter| matches!(letter, '가'..='힣');
-        if list == List::Korean
-            && (!entry.written.contains(is_hangul) || is_foreign(&entry.written))
-        {
+        if list == List::Korean && (!is_hangul(&entry.written) || is_foreign(&entry.written)) {
             return Err(Refusal::NotKorean);
         }
         let entries = self.list_mut(list);
-        if entries.iter().any(|other| other.parts() == parts) {
+        let mut others = entries.iter().enumerate();
+        if others.any(|(at, other)| Some(at) != index && other.parts() == parts) {
             return Err(Refusal::Duplicate);
         }
-        entries.push(entry);
+        match index.and_then(|index| entries.get_mut(index)) {
+            Some(old) => *old = entry,
+            None => entries.push(entry),
+        }
         Ok(())
     }
 
@@ -115,6 +136,8 @@ struct Rule {
 pub struct Rules {
     english: Vec<Rule>,
     korean: Vec<Rule>,
+    /// Korean words, and what to write in the translation in their place.
+    replaced: Vec<(String, String)>,
 }
 
 impl Rules {
@@ -122,6 +145,7 @@ impl Rules {
     pub fn new(home: &Entries, away: &Entries) -> Self {
         let rules = |list| {
             let entries = home.list(list).iter().chain(away.list(list));
+            let entries = entries.filter(|entry| list == List::English || !is_hangul(&entry.heard));
             let rules = entries.map(|entry| Rule {
                 parts: entry.parts(),
                 written: entry.written.clone(),
@@ -130,9 +154,15 @@ impl Rules {
             rules.sort_by_key(|rule| Reverse(rule.parts.len()));
             rules
         };
+        let replaced = home.korean.iter().chain(&away.korean);
+        let replaced = replaced.filter(|entry| is_hangul(&entry.heard));
+        let replaced = replaced.map(|entry| (entry.heard.clone(), entry.written.clone()));
+        let mut replaced: Vec<_> = replaced.collect();
+        replaced.sort_by_key(|(heard, _)| Reverse(heard.split_whitespace().count()));
         Self {
             english: rules(List::English),
             korean: rules(List::Korean),
+            replaced,
         }
     }
 
@@ -159,6 +189,40 @@ impl Rules {
             text: text.into(),
             names: names.into(),
         })
+    }
+
+    /// Replaces Korean words in a finished translation, each once, and fits their endings.
+    pub fn correct_korean(&self, korean: &str) -> Corrected {
+        let words = korean_words(korean);
+        let mut all: Vec<(Range<usize>, &str)> = Vec::new();
+        for (heard, written) in &self.replaced {
+            for at in places(korean, &words, heard) {
+                if !all
+                    .iter()
+                    .any(|(other, _)| other.start < at.end && at.start < other.end)
+                {
+                    all.push((at, written));
+                }
+            }
+        }
+        all.sort_by_key(|(at, _)| at.start);
+        let mut text = String::new();
+        let (mut names, mut from) = (Vec::new(), 0);
+        for (at, written) in all {
+            text.push_str(&korean[from..at.start]);
+            names.push(text.len()..text.len() + written.len());
+            text.push_str(written);
+            let rest = &korean[at.end..];
+            let ending = rest.split(|letter: char| !letter.is_alphanumeric()).next();
+            let ending = ending.unwrap_or_default();
+            text.push_str(fitting(written, ending));
+            from = at.end + ending.len();
+        }
+        text.push_str(&korean[from..]);
+        Corrected {
+            text: text.into(),
+            names: names.into(),
+        }
     }
 
     /// Places in a caption, and their Korean spelling.
@@ -240,7 +304,7 @@ pub mod tests {
         let mut entries = Entries::default();
         for (list, pairs) in [(List::English, english), (List::Korean, korean)] {
             for (heard, written) in pairs {
-                entries.add(list, heard, written).unwrap();
+                entries.put(list, None, heard, written).unwrap();
             }
         }
         entries
@@ -290,7 +354,7 @@ pub mod tests {
     #[test]
     fn useless_entries_are_refused() {
         let mut all = Entries::default();
-        let mut add = |list, heard: &str, written: &str| all.add(list, heard, written);
+        let mut add = |list, heard: &str, written: &str| all.put(list, None, heard, written);
         use List::*;
         assert_eq!(add(English, "  Sacker ", "Saka"), Ok(()));
         assert_eq!(
@@ -356,5 +420,63 @@ pub mod tests {
         );
         assert_eq!(spelled("Ben White"), Some("벤 와이트"));
         assert_eq!(spelled("White"), None);
+    }
+
+    #[test]
+    fn korean_words_are_replaced_with_their_endings() {
+        let home = entries(
+            &[],
+            &[
+                ("감독", "코치"),
+                ("골", "득점"),
+                ("감독 교체", "벤치 변화"),
+                ("프리킥", "자유축구"),
+                ("서울", "잠실"),
+                ("Saka", "싸카"),
+            ],
+        );
+        let away = entries(&[], &[("감독", "사령탑"), ("코치", "감독")]);
+        let rules = Rules::new(&home, &away);
+        for (korean, expected) in [
+            ("감독이 웃습니다.", "[코치]가 웃습니다."),
+            ("감독은, 감독을! 감독과", "[코치]는, [코치]를! [코치]와"),
+            ("감독으로 감독이나 감독의", "[코치]로 [코치]나 [코치]의"),
+            ("감독입니다", "[코치]입니다"),
+            ("감독이었습니다", "[코치]였습니다"),
+            ("멋진 골", "멋진 [득점]"),
+            ("서울로 갑니다", "[잠실]로 갑니다"),
+            // Each word once, and the longest entry first.
+            ("코치가 감독 교체를", "[감독]이 [벤치 변화]를"),
+            // Parts of longer words stay.
+            ("감독님, 골키퍼, 명감독", "감독님, 골키퍼, 명감독"),
+            // For the model only.
+            ("사카가 Saka", "사카가 Saka"),
+            ("", ""),
+        ] {
+            let corrected = rules.correct_korean(korean);
+            let mut shown = corrected.text.to_string();
+            for at in corrected.names.iter().rev() {
+                shown.insert(at.end, ']');
+                shown.insert(at.start, '[');
+            }
+            assert_eq!(shown, expected);
+        }
+        assert!(rules.spellings("감독 Saka").len() == 1);
+    }
+
+    #[test]
+    fn an_entry_changes_in_place() {
+        let mut all = entries(&[("Sacker", "Saka"), ("Burn", "Byrne")], &[]);
+        let change = |all: &mut Entries, heard| all.put(List::English, Some(0), heard, "Saka");
+        assert_eq!(change(&mut all, "Saker"), Ok(()));
+        assert_eq!(
+            change(&mut all, "burn"),
+            Ok(()),
+            "not the same as with a capital"
+        );
+        assert_eq!(change(&mut all, "Burn"), Err(Refusal::Duplicate));
+        assert_eq!(change(&mut all, "burn"), Ok(()), "its own words");
+        assert_eq!(all.english[0].heard, "burn");
+        assert!(all.english[0].is_for("burn") && !all.english[0].is_for("Burn"));
     }
 }

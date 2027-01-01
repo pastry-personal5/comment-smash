@@ -45,7 +45,7 @@ A Settings dialog holds [choices that rarely change](ux-information-architecture
 - The app credits Wikipedia and links to the source pages and the license.
 - The viewer can load a local match-sheet YAML file instead, for example when the provider is unavailable or its roster is missing or wrong.
 - Without a roster, name checking is unavailable and the app says why. English captions and translation from the transcription still work.
-- The viewer can save [auto-correction entries](ux-gui.md#auto-correction) for each team, from English to corrected English. They work with name checking on or off, and change only before Start.
+- The viewer can save [auto-correction entries](ux-gui.md#auto-correction) for each team, from English to corrected English, from English to Korean, and for Korean words to replace in translations. English ones work with name checking on or off, and change only before Start.
 - The original English stays accessible when a name is corrected.
 
 ### Korean translation

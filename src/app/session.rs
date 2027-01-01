@@ -842,7 +842,10 @@ mod tests {
         let list = |run: usize| shown[run].1.translations.clone().unwrap().list;
         let (no, unsure) = (Translation::Unavailable, Translation::NotConfirmed);
         for (run, first) in [(1, "Harland shoots."), (2, "Haaland shoots.")] {
-            assert_eq!(list(run)[0], Translation::Korean("골이 들어갑니다.".into()));
+            assert_eq!(
+                list(run)[0],
+                Translation::Korean(Rules::default().correct_korean("골이 들어갑니다."))
+            );
             assert_eq!(list(run).last(), Some(&unsure));
             assert!(shown[run].3.as_ref().unwrap().ends_with(first));
         }

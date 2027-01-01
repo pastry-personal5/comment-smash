@@ -45,6 +45,8 @@ Main window
 │   │   └── Advanced squad settings dialog
 │   │       ├── Edit auto-correction dialog: a tab for each team,
 │   │       │   English → Corrected English, English → Korean
+│   │       │   └── Quick Edit: Squad names dialog and
+│   │       │       Quick Edit auto-correction dialog, side by side
 │   │       └── Show Korean pages
 │   ├── Session settings card:
 │   │   Audio source, Name checking, Korean translation, Match info

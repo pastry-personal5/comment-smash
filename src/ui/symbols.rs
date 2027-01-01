@@ -20,11 +20,13 @@ pub enum Symbol {
     Status,
     Settings,
     Resize,
+    Copy,
+    Copied,
 }
 
 /// Each symbol in the text color, or `None` if this macOS does not have it. Kept, because Iced
 /// takes every new handle for another picture.
-pub struct Symbols([Option<image::Handle>; 4]);
+pub struct Symbols([Option<image::Handle>; 6]);
 
 impl Symbols {
     pub fn new(display: Display) -> Self {
@@ -35,6 +37,8 @@ impl Symbols {
             c"gauge.with.dots.needle.50percent",
             c"gearshape",
             c"arrow.up.left.and.arrow.down.right",
+            c"doc.on.doc",
+            c"checkmark",
         ];
         Self(names.map(|name| {
             let side = (SIZE * display.scale.max(1.0)).round() as usize;

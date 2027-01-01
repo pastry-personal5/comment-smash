@@ -19,6 +19,7 @@ In scope:
 - **Task 5, Match setup dialog:** the same kind of dialog, with cards, help buttons, and **No match** as the first row of the match list.
 - **Task 6, sidebar:** a tinted main sidebar with SF Symbols, unlike the sidebar beside it.
 - **Task 7, Match setup cards and auto-correction:** the two clubs in large text, two columns of cards, and the viewer's own corrections for each team. [Layout](milestone-49-gui-polish-architecture.md#match-setup-cards-and-auto-correction)
+- **Task 8, Quick Edit:** fill in corrections beside the names of a squad, copy those names, and replace Korean words in finished translations. [Plan](milestone-49-gui-polish-architecture.md#quick-edit)
 
 Out of scope: styles for Info, colors chosen by the viewer, and deleting captions.
 
@@ -49,6 +50,16 @@ For Task 7, the owner decided on 2027-01-01:
 - Korean entries go to the model as instructions, as the Korean names do. The model can still write another spelling.
 - A match uses the entries of both teams. If they disagree, the home team's entry is used and the editor says so.
 - Entries can change only before Start.
+
+For Task 8, the owner decided on 2027-01-01:
+
+- **Quick Edit** is at the top right of **Edit auto-correction**. It opens two dialogs side by side: **Squad names**, which is read-only, and **Quick Edit auto-correction**. They close together.
+- Both list a surname row and a full-name row for each person, by surname from A to Z. Changing a surname does not change the full name.
+- Each name in Squad names has a Copy button, and can be selected and copied.
+- Quick Edit auto-correction has tabs for the teams and for English and Korean. In English, the name is filled in under After. In Korean, it is filled in under Before.
+- **Add row** adds a row with both cells empty, also in the tab of a team without a squad.
+- A filled cell is saved one second after typing stops.
+- A Korean word that is not a name in the squad is replaced in the finished translation. Its ending is corrected and the word is underlined.
 
 ## Limit
 
@@ -84,9 +95,20 @@ Vivid keeps the P1-M48 limit of 33 ms for p95 between frames, with 800 captions 
 - [x] Pictures of Match setup and both new dialogs in light and dark, also at the smallest size, were drawn and checked. The smallest size, 800 × 500 in a window 1200 points wide, was checked in dark only.
 - [x] `make check` passes with Task 7, and affected docs are updated.
 - [x] A live session on the reference Mac uses entries of both kinds. With Name checking off and **From transcription**, “Festive” became “holiday” and Leeds became “리즈팀” in Korean. An earlier session with **After correction** used the English entry. The Korean entry was typed with the macOS Korean input method. Two teams that disagree, a damaged file and a failed save have only tests.
+- [x] The owner approved the plan for Task 8.
+- [x] Tests cover the rows: their order, people with one name, missing Korean names, surnames shared within a team and between the teams, a team without a squad, squads that load late, and entries without a prefilled row.
+- [x] Tests cover saving: after one second, on Return and on every way out, changing an entry in place, emptying a cell, refused cells, half-filled rows, and a damaged file.
+- [x] Tests cover replacing Korean words: whole words, endings, the longest entry, two teams that disagree, underlines and Vivid colors.
+- [x] Tests show that both dialogs open and close together, and that Korean typed into a read-only name reaches no cell.
+- [x] Copying with the button, with the mouse and with ⌘C was checked in the real app.
+- [x] The time to draw a frame with 36 people in the team is measured, and p95 is at most 33 ms.
+- [x] Pictures of both dialogs in light and dark, also in the smallest window, were drawn and checked.
+- [x] `make check` passes with Task 8, and affected docs are updated.
+- [x] A live session on the reference Mac uses both kinds of Korean entries, typed in Quick Edit with the macOS Korean input method. 리즈 became an underlined “장미”, and James Trafford got the spelling of the entry without an underline. ⌘R, ⌘Q and Esc were checked live from a cell. Endings that change, two teams that disagree and a damaged file have only tests.
 - [ ] The owner reviewed Tasks 1 and 2.
 - [ ] The owner reviewed Tasks 3 to 6.
 - [ ] The owner reviewed Task 7.
+- [ ] The owner reviewed Task 8.
 - [ ] The owner approved closing P1-M49.
 
 ## Results
@@ -110,3 +132,14 @@ Measured on 2027-01-01 in the same way, 30 frames each, with an empty captions v
 | Dark | 15.6 ms | 16.8 ms |
 
 This leaves out running captions behind the dialog, and the time macOS takes to show a frame.
+
+### Quick Edit
+
+Measured on 2027-01-01 in the same way, 99 frames each, with 36 people in each team and about 70 rows in each dialog. The table has the slower appearance, dark.
+
+| Window | Tab | Median | p95 |
+|---|---|---|---|
+| 1200 × 700 | English | 16.3 ms | 18.5 ms |
+| 1200 × 700 | Korean | 16.2 ms | 18.2 ms |
+| 1500 × 900 | English | 21.3 ms | 22.3 ms |
+| 1500 × 900 | Korean | 21.7 ms | 23.7 ms |

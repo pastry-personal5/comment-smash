@@ -323,6 +323,33 @@ fn contains(text: &str, name: &str) -> bool {
     !places(text, &korean_words(text), name).is_empty()
 }
 
+/// Endings that depend on the sound before them: after a consonant, and after a vowel.
+const FITTING: [(&str, &str); 9] = [
+    ("이", "가"),
+    ("은", "는"),
+    ("을", "를"),
+    ("과", "와"),
+    ("으로", "로"),
+    ("이랑", "랑"),
+    ("이나", "나"),
+    ("이었습니다", "였습니다"),
+    ("이죠", "죠"),
+];
+
+/// This ending as it has to be after `word`.
+pub fn fitting<'a>(word: &str, ending: &'a str) -> &'a str {
+    let pair = FITTING.iter().find(|(c, v)| [*c, *v].contains(&ending));
+    let (Some((consonant, vowel)), Some(last @ '가'..='힣')) = (pair, word.chars().last()) else {
+        return ending;
+    };
+    const RIEUL: u32 = 8;
+    match (last as u32 - '가' as u32) % 28 {
+        0 => vowel,
+        RIEUL if *vowel == "로" => vowel,
+        _ => consonant,
+    }
+}
+
 /// Where the words of a text are, in bytes.
 pub fn korean_words(text: &str) -> Vec<Range<usize>> {
     text.split(|letter: char| !letter.is_alphanumeric())
