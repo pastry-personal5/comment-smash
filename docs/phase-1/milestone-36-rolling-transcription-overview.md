@@ -1,6 +1,6 @@
 # P1-M36 Rolling Transcription
 
-Status: Active
+Status: Done
 
 Turn audio into text with Cohere through local oMLX, using overlapping windows. [Architecture](milestone-36-rolling-transcription-architecture.md)
 
@@ -20,4 +20,4 @@ Checked on 2026-12-31 on the reference Mac.
 - [x] Requests took about 0.1 to 0.2 seconds, and none waited.
 - [x] The logs of that run hold no caption text.
 - [x] The formatting, Clippy, test and build gate passes.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.

@@ -1,6 +1,6 @@
 # P1-M35 Live Session
 
-Status: Active
+Status: Done
 
 Run a real session behind the English panel: states, caption assembly and snapshots, driven by a recording. [Architecture](milestone-35-live-session-architecture.md)
 
@@ -19,4 +19,4 @@ Checked on 2026-12-31.
 - [x] A snapshot from an earlier session is ignored.
 - [x] The running app shows confirmed, provisional and unconfirmed captions from a replayed recording.
 - [x] The formatting, Clippy, test and build gate passes.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.

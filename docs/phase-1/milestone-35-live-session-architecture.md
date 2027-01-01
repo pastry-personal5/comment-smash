@@ -1,6 +1,6 @@
 # P1-M35 Architecture
 
-Status: Active
+Status: Done
 
 How a session runs, and where it departs from the [production design](../architecture/audio-and-session.md).
 

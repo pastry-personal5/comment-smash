@@ -1,6 +1,6 @@
 # P1-M34 Logging
 
-Status: Active
+Status: Done
 
 Write local traces and logs that help find the cause of a problem after a match, and delete them after about one day. [Architecture](milestone-34-logging-architecture.md)
 
@@ -19,5 +19,4 @@ Checked on 2026-12-31 on the reference Mac.
 - [x] Tests cover the record format, span closing, the library filter, a full queue, an unwritable folder and a failed save.
 - [x] The app writes launch, settings and quit records on the reference Mac.
 - [x] A quit that macOS asks for still writes the quit record. Checked with the same request the Dock sends. ⌘Q and logging out were not tried by hand.
-
-The work is complete. The status stays Active until the owner reviews it.
+- [x] The owner reviewed the result.

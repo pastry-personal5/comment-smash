@@ -1,6 +1,6 @@
 # P1-M38 Architecture
 
-Status: Active
+Status: Done
 
 How measurements reach the Status screen, and what differs from the [design](../architecture/status.md).
 

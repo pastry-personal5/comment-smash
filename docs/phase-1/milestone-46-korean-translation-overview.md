@@ -1,6 +1,6 @@
 # P1-M46 Korean Translation
 
-Status: Active
+Status: Done
 
 Show each confirmed English caption in Korean, in its own panel. [Architecture](milestone-46-korean-translation-architecture.md)
 
@@ -44,7 +44,7 @@ The owner approved these on 2026-12-31, before the review and the replays. A ser
 - [x] Both modes worked in a live session on the reference Mac.
 - [x] Korean no longer shows sample content, and the “Sample” label is gone from the app.
 - [x] `make check` passes, and affected docs are updated.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.
 
 ## Results
 

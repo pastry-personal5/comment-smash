@@ -1,6 +1,6 @@
 # P1-M34 Architecture
 
-Status: Active
+Status: Done
 
 How logging starts, what it leaves out, and how the last records reach the disk. The rules are in [Traces and logs](../architecture/logging.md).
 

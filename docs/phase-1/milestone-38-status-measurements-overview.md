@@ -1,6 +1,6 @@
 # P1-M38 Status Measurements
 
-Status: Active
+Status: Done
 
 Replace the made-up numbers on the Status screen with measurements. [Architecture](milestone-38-status-measurements-architecture.md)
 
@@ -19,6 +19,6 @@ Checked on 2026-12-31 on the reference Mac.
 - [x] Tests against a stub cover oMLX's state and a failed answer. Failed requests are counted.
 - [x] During a replay, Overall showed real times and speed, and oMLX as ready with its version and memory.
 - [x] The formatting, Clippy, test and build gate passes.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.
 
 oMLX was not stopped during a session. Its state is read separately from captions, but that was not tried live.

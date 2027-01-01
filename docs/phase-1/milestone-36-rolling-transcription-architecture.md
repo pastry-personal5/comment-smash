@@ -1,6 +1,6 @@
 # P1-M36 Architecture
 
-Status: Active
+Status: Done
 
 How audio becomes requests to oMLX, and what happens when they fail. The design is in [Recognition and direct oMLX integration](../architecture/recognition-and-omlx.md).
 
