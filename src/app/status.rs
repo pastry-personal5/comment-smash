@@ -19,6 +19,7 @@ enum Report {
     Response(Feature, Response),
     Problem(Problem),
     Quota(WebSource, Quota),
+    WikipediaRequest,
 }
 
 /// Sends measurements without ever waiting. They are dropped if too many are unread.
@@ -36,6 +37,11 @@ impl Reporter {
 
     pub fn quota(&self, source: WebSource, quota: Quota) {
         self.send(Report::Quota(source, quota));
+    }
+
+    /// Call for each one sent, because Wikipedia does not count them for us.
+    pub fn wikipedia_request(&self) {
+        self.send(Report::WikipediaRequest);
     }
 
     fn send(&self, report: Report) {
@@ -75,6 +81,8 @@ pub struct Status {
     pub problems: Problems,
     /// The newest report of each source, with its time in seconds since 1970.
     quotas: HashMap<WebSource, (u64, Quota)>,
+    /// Sent since launch.
+    pub wikipedia_requests: u32,
     pub service: Arc<dyn ModelService>,
 }
 
@@ -89,6 +97,7 @@ impl Status {
             translation: Responses::default(),
             problems: Problems::default(),
             quotas: HashMap::new(),
+            wikipedia_requests: 0,
             service,
         };
         (status, Reporter(sender))
@@ -130,6 +139,7 @@ impl Status {
                 }
                 Report::Problem(problem) => self.problems.record(now, at, problem),
                 Report::Quota(source, quota) => _ = self.quotas.insert(source, (at, quota)),
+                Report::WikipediaRequest => self.wikipedia_requests += 1,
             }
         }
         let now = self.now();

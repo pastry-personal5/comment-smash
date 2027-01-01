@@ -74,10 +74,6 @@ fn helped(app: &App, name: &'static str, topic: Topic) -> Element<'static, Messa
     shell::with_help(title(name), topic, app.display)
 }
 
-fn value(value: &'static str) -> Element<'static, Message> {
-    text(value).into()
-}
-
 fn session(app: &App) -> container::Container<'static, Message> {
     let time = app
         .session
@@ -112,12 +108,16 @@ fn match_name(app: &App) -> Element<'static, Message> {
 
 /// Only sources that were asked since launch have a value.
 fn web_requests(app: &App) -> container::Container<'static, Message> {
+    let wikipedia = match app.status.wikipedia_requests {
+        0 => NOTHING.into(),
+        sent => format!("{sent} this run"),
+    };
     style::card(
         helped(app, "Web requests", Topic::WebRequests),
         column![
             style::pair("Highlightly", text(quota(app, WebSource::Highlightly))),
             style::pair("Guardian", text(quota(app, WebSource::Guardian))),
-            style::pair("Wikipedia", value(NOTHING)),
+            style::pair("Wikipedia", text(wikipedia)),
         ]
         .spacing(6),
     )

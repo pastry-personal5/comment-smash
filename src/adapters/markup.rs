@@ -4,12 +4,15 @@
 use crate::domain::live_text::{Block, BlockKind, Span};
 
 /// Elements whose text is shown without their styling.
-const PLAIN: [&str; 14] = [
+const PLAIN: [&str; 15] = [
     "span", "abbr", "aside", "div", "section", "time", "small", "sup", "sub", "u", "s", "cite",
-    "ul", "ol",
+    "ul", "ol", "wbr",
 ];
 /// Elements without content or an end.
-const VOID: [&str; 6] = ["br", "hr", "img", "input", "source", "embed"];
+const VOID: [&str; 13] = [
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
+    "track",
+];
 /// Elements whose content is not markup.
 const RAW: [&str; 5] = ["script", "style", "textarea", "title", "noscript"];
 
@@ -354,6 +357,13 @@ mod tests {
     }
 
     #[test]
+    fn a_place_to_break_a_word_hides_nothing() {
+        let (lines, is_partial) = shown("<p>One<wbr>word</p><p>After</p>");
+        assert_eq!(lines, ["Oneword", "After"]);
+        assert!(!is_partial);
+    }
+
+    #[test]
     fn a_paragraph_in_a_list_item_keeps_its_bullet() {
         let markup = "<ul> <li><p>One</p></li> <li></li></ul><p>After</p>";
         assert_eq!(shown(markup).0, ["- One", "After"]);
@@ -381,6 +391,7 @@ mod tests {
             "<iframe src=\"https://x\">no</iframe>",
             "<gu-atom data-x='<p>'>no</gu-atom>",
             "<img alt=\"no\">",
+            "<link href=\"https://x\">",
         ] {
             let (lines, is_partial) = shown(&format!("<p>Before</p>{hidden}<p>After</p>"));
             assert_eq!(lines, ["Before", "After"], "{hidden}");

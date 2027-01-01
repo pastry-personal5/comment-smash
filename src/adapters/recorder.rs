@@ -215,6 +215,10 @@ impl Open {
     }
 
     fn save(&mut self) -> io::Result<()> {
+        // Writing would bring a deleted folder back, without its audio.
+        if !self.path.is_dir() {
+            return Err(io::ErrorKind::NotFound.into());
+        }
         self.audio.flush()?;
         // A WAV file cannot be longer. This is after 37 hours.
         let bytes = u32::try_from(self.written * 2).ok();
@@ -350,8 +354,13 @@ impl Writer {
 
     fn save(&mut self) {
         self.saved = Instant::now();
-        let saved: Vec<_> = self.open.iter_mut().map(Open::save).collect();
-        if let Some(error) = saved.into_iter().find_map(Result::err) {
+        let mut saved: Vec<_> = self.open.iter_mut().map(Open::save).collect();
+        let newest = saved.pop();
+        // An earlier one must not stop the one in progress.
+        for error in saved.into_iter().filter_map(Result::err) {
+            tracing::warn!(kind = ?error.kind(), "earlier recording not saved");
+        }
+        if let Some(Err(error)) = newest {
             self.fail(&error);
         }
     }
@@ -590,6 +599,43 @@ mod tests {
         assert!(recorder.take(audio(10, vec![1; 10])));
         recorder.finish();
         assert_eq!(recorder.state().borrow().trouble, None);
+    }
+
+    #[test]
+    fn a_removed_recording_stays_away_and_does_not_stop_the_next_one() {
+        let root = Folder::new("recorder-removed");
+        let recorder = FileRecorder::new(root.0.clone(), Arc::new(Rows::default()));
+        let only = || {
+            let folders: Vec<_> = fs::read_dir(&root.0).unwrap().collect();
+            assert_eq!(folders.len(), 1);
+            folders[0].as_ref().unwrap().path()
+        };
+        recorder.take(begin(1, true, "Hull City"));
+        recorder.take(audio(0, vec![1; 1600]));
+        recorder.take(Step::End);
+        recorder.finish();
+        fs::remove_dir_all(only()).unwrap();
+        recorder.take(begin(1, false, "Everton"));
+        recorder.take(audio(1600, vec![2; 1600]));
+        recorder.finish();
+        assert_eq!(recorder.state().borrow().trouble, None);
+        assert_eq!(samples(&only()), [2; 1600]);
+        // The one in progress says so.
+        recorder.take(begin(1, false, "Arsenal"));
+        let is_arsenal = |folder: &String| folder.contains("arsenal");
+        while !recorder
+            .state()
+            .borrow()
+            .folder
+            .as_ref()
+            .is_some_and(is_arsenal)
+        {
+            thread::yield_now();
+        }
+        fs::remove_dir_all(&root.0).unwrap();
+        recorder.finish();
+        assert_eq!(recorder.state().borrow().trouble, Some(Trouble::NotWritten));
+        assert!(!root.0.exists());
     }
 
     #[test]

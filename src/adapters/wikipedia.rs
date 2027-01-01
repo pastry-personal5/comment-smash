@@ -294,6 +294,7 @@ impl Wikipedia {
         ];
         all.extend_from_slice(query);
         let headers = HeaderMap::from_iter([(USER_AGENT, agent)]);
+        self.status.wikipedia_request();
         let reply = self.web.get(&self.endpoint, &all, headers).await?;
         match reply.status {
             StatusCode::OK => serde_json::from_slice::<Envelope>(&reply.body)
@@ -427,10 +428,16 @@ mod tests {
     #[tokio::test]
     async fn a_busy_server_is_left_alone_and_nothing_is_sent_without_a_contact() {
         let stub = Stub::start(|_| (429, "Retry-After: 100\r\n", String::new()));
-        let busy = source(&stub, Some("https://example.com"));
+        let (mut status, reporter) = Status::new(Arc::new(Silent));
+        let busy = Wikipedia {
+            status: reporter,
+            ..source(&stub, Some("https://example.com"))
+        };
         for _ in 0..2 {
             assert_eq!(busy.search("Lens").await, Err(WebFailure::Busy));
         }
+        status.collect();
+        assert_eq!(status.wikipedia_requests, 1);
         assert_eq!(stub.requests.lock().unwrap().len(), 1);
         for contact in [None, Some(" "), Some("a\nb: c")] {
             let result = source(&stub, contact).clubs(clubs(&["everton"])).await;
