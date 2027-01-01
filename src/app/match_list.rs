@@ -10,7 +10,7 @@ use jiff::{Timestamp, ToSpan};
 use super::connection::Key;
 use super::rosters::Sheet;
 use super::session::Pending;
-use crate::domain::clubs::{CLUBS, Club, Side};
+use crate::domain::clubs::Side;
 use crate::domain::matches::{Match, sort, suggested};
 use crate::domain::roster::ClubRoster;
 use crate::domain::web::WebFailure;
@@ -197,10 +197,7 @@ impl MatchList {
     /// Uses the clubs of a match sheet, and their match if the list has it.
     pub fn choose_sheet(&mut self, sheet: Sheet) {
         let side = |roster: &ClubRoster| {
-            let is_it = |club: &&Club| {
-                roster.club == club.name || roster.spoken.iter().any(|s| s == club.name)
-            };
-            let club = CLUBS.iter().find(is_it);
+            let club = roster.known_club();
             club.map_or_else(|| Side::Other(roster.club.clone()), Side::Club)
         };
         let [home, away] = sheet.clubs.each_ref().map(side);

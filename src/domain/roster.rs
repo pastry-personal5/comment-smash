@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::clubs::{CLUBS, Club};
 use super::match_info::Lineup;
 use super::names::fold;
 
@@ -57,6 +58,15 @@ pub struct KoreanName {
     pub full: String,
     /// `None` if the title does not show which part it is.
     pub surname: Option<String>,
+}
+
+impl ClubRoster {
+    /// The Premier League club this is. A match sheet can write its name in another way.
+    pub fn known_club(&self) -> Option<&'static Club> {
+        CLUBS
+            .iter()
+            .find(|club| self.club == club.name || self.spoken.iter().any(|s| s == club.name))
+    }
 }
 
 impl Person {
@@ -325,6 +335,14 @@ pub mod tests {
         // A full legal name must not replace a short one.
         assert_eq!(korean("Morato", "BRA", "펠리피 호드리게스 다 시우바"), None);
         assert_eq!(korean("Someone", "", "(1990년)"), None);
+    }
+
+    #[test]
+    fn a_match_sheet_can_write_a_club_in_another_way() {
+        let mut club = roster("Brighton & Hove Albion", Vec::new());
+        assert!(club.known_club().is_none());
+        club.spoken = vec!["Brighton".into()];
+        assert_eq!(club.known_club().unwrap().id, "brighton");
     }
 
     #[test]

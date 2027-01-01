@@ -18,8 +18,8 @@ use super::{App, GRID_ID, Message, Session, caption_id, elapsed, info, list_id, 
 use crate::app::settings::{CaptionStyle, KoreanMode, NameColors, TRANSLATION_MODEL};
 use crate::domain::audio::SAMPLE_RATE;
 use crate::domain::captions::Caption;
-use crate::domain::clubs::CLUBS;
 use crate::domain::marks::{Kind, Mark};
+use crate::domain::roster::ClubRoster;
 use crate::domain::session::{Check, Checks, Translation, Translations};
 
 const GAP: f32 = 4.0;
@@ -262,10 +262,9 @@ struct Look<'a> {
 impl<'a> Look<'a> {
     fn new(app: &'a App, session: &'a Session, panel: Panel) -> Self {
         let clubs = match (&session.players, app.settings.name_colors) {
-            (Some(players), NameColors::Club) => players
-                .clubs
-                .each_ref()
-                .map(|club| CLUBS.iter().find(|known| known.name == club.club)),
+            (Some(players), NameColors::Club) => {
+                players.clubs.each_ref().map(ClubRoster::known_club)
+            }
             _ => [None; 2],
         };
         let is_vivid = app.settings.caption_style == CaptionStyle::Vivid;

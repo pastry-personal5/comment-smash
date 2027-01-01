@@ -754,7 +754,8 @@ impl App {
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
-        let is_snapshot = matches!(message, Message::Snapshot(..));
+        let mut has_news = matches!(message, Message::Snapshot(..));
+        let has_squads = matches!(message, Message::Squads(_));
         let task = self.handle(message);
         let choice = self.matches.choice.as_ref();
         let squads = self.rosters.follow(choice, Timestamp::now());
@@ -767,15 +768,22 @@ impl App {
         let followed = followed.filter(|_| self.settings.match_info);
         self.info.follow(followed);
         self.live.follow(followed);
-        if let (Some(game), Some(lineups)) = (self.info.game(), self.info.lineups())
-            && self.rosters.use_lineups(game, lineups)
+        let has_lineups = match (self.info.game(), self.info.lineups()) {
+            (Some(game), Some(lineups)) => self.rosters.use_lineups(game, lineups),
+            _ => false,
+        };
+        // Both can arrive after Start, in either order.
+        if (has_squads || has_lineups)
             && let Some(session) = self.session.as_mut().filter(|session| session.is_running())
             && let Some(roster) = self.rosters.roster()
         {
             session.use_players(roster.clone());
-            let _ = session.rosters.send(roster);
+            has_news = true;
+            if has_lineups {
+                let _ = session.rosters.send(roster);
+            }
         }
-        let task = Task::batch([task, self.refresh_captions(is_snapshot)]);
+        let task = Task::batch([task, self.refresh_captions(has_news)]);
         if self.settings == self.saved {
             return task;
         }
@@ -797,23 +805,16 @@ impl App {
         Task::batch([task, save.discard()])
     }
 
-    /// Clears the caption panels when it is time, and finds what Vivid colors.
-    fn refresh_captions(&mut self, is_snapshot: bool) -> Task<Message> {
+    /// Clears the caption panels when it is time, and finds what Vivid colors. `has_news` is
+    /// whether the captions or the players changed.
+    fn refresh_captions(&mut self, has_news: bool) -> Task<Message> {
         let Some(session) = &mut self.session else {
             return Task::none();
         };
-        // The squads can arrive after Start.
-        if is_snapshot
-            && session.players.is_none()
-            && session.is_running()
-            && let Some(roster) = self.rosters.full()
-        {
-            session.use_players(roster);
-        }
         let cleared = session.turn_pages(&self.settings, &self.reading);
         let is_new_style = self.settings.caption_style != self.saved.caption_style;
         if self.settings.caption_style == CaptionStyle::Vivid
-            && (is_snapshot || is_new_style || !cleared.is_empty())
+            && (has_news || is_new_style || !cleared.is_empty())
         {
             session.find_marks();
         }
@@ -2863,6 +2864,52 @@ pub mod tests {
         assert_eq!(roster.revision, 1);
         assert_eq!(roster.clubs[1].people[10].name, "Everton 10");
         assert!(rosters.try_recv().is_err());
+    }
+
+    #[tokio::test]
+    async fn vivid_keeps_its_colors_when_squads_and_lineups_arrive_late() {
+        use crate::domain::match_info::Lineup;
+        use crate::domain::matches::{Competition, tests::game};
+        let lineup = |club: &str| Lineup {
+            formation: None,
+            rows: vec![(0..11).map(|n| format!("{club} {n}")).collect()],
+            substitutes: Vec::new(),
+        };
+        for squads_first in [true, false] {
+            let stub = Stub {
+                lineups: Some([lineup("Arsenal"), lineup("Everton")]),
+                ..Stub::default()
+            };
+            let mut app = app_with(Arc::new(stub));
+            let now = Timestamp::now();
+            let clubs = ["arsenal", "everton"];
+            let game = game("1", Competition::PremierLeague, clubs, now.as_second());
+            let choice = Choice::from_game(&game);
+            app.matches.choose(Some(choice.clone()));
+            let mut squads = app.rosters.follow(Some(&choice), now);
+            send(
+                &mut app,
+                [
+                    Message::CaptionStyle(CaptionStyle::Vivid),
+                    Message::MatchInfo(true),
+                    Message::StartOrStop,
+                ],
+            );
+            show_captions(&mut app, &[0], 1);
+            if squads_first {
+                send(&mut app, [Message::Squads(squads.take().unwrap().await)]);
+            }
+            while let Some(request) = app.info.poll(now) {
+                send(&mut app, [Message::Info(request.await)]);
+            }
+            if let Some(squads) = squads {
+                send(&mut app, [Message::Squads(squads.await)]);
+            }
+            let session = app.session.as_ref().unwrap();
+            let players = session.players.as_ref().unwrap();
+            assert_eq!(players.clubs[1].people[10].name, "Everton 10");
+            assert!(!session.marks["A goal at 0"].is_empty());
+        }
     }
 
     #[test]

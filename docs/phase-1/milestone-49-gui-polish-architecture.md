@@ -36,5 +36,5 @@ No new dependency is needed.
 
 ## Risks and open points
 
-- Big moments are found by word, so the corner of the pitch is colored like a corner kick.
+- Big moments are found by word, so the corner of the pitch is colored like a corner kick. A goal kick, goal line, goal area, goal difference, penalty area and penalty box are left out.
 - Another time to clear divides the whole session again, so panels can change at once.

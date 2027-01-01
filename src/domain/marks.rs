@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use super::names::words;
+use super::names::{fold, words};
 use super::roster::{MatchRoster, Person};
 use super::translation::{SpokenForm, korean_words, places, spoken_forms, spoken_names};
 
@@ -45,6 +45,14 @@ const MOMENTS: &[&[&str]] = &[
     &["saved"],
 ];
 
+/// Words that stop being a big moment before one of these, such as a goal kick.
+const ORDINARY: &[(&str, &[&str])] = &[
+    ("goal", &["kick", "kicks", "line", "area", "difference"]),
+    ("penalty", &["area", "areas", "box"]),
+    ("골", &["킥", "라인", "에어리어", "포스트"]),
+    ("페널티", &["지역", "구역", "박스", "에어리어"]),
+];
+
 const KOREAN_MOMENTS: &[&str] = &[
     "골",
     "득점",
@@ -68,7 +76,8 @@ const KOREAN_MOMENTS: &[&str] = &[
 
 /// The names of a match, ready to be looked for in many captions.
 pub struct Finder<'a> {
-    home: &'a [Person],
+    /// The people of home and away.
+    clubs: [&'a [Person]; 2],
     forms: Vec<SpokenForm<'a>>,
     /// Longest first.
     korean: Vec<(&'a str, Kind)>,
@@ -78,25 +87,33 @@ impl<'a> Finder<'a> {
     /// Without a roster, only big moments are found.
     pub fn new(roster: Option<&'a MatchRoster>) -> Self {
         let mut korean: Vec<(&str, Kind)> = Vec::new();
-        let clubs = roster.iter().flat_map(|roster| &roster.clubs);
-        for (club, kind) in clubs.zip([Kind::Home, Kind::Away]) {
-            let names = club
-                .people
-                .iter()
-                .filter_map(|person| person.korean.as_ref());
-            let names = names.flat_map(|name| [Some(&name.full), name.surname.as_ref()]);
-            // One syllable, such as “우”, is part of many ordinary words.
-            for name in names.flatten().filter(|name| name.chars().count() > 1) {
-                match korean.iter_mut().find(|(other, _)| other == name) {
-                    Some((_, other)) if *other != kind => *other = Kind::Shared,
-                    Some(_) => {}
-                    None => korean.push((name, kind)),
+        let clubs = roster.map_or([&[][..]; 2], |roster| {
+            roster.clubs.each_ref().map(|club| &club.people[..])
+        });
+        let [home, away] = clubs;
+        for (people, others, kind) in [(home, away, Kind::Home), (away, home, Kind::Away)] {
+            for person in people {
+                let Some(name) = &person.korean else {
+                    continue;
+                };
+                // The other one may have no known Korean spelling.
+                let is_shared = has_name(others, &fold(&person.surname));
+                let of_surname = if is_shared { Kind::Shared } else { kind };
+                let surname = name.surname.as_ref().map(|name| (name, of_surname));
+                let names = [Some((&name.full, kind)), surname].into_iter().flatten();
+                // One syllable, such as “우”, is part of many ordinary words.
+                for (name, kind) in names.filter(|(name, _)| name.chars().count() > 1) {
+                    match korean.iter_mut().find(|(other, _)| other == name) {
+                        Some((_, other)) if *other != kind => *other = Kind::Shared,
+                        Some(_) => {}
+                        None => korean.push((name, kind)),
+                    }
                 }
             }
         }
         korean.sort_by_key(|(name, _)| std::cmp::Reverse(name.len()));
         Self {
-            home: roster.map_or(&[], |roster| &roster.clubs[0].people),
+            clubs,
             forms: roster.map(spoken_forms).unwrap_or_default(),
             korean,
         }
@@ -107,12 +124,12 @@ impl<'a> Finder<'a> {
         let at = |place: Range<usize>| spoken[place.start].at.start..spoken[place.end - 1].at.end;
         let mut marks = Vec::new();
         for (place, form) in spoken_names(caption, &spoken, &self.forms) {
-            let is_home = |person: &&Person| self.home.iter().any(|p| std::ptr::eq(p, *person));
-            let at_home = form.people.iter().filter(|person| is_home(person)).count();
-            let kind = match at_home {
-                0 => Kind::Away,
-                count if count == form.people.len() => Kind::Home,
-                _ => Kind::Shared,
+            // Not by `form.people`, because “Gómez” and “Gomez” are two forms.
+            let name = fold(form.text);
+            let kind = match self.clubs.map(|people| has_name(people, &name)) {
+                [true, true] => Kind::Shared,
+                [true, false] => Kind::Home,
+                _ => Kind::Away,
             };
             add(&mut marks, at(place), kind);
         }
@@ -120,7 +137,9 @@ impl<'a> Finder<'a> {
             for start in 0..(spoken.len() + 1).saturating_sub(moment.len()) {
                 let place = start..start + moment.len();
                 let mut pairs = spoken[place.clone()].iter().zip(*moment);
-                if pairs.all(|(word, part)| word.folded == *part) {
+                if pairs.all(|(word, part)| word.folded == *part)
+                    && !is_ordinary(moment[0], caption, at(place.clone()).end)
+                {
                     add(&mut marks, at(place), Kind::Moment);
                 }
             }
@@ -135,12 +154,38 @@ impl<'a> Finder<'a> {
         let moments = KOREAN_MOMENTS.iter().map(|moment| (*moment, Kind::Moment));
         for (name, kind) in self.korean.iter().copied().chain(moments) {
             for at in places(caption, &words, name) {
+                if kind == Kind::Moment && is_ordinary(name, caption, at.end) {
+                    continue;
+                }
                 add(&mut marks, at, kind);
             }
         }
         marks.sort_by_key(|mark| mark.at.start);
         marks
     }
+}
+
+/// Whether one of these people has this folded name or surname.
+fn has_name(people: &[Person], folded: &str) -> bool {
+    let mut names = people.iter().flat_map(|p| [&p.name, &p.surname]);
+    names.any(|name| fold(name) == folded)
+}
+
+/// Whether the word after this one, which ends at `end`, makes it something else.
+fn is_ordinary(moment: &str, caption: &str, end: usize) -> bool {
+    let Some((_, after)) = ORDINARY.iter().find(|(word, _)| *word == moment) else {
+        return false;
+    };
+    let next = caption[end..].strip_prefix(' ').unwrap_or_default();
+    let next = next.split(|letter: char| !letter.is_alphanumeric()).next();
+    // A Korean word can have an ending.
+    next.is_some_and(|next| {
+        let next = next.to_lowercase();
+        after.iter().any(|word| match word.is_ascii() {
+            true => next == *word,
+            false => next.starts_with(word),
+        })
+    })
 }
 
 /// The first of two that overlap stays.
@@ -186,6 +231,9 @@ mod tests {
                 vec![("White", Shared), ("Joe White", Away)],
             ),
             ("They like rice, says the goalkeeper", vec![]),
+            ("A goal kick, off the goal line.", vec![]),
+            ("Goal! Kick off again", vec![("Goal", Moment)]),
+            ("Into the penalty area. Penalty!", vec![("Penalty", Moment)]),
             ("", vec![]),
         ] {
             assert_eq!(shown(caption, &finder.english(caption)), expected);
@@ -211,9 +259,34 @@ mod tests {
                 vec![("화이트", Shared), ("레드 카드", Moment)],
             ),
             ("우 골키퍼, 골대 앞", vec![]),
+            ("골 킥입니다. 골 라인을 넘어 골!", vec![("골", Moment)]),
+            ("페널티 지역에서 페널티 킥", vec![("페널티 킥", Moment)]),
         ] {
             assert_eq!(shown(caption, &finder.korean(caption)), expected);
         }
+    }
+
+    #[test]
+    fn a_shared_surname_needs_no_accents_and_no_korean() {
+        use crate::domain::roster::tests::{person, roster};
+        let squads = MatchRoster::new(
+            roster(
+                "Arsenal",
+                vec![person("Diego Gómez", "PAR", "디에고 고메스")],
+            ),
+            roster("Everton", vec![person("Joe Gomez", "ENG", "")]),
+        );
+        let finder = Finder::new(squads.as_ref());
+        let caption = "Gomez, and Joe Gomez";
+        assert_eq!(
+            shown(caption, &finder.english(caption)),
+            [("Gomez", Kind::Shared), ("Joe Gomez", Kind::Away)]
+        );
+        let caption = "고메스, 디에고 고메스";
+        assert_eq!(
+            shown(caption, &finder.korean(caption)),
+            [("고메스", Kind::Shared), ("디에고 고메스", Kind::Home)]
+        );
     }
 
     #[test]
