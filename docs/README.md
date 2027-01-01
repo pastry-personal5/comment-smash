@@ -87,6 +87,8 @@ This index lists the design and process docs, one line each. Read only the doc y
 | [P1-M48 Architecture](phase-1/milestone-48-ux-finish-architecture.md) | Smooth scrolling, shortcut table and order of work. |
 | [P1-M49 GUI Polish](phase-1/milestone-49-gui-polish-overview.md) | Scope, decisions, checklist and results. |
 | [P1-M49 Architecture](phase-1/milestone-49-gui-polish-architecture.md) | Caption styles, pages and how they are drawn. |
+| [P1-M50 SQLite Storage](phase-1/milestone-50-sqlite-storage-overview.md) | Scope, decisions and checklist. |
+| [P1-M50 Architecture](phase-1/milestone-50-sqlite-storage-architecture.md) | Tables, import of earlier files and damaged data. |
 | [P1-M47 Voxtral Realtime Decision](archive/phase-1/milestone-47-voxtral-decision-overview.md) | Dropped. The plan for a first check and a comparison. |
 | [P1-M47 Architecture](archive/phase-1/milestone-47-voxtral-decision-architecture.md) | Dropped. How the two paths were to be compared. |
 | [P1-M10 Voxtral Realtime experiment](archive/phase-1/milestone-10-voxtral-realtime-overview.md) | FP16 and 4-bit transcription results and completion evidence. |

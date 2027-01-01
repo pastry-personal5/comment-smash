@@ -10,6 +10,7 @@ mod motion;
 mod panels;
 mod quick_edit;
 mod quit;
+mod set_aside;
 mod settings;
 mod setup;
 mod shell;
@@ -56,6 +57,7 @@ use crate::app::settings::{
     NameColors, Saver, Settings, Translation, Windows,
 };
 use crate::app::status::{ServiceStatus, Status};
+use crate::app::storage::SetAside;
 use crate::app::translation::{Game, Translating};
 use crate::domain::clubs::{Club, Side};
 use crate::domain::corrections::{List, text_of};
@@ -109,6 +111,8 @@ pub struct Services {
     pub sheets: Arc<dyn Sheets>,
     pub correction_store: Arc<dyn CorrectionStore>,
     pub highlightly_key: Arc<ServiceKey>,
+    /// Damaged files, to tell the viewer about.
+    pub set_aside: Vec<SetAside>,
 }
 
 /// `before_quit` also runs when macOS ends the app without returning from here.
@@ -148,6 +152,8 @@ enum Screen {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Dialog {
+    /// What was lost to damaged files, at launch over Match setup.
+    SetAside,
     More,
     Setup,
     Settings,
@@ -593,6 +599,7 @@ enum Message {
     Translation(Translation),
     Restore(SettingsPage),
     ShowLogs,
+    ShowSaved,
     PressHeader(Panel),
     GridMeasured(Rectangle),
     PointerMoved(window::Id, Point),
@@ -656,7 +663,10 @@ impl App {
             mode: Mode::Light,
             scale: 2.0,
         };
-        let dialogs = vec![Dialog::Setup];
+        let mut dialogs = vec![Dialog::Setup];
+        if !services.set_aside.is_empty() {
+            dialogs.push(Dialog::SetAside);
+        }
         let shown = Shown {
             dialog: dialogs.last().copied(),
             popup: None,
@@ -982,7 +992,9 @@ impl App {
                 self.dialogs.push(dialog);
                 self.popup = None;
                 return match dialog {
-                    Dialog::More | Dialog::Advanced | Dialog::Quick => Task::none(),
+                    Dialog::SetAside | Dialog::More | Dialog::Advanced | Dialog::Quick => {
+                        Task::none()
+                    }
                     Dialog::Corrections => {
                         let choice = self.matches.choice.as_ref();
                         let teams = choice.map(|choice| {
@@ -1312,6 +1324,10 @@ impl App {
             Message::ShowLogs => {
                 let links = self.services.links.clone();
                 return Task::future(async move { links.show_logs() }).discard();
+            }
+            Message::ShowSaved => {
+                let links = self.services.links.clone();
+                return Task::future(async move { links.show_saved() }).discard();
             }
             Message::KeySaved(saved) => self.key_not_saved = !saved,
             Message::HighlightlyKey(key) => {
@@ -2284,6 +2300,7 @@ pub mod tests {
             sheets: Arc::new(rosters::tests::Stub::default()),
             correction_store: Arc::new(crate::app::corrections::tests::Memory::default()),
             highlightly_key: key(),
+            set_aside: Vec::new(),
         };
         let status = Status::new(Arc::new(Nothing)).0;
         let mut app = App::new(window::Id::unique(), services, Settings::default(), status);
@@ -2298,6 +2315,8 @@ pub mod tests {
 
     impl Links for Nothing {
         fn show_logs(&self) {}
+
+        fn show_saved(&self) {}
 
         fn show_audio_setting(&self, _: AudioSource) {}
 
@@ -2650,6 +2669,24 @@ pub mod tests {
         assert!(!app.must_ask_to_quit());
         send(&mut app, [Message::AskBeforeQuitting(true)]);
         assert!(app.must_ask_to_quit());
+    }
+
+    #[test]
+    fn damaged_files_are_reported_over_match_setup() {
+        let mut services = app().services;
+        services.set_aside.push(SetAside {
+            lost: crate::app::storage::Lost::Everything,
+            file: "comment-smash.damaged-1.sqlite3".into(),
+        });
+        let status = Status::new(Arc::new(Nothing)).0;
+        let mut app = App::new(window::Id::unique(), services, Settings::default(), status);
+        assert_eq!(app.dialog(), Some(Dialog::SetAside));
+        assert!(
+            app.matches.open(Timestamp::now()).is_some(),
+            "not asked yet"
+        );
+        send(&mut app, [Message::CloseDialog]);
+        assert_eq!(app.dialog(), Some(Dialog::Setup));
     }
 
     #[test]

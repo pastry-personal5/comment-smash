@@ -79,7 +79,7 @@ A Settings dialog holds [choices that rarely change](ux-information-architecture
 - Captions stay in memory until the next Start or until the app quits.
 - Match info stays in memory and is fetched again after a relaunch.
 - Status measurements and the problem list stay in memory until the app quits. They hold no captions, player names or scores.
-- Fetched club rosters and the viewer's settings are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).
+- Fetched club rosters, the viewer's settings and auto-correction entries are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).
 - Diagnostic logs stay on the Mac for [about one day](architecture/logging.md#rotation-and-retention) and never contain audio, caption text or player names.
 
 ## Out of scope for v1.0.0

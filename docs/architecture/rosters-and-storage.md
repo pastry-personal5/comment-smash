@@ -88,8 +88,10 @@ On 2026-12-31, 396 of 595 players and managers of the 20 clubs [had a Korean nam
 
 | Data | Location | Lifetime |
 |---|---|---|
-| Fetched club rosters | `~/Library/Application Support/Comment Smash/rosters/<club-id>.yaml` | Until replaced by a newer fetch |
-| Viewer settings | `~/Library/Application Support/Comment Smash/settings.yaml` | Until changed |
+| Fetched club rosters | `~/Library/Application Support/Comment Smash/comment-smash.sqlite3` | Until replaced by a newer fetch |
+| Viewer settings | The same database | Until changed |
+| Auto-correction entries | The same database | Until deleted in the app |
+| Damaged files | `*.damaged-<time>.*` in the same folder | Until the viewer deletes them |
 | oMLX key | `~/Library/Application Support/Comment Smash/omlx-key` | Until removed in Settings |
 | Highlightly key | `~/Library/Application Support/Comment Smash/highlightly-key` | Until removed in Settings |
 | Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
@@ -97,17 +99,24 @@ On 2026-12-31, 396 of 595 players and managers of the 20 clubs [had a Korean nam
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
 | Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
 
-Use one small YAML file per club and one for settings. The data is a handful of independent records, so v1.0.0 needs no database. These rules apply to club rosters:
+### Database
 
-- Each file has a `schema_version`. Treat an unknown version or unreadable file as missing and fetch again.
-- Write to a temporary file in the same directory, then rename it over the old one. An interrupted save leaves the previous roster intact.
-- Take file names from the checked-in club list, never from page or viewer text.
-- If a save fails, use the fetched roster for this run and log the failure.
-- Run file access off the UI thread.
+One SQLite database holds the settings, entries and rosters. [Tables and decisions](../phase-1/milestone-50-sqlite-storage-architecture.md)
+
+- Only this account can read it.
+- Every save is one transaction. An interrupted save leaves the earlier data intact.
+- The schema version is in the database, and the app upgrades an older one at launch.
+- Treat a club roster that cannot be read as missing and fetch it again. Take club IDs from the checked-in club list, never from page or viewer text.
+- If a roster cannot be saved, use the fetched one for this run and log the failure.
+- Open the database before the window. Read rosters and write settings and rosters off the UI thread.
+
+If the database is damaged, rename it and start a new one, and [tell the viewer](../ux-gui.md#damaged-data). Never delete it. If it is locked, not permitted or from a newer version, leave it as it is and run without saving.
+
+Earlier versions used `settings.yaml`, `auto-correction.yaml` and `rosters/<club-id>.yaml`. At launch the app imports each of them once, and deletes it after its data reads back the same. Settings or entries that cannot be read are renamed like a damaged database.
 
 ## Auto-correction entries
 
-`auto-correction.yaml`, beside `settings.yaml`, holds the entries of every team under the team's name, with `schema_version: 1`. Only this account can read it. Every change saves the whole file. A Korean entry whose heard word is in Hangul is [replaced after translation](caption-assembly.md#auto-correction-entries). A file that cannot be read, or has another version, counts as damaged: the app uses no entries and never overwrites it. Logs get only the number of entries.
+The entries of every team are saved under the team's name. Every change saves all of them. A Korean entry whose heard word is in Hangul is [replaced after translation](caption-assembly.md#auto-correction-entries). If the database cannot be used, the app uses no entries and none can be added. Logs get only the number of entries.
 
 ## Saved settings
 
@@ -115,9 +124,9 @@ Save the audio source, transcription model, two clubs or match-sheet path, name 
 
 Also save whether to [ask before quitting](../ux-gui.md#main-window), the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
 
-- Use the same versioning, atomic write and background file access as club rosters. If the file is missing or unreadable, use the first-launch defaults. If one value is invalid, reset only that value.
+- Save each value in a row of its own in the [database](#database). If nothing is saved, use the first-launch defaults. If one value is invalid, reset only that value.
 - Save choices only, including the oMLX host and port. Never save captions.
-- Keep the oMLX and Highlightly keys in files of their own that only this account can read, and out of `settings.yaml`. Never edit `config/global_config.yaml`, which holds the other keys.
+- Keep the oMLX and Highlightly keys in files of their own that only this account can read, and out of the database. Never edit `config/global_config.yaml`, which holds the other keys.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
 - If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.
 - If the restored roster cannot be loaded, name checking is unavailable and **After correction** cannot run. English captions can still start.

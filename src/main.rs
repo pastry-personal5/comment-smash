@@ -8,11 +8,11 @@ mod ui;
 use std::env;
 use std::sync::Arc;
 
-use adapters::settings_file::{KeyFile, SettingsFile};
+use adapters::settings_file::KeyFile;
 use adapters::{
-    capture::Capture, config, correction_file::CorrectionFile, guardian::Guardian,
-    highlightly::Highlightly, links::MacLinks, logging, match_sheet::MatchSheets, omlx::Omlx,
-    replay::Replay, rolling::Rolling, roster_files::RosterFiles, web::Web, wikipedia::Wikipedia,
+    capture::Capture, config, database, guardian::Guardian, highlightly::Highlightly,
+    links::MacLinks, logging, match_sheet::MatchSheets, omlx::Omlx, replay::Replay,
+    rolling::Rolling, web::Web, wikipedia::Wikipedia,
 };
 use app::connection::{Connection, ServiceKey};
 use app::match_list::MatchSource;
@@ -27,7 +27,9 @@ fn main() -> iced::Result {
     if config.is_none() {
         tracing::warn!("local config missing or unreadable");
     }
-    let saver = Arc::new(Saver::new(Arc::new(SettingsFile::new())));
+    let (database, set_aside) = database::open();
+    let database = Arc::new(database);
+    let saver = Arc::new(Saver::new(database.clone()));
     let settings = saver.load();
     let omlx = Arc::new(Omlx::new(settings.omlx, None));
     let config = config.unwrap_or_default();
@@ -56,10 +58,11 @@ fn main() -> iced::Result {
         info_source: Arc::new(highlightly),
         live_source: Arc::new(guardian),
         roster_source: Arc::new(wikipedia),
-        roster_store: Arc::new(RosterFiles::new()),
+        roster_store: database.clone(),
         sheets: Arc::new(MatchSheets),
-        correction_store: Arc::new(CorrectionFile::new()),
+        correction_store: database,
         highlightly_key,
+        set_aside,
     };
     let before_quit = move || {
         saver.flush();

@@ -51,6 +51,7 @@ Main window
 │   ├── Session settings card:
 │   │   Audio source, Name checking, Korean translation, Match info
 │   └── Done, Start
+├── Saved data was damaged dialog (only at launch, over Match setup)
 └── Settings dialog (only when opened)
     ├── Settings sidebar
     │   ├── General

@@ -1,20 +1,28 @@
 //! Opens things outside the app with the macOS `open` command.
 
+use std::path::PathBuf;
 use std::process::Command;
 
-use super::{logging, markup};
+use super::{logging, markup, settings_file};
 use crate::app::links::Links;
 use crate::domain::session::AudioSource;
 
 pub struct MacLinks;
 
+fn show(folder: Option<PathBuf>) {
+    let opened = folder.and_then(|folder| Command::new("/usr/bin/open").arg(folder).status().ok());
+    if !opened.is_some_and(|status| status.success()) {
+        tracing::warn!("folder not opened");
+    }
+}
+
 impl Links for MacLinks {
     fn show_logs(&self) {
-        let opened = logging::folder()
-            .and_then(|folder| Command::new("/usr/bin/open").arg(folder).status().ok());
-        if !opened.is_some_and(|status| status.success()) {
-            tracing::warn!("log folder not opened");
-        }
+        show(logging::folder());
+    }
+
+    fn show_saved(&self) {
+        show(settings_file::app_folder());
     }
 
     fn show_audio_setting(&self, source: AudioSource) {

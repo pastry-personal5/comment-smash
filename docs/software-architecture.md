@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | `domain` | Caption assembly, session states, roster rules, match info rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
 | `app` | Session coordinator, name checking, Korean translation, roster library, match info service, match list, status service and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
-| `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, roster store, settings store, configuration and log output. | `ui` |
+| `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, the database, configuration and log output. | `ui` |
 | `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
 
 `main` is the only place that chooses concrete adapters and passes them in.
@@ -72,13 +72,13 @@ The UI passes the chosen match roster to the coordinator with Start. During a se
 | Name checking | `app` | Check confirmed caption spans when enabled, keep the original English accessible and bind proposals to the original session and span. [Name checking](architecture/caption-assembly.md#optional-name-checking) |
 | Korean translation | `app` | Translate confirmed English captions to Korean in v1.0.0 using the selected translation mode. [Korean translation](architecture/caption-assembly.md#optional-korean-translation) |
 | Roster library | `app` | Build a match roster from two clubs or a match-sheet file, and decide when to fetch or reuse a stored copy. [Rosters and storage](architecture/rosters-and-storage.md) |
-| Roster source, match-sheet reader and roster store | `adapters` | Read squads and Korean names from Wikipedia, read the viewer's YAML, and keep fetched club rosters on disk. [Rosters and storage](architecture/rosters-and-storage.md) |
+| Roster source and match-sheet reader | `adapters` | Read squads and Korean names from Wikipedia, and read the viewer's YAML. [Rosters and storage](architecture/rosters-and-storage.md) |
 | Match info service | `app` | Follow the chosen match while its switch is on, within the request quota and viewing delay. Publish its own snapshots, separate from the session's. [Match info](architecture/match-info.md) |
 | Match list | `app` | Fetch the day's matches for Match setup and keep them for the day, whether or not Match info is on. [Match list](architecture/match-info.md#match-list) |
 | Match info source | `adapters` | Read the day's matches, observations and lineups from Highlightly. [Match info](architecture/match-info.md#components) |
 | Live text source | `adapters` | Read live-blog posts from the Guardian. [Live text](architecture/match-info.md#live-text) |
 | Status service | `app` | Collect response times, speeds, web request use and problems, and publish snapshots for the Status screen. [Status measurements](architecture/status.md) |
-| Settings store | `adapters` | Load and save the viewer's choices between launches. [Saved settings](architecture/rosters-and-storage.md#saved-settings) |
+| Database | `adapters` | Load and save settings, auto-correction entries and club rosters between launches. [Database](architecture/rosters-and-storage.md#database) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
 | Iced presentation | `ui` | Send user intents and render ordered snapshots in the docked and floating panels on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
 
@@ -94,11 +94,12 @@ A port is a small Rust trait in `app`, named for what the app needs. Add one onl
 | Recognizer | Rolling Cohere and stub |
 | Text model | oMLX text requests for name checking and translation, stub |
 | Roster source | Wikipedia, stub |
-| Roster store | Files, in-memory stub |
+| Roster store | SQLite database, in-memory stub |
 | Match info source | Highlightly, stub |
 | Live text source | Guardian, stub |
 | Model service status | oMLX, stub |
-| Settings store | File, in-memory stub |
+| Settings store | SQLite database, in-memory stub |
+| Auto-correction store | SQLite database, in-memory stub |
 | Link opener | macOS, recording stub |
 
 Ports exchange domain values and typed failures. HTTP statuses, JSON, wikitext, file paths and library errors stay inside the adapter.
@@ -123,7 +124,7 @@ The recognizer accepts frames, gaps and a finish request with a deadline. It ret
 | Replace Wikipedia or parse a new squad template | The roster source |
 | Replace Highlightly or the Guardian | A new source in `adapters`, and `main` |
 | Change how often match info is requested, or the delay | The match info rules in `domain` |
-| Change the stored roster format | The roster store |
+| Change what the database holds | A new upgrade step in the database adapter |
 | Change the Korean translation model | Configuration, and the translation prompt |
 | Change log rotation, retention or format | Logging |
 | Reword text, or change panels and layouts | `ui` |

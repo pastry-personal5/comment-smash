@@ -78,7 +78,7 @@ pub fn small<'a>(message: impl text::IntoFragment<'a>) -> text::Text<'a> {
 pub fn trouble<'a>(trouble: Trouble) -> text::Text<'a> {
     let message = match trouble {
         Trouble::Unreadable => {
-            "The saved entries cannot be read, so none are used and none can be added. Repair or remove auto-correction.yaml in ~/Library/Application Support/Comment Smash, then open the app again."
+            "The saved data cannot be opened, so no entries are used and none can be added. Close any other copy of Comment Smash, check that this is the newest version, then open it again."
         }
         Trouble::NotSaved => "The last change could not be saved. It works until you quit.",
     };

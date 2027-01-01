@@ -9,4 +9,5 @@ pub mod rosters;
 pub mod session;
 pub mod settings;
 pub mod status;
+pub mod storage;
 pub mod translation;

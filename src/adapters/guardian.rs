@@ -466,6 +466,8 @@ mod tests {
         let ours = Targets::new().with_target(env!("CARGO_CRATE_NAME"), tracing::Level::TRACE);
         let layer = tracing_subscriber::fmt::layer().with_writer(move || writer.clone());
         let subscriber = tracing_subscriber::registry().with(layer.with_filter(ours));
+        // With only one subscriber, another test that reaches a log call first turns it off for all.
+        let _second = tracing::Dispatch::new(tracing_subscriber::registry());
         let _logging = tracing::subscriber::set_default(subscriber);
         let stub = Stub::start(|_| {
             let mut content = found("football/hidden", "Hidden title");

@@ -18,6 +18,8 @@ objc2 = "0.5"
 reqwest = { version = "0.13", default-features = false, features = ["multipart", "rustls"] }
 # The macOS file chooser for match sheets.
 rfd = { version = "0.18", default-features = false }
+# Without its `bundled` feature, it uses the SQLite that comes with macOS.
+rusqlite = { version = "0.44", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = { version = "3", default-features = false, features = ["deserialize", "serialize"] }
 serde_json = "1"

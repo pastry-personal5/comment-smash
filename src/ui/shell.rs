@@ -12,8 +12,8 @@ use super::symbols::Symbol;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, DIALOG_MARGIN, Delay, Dialog, LAYOUT_ID, Message, Popup,
-    Screen, Topic, corrections, elapsed, help_id, panels, quick_edit, settings, setup, status,
-    style,
+    Screen, Topic, corrections, elapsed, help_id, panels, quick_edit, set_aside, settings, setup,
+    status, style,
 };
 use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
@@ -375,6 +375,9 @@ pub fn fixed<'a>(value: impl ToString) -> Element<'a, Message> {
 fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
     let (place, backdrop) = (app.motion.dialog(), app.motion.backdrop());
     let content = match dialog {
+        Dialog::SetAside => container(set_aside::view(app))
+            .padding(20)
+            .width(set_aside::WIDTH),
         Dialog::More => container(more(app)).padding(20).width(460),
         Dialog::Setup => sized(app, dialog, setup::view(app)),
         Dialog::Settings => sized(app, dialog, settings::view(app)),

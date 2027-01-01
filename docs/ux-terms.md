@@ -19,6 +19,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Keyboard Shortcuts | `keyboard_shortcuts` | Settings page that lists the shortcuts. They cannot be changed. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
 | More | `more_dialog` | The ⋯ button, and the dialog of quick settings it opens. |
+| Saved data was damaged | `set_aside` | The dialog at launch that names what was reset and the damaged file that was kept. |
 | Done | `close_dialog` | Close the More, Match setup or Settings dialog. |
 | Help button | `help_button` | The bitmap ⓘ that opens a help message. Do not call it **Info**, which is a panel. |
 | Help message | `help_message` | The short text a help button opens. |

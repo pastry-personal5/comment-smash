@@ -1,21 +1,21 @@
-//! Keeps the settings and the keys typed in the app in `~/Library/Application Support/Comment Smash/`.
+//! Turns the settings into rows and back, reads the `settings.yaml` of earlier versions, and keeps
+//! the keys typed in the app in files of their own.
 
+use std::collections::BTreeMap;
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
-use serde::Serialize;
 use serde_json::Value;
 
 use crate::app::connection::{Key, KeyStore};
-use crate::app::settings::{KoreanMode, Settings, SettingsStore};
+use crate::app::settings::{KoreanMode, Settings};
 
 const SCHEMA_VERSION: u32 = 1;
 
-pub fn in_app_folder(name: &str) -> Option<PathBuf> {
-    let folder = env::home_dir()?.join("Library/Application Support/Comment Smash");
-    Some(folder.join(name))
+pub fn app_folder() -> Option<PathBuf> {
+    Some(env::home_dir()?.join("Library/Application Support/Comment Smash"))
 }
 
 /// Writes a file that only this account can read.
@@ -40,79 +40,61 @@ pub fn write(path: Option<&Path>, text: &str) -> io::Result<()> {
     fs::rename(partial, path)
 }
 
-/// `None` without a home folder, so nothing can be saved.
-pub struct SettingsFile(Option<PathBuf>);
-
-impl SettingsFile {
-    pub fn new() -> Self {
-        Self(in_app_folder("settings.yaml"))
-    }
-}
-
-impl SettingsStore for SettingsFile {
-    fn load(&self) -> Settings {
-        let Some(path) = &self.0 else {
-            return Settings::default();
-        };
-        let settings = match fs::read_to_string(path) {
-            Ok(yaml) => parse(&yaml),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Settings::default(),
-            Err(_) => None,
-        };
-        settings.unwrap_or_else(|| {
-            tracing::warn!("saved settings unreadable, using the first-launch ones");
-            Settings::default()
-        })
-    }
-
-    fn save(&self, settings: &Settings) -> io::Result<()> {
-        write(self.0.as_deref(), &format(settings)?)
-    }
-}
-
-#[derive(Serialize)]
-struct File<'a> {
-    schema_version: u32,
-    #[serde(flatten)]
-    settings: &'a Settings,
-}
-
-fn format(settings: &Settings) -> io::Result<String> {
-    let file = File {
-        schema_version: SCHEMA_VERSION,
-        settings,
+/// Every value as JSON, by its path.
+pub fn to_rows(settings: &Settings) -> BTreeMap<String, String> {
+    let values = serde_json::to_value(settings).unwrap_or_default();
+    let row = |path: String| {
+        let value = values.pointer(&path)?.to_string();
+        Some((path, value))
     };
-    serde_saphyr::to_string(&file).map_err(io::Error::other)
+    paths().into_iter().filter_map(row).collect()
+}
+
+/// `None` without any rows.
+pub fn from_rows(rows: &BTreeMap<String, String>) -> Option<Settings> {
+    // What is not JSON becomes a null, which no setting but an empty one takes.
+    let value = |path: &str| Some(serde_json::from_str(rows.get(path)?).unwrap_or_default());
+    (!rows.is_empty()).then(|| restore(value))
+}
+
+pub fn parse(yaml: &str) -> Option<Settings> {
+    let saved: Value = serde_saphyr::from_str(yaml).ok()?;
+    (saved["schema_version"] == SCHEMA_VERSION)
+        .then(|| restore(|path| saved.pointer(path).cloned()))
 }
 
 /// Takes each saved value that is valid, and the first-launch one for the rest.
-fn parse(yaml: &str) -> Option<Settings> {
-    let saved: Value = serde_saphyr::from_str(yaml).ok()?;
-    if saved["schema_version"] != SCHEMA_VERSION {
-        return None;
-    }
+fn restore(saved: impl Fn(&str) -> Option<Value>) -> Settings {
     let mut settings = Settings::default();
-    let mut values = serde_json::to_value(&settings).ok()?;
-    let mut paths = Vec::new();
-    leaves(&values, String::new(), &mut paths);
-    for path in paths {
-        let (Some(new), Some(value)) = (saved.pointer(&path), values.pointer_mut(&path)) else {
+    let mut values = serde_json::to_value(&settings).unwrap_or_default();
+    for path in paths() {
+        let (Some(new), Some(value)) = (saved(&path), values.pointer_mut(&path)) else {
             continue;
         };
-        let old = std::mem::replace(value, new.clone());
+        let old = std::mem::replace(value, new);
         match serde_json::from_value::<Settings>(values.clone()) {
             Ok(changed) if changed.is_valid() => settings = changed,
             _ => {
                 tracing::warn!(setting = path, "saved setting invalid, using the default");
-                *values.pointer_mut(&path)? = old;
+                if let Some(value) = values.pointer_mut(&path) {
+                    *value = old;
+                }
             }
         }
     }
-    // Only a file edited by hand can say this.
+    // Only data edited by hand can say this.
     if !settings.name_checking.is_on && settings.korean_translation == KoreanMode::AfterCorrection {
         settings.korean_translation = KoreanMode::Off;
     }
-    Some(settings)
+    settings
+}
+
+/// The path of every setting.
+fn paths() -> Vec<String> {
+    let values = serde_json::to_value(Settings::default()).unwrap_or_default();
+    let mut paths = Vec::new();
+    leaves(&values, String::new(), &mut paths);
+    paths
 }
 
 /// Lists the path of every value that is not a group.
@@ -133,7 +115,7 @@ pub struct KeyFile(Option<PathBuf>);
 impl KeyFile {
     /// `name` is the name of the file.
     pub fn new(name: &str) -> Self {
-        Self(in_app_folder(name))
+        Self(app_folder().map(|folder| folder.join(name)))
     }
 }
 
@@ -165,76 +147,11 @@ impl KeyStore for KeyFile {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::settings::{
-        Appearance, CaptionStyle, Frame, Host, InfoItem, InfoTab, Layout, NameColors, Place,
-        Translation,
-    };
-    use crate::domain::session::AudioSource;
+    use crate::app::settings::Layout;
     use std::os::unix::fs::PermissionsExt;
 
     fn test_folder(name: &str) -> PathBuf {
         env::temp_dir().join(format!("comment-smash-{name}-{}", std::process::id()))
-    }
-
-    #[test]
-    fn saved_settings_load_again() {
-        let folder = test_folder("settings");
-        let store = SettingsFile(Some(folder.join("new folder/settings.yaml")));
-        assert_eq!(store.load(), Settings::default());
-        let mut settings = Settings {
-            ask_before_quitting: false,
-            appearance: Appearance::Dark,
-            audio_source: AudioSource::Microphone,
-            last_match: Some(["Arsenal".into(), "Real: \"Madrid\"".into()]),
-            last_sheet: Some("/a folder/경기: 1.yaml".into()),
-            match_info: true,
-            info_delay: 90,
-            info_tab: InfoTab::LiveText,
-            info_item: InfoItem::MatchDetails,
-            caption_size: 24,
-            show_times: false,
-            caption_style: CaptionStyle::Vivid,
-            name_colors: NameColors::Club,
-            clear_captions: false,
-            clear_seconds: 300,
-            korean_translation: KoreanMode::AfterCorrection,
-            ..Settings::default()
-        };
-        settings.name_checking.is_on = true;
-        settings.translation = Translation {
-            context_captions: 0,
-            temperature: 0.7,
-            top_p: 0.8,
-            top_k: 0,
-            repetition_penalty: 1.1,
-            max_tokens: 400,
-        };
-        settings.name_checking.model = "another".into();
-        settings.transcription.model = "true: \"odd\" # name".into();
-        settings.transcription.window_seconds = 6;
-        settings.transcription.interval_seconds = 2;
-        settings.omlx.host = Host::V6;
-        settings.omlx.port = 9000;
-        settings.workspace.layout = Layout::Columns2;
-        settings.workspace.places = [
-            Place::Docked(1),
-            Place::Floating,
-            Place::Hidden { was_floating: true },
-            Place::Docked(0),
-        ];
-        settings.workspace.last_cells = [Some(1), None, None, Some(0)];
-        settings.windows.main.size = Some((1300.0, 800.5));
-        settings.windows.match_setup = Some((900.0, 600.0));
-        settings.windows.settings = Some((1000.5, 650.0));
-        settings.windows.panels[1] = Frame {
-            position: Some((-200.0, 40.0)),
-            size: Some((640.0, 420.0)),
-        };
-        for settings in [settings, Settings::default()] {
-            store.save(&settings).unwrap();
-            assert_eq!(store.load(), settings);
-        }
-        fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

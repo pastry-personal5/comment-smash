@@ -19,7 +19,7 @@ use crate::adapters::roster_files::RosterFiles;
 use crate::adapters::web::Web;
 use crate::adapters::wikipedia::Wikipedia;
 use crate::app::name_checking::{TextModel, instructions};
-use crate::app::rosters::{RosterSource, RosterStore, Sheets};
+use crate::app::rosters::{RosterSource, Sheets};
 use crate::app::settings::{Address, NAME_MODEL};
 use crate::app::status::Status;
 use crate::domain::clubs::by_id;

@@ -98,7 +98,7 @@ Match info needs a match from the list, two clubs, or a match sheet whose teams 
 - An empty side, two equal sides, words that already have an entry, and Korean that is not whole Hangul syllables are refused with a reason.
 - **Done** and the other tab also add an entry that is typed on both sides. Esc drops it. Done and Esc close only the top dialog.
 - Entries cannot change during a session.
-- If the saved file cannot be read, the editor says so, uses no entries and never overwrites the file. If a change cannot be saved, it says that too.
+- If the saved data cannot be opened, the editor says so, uses no entries and accepts none. A damaged file is [set aside](#damaged-data) instead. If a change cannot be saved, it says that too.
 
 With Name checking off, or when the squads were not ready at Start, Corrected English says that only the auto-corrections are used.
 
@@ -159,6 +159,10 @@ Match setup and Settings are dialogs inside the main window, with the window dim
 - **Advanced squad settings**, **Edit auto-correction** and [**Quick Edit**](#quick-edit) open over Match setup at a fixed size, without a corner to drag.
 - Settings can open over Match setup. Closing it shows Match setup again.
 - The captions keep running behind a dialog. Choosing a screen with ⌘1 or ⌘2 closes every dialog.
+
+### Damaged data
+
+If saved data is damaged, the app keeps the damaged file under a new name and starts again without it. **Saved data was damaged** then opens over Match setup at launch. It says what was reset, either everything, the settings or the auto-correction entries, and names the file. **Show in Finder** opens its folder. **Done**, Esc or a click outside closes the dialog and shows Match setup. At the next launch it does not appear again.
 
 ### Transitions
 
@@ -443,6 +447,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 |---|---|
 | First launch | Match setup, with name checking, translation and Match info off. Start opens the English panel alone in Single layout. |
 | Later launch | Match setup, with restored settings, layout and floating panels. The app waits for Start. |
+| Saved data damaged | The [**Saved data was damaged**](#damaged-data) dialog, over Match setup |
 | Match list loading | “Finding matches…” |
 | No match in the list | “No matches today or tomorrow.” |
 | Match list failed | “Could not load matches” with **Try again**, and **Last used** if there is one |
