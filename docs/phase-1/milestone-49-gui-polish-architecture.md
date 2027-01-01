@@ -1,6 +1,6 @@
 # P1-M49 Architecture
 
-Status: Active
+Status: Done
 
 How the tasks of this milestone fit into the current code. Caption styles and clearing only change what the panels draw. The other tasks change only the window around them.
 

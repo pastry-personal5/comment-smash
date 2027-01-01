@@ -1,8 +1,8 @@
 # P1-M49 GUI Polish
 
-Status: Active
+Status: Done
 
-Choose how captions look, clear old captions automatically, and give the window a modern sidebar, dialogs and transitions. The owner adds more tasks later, and the milestone stays open until the owner closes it. [Architecture](milestone-49-gui-polish-architecture.md)
+Choose how captions look, clear old captions automatically, and give the window a modern sidebar, dialogs and transitions. [Architecture](milestone-49-gui-polish-architecture.md)
 
 Design: [Captions](../ux-gui.md#captions) · [Caption styles](../ux-gui.md#caption-styles) · [Clearing captions](../ux-gui.md#clearing-captions) · [Appearance page](../ux-gui.md#appearance-page)
 
@@ -105,11 +105,8 @@ Vivid keeps the P1-M48 limit of 33 ms for p95 between frames, with 800 captions 
 - [x] Pictures of both dialogs in light and dark, also in the smallest window, were drawn and checked.
 - [x] `make check` passes with Task 8, and affected docs are updated.
 - [x] A live session on the reference Mac uses both kinds of Korean entries, typed in Quick Edit with the macOS Korean input method. 리즈 became an underlined “장미”, and James Trafford got the spelling of the entry without an underline. ⌘R, ⌘Q and Esc were checked live from a cell. Endings that change, two teams that disagree and a damaged file have only tests.
-- [ ] The owner reviewed Tasks 1 and 2.
-- [ ] The owner reviewed Tasks 3 to 6.
-- [ ] The owner reviewed Task 7.
-- [ ] The owner reviewed Task 8.
-- [ ] The owner approved closing P1-M49.
+- [x] The owner accepted Tasks 1 to 8 by asking to close P1-M49 on 2027-01-01, after using the app in a real session.
+- [x] The owner approved closing P1-M49.
 
 ## Results
 
