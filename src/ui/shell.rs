@@ -12,7 +12,7 @@ use super::symbols::Symbol;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, DIALOG_MARGIN, Delay, Dialog, LAYOUT_ID, Message, Popup,
-    Screen, Topic, elapsed, help_id, panels, settings, setup, status, style,
+    Screen, Topic, corrections, elapsed, help_id, panels, settings, setup, status, style,
 };
 use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
@@ -376,6 +376,13 @@ fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
         Dialog::More => container(more(app)).padding(20).width(460),
         Dialog::Setup => sized(app, dialog, setup::view(app)),
         Dialog::Settings => sized(app, dialog, settings::view(app)),
+        Dialog::Advanced => container(corrections::advanced(app))
+            .padding(20)
+            .width(corrections::ADVANCED_WIDTH),
+        Dialog::Corrections => container(corrections::editor(app))
+            .padding(20)
+            .width(corrections::EDITOR_SIZE.width)
+            .height(corrections::EDITOR_SIZE.height),
     };
     let (place, backdrop) = (app.motion.dialog(), app.motion.backdrop());
     over(content, Message::CloseDialog, place, backdrop)
@@ -652,6 +659,9 @@ fn help_message(topic: Topic) -> &'static str {
         }
         Topic::Squads => {
             "The players and managers of both clubs, from Wikipedia or your match sheet. Name checking and translation use their names."
+        }
+        Topic::AutoCorrection => {
+            "Your own corrections for each team, such as Sacker → Saka. English ones show in Corrected English. Korean ones tell the translation which spelling to use. They apply to confirmed captions from the next Start."
         }
         Topic::AudioSource => {
             "System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room."

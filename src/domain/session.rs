@@ -65,8 +65,25 @@ pub enum Check {
 pub struct Checks {
     /// One for each caption, in the same order.
     pub list: Vec<Check>,
+    /// The viewer's own corrections, for as many captions. They stay whatever the check does.
+    pub fixes: Vec<Option<Corrected>>,
     /// The newest request found no such model.
     pub model_missing: bool,
+}
+
+impl Checks {
+    /// The corrected English of a caption, if anything changed it.
+    pub fn corrected(&self, index: usize) -> Option<&Corrected> {
+        match self.list.get(index)? {
+            // It includes the viewer's.
+            Check::Corrected(corrected) => Some(corrected),
+            _ => self.fix(index),
+        }
+    }
+
+    pub fn fix(&self, index: usize) -> Option<&Corrected> {
+        self.fixes.get(index)?.as_ref()
+    }
 }
 
 /// The Korean of one caption.

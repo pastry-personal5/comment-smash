@@ -6,7 +6,7 @@ This document describes layout and interaction. What each window contains is in 
 
 ## Current behavior
 
-The app opens with the Match setup dialog, with **No match**, the day’s matches, **Choose clubs…** and **Last used**. Settings is a dialog too, opened by the gear in the sidebar. The sidebar, dialogs, pages and help messages have short [transitions](#transitions). It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
+The app opens with the Match setup dialog, with **No match**, the day’s matches, **Choose clubs…** and **Last used**. Settings is a dialog too, opened by the gear in the sidebar. The sidebar, dialogs, pages and help messages have short [transitions](#transitions). It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked and the viewer’s auto-corrections. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
 
 Settings has General, with the oMLX connection and the Highlightly key, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts pages. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
@@ -27,16 +27,19 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 
 ```text
 ┌ Match setup ───────────────────────────── Saturday 2 January · 23:35 ┐
-│ ┌ Match (i) ─────────────── Refresh ┐ ┌ Squads (i) ────────────────┐ │
-│ │ ○ No match                        │ │ Full squads, fetched 23:35 │ │
-│ │   Your time   Stadium time        │ │ Names from Wikipedia       │ │
-│ │ PREMIER LEAGUE                    │ └────────────────────────────┘ │
-│ │ ○ Brighton – Manchester United    │ ┌ Session settings ──────────┐ │
-│ │   21:30       12:30      Finished │ │ Audio source (i)  [ … ▾ ]  │ │
-│ │ ● Arsenal – Ipswich               │ │ Name checking (i)  [ On ]  │ │
-│ │   Sun 00:00   15:00     in 25 min │ │ Korean translation (i) […] │ │
-│ │                                   │ │ Match info (i)     [ On ]  │ │
-│ │ Choose clubs…  Load match sheet…  │ └────────────────────────────┘ │
+│                      Arsenal  vs  Ipswich Town                       │
+│                Premier League · Sun 00:00 · in 25 min                │
+│ ┌ Choose clubs ─────────────────────┐ ┌ Squads (i) ────────────────┐ │
+│ │ Choose clubs…  Load match sheet…  │ │ Full squads, fetched 23:35 │ │
+│ └───────────────────────────────────┘ │ Names from Wikipedia       │ │
+│ ┌ Today’s matches (i) ───── Refresh ┐ │ Refresh squads   Advanced  │ │
+│ │ ○ No match                        │ └────────────────────────────┘ │
+│ │   Your time   Stadium time        │ ┌ Session settings ──────────┐ │
+│ │ PREMIER LEAGUE                    │ │ Audio source (i)  [ … ▾ ]  │ │
+│ │ ○ Brighton – Manchester United    │ │ Name checking (i)  [ On ]  │ │
+│ │   21:30       12:30      Finished │ │ Korean translation (i) […] │ │
+│ │ ● Arsenal – Ipswich               │ │ Match info (i)     [ On ]  │ │
+│ │   Sun 00:00   15:00     in 25 min │ └────────────────────────────┘ │
 │ └───────────────────────────────────┘                                │
 │ Done                                                       [ Start ] │
 └──────────────────────────────────────────────────────────────────────┘
@@ -44,7 +47,7 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 
 The matches are made up, and the Mac is set to Seoul time.
 
-Match setup is where the viewer picks the match and checks the session settings before Start. It is a [large dialog](#large-dialogs) over the captions view. The match list and the cards beside it scroll, and **Start** stays visible.
+Match setup is where the viewer picks the match and checks the session settings before Start. It is a [large dialog](#large-dialogs) over the captions view. The home and away teams are at the top in large text, with the competition and kickoff below, or **No match**. The match list scrolls inside its card, and the cards on the right scroll. **Done** and **Start** stay visible.
 
 **When it shows**
 
@@ -52,7 +55,7 @@ Match setup is where the viewer picks the match and checks the session settings 
 - **Done**, Esc or a click outside closes it. The choices stay.
 - **Start** closes it and begins the session. Floating panels stay open throughout.
 
-**Match list**
+**Today’s matches**, or **Tomorrow’s matches**
 
 - It holds every match with a Premier League club, and loads each time Match setup opens unless it already has [that day's list](architecture/match-info.md#match-list). This happens even with Match info off.
 - The first row is **No match**. It is there even while the list loads or when it fails, and is selected until the viewer or the app selects a match.
@@ -65,9 +68,9 @@ Match setup is where the viewer picks the match and checks the session settings 
 **Choosing a match**
 
 - If exactly one match is playing now or starts within an hour, it is selected. If several qualify, **No match** stays selected. A list that arrives late never changes the viewer's own choice.
-- The last match's clubs or match sheet are not selected again unless both clubs are playing each other in the list. If the list cannot load, **Last used** offers them.
-- Choosing a match sets both clubs and fetches their squads. The line below the list shows the date and time they were fetched, **Refresh squads**, the names in use (**Full squads** or **Matchday lineup**), and a credit linking to each club’s Wikipedia page and the license. **Show Korean pages** lists the Korean pages behind the Korean names.
-- For a club outside the Premier League, the line also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing was found.
+- The last match's clubs or match sheet are not selected again unless both clubs are playing each other in the list. If the list cannot load, **Last used** in the Choose clubs card offers them.
+- Choosing a match sets both clubs and fetches their squads. The Squads card shows the date and time they were fetched, the names in use (**Full squads** or **Matchday lineup**), a credit linking to each club’s Wikipedia page and the license, **Refresh squads** and [**Advanced**](#auto-correction).
+- For a club outside the Premier League, the card also has **Change…**, a menu of the other clubs the search found, plus **None of these**. Choosing a club fetches its squad. **None of these** leaves the club without a squad. The menu is not shown when nothing was found.
 - If a club has no squad, name checking is off for that match and says why.
 - **Choose clubs…** offers two lists of Premier League clubs, which cannot hold the same club. **Load match sheet…** replaces both clubs. The row **No match** clears them.
 
@@ -79,6 +82,24 @@ Match setup is where the viewer picks the match and checks the session settings 
 - **Start** works at any time, including while the list or squads load.
 
 Match info needs a match from the list, two clubs, or a match sheet whose teams are both in the club list. When a lineup arrives during a session, name checking uses it for later captions.
+
+### Auto-correction
+
+**Advanced** in the Squads card opens **Advanced squad settings**, a small dialog over Match setup. It is disabled without a match. It shows how many entries each team has, **Edit auto-correction…**, and **Show Korean pages**, which lists the Korean pages behind the Korean names.
+
+**Edit auto-correction** has a tab for each team and two lists. Return or **Add** adds an entry, and **Delete** removes it. Each change is saved at once, for every match of that team.
+
+- **English → Corrected English** changes misheard words in Corrected English, such as “Sacker” to “Saka”. It works with Name checking on or off, and Korean is translated from the corrected words. Name checking cannot change them again.
+- **English → Korean** tells the translation model which spelling to use, such as “Saka” to “사카”. It matches the corrected English. The model can still write another spelling. “Bukayo Saka” needs its own entry. For a player, it replaces the spelling from Wikipedia.
+- Entries match whole words in confirmed captions. An entry typed in lowercase also matches capitals. One typed with a capital matches only capitals. The longest entry is used first, and each word changes once.
+- The app writes the corrected words as typed, so “holiday” stays lowercase at the start of a sentence.
+- A match uses the entries of both teams. If they disagree, the home team’s is used and the editor says so.
+- An empty side, two equal sides, words that already have an entry, and Korean that is not whole Hangul syllables are refused with a reason.
+- **Done** and the other tab also add an entry that is typed on both sides. Esc drops it. Done and Esc close only the top dialog.
+- Entries cannot change during a session.
+- If the saved file cannot be read, the editor says so, uses no entries and never overwrites the file. If a change cannot be saved, it says that too.
+
+With Name checking off, or when the squads were not ready at Start, Corrected English says that only the auto-corrections are used.
 
 ### Toolbar
 
@@ -118,6 +139,7 @@ Session settings are fixed at Start. During a session, Audio source, Match, Name
 Match setup and Settings are dialogs inside the main window, with the window dimmed behind them.
 
 - Each is 1200 × 700 at first. Dragging the bottom right corner resizes it, down to 800 × 500, and the app saves its size. Esc during the drag brings the old size back. The window always leaves 24 points around it, so it is smaller in a small window.
+- **Advanced squad settings** and **Edit auto-correction** open over Match setup at a fixed size, without a corner to drag.
 - Settings can open over Match setup. Closing it shows Match setup again.
 - The captions keep running behind a dialog. Choosing a screen with ⌘1 or ⌘2 closes every dialog.
 
@@ -143,6 +165,7 @@ A help button is a small bitmap ⓘ to the right of a label, drawn as (i) in the
 | Info delay | Holds back the score and events so they do not appear before your video shows them. |
 | Match | The list holds every match today with a Premier League club. The match tells the app which players to expect. Without one, English captions still work, but names are not checked. |
 | Squads | The players and managers of both clubs, from Wikipedia or your match sheet. Name checking and translation use their names. |
+| Auto-correction | Your own corrections for each team, such as Sacker → Saka. English ones show in Corrected English. Korean ones tell the translation which spelling to use. They apply to confirmed captions from the next Start. |
 | Audio source | System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room. |
 | Highlightly | The service that lists the matches and sends scores, events and lineups. Its free plan limits the requests in a day. Status shows how many are used. |
 | Requests | The app sends the last seconds of audio again and again. Words that stay the same between requests are confirmed. |
@@ -200,7 +223,7 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 - Korean lines break between words.
 - Scrolling is short and smooth. With Reduce Motion on in macOS, it jumps instead.
 
-**Corrected English** adds a caption when its name check finishes, in transcript order. Changed names are underlined. If a check cannot complete, the original English appears with “Not checked”. An unconfirmed caption is not checked, and appears unchanged with “(not confirmed)”.
+**Corrected English** adds a caption when its name check finishes, in transcript order. Changed names and the viewer’s [auto-corrections](#auto-correction) are underlined. If a check cannot complete, the original English appears with “Not checked”. An unconfirmed caption is not checked, and appears unchanged with “(not confirmed)”.
 
 **Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. If translation fails, that place says “Translation unavailable”. An unconfirmed caption is not translated, and its place says “(not confirmed)”. If the squads were not ready at Start, After correction cannot run, and the panel says so.
 

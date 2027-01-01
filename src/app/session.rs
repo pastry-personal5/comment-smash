@@ -16,6 +16,7 @@ use super::status::Reporter;
 use super::translation::{Translating, Translator};
 use crate::domain::audio::{Audio, Interval};
 use crate::domain::captions::Assembly;
+use crate::domain::corrections::Rules;
 use crate::domain::roster::MatchRoster;
 use crate::domain::session::{AudioSource, Failure, Outcome, Snapshot, State};
 
@@ -101,20 +102,25 @@ impl Sessions {
         }
     }
 
-    /// Without `names`, no names are checked. Without `korean`, nothing is translated.
+    /// Without `names`, no names are checked. Without `korean`, nothing is translated. `rules`
+    /// correct the English in any case.
     pub fn start(
         &self,
         source: AudioSource,
         settings: Transcription,
         names: Option<NameChecking>,
         korean: Option<Translating>,
+        rules: Arc<Rules>,
     ) -> Session {
         let session = self.started.fetch_add(1, Ordering::Relaxed) + 1;
         let (stop, stopped) = oneshot::channel();
         let (rosters, newer_rosters) = mpsc::unbounded_channel();
         let checks_names = names.is_some();
-        let names = names
-            .map(|names| Checker::new(self.texts.clone(), self.status.clone(), session, names));
+        let corrects = checks_names || rules.corrects_english();
+        let names = corrects.then(|| {
+            let (texts, status) = (self.texts.clone(), self.status.clone());
+            Checker::new(texts, status, session, names, rules)
+        });
         let translates = korean.is_some();
         let korean = korean.map(|options| {
             Translator::new(self.texts.clone(), self.status.clone(), session, options)
@@ -549,7 +555,13 @@ mod tests {
             mut snapshots,
             work,
             rosters: _rosters,
-        } = sessions.start(AudioSource::SystemAudio, chosen(), names, korean);
+        } = sessions.start(
+            AudioSource::SystemAudio,
+            chosen(),
+            names,
+            korean,
+            Arc::default(),
+        );
         let work = tokio::spawn(work);
         let mut states = vec![snapshots.borrow().state];
         let stopping = tokio::spawn(async move {

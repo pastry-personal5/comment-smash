@@ -38,9 +38,14 @@ Main window
 │   │   └── Problems
 │   └── Cards of the selected page
 ├── Match setup dialog (only when opened)
-│   ├── Match card: No match, match list grouped by competition,
-│   │   Choose clubs, Load match sheet
-│   ├── Squads card: squad status and credits
+│   ├── Home and away teams, competition and kickoff
+│   ├── Choose clubs card: Choose clubs, Load match sheet, Last used
+│   ├── Today's matches card: No match, match list grouped by competition
+│   ├── Squads card: squad status, credits, Refresh squads
+│   │   └── Advanced squad settings dialog
+│   │       ├── Edit auto-correction dialog: a tab for each team,
+│   │       │   English → Corrected English, English → Korean
+│   │       └── Show Korean pages
 │   ├── Session settings card:
 │   │   Audio source, Name checking, Korean translation, Match info
 │   └── Done, Start
@@ -64,9 +69,10 @@ A dialog shown before a session, over the captions view. [Behavior](ux-gui.md#ma
 | Part | Contains |
 |---|---|
 | Heading | Today's date and time on the Mac |
+| Teams | Home and away teams in large text, with the competition and kickoff |
 | Match list | **No match** first, and **Refresh**. For each match: clubs, Your time, Stadium time and status, under a heading for its competition. Never a score. |
-| Other ways to choose | **Choose clubs…**, **Load match sheet…**, and **Last used** when the list cannot load |
-| Squads | Fetch time, **Refresh squads**, names in use, Wikipedia credits, and **Change…** for an opponent outside the Premier League |
+| Choose clubs | **Choose clubs…**, **Load match sheet…**, and **Last used** when the list cannot load |
+| Squads | Fetch time, **Refresh squads**, names in use, Wikipedia credits, and **Change…** for an opponent outside the Premier League. **Advanced** opens [auto-correction](ux-gui.md#auto-correction) and the Korean pages. |
 | Session settings | Audio source, Name checking, Korean translation, Match info |
 | Actions | **Done** and **Start** |
 

@@ -18,7 +18,7 @@ In scope:
 - **Task 4, Settings dialog:** a gear at the bottom right of the sidebar opens Settings as a dialog, 1200 × 700 at first.
 - **Task 5, Match setup dialog:** the same kind of dialog, with cards, help buttons, and **No match** as the first row of the match list.
 - **Task 6, sidebar:** a tinted main sidebar with SF Symbols, unlike the sidebar beside it.
-- **Task 7, Match setup cards and auto-correction (planned):** the two clubs in large text, two columns of cards, and the viewer's own corrections for each team. [Layout](milestone-49-gui-polish-architecture.md#match-setup-cards-and-auto-correction)
+- **Task 7, Match setup cards and auto-correction:** the two clubs in large text, two columns of cards, and the viewer's own corrections for each team. [Layout](milestone-49-gui-polish-architecture.md#match-setup-cards-and-auto-correction)
 
 Out of scope: styles for Info, colors chosen by the viewer, and deleting captions.
 
@@ -75,15 +75,15 @@ Vivid keeps the P1-M48 limit of 33 ms for p95 between frames, with 800 captions 
 - [x] The time to draw a frame while a dialog opens is measured.
 - [x] `make check` passes with Tasks 3 to 6, and affected docs are updated.
 - [x] A live check on the reference Mac covers Tasks 3 to 6: both dialogs, a help message, the arrow keys, resizing, Settings and Status during a session of 41 seconds, and Stop. A second check after the code review covered its fixes, More, a click outside a dialog, a window of 1200 × 700 and dark mode. ↑ with an empty match list has only a test. Transitions were not judged by eye, and Reduce Motion was not checked live.
-- [ ] The owner approved the plan for Task 7.
-- [ ] Tests cover saving and loading entries for each team, a squad refresh, a missing or damaged file, and empty or duplicate entries.
-- [ ] Tests cover English entries with Name checking on and off: whole words, capitals, “'s”, several words, and two teams that disagree.
-- [ ] Tests show that name checking does not change a word that an entry corrected.
-- [ ] Tests cover Korean entries against the Korean names from Wikipedia, and translation of the corrected English in both modes.
-- [ ] Tests cover opening and closing the three dialogs in order, and that nothing can be edited during a session.
-- [ ] Pictures of Match setup and both new dialogs in light and dark, also at the smallest size, were drawn and checked.
-- [ ] `make check` passes with Task 7, and affected docs are updated.
-- [ ] A live session on the reference Mac uses entries of both kinds.
+- [x] The owner approved the plan for Task 7.
+- [x] Tests cover saving and loading entries for each team, a squad refresh, a missing or damaged file, and empty or duplicate entries.
+- [x] Tests cover English entries with Name checking on and off: whole words, capitals, “'s”, several words, and two teams that disagree.
+- [x] Tests show that name checking does not change a word that an entry corrected.
+- [x] Tests cover Korean entries against the Korean names from Wikipedia, and translation of the corrected English in both modes.
+- [x] Tests cover opening and closing the three dialogs in order, and that nothing can be edited during a session.
+- [x] Pictures of Match setup and both new dialogs in light and dark, also at the smallest size, were drawn and checked. The smallest size, 800 × 500 in a window 1200 points wide, was checked in dark only.
+- [x] `make check` passes with Task 7, and affected docs are updated.
+- [x] A live session on the reference Mac uses entries of both kinds. With Name checking off and **From transcription**, “Festive” became “holiday” and Leeds became “리즈팀” in Korean. An earlier session with **After correction** used the English entry. The Korean entry was typed with the macOS Korean input method. Two teams that disagree, a damaged file and a failed save have only tests.
 - [ ] The owner reviewed Tasks 1 and 2.
 - [ ] The owner reviewed Tasks 3 to 6.
 - [ ] The owner reviewed Task 7.

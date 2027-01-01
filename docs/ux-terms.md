@@ -98,6 +98,9 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Refresh squads | `refresh_roster` | Fetch the two squads again. |
 | Show | `show_result` | Uncover Info for a match that was over when it was chosen. |
 | Show Korean pages | `korean_credits` | List the Korean Wikipedia pages that gave the names. |
+| Advanced | `advanced_squads` | Opens **Advanced squad settings**, with auto-correction and the Korean pages. |
+| Auto-correction | `auto_correction` | The viewer’s own corrections for a team: English to corrected English, and English to Korean. |
+| Edit auto-correction… | `edit_auto_correction` | Add and delete entries. |
 | Load match sheet… | `load_match_sheet` | Use a local YAML file in place of the clubs. |
 | No match | `no_match` | The first row of the match list. Go without clubs or a match sheet. |
 | Start | `start` | Begin a session with the selected settings. |

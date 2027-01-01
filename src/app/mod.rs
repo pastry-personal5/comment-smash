@@ -1,4 +1,5 @@
 pub mod connection;
+pub mod corrections;
 pub mod links;
 pub mod live_text;
 pub mod match_info;

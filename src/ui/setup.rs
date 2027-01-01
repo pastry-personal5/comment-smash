@@ -9,7 +9,7 @@ use jiff::tz::TimeZone;
 use jiff::{Timestamp, civil::Date};
 use std::path::Path;
 
-use super::{App, AudioSource, Message, Topic, local_time, shell, style};
+use super::{App, AudioSource, Dialog, Message, Topic, local_time, shell, style};
 use crate::app::match_list::MatchList;
 use crate::app::rosters::{SheetProblem, Squad};
 use crate::domain::clubs::{CLUBS, Club, Side};
@@ -49,10 +49,21 @@ pub fn view(app: &App) -> Element<'_, Message> {
         button("Load match sheet…")
             .style(style::outlined(false))
             .on_press(Message::PickSheet),
+        last_used(list),
     ]
     .spacing(8);
+    let clubs_card = style::card(
+        text("Choose clubs").size(15).font(style::BOLD).into(),
+        column![ways, app.by_hand.map(by_hand)].spacing(12),
+    );
+    let is_tomorrow = list.day.as_ref().is_some_and(|day| day.is_tomorrow);
+    let day = if is_tomorrow {
+        "Tomorrow’s matches"
+    } else {
+        "Today’s matches"
+    };
     let match_title = row![
-        container(title(app, "Match", Topic::Match)).width(Fill),
+        container(title(app, day, Topic::Match)).width(Fill),
         button(text("Refresh").size(12))
             .padding([3, 10])
             .style(style::outlined(false))
@@ -63,14 +74,31 @@ pub fn view(app: &App) -> Element<'_, Message> {
         match_title.into(),
         column![
             container(matches(list, now, &zone)).height(Fill),
-            ways,
-            app.by_hand.map(by_hand),
-            chosen(list),
+            hides_result(app).then(|| {
+                text("Info hides the result until you press Show.")
+                    .size(12)
+                    .style(style::muted)
+            }),
         ]
         .spacing(12),
     )
     .height(Fill);
     let squads = squads(app).unwrap_or_else(|| note("Choose a match to get its squads."));
+    let has_sheet = list
+        .choice
+        .as_ref()
+        .is_some_and(|choice| choice.sheet.is_some());
+    let has_match = list.choice.is_some();
+    let refresh = (has_match && !has_sheet).then(|| {
+        let can_refresh = !app.rosters.is_loading;
+        button("Refresh squads")
+            .style(style::outlined(false))
+            .on_press_maybe(can_refresh.then_some(Message::RefreshSquads))
+    });
+    let advanced = button("Advanced")
+        .style(style::outlined(false))
+        .on_press_maybe(has_match.then_some(Message::Open(Dialog::Advanced)));
+    let squads = column![squads, row![refresh, advanced].spacing(8)].spacing(10);
     let others = column![
         style::card(title(app, "Squads", Topic::Squads), squads),
         style::card(
@@ -90,8 +118,9 @@ pub fn view(app: &App) -> Element<'_, Message> {
     ];
     column![
         heading,
+        clubs(app, now, &zone),
         row![
-            container(match_card).width(FillPortion(3)),
+            container(column![clubs_card, match_card].spacing(12)).width(FillPortion(3)),
             scrollable(others)
                 .spacing(4)
                 .width(FillPortion(2))
@@ -122,14 +151,59 @@ fn note<'a>(message: impl text::IntoFragment<'a>) -> Element<'a, Message> {
     text(message).style(style::muted).into()
 }
 
-/// Which clubs the next session uses, when the list does not show it.
-fn chosen(list: &MatchList) -> Option<Element<'_, Message>> {
-    let choice = list.choice.as_ref().filter(|choice| {
-        let day = list.day.as_ref();
-        let id = choice.game.as_ref().map(|game| &game.id);
-        !day.is_some_and(|day| day.matches.iter().any(|game| Some(&game.id) == id))
-    })?;
-    Some(text(format!("Chosen: {}", choice.name())).into())
+/// The clubs of the next session in large text, home first, and what is known about the match.
+fn clubs<'a>(app: &'a App, now: Timestamp, zone: &TimeZone) -> Element<'a, Message> {
+    // Less room for the cards, less for the names.
+    let size = if app.dialog_size(Dialog::Setup).height < 620.0 {
+        20
+    } else {
+        30
+    };
+    let name = |name| text(name).size(size).font(style::BOLD);
+    let Some(choice) = &app.matches.choice else {
+        return column![name("No match"), note("Choose clubs or a match below.")]
+            .align_x(Alignment::Center)
+            .width(Fill)
+            .into();
+    };
+    let about = match (&choice.game, &choice.sheet) {
+        (Some(game), _) => {
+            let (now, today) = (now.as_second(), now.to_zoned(zone.clone()).date());
+            let status = game.status(now);
+            let time =
+                (status != MatchStatus::TimeUnknown).then(|| kickoff(game.kickoff, zone, today));
+            let parts = [Some(competition_name(game.competition).into()), time];
+            let parts = parts.into_iter().flatten().chain([status_name(status)]);
+            parts.collect::<Vec<_>>().join(" · ")
+        }
+        (None, Some(sheet)) => file_name(&sheet.path),
+        (None, None) => "Clubs chosen by hand".into(),
+    };
+    column![
+        row![
+            name(choice.home.name()).width(Fill).align_x(Alignment::End),
+            text("vs").size(size * 2 / 3).style(style::muted),
+            name(choice.away.name()).width(Fill),
+        ]
+        .spacing(16)
+        .align_y(Alignment::Center),
+        note(about),
+    ]
+    .align_x(Alignment::Center)
+    .width(Fill)
+    .into()
+}
+
+/// The clubs or the match sheet of the last session, if the list cannot offer them.
+fn last_used(list: &MatchList) -> Option<Element<'_, Message>> {
+    list.failure?;
+    let (home, away) = list.last.as_ref()?;
+    let clubs = format!("{} – {}", home.name(), away.name());
+    let used = list.last_sheet.as_deref().map_or(clubs, file_name);
+    let used = button(text(format!("Last used: {used}")))
+        .style(style::outlined(false))
+        .on_press(Message::UseLast);
+    Some(used.into())
 }
 
 fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<'a, Message> {
@@ -153,13 +227,6 @@ fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<
         lines = lines.push(note("Finding matches…"));
     }
     if let Some(failure) = list.failure {
-        let last = list.last.as_ref().map(|(home, away)| {
-            let clubs = format!("{} – {}", home.name(), away.name());
-            let used = list.last_sheet.as_deref().map_or(clubs, file_name);
-            button(text(format!("Last used: {used}")))
-                .style(style::outlined(false))
-                .on_press(Message::UseLast)
-        });
         lines = lines
             .push(text(failure_message(
                 failure,
@@ -167,13 +234,9 @@ fn matches<'a>(list: &'a MatchList, now: Timestamp, zone: &TimeZone) -> Element<
                 "matches",
             )))
             .push(
-                row![
-                    button("Try again")
-                        .style(style::outlined(false))
-                        .on_press(Message::RefreshMatches),
-                    last,
-                ]
-                .spacing(8),
+                button("Try again")
+                    .style(style::outlined(false))
+                    .on_press(Message::RefreshMatches),
             );
     }
     let Some(day) = &list.day else {
@@ -390,13 +453,8 @@ fn squads(app: &App) -> Option<Element<'_, Message>> {
         let used = small(format!("Names from {}", file_name(&sheet.path)));
         return Some(column![problem, used].spacing(6).into());
     }
-    let refresh = button(text("Refresh squads").size(12))
-        .padding([3, 10])
-        .style(style::outlined(false))
-        .on_press_maybe((!rosters.is_loading).then_some(Message::RefreshSquads));
     if rosters.is_loading {
-        let line = row![small("Fetching squads…".into()).width(Fill), refresh];
-        let line = line.align_y(Alignment::Center);
+        let line = small("Fetching squads…".into());
         return Some(column![problem, line].spacing(6).into());
     }
     let sides = [&choice.home, &choice.away]
@@ -418,11 +476,7 @@ fn squads(app: &App) -> Option<Element<'_, Message>> {
         }
         None => "Without both squads, names cannot be checked.".into(),
     };
-    let mut lines = column![
-        problem,
-        row![small(state).width(Fill), refresh].align_y(Alignment::Center)
-    ]
-    .spacing(6);
+    let mut lines = column![problem, small(state)].spacing(6);
     for (index, (side, squad)) in sides.enumerate() {
         let message = match (squad.failure, squad.roster()) {
             (
@@ -448,10 +502,7 @@ fn squads(app: &App) -> Option<Element<'_, Message>> {
         }
     }
     if oldest.is_some() {
-        lines = lines.push(credits(app, pages()));
-    }
-    if app.korean_credits_open {
-        lines = lines.push(korean_credits(app));
+        lines = lines.push(credits(pages()));
     }
     Some(lines.into())
 }
@@ -495,34 +546,22 @@ fn link<'a>(name: &'a str, address: &str) -> Span<'a, String> {
     span(name).underline(true).link(address.to_owned())
 }
 
-fn credits<'a>(app: &'a App, pages: impl Iterator<Item = &'a Page>) -> Element<'a, Message> {
+fn credits<'a>(pages: impl Iterator<Item = &'a Page>) -> Element<'a, Message> {
     let mut spans = vec![span("Names from Wikipedia: ")];
     for page in pages {
         spans.extend([link(&page.title, &page.link), span(" · ")]);
     }
     spans.push(link("CC BY-SA 4.0", LICENSE));
-    let label = if app.korean_credits_open {
-        "Hide Korean pages"
-    } else {
-        "Show Korean pages"
-    };
-    row![
-        rich_text(spans)
-            .size(12)
-            .style(style::muted)
-            .on_link_click(Message::OpenLink)
-            .width(Fill),
-        button(text(label).size(12))
-            .padding([3, 10])
-            .style(style::outlined(false))
-            .on_press(Message::KoreanCredits),
-    ]
-    .align_y(Alignment::Center)
-    .into()
+    rich_text(spans)
+        .size(12)
+        .style(style::muted)
+        .on_link_click(Message::OpenLink)
+        .width(Fill)
+        .into()
 }
 
 /// The Korean page of each person. Their titles are the Korean names.
-fn korean_credits(app: &App) -> Element<'_, Message> {
+pub fn korean_credits(app: &App) -> Element<'_, Message> {
     let rosters = app.rosters.squads.iter().filter_map(|squad| squad.roster());
     let mut spans = Vec::new();
     for person in rosters.flat_map(|roster| &roster.people) {
@@ -539,7 +578,7 @@ fn korean_credits(app: &App) -> Element<'_, Message> {
         .on_link_click(Message::OpenLink)
         .width(Fill);
     container(scrollable(container(names).padding(padding::right(16))))
-        .max_height(90)
+        .max_height(180)
         .into()
 }
 
@@ -583,11 +622,6 @@ fn session_settings(app: &App) -> Element<'_, Message> {
             help("Match info", Topic::MatchInfo),
             toggler(app.settings.match_info).on_toggle(Message::MatchInfo),
         ),
-        hides_result(app).then(|| {
-            text("Info hides the result until you press Show.")
-                .size(12)
-                .style(style::muted)
-        }),
     ]
     .spacing(10)
     .into()

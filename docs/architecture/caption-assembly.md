@@ -32,6 +32,10 @@ The model proposes pairs of heard words and a roster name, in a fixed JSON form.
 
 A caption with no words that could pass these rules is not sent, and counts as checked and kept.
 
+## Auto-correction entries
+
+The viewer's entries of both teams are fixed at Start as `Rules`. They change a confirmed caption before its name check, and name checking cannot change those words or propose them as misheard. They are kept beside the result of the check, so they also apply when the check fails or is off. Translation uses the corrected text in both modes. A caption whose check fails still gets no Korean with **After correction**. A Korean entry goes to the model like a Korean name, and replaces the roster's spelling of that player, also in the check for wrong names. [Behavior](../ux-gui.md#auto-correction) · [Storage](rosters-and-storage.md#auto-correction-entries)
+
 ## Optional Korean translation
 
 Phase 1 v1.0.0 supports English-to-Korean text translation. Korean translation defaults to **Off**. The viewer selects a [translation mode](../ux-terms.md#korean-translation-modes) before Start, and the session keeps that choice through Stop.
@@ -39,7 +43,7 @@ Phase 1 v1.0.0 supports English-to-Korean text translation. Korean translation d
 | Mode | English input for each confirmed caption span |
 |---|---|
 | Off | No translation requests. |
-| From transcription | Translate the original English as soon as the caption is confirmed. The input remains original English when name checking is also enabled. |
+| From transcription | Translate the original English as soon as the caption is confirmed. Apart from the viewer's own entries, the input remains original English when name checking is also enabled. |
 | After correction | Requires name checking. Wait for the name check and translate corrected English when it accepts a change, or original English when it completes and keeps it. If the check cannot complete, mark the Korean caption unavailable for that span. |
 
 Send text directly to Hy-MT3-7B in local oMLX with the [recommended prompt and settings](../research/translation-settings.md). Include the [Korean names](rosters-and-storage.md#korean-names) of only the roster members named in that caption, because a full list led to wrong players. Send the Korean of the football phrases in the caption the same way. Check each reply, and mark it unavailable if it [fails the checks](../research/translation-settings.md#check-every-reply). Keep translation work bounded and subordinate to recognition so a slow or unavailable translation model cannot prevent English caption startup, stall English captions or extend Stop. Mark skipped or failed work as unavailable for the affected span. Key results by session, span, mode and input revision. Attach each result to its English span in transcript order, including when replies arrive out of order. Ignore stale replies and cancel remaining translation work by terminal snapshot publication. Keep completed Korean captions with the final English transcript.

@@ -10,9 +10,9 @@ use std::sync::Arc;
 
 use adapters::settings_file::{KeyFile, SettingsFile};
 use adapters::{
-    capture::Capture, config, guardian::Guardian, highlightly::Highlightly, links::MacLinks,
-    logging, match_sheet::MatchSheets, omlx::Omlx, replay::Replay, rolling::Rolling,
-    roster_files::RosterFiles, web::Web, wikipedia::Wikipedia,
+    capture::Capture, config, correction_file::CorrectionFile, guardian::Guardian,
+    highlightly::Highlightly, links::MacLinks, logging, match_sheet::MatchSheets, omlx::Omlx,
+    replay::Replay, rolling::Rolling, roster_files::RosterFiles, web::Web, wikipedia::Wikipedia,
 };
 use app::connection::{Connection, ServiceKey};
 use app::match_list::MatchSource;
@@ -58,6 +58,7 @@ fn main() -> iced::Result {
         roster_source: Arc::new(wikipedia),
         roster_store: Arc::new(RosterFiles::new()),
         sheets: Arc::new(MatchSheets),
+        correction_store: Arc::new(CorrectionFile::new()),
         highlightly_key,
     };
     let before_quit = move || {

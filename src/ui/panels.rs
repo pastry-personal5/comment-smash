@@ -166,7 +166,14 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
             Some("Choose a match before Start. Names are checked against its squads.")
         }
         Panel::Corrected => {
-            (!app.settings.name_checking.is_on).then_some("Turn on Name checking in More (⋯).")
+            let is_used = app.settings.name_checking.is_on
+                || app
+                    .corrections
+                    .rules(app.matches.choice.as_ref())
+                    .corrects_english();
+            (!is_used).then_some(
+                "Turn on Name checking in More (⋯), or add auto-correction entries in Match setup.",
+            )
         }
         Panel::Korean => (app.settings.korean_translation == KoreanMode::Off)
             .then_some("Turn on Korean translation in More (⋯)."),
@@ -190,7 +197,7 @@ fn body(app: &App, panel: Panel) -> Element<'_, Message> {
         return note(needs_match.unwrap_or("Captions appear here after Start."));
     };
     let ran = match panel {
-        Panel::Corrected => session.name_checking,
+        Panel::Corrected => session.name_checking || session.snapshot.checks.is_some(),
         Panel::Korean => session.korean != KoreanMode::Off,
         _ => true,
     };
@@ -437,15 +444,26 @@ fn corrected<'a>(look: &Look<'a>, checks: &'a Checks, mut list: Captions<'a>) ->
         let message = "oMLX does not have the name checking model. Choose another in Settings.";
         list = list.push(text(message).size(12).style(text::danger));
     }
+    if !look.session.checks_names {
+        let why = if look.session.name_checking {
+            "The squads were not ready at Start, so only your auto-corrections are used."
+        } else {
+            "Name checking is off, so only your auto-corrections are used."
+        };
+        list = list.push(text(why).size(12).style(style::muted));
+    }
     let captions = look.session.snapshot.captions.iter().zip(&checks.list);
     let finished = captions.take_while(|(_, check)| **check != Check::Waiting);
     for (index, (caption, check)) in finished.enumerate().skip(look.visible.start) {
+        let words = match checks.corrected(index) {
+            Some(corrected) => look.words(&corrected.text, &corrected.names),
+            None => look.words(&caption.text, &[]),
+        };
         let content = match check {
-            Check::Kept | Check::Waiting => look.words(&caption.text, &[]),
-            Check::Corrected(corrected) => look.words(&corrected.text, &corrected.names),
+            Check::Kept | Check::Waiting | Check::Corrected(_) => words,
             Check::NotConfirmed => look.not_confirmed(caption),
             Check::NotChecked => column![
-                look.words(&caption.text, &[]),
+                words,
                 text("Not checked")
                     .size(look.size() as f32 * 0.75)
                     .style(look.quiet_style())

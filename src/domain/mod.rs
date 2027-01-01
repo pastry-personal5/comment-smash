@@ -3,6 +3,7 @@
 pub mod audio;
 pub mod captions;
 pub mod clubs;
+pub mod corrections;
 pub mod live_text;
 pub mod marks;
 pub mod match_info;

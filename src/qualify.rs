@@ -159,6 +159,7 @@ async fn replay() {
         settings: Default::default(),
         game: Some(translation::game(&recording)),
         roster: Some(names::full(&recording)),
+        rules: Arc::default(),
     });
     let lineup_after = env::var("COMMENT_SMASH_LINEUP").ok();
     let mut lineup = lineup_after.map(|at| {
@@ -182,6 +183,7 @@ async fn replay() {
         settings,
         checks_names,
         translating,
+        Arc::default(),
     );
     tokio::spawn(work);
     let memory = Arc::new(AtomicU64::new(0));

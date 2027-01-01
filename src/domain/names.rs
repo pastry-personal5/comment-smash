@@ -65,6 +65,15 @@ pub fn words(text: &str) -> Vec<Word> {
     words
 }
 
+/// Whether any of these words is in one of the places.
+fn is_kept(words: &[Word], kept: &[Range<usize>]) -> bool {
+    let mut places = kept.iter();
+    places.any(|at| {
+        let mut words = words.iter();
+        words.any(|word| word.at.start < at.end && at.start < word.at.end)
+    })
+}
+
 fn joined(words: &[Word]) -> String {
     words.iter().map(|word| word.folded.as_str()).collect()
 }
@@ -121,17 +130,23 @@ impl<'a> Names<'a> {
     }
 
     /// Whether a caption holds words that a fix could be accepted for. If not, asking the model
-    /// is pointless.
-    pub fn may_need_a_fix(&self, caption: &str) -> bool {
+    /// is pointless. The places in `kept` stay as they are.
+    pub fn may_need_a_fix(&self, caption: &str, kept: &[Range<usize>]) -> bool {
         let words = words(caption);
         (1..=MOST_WORDS).any(|length| {
             let mut places = words.windows(length);
-            places.any(|heard| self.heard_as(caption, heard).is_some())
+            places.any(|heard| !is_kept(heard, kept) && self.heard_as(caption, heard).is_some())
         })
     }
 
-    /// Applies the fixes that can be trusted. `None` if there are none.
-    pub fn correct(&self, caption: &str, fixes: &[Fix]) -> Option<Corrected> {
+    /// Applies the fixes that can be trusted. `None` if there are none. The places in `kept` were
+    /// changed before. They stay, and count as changed.
+    pub fn correct(
+        &self,
+        caption: &str,
+        kept: &[Range<usize>],
+        fixes: &[Fix],
+    ) -> Option<Corrected> {
         let spoken = words(caption);
         let mut accepted: Vec<(Range<usize>, &str)> = Vec::new();
         for fix in fixes {
@@ -151,6 +166,9 @@ impl<'a> Names<'a> {
             };
             let proposed = fold(&fix.name);
             let known = self.known.iter().find(|(known, _)| *known == proposed);
+            if is_kept(place, kept) {
+                continue;
+            }
             let Some(form) = self.heard_as(caption, place) else {
                 continue;
             };
@@ -170,10 +188,11 @@ impl<'a> Names<'a> {
                 .filter(|(o, _)| o.start < at.end && at.start < o.end);
             shared.count() == 1
         });
-        accepted.sort_by_key(|(at, _)| at.start);
         if accepted.is_empty() {
             return None;
         }
+        accepted.extend(kept.iter().map(|at| (at.clone(), &caption[at.clone()])));
+        accepted.sort_by_key(|(at, _)| at.start);
         let (mut text, mut names, mut from) = (String::new(), Vec::new(), 0);
         for (at, name) in accepted {
             text.push_str(&caption[from..at.start]);
@@ -352,8 +371,8 @@ pub mod tests {
         let fixes: Vec<_> = fixes.iter().map(fix).collect();
         let squads = squads();
         let names = Names::new(&squads);
-        let corrected = names.correct(caption, &fixes);
-        assert!(corrected.is_none() || names.may_need_a_fix(caption));
+        let corrected = names.correct(caption, &[], &fixes);
+        assert!(corrected.is_none() || names.may_need_a_fix(caption, &[]));
         corrected
     }
 
@@ -451,7 +470,7 @@ pub mod tests {
         let squads = squads();
         let names = Names::new(&squads);
         for caption in ["Rice finds Haaland.", "What a save!", "", "It is 2 1 now"] {
-            assert!(!names.may_need_a_fix(caption), "{caption}");
+            assert!(!names.may_need_a_fix(caption, &[]), "{caption}");
         }
     }
 }

@@ -111,6 +111,34 @@ pub struct Named<'a> {
     unknown: Vec<&'a str>,
     /// The caption is a name and nothing else, such as “Mac Allister.”
     is_only_name: bool,
+    /// The Korean of the viewer's entries, which is right even if it names someone.
+    own: Vec<&'a str>,
+}
+
+impl<'a> Named<'a> {
+    /// Adds the viewer's spellings of places in the caption, which replace the others.
+    pub fn add_own(&mut self, caption: &'a str, own: Vec<(Range<usize>, &'a str)>) {
+        for (at, korean) in own {
+            let heard = &caption[at.clone()];
+            // Every spelling is a slice of the caption.
+            let place = |part: &str| {
+                let start = part.as_ptr() as usize - caption.as_ptr() as usize;
+                start..start + part.len()
+            };
+            let holds = |a: &Range<usize>, b: &Range<usize>| a.start <= b.start && b.end <= a.end;
+            self.own.push(korean);
+            let mut others = self.spellings.iter().map(|(part, _)| place(part));
+            // “Bukayo Saka” has its own spelling, whatever “Saka” is.
+            if others.any(|other| other != at && holds(&other, &at)) {
+                continue;
+            }
+            self.spellings.retain(|(part, _)| {
+                let other = place(part);
+                *part != heard && (other.end <= at.start || at.end <= other.start)
+            });
+            self.spellings.push((heard, korean));
+        }
+    }
 }
 
 /// The football terms in a caption, and their Korean.
@@ -130,7 +158,7 @@ pub struct SpokenForm<'a> {
     parts: Vec<(String, bool)>,
 }
 
-fn is_capital(text: &str) -> bool {
+pub fn is_capital(text: &str) -> bool {
     text.starts_with(char::is_uppercase)
 }
 
@@ -158,24 +186,33 @@ pub fn spoken_names<'f, 'a>(
     let mut taken = vec![false; spoken.len()];
     let mut found = Vec::new();
     for SpokenForm { form, parts } in forms {
-        if parts.is_empty() {
-            continue;
-        }
-        for start in 0..(spoken.len() + 1).saturating_sub(parts.len()) {
-            let place = start..start + parts.len();
-            let mut pairs = spoken[place.clone()].iter().zip(parts);
-            let is_same = pairs.all(|(word, (part, has_capital))| {
-                word.folded == *part
-                    // “rice” is not Rice, but “Van Dijk” is van Dijk.
-                    && (is_capital(&caption[word.at.clone()]) || !has_capital)
-            });
-            if is_same && !taken[place.clone()].contains(&true) {
+        for place in places_of(caption, spoken, parts) {
+            if !taken[place.clone()].contains(&true) {
                 taken[place.clone()].fill(true);
                 found.push((place, form));
             }
         }
     }
     found
+}
+
+/// Where these folded words are in `spoken`. Each says whether it needs a capital.
+pub fn places_of(caption: &str, spoken: &[Word], parts: &[(String, bool)]) -> Vec<Range<usize>> {
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    let places = spoken.windows(parts.len()).enumerate();
+    places
+        .filter(|(_, place)| {
+            let mut pairs = place.iter().zip(parts);
+            pairs.all(|(word, (part, has_capital))| {
+                word.folded == *part
+                    // “rice” is not Rice, but “Van Dijk” is van Dijk.
+                    && (is_capital(&caption[word.at.clone()]) || !has_capital)
+            })
+        })
+        .map(|(start, _)| start..start + parts.len())
+        .collect()
 }
 
 /// The names in one caption.
@@ -218,18 +255,8 @@ pub fn checked(
     if !reply.contains(char::is_alphanumeric) {
         return Err(Rejection::Empty);
     }
-    let mut lowercase = 0;
-    for letter in reply.chars() {
-        // “VAR” and “xG” are fine, and “quite” is not.
-        lowercase = if letter.is_ascii_lowercase() {
-            lowercase + 1
-        } else {
-            0
-        };
-        let is_known = letter.is_ascii() || matches!(letter, '가'..='힣');
-        if lowercase == 3 || (letter.is_alphabetic() && !is_known) {
-            return Err(Rejection::Foreign);
-        }
+    if is_foreign(&reply) {
+        return Err(Rejection::Foreign);
     }
     let is_named = |person: &Person| {
         named
@@ -259,6 +286,7 @@ pub fn checked(
                 form.chars().count() > 1
                     // Someone in the caption has this name as well.
                     && !right.iter().any(|korean| contains(&korean.full, form))
+                    && !named.own.iter().any(|korean| contains(korean, form))
                     && contains(&reply, form)
             })
         })
@@ -272,6 +300,21 @@ pub fn checked(
     Ok(match name {
         Some(name) if !name.is_empty() => format!("{name}{}", &reply[text.len()..]),
         _ => reply,
+    })
+}
+
+/// Whether a Korean text holds another script, or English words.
+pub fn is_foreign(text: &str) -> bool {
+    let mut lowercase = 0;
+    text.chars().any(|letter| {
+        // “VAR” and “xG” are fine, and “quite” is not.
+        lowercase = if letter.is_ascii_lowercase() {
+            lowercase + 1
+        } else {
+            0
+        };
+        let is_known = letter.is_ascii() || matches!(letter, '가'..='힣');
+        lowercase == 3 || (letter.is_alphabetic() && !is_known)
     })
 }
 

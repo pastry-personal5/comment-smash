@@ -15,7 +15,8 @@ use super::session::Pending;
 use super::status::Reporter;
 use super::translation::{Question, Reply};
 use crate::domain::captions::Caption;
-use crate::domain::names::{Fix, Names};
+use crate::domain::corrections::Rules;
+use crate::domain::names::{Corrected, Fix, Names};
 use crate::domain::roster::MatchRoster;
 use crate::domain::session::{Check, Checks};
 use crate::domain::status::{Feature, Problem, RequestFailure, Response};
@@ -69,21 +70,31 @@ pub struct NameChecking {
 struct Running {
     /// Which caption it is about. `None` for the request that loads the model.
     caption: Option<usize>,
-    text: Arc<str>,
+    /// After the viewer's corrections, which stay.
+    text: Corrected,
     /// The roster it started with.
     roster: Arc<MatchRoster>,
     sent: Instant,
     answer: Pending<Result<Answer, RequestFailure>>,
 }
 
-/// The checks of one session.
+fn unchanged(text: Arc<str>) -> Corrected {
+    Corrected {
+        text,
+        names: [].into(),
+    }
+}
+
+/// The checks of one session, and the viewer's own corrections, which need no model.
 pub struct Checker {
     model: Arc<dyn TextModel>,
     status: Reporter,
     session: u64,
-    name: String,
-    roster: Arc<MatchRoster>,
-    waiting: VecDeque<(usize, Arc<str>)>,
+    rules: Arc<Rules>,
+    /// The model and the roster. `None` if only the viewer's corrections are used.
+    names: Option<(String, Arc<MatchRoster>)>,
+    /// Each caption after the viewer's corrections.
+    waiting: VecDeque<(usize, Corrected)>,
     running: Option<Running>,
     checks: Checks,
 }
@@ -93,23 +104,21 @@ impl Checker {
         model: Arc<dyn TextModel>,
         status: Reporter,
         session: u64,
-        NameChecking {
-            model: name,
-            roster,
-        }: NameChecking,
+        names: Option<NameChecking>,
+        rules: Arc<Rules>,
     ) -> Self {
         let mut checker = Self {
             model,
             status,
             session,
-            name,
-            roster: Arc::new(roster),
+            rules,
+            names: names.map(|names| (names.model, Arc::new(names.roster))),
             waiting: VecDeque::new(),
             running: None,
             checks: Checks::default(),
         };
         // Loads the model, so that the first caption does not wait for it.
-        checker.ask(None, "Kickoff.".into());
+        checker.ask(None, unchanged("Kickoff.".into()));
         checker
     }
 
@@ -120,26 +129,41 @@ impl Checker {
     /// Uses a newer roster of the same clubs for the checks that start after this.
     pub fn use_roster(&mut self, roster: MatchRoster) {
         let clubs = |roster: &MatchRoster| roster.clubs.each_ref().map(|club| club.club.clone());
-        if roster.revision > self.roster.revision && clubs(&roster) == clubs(&self.roster) {
+        let Some((_, used)) = &mut self.names else {
+            return;
+        };
+        if roster.revision > used.revision && clubs(&roster) == clubs(used) {
             tracing::info!(
                 session_id = self.session,
                 revision = roster.revision,
                 "newer roster in use"
             );
-            self.roster = Arc::new(roster);
+            *used = Arc::new(roster);
         }
     }
 
     /// Takes in the captions that were added since the last call.
     pub fn note(&mut self, captions: &[Caption]) {
         for (index, caption) in captions.iter().enumerate().skip(self.checks.list.len()) {
-            if !caption.confirmed {
-                self.checks.list.push(Check::NotConfirmed);
-            } else if !Names::new(&self.roster).may_need_a_fix(&caption.text) {
-                self.checks.list.push(Check::Kept);
+            let fix = self.rules.correct(&caption.text);
+            let fix = fix.filter(|_| caption.confirmed);
+            let text = fix.clone();
+            let text = text.unwrap_or_else(|| unchanged(caption.text.clone()));
+            let roster = self.names.as_ref().map(|(_, roster)| roster);
+            let is_doubtful = |roster: &Arc<MatchRoster>| {
+                Names::new(roster).may_need_a_fix(&text.text, &text.names)
+            };
+            let check = if !caption.confirmed {
+                Check::NotConfirmed
+            } else if roster.is_some_and(is_doubtful) {
+                Check::Waiting
             } else {
-                self.checks.list.push(Check::Waiting);
-                self.waiting.push_back((index, caption.text.clone()));
+                Check::Kept
+            };
+            self.checks.fixes.push(fix);
+            self.checks.list.push(check.clone());
+            if check == Check::Waiting {
+                self.waiting.push_back((index, text));
                 if self.waiting.len() > MOST_WAITING
                     && let Some((oldest, _)) = self.waiting.pop_front()
                 {
@@ -182,14 +206,18 @@ impl Checker {
         }
     }
 
-    fn ask(&mut self, caption: Option<usize>, text: Arc<str>) {
-        let instructions = instructions(&self.roster);
-        let answer = self.model.find_names(&self.name, &instructions, &text);
+    fn ask(&mut self, caption: Option<usize>, text: Corrected) {
+        let Some((model, roster)) = &self.names else {
+            return;
+        };
+        let answer = self
+            .model
+            .find_names(model, &instructions(roster), &text.text);
         let deadline = caption.map_or(FIRST_DEADLINE, |_| DEADLINE);
         self.running = Some(Running {
             caption,
             text,
-            roster: self.roster.clone(),
+            roster: roster.clone(),
             sent: Instant::now(),
             answer: Box::pin(async move {
                 let answer = timeout(deadline, answer).await;
@@ -205,8 +233,9 @@ impl Checker {
             Ok(answer) => {
                 let response = Response::text(took, answer.tokens, answer.generating);
                 self.status.response(Feature::NameChecking, response);
+                let Corrected { text, names: kept } = &running.text;
                 let names = Names::new(&running.roster);
-                let corrected = names.correct(&running.text, &answer.fixes);
+                let corrected = names.correct(text, kept, &answer.fixes);
                 corrected.map_or(Check::Kept, Check::Corrected)
             }
             Err(failure) => {
@@ -335,7 +364,13 @@ pub mod tests {
 
     fn checker(script: &Arc<Script>) -> (Checker, Status) {
         let (status, reporter) = Status::new(Arc::new(Silent));
-        let checker = Checker::new(script.clone(), reporter, 1, checking());
+        let checker = Checker::new(
+            script.clone(),
+            reporter,
+            1,
+            Some(checking()),
+            Arc::default(),
+        );
         (checker, status)
     }
 
@@ -511,5 +546,61 @@ pub mod tests {
         assert_eq!(shown(&checker), ["NotChecked", "Kept", "NotChecked"]);
         status.collect();
         assert_eq!(status.problems.new, 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_viewers_corrections_stay_whatever_the_check_does() {
+        use crate::domain::corrections::{Entries, tests::entries};
+        let home = entries(&[("Harlan", "Harland"), ("Sacker", "Saka")], &[]);
+        let rules = Arc::new(Rules::new(&home, &Entries::default()));
+        let script = Arc::new(Script::default());
+        let refused = vec![Fix {
+            heard: "Harland".into(),
+            name: "Haaland".into(),
+        }];
+        script.replies.lock().unwrap().extend([
+            (10, Ok(haaland())),
+            (10, Err(RequestFailure::TimedOut)),
+            (10, Ok(refused)),
+        ]);
+        let (status, reporter) = Status::new(Arc::new(Silent));
+        let names = Some(checking());
+        let mut checker = Checker::new(script.clone(), reporter.clone(), 1, names, rules.clone());
+        let texts = [
+            "Sacker finds Harland",
+            "Sacker and Harland",
+            // The viewer wants this name, which the model would change.
+            "Harlan shoots",
+            "Sacker?",
+            "Harlan to Shesko",
+        ];
+        checker.note(&captions(&texts));
+        run(&mut checker, 1000).await;
+        let checks = checker.checks();
+        let corrected = |index| checks.corrected(index).map(|c| &*c.text);
+        assert_eq!(corrected(0), Some("Saka finds Haaland"));
+        let names = &checks.corrected(0).unwrap().names;
+        assert_eq!(names[..], [0..4, 11..18]);
+        assert_eq!(checks.list[1], Check::NotChecked);
+        assert_eq!(corrected(1), Some("Saka and Harland"));
+        assert_eq!(
+            (&checks.list[2], corrected(2)),
+            (&Check::Kept, Some("Harland shoots"))
+        );
+        assert_eq!(
+            (&checks.list[3], corrected(3)),
+            (&Check::NotConfirmed, None)
+        );
+        assert_eq!(corrected(4), Some("Harland to Shesko"));
+        drop(status);
+
+        // Without name checking, nothing is asked.
+        let asked = script.asked.lock().unwrap().len();
+        let mut checker = Checker::new(script.clone(), reporter, 2, None, rules);
+        checker.note(&captions(&texts));
+        assert_eq!(checker.checks().list[0], Check::Kept);
+        let first = checker.checks().corrected(0).unwrap();
+        assert_eq!(&*first.text, "Saka finds Harland");
+        assert_eq!(script.asked.lock().unwrap().len(), asked);
     }
 }

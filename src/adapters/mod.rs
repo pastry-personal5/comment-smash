@@ -1,5 +1,6 @@
 pub mod capture;
 pub mod config;
+pub mod correction_file;
 pub mod guardian;
 pub mod highlightly;
 pub mod links;

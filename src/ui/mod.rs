@@ -1,5 +1,6 @@
 //! The main window, its panels and the floating panels.
 
+mod corrections;
 mod displays;
 mod glide;
 mod info;
@@ -23,11 +24,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use iced::advanced::input_method;
 use iced::futures::stream;
 use iced::keyboard::{self, Key};
 use iced::theme::Mode;
 use iced::widget::Id;
-use iced::widget::operation::{scroll_to, snap_to_end};
+use iced::widget::operation::{focus, scroll_to, snap_to_end};
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::{
     Element, Point, Rectangle, Size, Subscription, Task, Vector, event, mouse, time, window,
@@ -38,6 +40,7 @@ use jiff::tz::TimeZone;
 use tokio::sync::{mpsc, oneshot};
 
 use crate::app::connection::{Connection, Key as ServiceKeyText, ServiceKey};
+use crate::app::corrections::{CorrectionStore, Corrections};
 use crate::app::links::Links;
 use crate::app::live_text::{self, LiveSource, LiveText};
 use crate::app::match_info::{InfoSource, MatchInfo, Received};
@@ -52,6 +55,7 @@ use crate::app::settings::{
 use crate::app::status::{ServiceStatus, Status};
 use crate::app::translation::{Game, Translating};
 use crate::domain::clubs::{Club, Side};
+use crate::domain::corrections::{List, text_of};
 use crate::domain::marks::{Finder, Mark};
 use crate::domain::matches::Competition;
 use crate::domain::pages::Pages;
@@ -60,6 +64,7 @@ use crate::domain::session::{
     AudioSource, Check, Failure, Outcome, Snapshot, State, Translation as Translated,
 };
 use crate::domain::status::{Feature, RequestFailure};
+use corrections::Editing;
 use glide::Glide;
 use motion::{Motion, Shown};
 use settings::{Draft, Notice, Typed};
@@ -98,6 +103,7 @@ pub struct Services {
     pub roster_source: Arc<dyn RosterSource>,
     pub roster_store: Arc<dyn RosterStore>,
     pub sheets: Arc<dyn Sheets>,
+    pub correction_store: Arc<dyn CorrectionStore>,
     pub highlightly_key: Arc<ServiceKey>,
 }
 
@@ -141,6 +147,10 @@ enum Dialog {
     More,
     Setup,
     Settings,
+    /// Of the squads, over Match setup.
+    Advanced,
+    /// The editor of the auto-correction entries, over Advanced.
+    Corrections,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -196,6 +206,7 @@ enum Topic {
     InfoDelay,
     Match,
     Squads,
+    AutoCorrection,
     AudioSource,
     Highlightly,
     Requests,
@@ -224,6 +235,8 @@ struct Session {
     match_name: Option<String>,
     /// Whether names were to be checked. Without squads, they still are not.
     name_checking: bool,
+    /// Whether the names really are checked.
+    checks_names: bool,
     /// Takes the match's players when they become known.
     rosters: mpsc::UnboundedSender<MatchRoster>,
     korean: KoreanMode,
@@ -294,9 +307,9 @@ impl Session {
         let checks = snapshot.captions.iter().zip(checks).enumerate();
         let corrected = checks
             .filter(|(index, _)| visible(Panel::Corrected).contains(index))
-            .map(|(_, (caption, check))| match check {
-                Check::Corrected(corrected) => &corrected.text,
-                _ => &caption.text,
+            .map(|(index, (caption, _))| {
+                let corrected = snapshot.checks.as_ref();
+                text_of(&caption.text, corrected.and_then(|c| c.corrected(index)))
             });
         let captions = snapshot.captions.iter().enumerate();
         let english = captions
@@ -427,8 +440,10 @@ struct App {
     rosters: Rosters,
     /// The match sheet that could not be read.
     sheet_problem: Option<(PathBuf, SheetProblem)>,
-    /// Whether Match setup lists the Korean pages.
+    /// Whether Advanced lists the Korean pages.
     korean_credits_open: bool,
+    corrections: Corrections,
+    editing: Editing,
     info_scroll: InfoScroll,
     problem_scroll: ProblemScroll,
     status: Status,
@@ -496,6 +511,15 @@ enum Message {
     RefreshSquads,
     Opponent(usize, Option<usize>),
     KoreanCredits,
+    /// Shows the entries of the home team or the away team.
+    CorrectionTeam(usize),
+    /// The left or the right side of a new entry.
+    CorrectionTyped(List, usize, Typed),
+    AddCorrection(List),
+    DeleteCorrection(List, usize),
+    FinishCorrections,
+    /// The syllable an input method is building, or `None` when it closed.
+    Composing(Option<Typed>),
     StartOrStop,
     Snapshot(u64, Snapshot),
     AudioSource(AudioSource),
@@ -642,6 +666,8 @@ impl App {
             ),
             sheet_problem: None,
             korean_credits_open: false,
+            corrections: Corrections::load(services.correction_store.clone()),
+            editing: Editing::default(),
             info_scroll: InfoScroll::default(),
             problem_scroll: ProblemScroll::default(),
             status,
@@ -739,6 +765,7 @@ impl App {
             event::listen_with(pressed),
             iced::system::theme_changes().map(Message::Mode),
             event::listen_with(held_pointer),
+            event::listen_with(composed),
             Subscription::run(quit::requests).map(|()| Message::AskToQuit),
         ];
         let status_open = self.screen == Screen::Status;
@@ -855,7 +882,8 @@ impl App {
             && let Some(session) = self.session.as_mut().filter(|session| session.is_running())
             && let Some(roster) = self.rosters.roster()
         {
-            session.use_players(roster.clone());
+            let rules = self.corrections.rules(self.matches.choice.as_ref());
+            session.use_players(rules.respell(roster.clone()));
             has_news = true;
             if has_lineups {
                 let _ = session.rosters.send(roster);
@@ -919,14 +947,27 @@ impl App {
                 self.note_problems_seen();
                 return Task::batch([self.restore_scroll(), self.opened(entered)]);
             }
-            Message::Open(Dialog::Setup) if self.is_running() => {}
+            Message::Open(Dialog::Setup | Dialog::Advanced | Dialog::Corrections)
+                if self.is_running() => {}
+            Message::Open(Dialog::Advanced) if self.matches.choice.is_none() => {}
             Message::Open(dialog) => {
                 let entered = !self.dialogs.contains(&dialog);
                 self.dialogs.retain(|open| *open != dialog);
                 self.dialogs.push(dialog);
                 self.popup = None;
                 return match dialog {
-                    Dialog::More => Task::none(),
+                    Dialog::More | Dialog::Advanced => Task::none(),
+                    Dialog::Corrections => {
+                        let choice = self.matches.choice.as_ref();
+                        let teams = choice.map(|choice| {
+                            [&choice.home, &choice.away].map(|side| side.name().to_owned())
+                        });
+                        self.editing = Editing {
+                            teams: teams.unwrap_or_default(),
+                            ..Editing::default()
+                        };
+                        focus(corrections::field_id(List::English))
+                    }
                     Dialog::Setup => self.open_matches(),
                     Dialog::Settings => self.opened(entered),
                 };
@@ -979,6 +1020,36 @@ impl App {
                 return squads_task(self.rosters.select(side, index));
             }
             Message::KoreanCredits => self.korean_credits_open = !self.korean_credits_open,
+            Message::CorrectionTeam(side) => {
+                if self.add_typed_corrections() {
+                    self.editing = Editing {
+                        teams: std::mem::take(&mut self.editing.teams),
+                        side,
+                        ..Editing::default()
+                    };
+                }
+            }
+            Message::CorrectionTyped(list, side, typed) => {
+                self.editing.drafts[list as usize][side] = typed;
+                self.editing.refusal = None;
+            }
+            Message::AddCorrection(list) => {
+                if self.add_correction(list) {
+                    return focus(corrections::field_id(list));
+                }
+            }
+            Message::DeleteCorrection(list, index) => {
+                let team = self.editing.team().to_owned();
+                self.corrections.delete(&team, list, index);
+                self.editing.refusal = None;
+            }
+            Message::Composing(Some(syllable)) => self.editing.composing = syllable,
+            Message::Composing(None) => self.editing.keep_composed(),
+            Message::FinishCorrections => {
+                if self.add_typed_corrections() {
+                    return self.update(Message::CloseDialog);
+                }
+            }
             Message::ChooseMatch(id) if !self.is_running() => {
                 self.sheet_problem = None;
                 self.by_hand = None;
@@ -1370,7 +1441,8 @@ impl App {
         if self.shows_setup() {
             self.popup = None;
         }
-        self.dialogs.retain(|dialog| *dialog != Dialog::Setup);
+        let of_setup = [Dialog::Setup, Dialog::Advanced, Dialog::Corrections];
+        self.dialogs.retain(|dialog| !of_setup.contains(dialog));
         self.matches.note_used();
         let transcription = self.settings.transcription.clone();
         let model = transcription.model.clone();
@@ -1381,6 +1453,8 @@ impl App {
             model: self.settings.name_checking.model.clone(),
             roster,
         });
+        let checks_names = names.is_some();
+        let rules = Arc::new(self.corrections.rules(self.matches.choice.as_ref()));
         let korean = match self.settings.korean_translation {
             KoreanMode::AfterCorrection if !name_checking => KoreanMode::Off,
             mode => mode,
@@ -1399,11 +1473,12 @@ impl App {
                     .filter(|game| game.competition != Competition::Other)
                     .map(|game| setup::competition_name(game.competition)),
             }),
-            roster: self.rosters.full(),
+            roster: self.rosters.full().map(|roster| rules.respell(roster)),
+            rules: rules.clone(),
         });
         let sessions = &self.services.sessions;
         let source = self.settings.audio_source;
-        let started = sessions.start(source, transcription, names, translating);
+        let started = sessions.start(source, transcription, names, translating, rules.clone());
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
         let mut pages = Pages::default();
@@ -1417,10 +1492,11 @@ impl App {
             model,
             match_name: self.matches.choice.as_ref().map(Choice::name),
             name_checking,
+            checks_names,
             rosters: started.rosters,
             korean,
             pages,
-            players: self.rosters.roster(),
+            players: self.rosters.roster().map(|roster| rules.respell(roster)),
             marks: HashMap::new(),
             tail_marks: Vec::new(),
         });
@@ -2047,6 +2123,20 @@ fn held_pointer(event: iced::Event, _: event::Status, window: window::Id) -> Opt
     }
 }
 
+/// What an input method is building. A text field forgets it when a click takes the focus away.
+fn composed(event: iced::Event, _: event::Status, _: window::Id) -> Option<Message> {
+    let iced::Event::InputMethod(event) = event else {
+        return None;
+    };
+    match event {
+        input_method::Event::Preedit(syllable, _) => {
+            Some(Message::Composing(Some(Typed(syllable))))
+        }
+        input_method::Event::Closed => Some(Message::Composing(None)),
+        _ => None,
+    }
+}
+
 /// A time in seconds since 1970, in the time zone of this Mac.
 fn local_time(at: i64, format: &str) -> String {
     let at = Timestamp::from_second(at).unwrap_or_default();
@@ -2112,6 +2202,7 @@ pub mod tests {
             roster_source: Arc::new(rosters::tests::Stub::default()),
             roster_store: Arc::new(rosters::tests::Stub::default()),
             sheets: Arc::new(rosters::tests::Stub::default()),
+            correction_store: Arc::new(crate::app::corrections::tests::Memory::default()),
             highlightly_key: key(),
         };
         let status = Status::new(Arc::new(Nothing)).0;
@@ -3412,5 +3503,99 @@ pub mod tests {
         send(&mut app, [Message::ClearProblems]);
         assert_eq!(app.problem_scroll.anchor, None);
         assert_eq!(app.problem_scroll.offset, 0.0);
+    }
+
+    #[test]
+    fn auto_correction_is_edited_over_match_setup() {
+        let mut app = app();
+        let open = |app: &mut App| {
+            let dialogs = [Dialog::Setup, Dialog::Advanced, Dialog::Corrections];
+            send(app, dialogs.map(Message::Open));
+        };
+        send(&mut app, [Message::Open(Dialog::Advanced)]);
+        assert_eq!(app.dialog(), Some(Dialog::Setup), "there is no team yet");
+        send(&mut app, [sheet()]);
+        open(&mut app);
+        assert_eq!(app.editing.teams, ["Arsenal", "Wrexham"]);
+        let typed = |list, [heard, written]: [&str; 2]| {
+            let typed = |side, text: &str| Message::CorrectionTyped(list, side, Typed(text.into()));
+            [typed(0, heard), typed(1, written)]
+        };
+        send(&mut app, typed(List::English, ["Sacker", "Saka"]));
+        send(&mut app, [Message::AddCorrection(List::English)]);
+        assert_eq!(app.corrections.of("Arsenal").english.len(), 1);
+        assert_eq!(app.editing.drafts[0], <[Typed; 2]>::default());
+        // A refused entry stays, and keeps the editor open.
+        send(&mut app, typed(List::Korean, ["Saka", "Saka!"]));
+        send(&mut app, [Message::FinishCorrections]);
+        assert_eq!(app.dialog(), Some(Dialog::Corrections));
+        assert!(app.editing.refusal.is_some());
+        send(&mut app, [Message::CorrectionTeam(1)]);
+        assert_eq!(app.editing.side, 0);
+        // **Done** and another team add what was typed on both sides, and Esc drops it.
+        send(&mut app, typed(List::Korean, ["Saka", "사카"]));
+        send(&mut app, [Message::CorrectionTeam(1)]);
+        assert_eq!(app.corrections.of("Arsenal").korean.len(), 1);
+        send(&mut app, typed(List::English, ["Sacker", "Sako"]));
+        send(&mut app, [Message::FinishCorrections]);
+        assert_eq!(app.dialog(), Some(Dialog::Advanced));
+        assert_eq!(app.corrections.of("Wrexham").english.len(), 1);
+        open(&mut app);
+        send(&mut app, typed(List::English, ["Burn", "Byrne"]));
+        for expected in [Some(Dialog::Advanced), Some(Dialog::Setup), None] {
+            press(
+                &mut app,
+                Key::Named(keyboard::key::Named::Escape),
+                Default::default(),
+            );
+            assert_eq!(app.dialog(), expected);
+        }
+        assert_eq!(app.corrections.of("Arsenal").english.len(), 1);
+        open(&mut app);
+        send(&mut app, [Message::DeleteCorrection(List::Korean, 0)]);
+        assert!(app.corrections.of("Arsenal").korean.is_empty());
+
+        // New squads leave the entries alone.
+        let before = app.corrections.of("Arsenal");
+        send(&mut app, [Message::RefreshSquads]);
+        assert_eq!(app.corrections.of("Arsenal"), before);
+
+        // A click on **Done** ends a syllable that the input method was still building.
+        send(&mut app, typed(List::Korean, ["Leeds", "리즈"]));
+        let composing = |syllable: &str| Message::Composing(Some(Typed(syllable.into())));
+        send(
+            &mut app,
+            [composing("티"), composing("팀"), Message::Composing(None)],
+        );
+        send(&mut app, [Message::FinishCorrections]);
+        assert_eq!(app.corrections.of("Arsenal").korean[0].written, "리즈팀");
+        open(&mut app);
+        send(&mut app, [Message::DeleteCorrection(List::Korean, 0)]);
+        // The same if the field closes after the click, and a syllable that was typed counts once.
+        send(&mut app, typed(List::Korean, ["Leeds", "리즈"]));
+        send(
+            &mut app,
+            [composing("팀"), Message::AddCorrection(List::Korean)],
+        );
+        send(&mut app, [Message::Composing(None)]);
+        assert_eq!(app.corrections.of("Arsenal").korean[0].written, "리즈팀");
+        assert_eq!(app.editing.drafts[1], <[Typed; 2]>::default());
+        send(&mut app, [composing("팀"), composing("")]);
+        send(&mut app, typed(List::Korean, ["Leeds", "팀"]));
+        send(&mut app, [Message::Composing(None)]);
+        assert_eq!(app.editing.drafts[1][1].0, "팀");
+
+        // Start closes all three, and nothing opens them during a session.
+        send(&mut app, [Message::StartOrStop]);
+        assert_eq!(app.dialog(), None);
+        open(&mut app);
+        assert_eq!(app.dialog(), None);
+        // Name checking is off, so only the entries are used.
+        let session = app.session.as_ref().unwrap();
+        assert!(!session.checks_names && session.snapshot.checks.is_some());
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        send(&mut app, [Message::NoMatch, Message::StartOrStop]);
+        let session = app.session.as_ref().unwrap();
+        assert!(session.snapshot.checks.is_none());
     }
 }

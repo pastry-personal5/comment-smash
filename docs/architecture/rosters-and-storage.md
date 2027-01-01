@@ -105,6 +105,10 @@ Use one small YAML file per club and one for settings. The data is a handful of 
 - If a save fails, use the fetched roster for this run and log the failure.
 - Run file access off the UI thread.
 
+## Auto-correction entries
+
+`auto-correction.yaml`, beside `settings.yaml`, holds the entries of every team under the team's name, with `schema_version: 1`. Only this account can read it. Every Add and Delete saves the whole file. A file that cannot be read, or has another version, counts as damaged: the app uses no entries and never overwrites it. Logs get only the number of entries.
+
 ## Saved settings
 
 Save the audio source, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**. The clubs or match sheet are the exception: they are [selected again only if they fit the match list](../ux-gui.md#match-setup), and are otherwise offered as **Last used**.

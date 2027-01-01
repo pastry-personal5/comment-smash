@@ -56,16 +56,16 @@ No new dependency is needed.
 
 ## Match setup cards and auto-correction
 
-Planned as Task 7. Nothing here is built yet.
+Task 7, as the owner approved it on 2027-01-01.
 
 ```text
 Match setup
 ├─ Home club vs away club, in large text; **No match** when nothing is chosen
 ├─ Left column
-│  ├─ Choose clubs      → Choose clubs…, Load match sheet…
+│  ├─ Choose clubs      → Choose clubs…, Load match sheet…, Last used
 │  └─ Today's matches   → No match, matches, Refresh
 └─ Right column
-   ├─ Squads            → status, Refresh squads, credits, Advanced
+   ├─ Squads            → status, Refresh squads, credits, Change…, Advanced
    │  └─ Advanced squad settings
    │     ├─ Edit auto-correction…
    │     │  └─ Edit auto-correction, one tab for each team
@@ -77,12 +77,25 @@ Match setup
 
 The clubs, **Done** and **Start** stay visible. The match list and the right column scroll on their own. The matches card says **Tomorrow's matches** when it shows them.
 
-| Question | Proposal |
+| File | Change |
 |---|---|
-| Where are entries saved? | In a file of their own for each team, apart from the squads, so fetching a squad again cannot remove them. |
+| `src/domain/corrections.rs` | New. The entries, and the rules a session uses |
+| `src/app/corrections.rs`, `src/adapters/correction_file.rs` | New. The entries of every team, and their file |
+| `src/app/name_checking.rs`, `src/app/translation.rs` | Entries before the name check and in each translation |
+| `src/ui/corrections.rs` | New. Both dialogs |
+| `src/ui/setup.rs` | The cards |
+
+| Question | Decision |
+|---|---|
+| Where are entries saved? | In one file, `auto-correction.yaml`, by the name of the team. Cup opponents and the teams of a match sheet have no ID to name a file by. It is apart from the squads, so fetching a squad again cannot remove entries. |
 | When are they saved? | At once, after each **Add** or **Delete**. |
-| What does an entry match? | Whole words, without regard to capitals. Empty and duplicate entries are refused. |
-| When do English entries apply? | On each confirmed caption, before name checking and translation. The English panel keeps the original. |
+| What if the file is damaged? | The editor says so and adds nothing, and the app never overwrites it. |
+| What does an entry match? | Whole words. A word typed with a capital matches only words with one, so “Rice” never changes the food. One typed without matches both. |
+| Can entries loop? | No. The longest entry goes first, and each word is replaced once. |
+| When do English entries apply? | Once, on each confirmed caption, before name checking and translation. The English panel keeps the original. |
+| What if a name check fails? | The fixes of the viewer stay, because they are kept apart from the check. **After correction** still gets no Korean for that caption. |
+| What may a Korean entry hold? | Hangul, because the app rejects a translation with other scripts or English words. |
+| How does a Korean entry reach Vivid and the wrong-name check? | For a player of the match, it replaces the Korean name from Wikipedia while the session runs. |
 | Who wins? | An entry, over the name checking model and over a Korean name from Wikipedia. |
 | What about **No match**? | **Advanced** is disabled, because there is no team. |
 | How do the dialogs close? | Esc and **Done** close only the top one. |
@@ -90,8 +103,10 @@ The clubs, **Done** and **Start** stay visible. The match list and the right col
 
 ## Risks and open points
 
-- The Corrected English panel now depends on Name checking. Task 7 must separate the two, in the session and in the messages of the panel.
+- The first Korean syllable typed after the app opens can split, as in “ㅅㅏ” for “사”. Iced or winit causes it, and only once. The editor refuses such an entry.
+- Iced drops a Korean syllable that is still being typed when a click takes the focus away. The editor keeps it and puts it at the end of the Korean field, also if the cursor was in the middle.
 - An entry for a common word changes every caption that has it. The editor has no undo except **Delete**.
+- An entry cannot match words that are split over two captions.
 
 - Big moments are found by word, so the corner of the pitch is colored like a corner kick. A goal kick, goal line, goal area, goal difference, penalty area and penalty box are left out.
 - Another time to clear divides the whole session again, so panels can change at once.

@@ -146,7 +146,7 @@ async fn score() {
             let mut corrected = Vec::new();
             let mut took = Vec::new();
             for (index, (_, text, confirmed)) in run.captions.iter().enumerate() {
-                if !confirmed || !names.may_need_a_fix(text) {
+                if !confirmed || !names.may_need_a_fix(text, &[]) {
                     continue;
                 }
                 let sent = tokio::time::Instant::now();
@@ -160,7 +160,7 @@ async fn score() {
                         continue;
                     }
                 };
-                let change = names.correct(text, &fixes);
+                let change = names.correct(text, &[], &fixes);
                 for fix in &fixes {
                     let is_in = |c: &crate::domain::names::Corrected| {
                         let changed: Vec<_> =

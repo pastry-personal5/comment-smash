@@ -16,6 +16,7 @@ use super::session::Pending;
 use super::settings::{self, TRANSLATION_MODEL};
 use super::status::Reporter;
 use crate::domain::captions::Caption;
+use crate::domain::corrections::Rules;
 use crate::domain::roster::MatchRoster;
 use crate::domain::session::{Check, Checks, Translation, Translations};
 use crate::domain::status::{Feature, Problem, RequestFailure, Response};
@@ -41,8 +42,10 @@ pub struct Translating {
     pub after_correction: bool,
     pub settings: settings::Translation,
     pub game: Option<Game>,
-    /// The full squads. `None` if they were not ready.
+    /// The full squads, with the viewer's Korean spellings. `None` if they were not ready.
     pub roster: Option<MatchRoster>,
+    /// The viewer's entries.
+    pub rules: Arc<Rules>,
 }
 
 /// One request to the model.
@@ -164,6 +167,10 @@ impl Translator {
         }
         for index in std::mem::take(&mut self.unsettled) {
             let check = checks.and_then(|checks| checks.list.get(index));
+            // The viewer's corrections need no waiting.
+            if let Some(fix) = checks.and_then(|checks| checks.fix(index)) {
+                self.english[index] = Some(fix.text.clone());
+            }
             match check.filter(|_| self.options.after_correction) {
                 Some(Check::Waiting) => _ = self.unsettled.insert(index),
                 Some(Check::NotChecked | Check::NotConfirmed) => {
@@ -231,15 +238,21 @@ impl Translator {
         let most = self.options.settings.context_captions;
         let mut earlier: Vec<_> = before.take(most).cloned().collect();
         earlier.reverse();
-        let roster = self.options.roster.clone();
-        let named = roster.as_ref().map(|roster| named(&text, roster));
-        self.ask(Some(index), &text, &named.unwrap_or_default(), &earlier);
+        let (roster, rules) = (self.options.roster.clone(), self.options.rules.clone());
+        let named = names_in(&text, roster.as_ref(), &rules);
+        self.ask(Some(index), &text, &named, &earlier);
     }
 
     fn ask(&mut self, caption: Option<usize>, text: &str, named: &Named, earlier: &[Arc<str>]) {
         let game = self.options.game.as_ref();
         let names = named.spellings.iter().copied();
-        let spellings: Vec<_> = names.chain(terms(text)).collect();
+        let own = |term: &str| {
+            names
+                .clone()
+                .any(|(name, _)| name.eq_ignore_ascii_case(term))
+        };
+        let terms = terms(text).filter(|(term, _)| !own(term));
+        let spellings: Vec<_> = names.clone().chain(terms).collect();
         let answer = self.model.translate(Question {
             model: TRANSLATION_MODEL,
             prompt: prompt(text, earlier, &spellings, game),
@@ -296,9 +309,16 @@ impl Translator {
     fn checked(&self, index: usize, reply: &str) -> Result<String, Rejection> {
         let roster = self.options.roster.as_ref();
         let text = self.english[index].as_deref().unwrap_or_default();
-        let named = roster.map(|roster| named(text, roster));
-        checked(reply, &named.unwrap_or_default(), roster)
+        let named = names_in(text, roster, &self.options.rules);
+        checked(reply, &named, roster)
     }
+}
+
+/// The names in one caption, with the viewer's own spellings.
+fn names_in<'a>(text: &'a str, roster: Option<&'a MatchRoster>, rules: &'a Rules) -> Named<'a> {
+    let mut named = roster.map_or_else(Named::default, |roster| named(text, roster));
+    named.add_own(text, rules.spellings(text));
+    named
 }
 
 #[cfg(test)]
@@ -319,6 +339,7 @@ pub mod tests {
                 competition: Some("FA Cup"),
             }),
             roster: Some(squads()),
+            rules: Arc::default(),
         }
     }
 
@@ -344,6 +365,7 @@ pub mod tests {
     fn checks(list: &[Check]) -> Checks {
         Checks {
             list: list.to_vec(),
+            fixes: Vec::new(),
             model_missing: false,
         }
     }
@@ -587,5 +609,65 @@ pub mod tests {
         assert_eq!(shown(&translator), [no, no, no, "NotConfirmed"]);
         status.collect();
         assert_eq!(status.problems.new, 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn entries_of_the_viewer_reach_the_model() {
+        use crate::domain::corrections::{Entries, tests::entries};
+        let home = entries(
+            &[("Sacker", "Saka")],
+            &[
+                ("Saka", "싸카"),
+                ("White", "와이트"),
+                ("gaffer", "무뇨스 감독"),
+            ],
+        );
+        let rules = Arc::new(Rules::new(&home, &Entries::default()));
+        for after_correction in [false, true] {
+            let script = Arc::new(Script::default());
+            let korean = [
+                "싸카가 슛합니다",
+                "와이트입니다",
+                "무뇨스 감독입니다",
+                "부카요 사카",
+            ];
+            replies(&script, &korean.map(|korean| (10, Ok(korean))));
+            let options = Translating {
+                roster: Some(rules.respell(squads())),
+                rules: rules.clone(),
+                ..translating(after_correction)
+            };
+            let (mut translator, _status) = translator(&script, options);
+            let texts = [
+                "Sacker shoots",
+                "White now",
+                "The gaffer waves",
+                "Bukayo Saka waits",
+            ];
+            let mut checks = checks(&[Check::Kept, Check::Kept, Check::Kept, Check::Kept]);
+            checks.fixes = texts.map(|text| rules.correct(text)).to_vec();
+            translator.note(&captions(&texts), Some(&checks));
+            run(&mut translator, 1000).await;
+            // “감독” with the name of a player who was not named is right, because it is an entry.
+            assert_eq!(shown(&translator), korean);
+            let fixed = [
+                "Saka shoots",
+                "White now",
+                "The gaffer waves",
+                "Bukayo Saka waits",
+            ];
+            assert_eq!(sources(&script), fixed);
+            let asked = script.translated.lock().unwrap();
+            for (at, line) in [
+                (0, "Saka translates to 싸카\n"),
+                (1, "White translates to 와이트\n"),
+                (2, "gaffer translates to 무뇨스 감독\n"),
+                (3, "Bukayo Saka translates to 부카요 사카\n"),
+            ] {
+                let prompt = &asked[at].prompt;
+                assert!(prompt.contains(line), "{prompt}");
+                assert_eq!(prompt.matches(" translates to ").count(), 1, "{prompt}");
+            }
+        }
     }
 }
