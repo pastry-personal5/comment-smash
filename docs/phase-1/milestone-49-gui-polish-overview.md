@@ -18,6 +18,7 @@ In scope:
 - **Task 4, Settings dialog:** a gear at the bottom right of the sidebar opens Settings as a dialog, 1200 × 700 at first.
 - **Task 5, Match setup dialog:** the same kind of dialog, with cards, help buttons, and **No match** as the first row of the match list.
 - **Task 6, sidebar:** a tinted main sidebar with SF Symbols, unlike the sidebar beside it.
+- **Task 7, Match setup cards and auto-correction (planned):** the two clubs in large text, two columns of cards, and the viewer's own corrections for each team. [Layout](milestone-49-gui-polish-architecture.md#match-setup-cards-and-auto-correction)
 
 Out of scope: styles for Info, colors chosen by the viewer, and deleting captions.
 
@@ -37,6 +38,17 @@ For Tasks 3 to 6, the owner also decided on 2027-01-01:
 - **No match** is the default only when the app selects no match by itself. That selection stays as it was.
 - **Transcribe** shows the captions and never opens Match setup.
 - The main sidebar is tinted, with icon and text, at about the width it had.
+
+For Task 7, the owner decided on 2027-01-01:
+
+- The two clubs are at the top, across the dialog. Below them are two columns of cards: **Choose clubs** and the matches on the left, **Squads** and **Session settings** on the right.
+- **Load match sheet…** is beside **Choose clubs…**. **No match** stays the first row of the matches.
+- **Advanced** in Squads opens a dialog, and **Edit auto-correction…** in it opens another.
+- The viewer adds and deletes two kinds of entries: English to corrected English, and English to Korean. They are saved for each team.
+- English entries also work with Name checking off. Translation then uses the corrected English in both modes.
+- Korean entries go to the model as instructions, as the Korean names do. The model can still write another spelling.
+- A match uses the entries of both teams. If they disagree, the home team's entry is used and the editor says so.
+- Entries can change only before Start.
 
 ## Limit
 
@@ -63,8 +75,18 @@ Vivid keeps the P1-M48 limit of 33 ms for p95 between frames, with 800 captions 
 - [x] The time to draw a frame while a dialog opens is measured.
 - [x] `make check` passes with Tasks 3 to 6, and affected docs are updated.
 - [x] A live check on the reference Mac covers Tasks 3 to 6: both dialogs, a help message, the arrow keys, resizing, Settings and Status during a session of 41 seconds, and Stop. A second check after the code review covered its fixes, More, a click outside a dialog, a window of 1200 × 700 and dark mode. ↑ with an empty match list has only a test. Transitions were not judged by eye, and Reduce Motion was not checked live.
+- [ ] The owner approved the plan for Task 7.
+- [ ] Tests cover saving and loading entries for each team, a squad refresh, a missing or damaged file, and empty or duplicate entries.
+- [ ] Tests cover English entries with Name checking on and off: whole words, capitals, “'s”, several words, and two teams that disagree.
+- [ ] Tests show that name checking does not change a word that an entry corrected.
+- [ ] Tests cover Korean entries against the Korean names from Wikipedia, and translation of the corrected English in both modes.
+- [ ] Tests cover opening and closing the three dialogs in order, and that nothing can be edited during a session.
+- [ ] Pictures of Match setup and both new dialogs in light and dark, also at the smallest size, were drawn and checked.
+- [ ] `make check` passes with Task 7, and affected docs are updated.
+- [ ] A live session on the reference Mac uses entries of both kinds.
 - [ ] The owner reviewed Tasks 1 and 2.
 - [ ] The owner reviewed Tasks 3 to 6.
+- [ ] The owner reviewed Task 7.
 - [ ] The owner approved closing P1-M49.
 
 ## Results

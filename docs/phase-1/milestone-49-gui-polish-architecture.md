@@ -54,7 +54,44 @@ No new dependency is needed.
 | Why do dialogs slide and not fade? | Iced cannot fade a group of widgets. Only the backdrop fades. |
 | Why does the captions view not move? | Moving it changes the height of the panels, which would disturb following the newest caption. |
 
+## Match setup cards and auto-correction
+
+Planned as Task 7. Nothing here is built yet.
+
+```text
+Match setup
+├─ Home club vs away club, in large text; **No match** when nothing is chosen
+├─ Left column
+│  ├─ Choose clubs      → Choose clubs…, Load match sheet…
+│  └─ Today's matches   → No match, matches, Refresh
+└─ Right column
+   ├─ Squads            → status, Refresh squads, credits, Advanced
+   │  └─ Advanced squad settings
+   │     ├─ Edit auto-correction…
+   │     │  └─ Edit auto-correction, one tab for each team
+   │     │     ├─ English → corrected English: entries, Delete, Add
+   │     │     └─ English → Korean: entries, Delete, Add
+   │     └─ Show Korean pages
+   └─ Session settings  → Audio source, Name checking, Korean translation, Match info
+```
+
+The clubs, **Done** and **Start** stay visible. The match list and the right column scroll on their own. The matches card says **Tomorrow's matches** when it shows them.
+
+| Question | Proposal |
+|---|---|
+| Where are entries saved? | In a file of their own for each team, apart from the squads, so fetching a squad again cannot remove them. |
+| When are they saved? | At once, after each **Add** or **Delete**. |
+| What does an entry match? | Whole words, without regard to capitals. Empty and duplicate entries are refused. |
+| When do English entries apply? | On each confirmed caption, before name checking and translation. The English panel keeps the original. |
+| Who wins? | An entry, over the name checking model and over a Korean name from Wikipedia. |
+| What about **No match**? | **Advanced** is disabled, because there is no team. |
+| How do the dialogs close? | Esc and **Done** close only the top one. |
+| What about privacy? | Entries stay on this Mac, go only to local oMLX, and are not logged. |
+
 ## Risks and open points
+
+- The Corrected English panel now depends on Name checking. Task 7 must separate the two, in the session and in the messages of the panel.
+- An entry for a common word changes every caption that has it. The editor has no undo except **Delete**.
 
 - Big moments are found by word, so the corner of the pitch is colored like a corner kick. A goal kick, goal line, goal area, goal difference, penalty area and penalty box are left out.
 - Another time to clear divides the whole session again, so panels can change at once.
