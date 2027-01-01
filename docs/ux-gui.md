@@ -8,7 +8,7 @@ This document describes layout and interaction. What each window contains is in 
 
 The app opens on Match setup, with the day’s matches, **Choose clubs…**, **No match** and **Last used**. It fetches the squads of both clubs from Wikipedia, or reads a match sheet. English shows real captions from System audio or Microphone. Info shows the match data and live text. Corrected English shows captions with their names checked. Korean shows translated captions. Status shows real measurements for transcription, name checking, translation and oMLX, and the request counts of Highlightly and the Guardian. The app has the sidebar, toolbar, layouts, floating panels, caption panels, Info, Status, the More dialog, help buttons and shortcuts described below. A message bar gives the reason when a session is interrupted or its last seconds are lost. Its buttons open the macOS audio setting, check oMLX again, or open Settings → Transcribe.
 
-Settings has General, with the oMLX connection and the Highlightly key, Transcribe, Name checking, Translate and Keyboard Shortcuts pages. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
+Settings has General, with the oMLX connection and the Highlightly key, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts pages. The app saves these settings, the audio source, the clubs or match sheet used last, the Name checking, Korean translation and Match info choices, caption size, Show times, the layout, and the places of panels and windows. [P1-M33](phase-1/milestone-33-scaffolding-overview.md)
 
 ## Planned behavior for v1.0.0
 
@@ -105,7 +105,7 @@ One row, in this order:
 6. **Layout**.
 7. **More** (⋯): opens the [More dialog](#more-dialog).
 
-Session settings are fixed at Start. During a session, Audio source, Match, Name checking, Korean translation and the Settings pages for transcription, name checking and translation are disabled, with a line saying they can change after Stop. Panels, layout, caption size, times, appearance, Match info and Info delay can change at any time.
+Session settings are fixed at Start. During a session, Audio source, Match, Name checking, Korean translation and the Settings pages for transcription, name checking and translation are disabled, with a line saying they can change after Stop. Panels, layout, caption size, times, the Appearance page, Match info and Info delay can change at any time.
 
 ### More dialog
 
@@ -184,7 +184,7 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 
 - New captions appear at the bottom of the panel. The panel follows them while the viewer is at the bottom.
 - Scrolling up stops following. A **Latest** button returns to the newest caption.
-- Confirmed text never moves or changes. Provisional text is dimmer and ends with “…”. An unconfirmed caption is marked “(not confirmed)”. None of these relies on color alone.
+- Confirmed text does not change, and moves only when a panel [clears](#clearing-captions). In the Traditional [style](#caption-styles), provisional text is dimmer and ends with “…”. An unconfirmed caption is marked “(not confirmed)”. None of these relies on color alone.
 - A gap in the audio appears as a thin line with a short label, in every panel.
 - Each caption starts with its elapsed time. The same time appears in every panel, so captions can be matched even when the panels are in different windows. **Show times** turns this off.
 - Clicking a caption highlights it in every panel and scrolls the other panels to it. Clicking again clears the highlight. Panels do not otherwise scroll together.
@@ -194,6 +194,37 @@ Hiding a panel does not stop its work, so its captions are complete when it is s
 **Corrected English** adds a caption when its name check finishes, in transcript order. Changed names are underlined. If a check cannot complete, the original English appears with “Not checked”. An unconfirmed caption is not checked, and appears unchanged with “(not confirmed)”.
 
 **Korean** adds a place for each confirmed caption at once, showing “Translating…”, so late replies never push text around. If translation fails, that place says “Translation unavailable”. An unconfirmed caption is not translated, and its place says “(not confirmed)”. If the squads were not ready at Start, After correction cannot run, and the panel says so.
+
+#### Caption styles
+
+**Caption style** in Settings → Appearance applies at once to the three caption panels, docked or floating. Info does not change.
+
+- **Simple** has only confirmed words, so they appear a little later. No text is gray. A Korean caption that is not translated yet is an empty line.
+- **Traditional** is as described above, and is the first-launch choice.
+- **Vivid** uses color and lines. Each kind has its own lines, so nothing relies on color alone:
+
+| Text | Color | Lines under it |
+|---|---|---|
+| Home player or manager | Pink | One thick |
+| Away player or manager | Teal | Two thin |
+| Surname that both clubs share | Normal | One thin |
+| Big moment, such as goal, penalty, corner, offside, card, VAR or save | Orange | One thin |
+| Words that can still change, ending with “…” | Purple | One thin |
+| Corrected name | As its club | One thin line more |
+
+- In Vivid, each time is a filled badge in pink, teal, orange or blue, in turn. A caption has the same badge color in every panel.
+- Light and dark use the same hues, darker on white and brighter on black, and the colors of one theme are about equally bright. A highlighted caption has a faint tint and an outline, so that its colors stay readable.
+- **Name colors** is **Home and away**, as in the table, or **Club colors**, where each Premier League club has its own color. If the clubs look too alike, the away club gets teal or pink. If a club is orange or yellow, big moments are green. A club outside the Premier League has no color of its own, and keeps pink or teal.
+- Names need the squads of both clubs. Korean names also need a known Korean spelling.
+
+#### Clearing captions
+
+**Clear captions automatically** is on at first, and **Clear every** is 120 seconds.
+
+- **English:** the first new caption after that time starts a fresh page. The last old caption moves to the top and the others go away. A caption is never cut, and nothing clears during silence.
+- **Corrected English** and **Korean** follow with their own delay. Each keeps its old page until that page is finished and the first caption of the new one is ready.
+- A panel that the viewer has scrolled up does not clear until it is back at the newest caption.
+- Cleared captions are only hidden. Turning the switch off shows the whole session. After Stop, the last page stays.
 
 ### Info
 
@@ -309,7 +340,7 @@ The message bar still announces problems that need attention. [How values are me
 
 ### Settings
 
-The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
+The Settings screen fills the same 1500 × 900 window and has its own sidebar: General, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
 
 - Changes are saved as they are made. There is no Save button, except for the [oMLX connection](#omlx-connection).
 - Each setting has a one-line explanation. **Restore** returns that page to the recommended values.
@@ -329,6 +360,18 @@ The Settings screen fills the same 1500 × 900 window and has its own sidebar: G
 Top-p and Top-k are disabled at temperature 0, where they have no effect. [Evidence for the translation values](research/translation-settings.md)
 
 The Translate page shows the translation model and whether it is ready, without a choice of model, because the prompt is written for Hy-MT3-7B.
+
+#### Appearance page
+
+Everything here can change during a session, also with **Restore**.
+
+| Setting | Choices | At first |
+|---|---|---|
+| Appearance | Match macOS, Light, Dark | Match macOS |
+| [Caption style](#caption-styles) | Simple, Traditional, Vivid | Traditional |
+| Name colors | Home and away, Club colors. Only for Vivid. | Home and away |
+| [Clear captions automatically](#clearing-captions) | On, Off | On |
+| Clear every | 30, 60, 90, 120, 180, 300 seconds | 120 seconds |
 
 #### oMLX connection
 

@@ -166,7 +166,8 @@ impl KeyStore for KeyFile {
 mod tests {
     use super::*;
     use crate::app::settings::{
-        Appearance, Frame, Host, InfoItem, InfoTab, Layout, Place, Translation,
+        Appearance, CaptionStyle, Frame, Host, InfoItem, InfoTab, Layout, NameColors, Place,
+        Translation,
     };
     use crate::domain::session::AudioSource;
     use std::os::unix::fs::PermissionsExt;
@@ -192,6 +193,10 @@ mod tests {
             info_item: InfoItem::MatchDetails,
             caption_size: 24,
             show_times: false,
+            caption_style: CaptionStyle::Vivid,
+            name_colors: NameColors::Club,
+            clear_captions: false,
+            clear_seconds: 300,
             korean_translation: KoreanMode::AfterCorrection,
             ..Settings::default()
         };
@@ -244,7 +249,7 @@ mod tests {
     fn an_invalid_value_resets_only_itself() {
         let settings = parse(
             "schema_version: 1\nask_before_quitting: maybe\ncaption_size: 900\nshow_times: false\n\
-             unknown: 1\nomlx:\n  host: example.com\n  port: 9000\n\
+             caption_style: loud\nclear_captions: false\nclear_seconds: 7\nunknown: 1\nomlx:\n  host: example.com\n  port: 9000\n\
              korean_translation: after_correction\nname_checking:\n  is_on: maybe\n\
              translation:\n  temperature: 5\n  top_k: 40\n\
              transcription:\n  window_seconds: 7\n  interval_seconds: 2\n\
@@ -253,6 +258,7 @@ mod tests {
         .unwrap();
         let mut expected = Settings {
             show_times: false,
+            clear_captions: false,
             ..Settings::default()
         };
         expected.omlx.port = 9000;

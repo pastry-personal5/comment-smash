@@ -32,7 +32,8 @@ A Settings screen holds [choices that rarely change](ux-information-architecture
 ### English captions
 
 - The newest text can still change. Confirmed text keeps its wording and order.
-- The viewer can tell confirmed, provisional and unconfirmed captions apart.
+- The viewer can tell confirmed, provisional and unconfirmed captions apart. The Simple [caption style](ux-gui.md#caption-styles) leaves provisional words out.
+- Old captions [clear automatically](ux-gui.md#clearing-captions) unless the viewer turns this off.
 - English captions take priority. Name checking and translation never delay or block them.
 - A failed audio source or service gives a reason and leaves existing captions readable.
 

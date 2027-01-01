@@ -14,7 +14,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Status | `status` | The screen that shows how the app and its services are doing. Call the toolbar's state **session status**. |
 | Settings | `settings` | The screen for settings that rarely change. |
 | Settings sidebar | `settings_sidebar` | Switches between Settings pages. |
-| General | `general` | Settings page for appearance, oMLX status and logs. |
+| General | `general` | Settings page for oMLX, the Highlightly key and logs. |
 | Translate | `translate` | Settings page for Korean translation. |
 | Keyboard Shortcuts | `keyboard_shortcuts` | Settings page that lists the shortcuts. They cannot be changed. |
 | Toolbar | `toolbar` | The single row above the panel grid. |
@@ -164,7 +164,11 @@ Use **transcription** for converting speech to English text and **translation** 
 
 | Proposed UI label | Identifier | Meaning |
 |---|---|---|
-| Appearance | `appearance` | Match macOS, Light or Dark. |
+| Appearance | `appearance` | Match macOS, Light or Dark. Also the Settings page that holds it. |
+| Caption style | `caption_style` | How captions look: Simple, Traditional or Vivid. |
+| Name colors | `name_colors` | The colors of names in Vivid: Home and away, or Club colors. |
+| Clear captions automatically | `clear_captions` | Start a fresh page of captions after a set time. |
+| Clear every | `clear_seconds` | The time before captions clear. |
 | Ask before quitting during a session | `ask_before_quitting` | Whether quitting during a session asks first. |
 | Host | `host` | The address of oMLX, always on this Mac. |
 | Port | `port` | The port oMLX listens on. |

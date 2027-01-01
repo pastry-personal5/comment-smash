@@ -1,7 +1,9 @@
 //! Finds the names to send with a caption, and checks the Korean that comes back.
 
-use super::names::{LEAST_SIMILAR_WORD, fold, resemblance, words};
-use super::roster::{MatchRoster, Person};
+use std::ops::Range;
+
+use super::names::{LEAST_SIMILAR_WORD, Word, fold, resemblance, words};
+use super::roster::{Form, MatchRoster, Person};
 
 /// What can follow a name within the same Korean word.
 const ENDINGS: &[&str] = &[
@@ -121,41 +123,75 @@ pub fn terms<'a>(caption: &str) -> impl Iterator<Item = (&'a str, &'a str)> {
     terms.filter(move |(english, _)| spaced.contains(&format!(" {english} ")))
 }
 
-/// Finds whole names, longest first, so a full name also covers its surname.
-pub fn named<'a>(caption: &'a str, roster: &'a MatchRoster) -> Named<'a> {
-    let spoken = words(caption);
-    let korean = roster.korean_names();
-    let mut forms = roster.forms();
-    forms.sort_by_key(|form| std::cmp::Reverse(form.text.split_whitespace().count()));
+/// A way to say a name, ready to be looked for in many captions.
+pub struct SpokenForm<'a> {
+    pub form: Form<'a>,
+    /// Each word, folded, and whether it is written with a capital.
+    parts: Vec<(String, bool)>,
+}
+
+fn is_capital(text: &str) -> bool {
+    text.starts_with(char::is_uppercase)
+}
+
+/// Every name of a roster, longest first, so a full name also covers its surname.
+pub fn spoken_forms(roster: &MatchRoster) -> Vec<SpokenForm<'_>> {
+    let mut forms: Vec<_> = roster
+        .forms()
+        .into_iter()
+        .map(|form| {
+            let parts = form.text.split_whitespace();
+            let parts = parts.map(|part| (fold(part), is_capital(part))).collect();
+            SpokenForm { form, parts }
+        })
+        .collect();
+    forms.sort_by_key(|form| std::cmp::Reverse(form.parts.len()));
+    forms
+}
+
+/// Finds whole names, and the places of their words in `spoken`, the words of the caption.
+pub fn spoken_names<'f, 'a>(
+    caption: &str,
+    spoken: &[Word],
+    forms: &'f [SpokenForm<'a>],
+) -> Vec<(Range<usize>, &'f Form<'a>)> {
     let mut taken = vec![false; spoken.len()];
-    let mut named = Named::default();
-    for form in forms {
-        let parts: Vec<_> = form.text.split_whitespace().collect();
+    let mut found = Vec::new();
+    for SpokenForm { form, parts } in forms {
         if parts.is_empty() {
             continue;
         }
         for start in 0..(spoken.len() + 1).saturating_sub(parts.len()) {
             let place = start..start + parts.len();
-            let is_same = spoken[place.clone()]
-                .iter()
-                .zip(&parts)
-                .all(|(word, part)| {
-                    let is_capital = |text: &str| text.starts_with(char::is_uppercase);
-                    word.folded == fold(part)
+            let mut pairs = spoken[place.clone()].iter().zip(parts);
+            let is_same = pairs.all(|(word, (part, has_capital))| {
+                word.folded == *part
                     // “rice” is not Rice, but “Van Dijk” is van Dijk.
-                    && (is_capital(&caption[word.at.clone()]) || !is_capital(part))
-                });
-            if !is_same || taken[place.clone()].contains(&true) {
-                continue;
+                    && (is_capital(&caption[word.at.clone()]) || !has_capital)
+            });
+            if is_same && !taken[place.clone()].contains(&true) {
+                taken[place.clone()].fill(true);
+                found.push((place, form));
             }
-            taken[place.clone()].fill(true);
-            named.people.extend(&form.people);
-            let heard = &caption[spoken[place.start].at.start..spoken[place.end - 1].at.end];
-            if let Some((_, korean)) = korean.iter().find(|(name, _)| *name == form.text)
-                && !named.spellings.iter().any(|(other, _)| *other == heard)
-            {
-                named.spellings.push((heard, korean));
-            }
+        }
+    }
+    found
+}
+
+/// The names in one caption.
+pub fn named<'a>(caption: &'a str, roster: &'a MatchRoster) -> Named<'a> {
+    let spoken = words(caption);
+    let korean = roster.korean_names();
+    let mut taken = vec![false; spoken.len()];
+    let mut named = Named::default();
+    for (place, form) in spoken_names(caption, &spoken, &spoken_forms(roster)) {
+        taken[place.clone()].fill(true);
+        named.people.extend(&form.people);
+        let heard = &caption[spoken[place.start].at.start..spoken[place.end - 1].at.end];
+        if let Some((_, korean)) = korean.iter().find(|(name, _)| *name == form.text)
+            && !named.spellings.iter().any(|(other, _)| *other == heard)
+        {
+            named.spellings.push((heard, korean));
         }
     }
     let mut said = spoken.iter().map(|word| &caption[word.at.clone()]);
@@ -241,18 +277,36 @@ pub fn checked(
 
 /// Whether a Korean text has this name as whole words, with or without an ending.
 fn contains(text: &str, name: &str) -> bool {
-    let words: Vec<_> = text
-        .split(|letter: char| !letter.is_alphanumeric())
+    !places(text, &korean_words(text), name).is_empty()
+}
+
+/// Where the words of a text are, in bytes.
+pub fn korean_words(text: &str) -> Vec<Range<usize>> {
+    text.split(|letter: char| !letter.is_alphanumeric())
         .filter(|word| !word.is_empty())
-        .collect();
+        .map(|word| {
+            // `word` is a slice of `text`.
+            let start = word.as_ptr() as usize - text.as_ptr() as usize;
+            start..start + word.len()
+        })
+        .collect()
+}
+
+/// Where a Korean text has these words, without an ending that follows them.
+pub fn places(text: &str, words: &[Range<usize>], name: &str) -> Vec<Range<usize>> {
     let parts: Vec<_> = name.split_whitespace().collect();
     let Some((last, first)) = parts.split_last() else {
-        return false;
+        return Vec::new();
     };
-    words.windows(parts.len()).any(|place| {
-        let ending = place[first.len()].strip_prefix(last);
-        place.starts_with(first) && ending.is_some_and(|ending| ENDINGS.contains(&ending))
-    })
+    let places = words.windows(parts.len()).filter(|place| {
+        let mut before = place.iter().zip(first);
+        let ending = text[place[first.len()].clone()].strip_prefix(last);
+        before.all(|(word, part)| text[word.clone()] == **part)
+            && ending.is_some_and(|ending| ENDINGS.contains(&ending))
+    });
+    places
+        .map(|place| place[0].start..place[first.len()].start + last.len())
+        .collect()
 }
 
 #[cfg(test)]

@@ -11,9 +11,9 @@ use super::shell::FIXED;
 use super::{App, Message, SettingsPage, shortcuts, status, style};
 use crate::app::connection::KeySource;
 use crate::app::settings::{
-    Address, Appearance, CONTEXT_CAPTIONS, Host, INTERVAL_SECONDS, MOST_TOKENS,
-    REPETITION_PENALTIES, Settings, TEMPERATURES, TOP_KS, TOP_PS, TRANSLATION_MODEL, Translation,
-    WINDOW_SECONDS,
+    Address, Appearance, CLEAR_SECONDS, CONTEXT_CAPTIONS, CaptionStyle, Host, INTERVAL_SECONDS,
+    MOST_TOKENS, NameColors, REPETITION_PENALTIES, Settings, TEMPERATURES, TOP_KS, TOP_PS,
+    TRANSLATION_MODEL, Translation, WINDOW_SECONDS,
 };
 use crate::domain::status::RequestFailure;
 
@@ -97,6 +97,25 @@ impl fmt::Display for Appearance {
     }
 }
 
+impl fmt::Display for CaptionStyle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Simple => "Simple",
+            Self::Traditional => "Traditional",
+            Self::Vivid => "Vivid",
+        })
+    }
+}
+
+impl fmt::Display for NameColors {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::HomeAndAway => "Home and away",
+            Self::Club => "Club colors",
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Seconds(u32);
 
@@ -144,6 +163,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     };
     let sidebar = column![
         item(SettingsPage::General, "General"),
+        item(SettingsPage::Appearance, "Appearance"),
         item(SettingsPage::Transcribe, "Transcribe"),
         item(SettingsPage::NameChecking, "Name checking"),
         item(SettingsPage::Translate, "Translate"),
@@ -154,6 +174,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .width(180);
     let page = match app.settings_page {
         SettingsPage::General => general(app),
+        SettingsPage::Appearance => appearance(app),
         SettingsPage::Transcribe => transcribe(app),
         SettingsPage::NameChecking => name_checking(app),
         SettingsPage::Translate => translate(app),
@@ -195,9 +216,11 @@ fn labeled<'a>(name: &'a str, about: &'a str) -> Element<'a, Message> {
 }
 
 fn restore(page: SettingsPage, app: &App) -> Element<'static, Message> {
+    // A session fixes nothing on the Appearance page.
+    let can_change = !app.is_running() || page == SettingsPage::Appearance;
     button("Restore")
         .style(style::outlined(false))
-        .on_press_maybe((!app.is_running()).then_some(Message::Restore(page)))
+        .on_press_maybe(can_change.then_some(Message::Restore(page)))
         .into()
 }
 
@@ -206,17 +229,85 @@ fn fixed_note(app: &App) -> Option<Element<'static, Message>> {
         .then(|| text(FIXED).size(12).style(style::muted).into())
 }
 
-fn general(app: &App) -> Element<'_, Message> {
+fn appearance(app: &App) -> Element<'_, Message> {
+    let settings = &app.settings;
+    let colors: Element<'_, Message> = if settings.caption_style == CaptionStyle::Vivid {
+        pick_list(
+            [NameColors::HomeAndAway, NameColors::Club],
+            Some(settings.name_colors),
+            Message::NameColors,
+        )
+        .into()
+    } else {
+        super::shell::fixed(settings.name_colors)
+    };
+    let seconds = Seconds(settings.clear_seconds);
+    let every: Element<'_, Message> = if settings.clear_captions {
+        pick_list(CLEAR_SECONDS.map(Seconds), Some(seconds), |seconds| {
+            Message::ClearSeconds(seconds.0)
+        })
+        .into()
+    } else {
+        super::shell::fixed(seconds)
+    };
     column![
-        text("General").size(17).font(style::BOLD),
+        text("Appearance").size(17).font(style::BOLD),
         style::pair(
             labeled("Appearance", "Light or dark colors in every window."),
             pick_list(
                 [Appearance::MatchMacos, Appearance::Light, Appearance::Dark],
-                Some(app.settings.appearance),
+                Some(settings.appearance),
                 Message::Appearance
             )
         ),
+        style::pair(
+            labeled(
+                "Caption style",
+                "Simple: only confirmed words, so they come a little later.\n\
+                 Traditional: words that can still change are gray.\n\
+                 Vivid: names, big moments and times in color."
+            ),
+            pick_list(
+                [
+                    CaptionStyle::Simple,
+                    CaptionStyle::Traditional,
+                    CaptionStyle::Vivid
+                ],
+                Some(settings.caption_style),
+                Message::CaptionStyle
+            )
+        ),
+        style::pair(
+            labeled(
+                "Name colors",
+                "For Vivid. Club colors change if the two clubs look alike."
+            ),
+            colors
+        ),
+        style::pair(
+            labeled(
+                "Clear captions automatically",
+                "Old captions are only hidden. Turn this off to see them all."
+            ),
+            toggler(settings.clear_captions).on_toggle(Message::ClearCaptions)
+        ),
+        style::pair(
+            labeled(
+                "Clear every",
+                "Corrected English and Korean follow when they are ready."
+            ),
+            every
+        ),
+        restore(SettingsPage::Appearance, app),
+    ]
+    .spacing(16)
+    .max_width(PAGE_WIDTH)
+    .into()
+}
+
+fn general(app: &App) -> Element<'_, Message> {
+    column![
+        text("General").size(17).font(style::BOLD),
         style::pair(
             labeled(
                 "Ask before quitting during a session",
@@ -624,9 +715,15 @@ pub fn restored(page: SettingsPage, settings: &mut Settings) {
     let first = Settings::default();
     match page {
         SettingsPage::General => {
-            settings.appearance = first.appearance;
             settings.ask_before_quitting = first.ask_before_quitting;
             settings.omlx = first.omlx;
+        }
+        SettingsPage::Appearance => {
+            settings.appearance = first.appearance;
+            settings.caption_style = first.caption_style;
+            settings.name_colors = first.name_colors;
+            settings.clear_captions = first.clear_captions;
+            settings.clear_seconds = first.clear_seconds;
         }
         SettingsPage::Transcribe => settings.transcription = first.transcription,
         SettingsPage::NameChecking => settings.name_checking.model = first.name_checking.model,
@@ -653,6 +750,35 @@ mod tests {
         for bad in ["", "0", "65536", "-1", "80a", "8 0"] {
             assert_eq!(port(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn each_page_restores_only_its_own_settings() {
+        let changed = Settings {
+            appearance: Appearance::Dark,
+            caption_style: CaptionStyle::Vivid,
+            name_colors: NameColors::Club,
+            clear_captions: false,
+            clear_seconds: 30,
+            caption_size: 30,
+            ask_before_quitting: false,
+            ..Settings::default()
+        };
+        let mut settings = changed.clone();
+        restored(SettingsPage::General, &mut settings);
+        let expected = Settings {
+            ask_before_quitting: true,
+            ..changed.clone()
+        };
+        assert_eq!(settings, expected);
+        let mut settings = changed;
+        restored(SettingsPage::Appearance, &mut settings);
+        let expected = Settings {
+            caption_size: 30,
+            ask_before_quitting: false,
+            ..Settings::default()
+        };
+        assert_eq!(settings, expected);
     }
 
     #[test]

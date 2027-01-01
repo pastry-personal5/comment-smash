@@ -43,15 +43,19 @@ use crate::app::name_checking::NameChecking;
 use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, SheetProblem, Sheets};
 use crate::app::session::{Pending, Sessions};
 use crate::app::settings::{
-    Appearance, CAPTION_SIZES, Frame, Host, InfoItem, InfoTab, KoreanMode, Saver, Settings,
-    Translation,
+    Appearance, CAPTION_SIZES, CaptionStyle, Frame, Host, InfoItem, InfoTab, KoreanMode,
+    NameColors, Saver, Settings, Translation,
 };
 use crate::app::status::{ServiceStatus, Status};
 use crate::app::translation::{Game, Translating};
 use crate::domain::clubs::{Club, Side};
+use crate::domain::marks::{Finder, Mark};
 use crate::domain::matches::Competition;
+use crate::domain::pages::Pages;
 use crate::domain::roster::{ClubRoster, MatchRoster};
-use crate::domain::session::{AudioSource, Failure, Outcome, Snapshot, State};
+use crate::domain::session::{
+    AudioSource, Check, Failure, Outcome, Snapshot, State, Translation as Translated,
+};
 use crate::domain::status::{Feature, RequestFailure};
 use glide::Glide;
 use settings::{Draft, Notice, Typed};
@@ -126,6 +130,7 @@ enum Screen {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SettingsPage {
     General,
+    Appearance,
     Transcribe,
     NameChecking,
     Translate,
@@ -200,9 +205,105 @@ struct Session {
     /// Takes the match's players when they become known.
     rosters: mpsc::UnboundedSender<MatchRoster>,
     korean: KoreanMode,
+    pages: Pages,
+    /// The people whose names Vivid colors.
+    players: Option<MatchRoster>,
+    /// What Vivid colors in each text that was on screen.
+    marks: HashMap<Arc<str>, Vec<Mark>>,
+    /// The same for the confirmed words of the caption still being spoken.
+    tail_marks: Vec<Mark>,
 }
 
 impl Session {
+    fn use_players(&mut self, roster: MatchRoster) {
+        self.players = Some(roster);
+        self.marks.clear();
+    }
+
+    /// How many captions have their final text in a panel, counted from the first.
+    fn finished(&self, panel: Panel) -> usize {
+        let Snapshot {
+            checks,
+            translations,
+            ..
+        } = &self.snapshot;
+        match (panel, checks, translations) {
+            (Panel::Corrected, Some(checks), _) => {
+                let waiting = checks.list.iter().position(|c| *c == Check::Waiting);
+                waiting.unwrap_or(checks.list.len())
+            }
+            (Panel::Korean, _, Some(translations)) => {
+                let list = &translations.list;
+                let waiting = list.iter().position(|t| *t == Translated::Waiting);
+                waiting.unwrap_or(list.len())
+            }
+            _ => usize::MAX,
+        }
+    }
+
+    /// Begins new pages, and clears the panels that can move to one. Returns those.
+    fn turn_pages(&mut self, settings: &Settings, reading: &[Reading; 3]) -> Vec<Panel> {
+        let first = |pages: &Pages| Panel::CAPTIONS.map(|p| pages.visible(p as usize).start);
+        let before = first(&self.pages);
+        self.pages.set_every(settings.clear_every());
+        // Simple shows nothing of a caption before its first confirmed word.
+        let is_simple = settings.caption_style == CaptionStyle::Simple;
+        let tail = self.snapshot.tail.as_ref();
+        let tail = tail.filter(|tail| !is_simple || !tail.confirmed.is_empty());
+        let starts = self.snapshot.captions.iter().map(|caption| caption.start);
+        self.pages.note(starts.chain(tail.map(|tail| tail.start)));
+        for panel in Panel::CAPTIONS {
+            let following = reading[panel as usize].following;
+            let finished = self.finished(panel);
+            self.pages.turn(panel as usize, finished, following);
+        }
+        let after = first(&self.pages);
+        let panels = Panel::CAPTIONS.into_iter();
+        panels
+            .filter(|panel| before[*panel as usize] != after[*panel as usize])
+            .collect()
+    }
+
+    /// Searches the captions on screen, each only once.
+    fn find_marks(&mut self) {
+        let snapshot = &self.snapshot;
+        let visible = |panel| self.pages.visible(panel as usize);
+        let checks = snapshot.checks.iter().flat_map(|checks| &checks.list);
+        let checks = snapshot.captions.iter().zip(checks).enumerate();
+        let corrected = checks
+            .filter(|(index, _)| visible(Panel::Corrected).contains(index))
+            .map(|(_, (caption, check))| match check {
+                Check::Corrected(corrected) => &corrected.text,
+                _ => &caption.text,
+            });
+        let captions = snapshot.captions.iter().enumerate();
+        let english = captions
+            .filter(|(index, _)| visible(Panel::English).contains(index))
+            .map(|(_, caption)| &caption.text)
+            .chain(corrected);
+        let list = snapshot.translations.iter().flat_map(|list| &list.list);
+        let korean = list
+            .enumerate()
+            .filter(|(index, _)| visible(Panel::Korean).contains(index))
+            .filter_map(|(_, translated)| match translated {
+                Translated::Korean(korean) => Some(korean),
+                _ => None,
+            });
+        let finder = Finder::new(self.players.as_ref());
+        for text in english {
+            if !self.marks.contains_key(text) {
+                self.marks.insert(text.clone(), finder.english(text));
+            }
+        }
+        for text in korean {
+            if !self.marks.contains_key(text) {
+                self.marks.insert(text.clone(), finder.korean(text));
+            }
+        }
+        let tail = snapshot.tail.as_ref();
+        self.tail_marks = tail.map_or(Vec::new(), |tail| finder.english(&tail.confirmed));
+    }
+
     fn is_running(&self) -> bool {
         !matches!(self.snapshot.state, State::Ended(_))
     }
@@ -378,6 +479,10 @@ enum Message {
     Delay(Delay),
     CaptionSize(u32),
     ShowTimes(bool),
+    CaptionStyle(CaptionStyle),
+    NameColors(NameColors),
+    ClearCaptions(bool),
+    ClearSeconds(u32),
     Help(Topic),
     Popup(Popup),
     ClosePopup,
@@ -649,6 +754,7 @@ impl App {
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
+        let is_snapshot = matches!(message, Message::Snapshot(..));
         let task = self.handle(message);
         let choice = self.matches.choice.as_ref();
         let squads = self.rosters.follow(choice, Timestamp::now());
@@ -663,11 +769,13 @@ impl App {
         self.live.follow(followed);
         if let (Some(game), Some(lineups)) = (self.info.game(), self.info.lineups())
             && self.rosters.use_lineups(game, lineups)
-            && let Some(session) = self.session.as_ref().filter(|session| session.is_running())
+            && let Some(session) = self.session.as_mut().filter(|session| session.is_running())
             && let Some(roster) = self.rosters.roster()
         {
+            session.use_players(roster.clone());
             let _ = session.rosters.send(roster);
         }
+        let task = Task::batch([task, self.refresh_captions(is_snapshot)]);
         if self.settings == self.saved {
             return task;
         }
@@ -687,6 +795,36 @@ impl App {
             saver.flush();
         });
         Task::batch([task, save.discard()])
+    }
+
+    /// Clears the caption panels when it is time, and finds what Vivid colors.
+    fn refresh_captions(&mut self, is_snapshot: bool) -> Task<Message> {
+        let Some(session) = &mut self.session else {
+            return Task::none();
+        };
+        // The squads can arrive after Start.
+        if is_snapshot
+            && session.players.is_none()
+            && session.is_running()
+            && let Some(roster) = self.rosters.full()
+        {
+            session.use_players(roster);
+        }
+        let cleared = session.turn_pages(&self.settings, &self.reading);
+        let is_new_style = self.settings.caption_style != self.saved.caption_style;
+        if self.settings.caption_style == CaptionStyle::Vivid
+            && (is_snapshot || is_new_style || !cleared.is_empty())
+        {
+            session.find_marks();
+        }
+        if cleared.is_empty() {
+            return Task::none();
+        }
+        // Otherwise the shorter list looks as if the viewer had scrolled up.
+        for panel in cleared {
+            self.reading[panel as usize] = AT_LATEST;
+        }
+        self.restore_scroll()
     }
 
     fn handle(&mut self, message: Message) -> Task<Message> {
@@ -906,6 +1044,10 @@ impl App {
                     size.clamp(*CAPTION_SIZES.start(), *CAPTION_SIZES.end());
             }
             Message::ShowTimes(show) => self.settings.show_times = show,
+            Message::CaptionStyle(style) => self.settings.caption_style = style,
+            Message::NameColors(colors) => self.settings.name_colors = colors,
+            Message::ClearCaptions(clear) => self.settings.clear_captions = clear,
+            Message::ClearSeconds(seconds) => self.settings.clear_seconds = seconds,
             Message::Help(topic) => {
                 return measure::bounds(help_id(topic))
                     .map(move |bounds| Message::Popup(Popup::Help(topic, bounds)));
@@ -971,6 +1113,10 @@ impl App {
             }
             Message::HideNotice(attempt) if attempt == self.attempt => self.notice = None,
             Message::Tested(..) | Message::HideNotice(_) => {}
+            Message::Restore(SettingsPage::Appearance) => {
+                settings::restored(SettingsPage::Appearance, &mut self.settings);
+                self.use_appearance();
+            }
             // Fixed during a session.
             Message::Host(_)
             | Message::Port(_)
@@ -1003,7 +1149,6 @@ impl App {
             Message::Translation(translation) => self.settings.translation = translation,
             Message::Restore(page) => {
                 settings::restored(page, &mut self.settings);
-                self.use_appearance();
                 self.update_quit_question();
                 if page == SettingsPage::General {
                     return self.connect();
@@ -1162,6 +1307,8 @@ impl App {
         let started = sessions.start(source, transcription, names, translating);
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
+        let mut pages = Pages::default();
+        pages.set_every(self.settings.clear_every());
         self.session = Some(Session {
             snapshot,
             checked: None,
@@ -1173,6 +1320,10 @@ impl App {
             name_checking,
             rosters: started.rosters,
             korean,
+            pages,
+            players: self.rosters.roster(),
+            marks: HashMap::new(),
+            tail_marks: Vec::new(),
         });
         self.highlighted = None;
         self.reading = [AT_LATEST; 3];
@@ -1450,7 +1601,9 @@ impl App {
                         Message::TextModels(attempt, result)
                     })
                 }
-                SettingsPage::General | SettingsPage::KeyboardShortcuts => Task::none(),
+                SettingsPage::General
+                | SettingsPage::Appearance
+                | SettingsPage::KeyboardShortcuts => Task::none(),
             }
         } else {
             Task::none()
@@ -2229,6 +2382,130 @@ pub mod tests {
         assert!(!app.reading[0].following);
         send(&mut app, [Message::Scrolled(Panel::English, 340.0, 0.0)]);
         assert!(app.reading[0].following);
+    }
+
+    /// A session with captions at these seconds, all checked and translated up to `finished`.
+    fn show_captions(app: &mut App, seconds: &[u64], finished: usize) {
+        use crate::domain::captions::Caption;
+        use crate::domain::session::{Checks, Translations};
+        let mut snapshot = app.session.as_ref().unwrap().snapshot.clone();
+        let captions = seconds.iter().map(|second| Caption {
+            start: second * crate::domain::audio::SAMPLE_RATE,
+            text: format!("A goal at {second}").into(),
+            confirmed: true,
+            gap_before: None,
+        });
+        snapshot.captions = captions.collect();
+        let count = seconds.len();
+        let mut checks = Checks::default();
+        checks.list.resize(finished.min(count), Check::Kept);
+        checks.list.resize(count, Check::Waiting);
+        let mut translations = Translations::default();
+        let korean = Translated::Korean("골".into());
+        translations.list.resize(finished.min(count), korean);
+        translations.list.resize(count, Translated::Waiting);
+        snapshot.checks = Some(checks);
+        snapshot.translations = Some(translations);
+        send(app, [Message::Snapshot(snapshot.session, snapshot)]);
+    }
+
+    fn firsts(app: &App) -> [usize; 3] {
+        let pages = &app.session.as_ref().unwrap().pages;
+        [0, 1, 2].map(|panel| pages.visible(panel).start)
+    }
+
+    #[test]
+    fn panels_clear_when_their_captions_are_ready_and_go_on_following() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        show_captions(&mut app, &[0, 50, 110], 3);
+        send(&mut app, [Message::Scrolled(Panel::English, 900.0, 0.0)]);
+        assert!(!app.settling);
+        show_captions(&mut app, &[0, 50, 110, 121], 2);
+        assert_eq!(firsts(&app), [2, 0, 0]);
+        // What Iced says about the shorter list is not the viewer scrolling up.
+        assert!(app.settling);
+        send(&mut app, [Message::Scrolled(Panel::English, 0.0, 0.0)]);
+        send(&mut app, [Message::Settled]);
+        send(&mut app, [Message::Scrolled(Panel::English, 0.0, 40.0)]);
+        assert!(app.reading[0].following);
+        show_captions(&mut app, &[0, 50, 110, 121], 4);
+        assert_eq!(firsts(&app), [2, 2, 2]);
+        // The last page stays after Stop.
+        reach(&mut app, State::Ended(Outcome::Stopped));
+        assert_eq!(firsts(&app), [2, 2, 2]);
+        send(&mut app, [Message::StartOrStop]);
+        assert_eq!(firsts(&app), [0, 0, 0]);
+    }
+
+    #[test]
+    fn a_panel_scrolled_up_clears_only_at_its_end() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        show_captions(&mut app, &[0, 50], 2);
+        send(&mut app, [Message::Scrolled(Panel::English, 300.0, 0.0)]);
+        send(&mut app, [Message::Scrolled(Panel::English, 100.0, 200.0)]);
+        show_captions(&mut app, &[0, 50, 130], 3);
+        assert_eq!(firsts(&app), [0, 1, 1]);
+        send(
+            &mut app,
+            [Message::Settled, Message::Latest(Panel::English)],
+        );
+        assert_eq!(firsts(&app), [1, 1, 1]);
+    }
+
+    #[test]
+    fn clearing_can_change_during_a_session() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        show_captions(&mut app, &[0, 50, 130], 3);
+        assert_eq!(firsts(&app), [1, 1, 1]);
+        send(&mut app, [Message::ClearCaptions(false)]);
+        assert_eq!(firsts(&app), [0, 0, 0]);
+        send(&mut app, [Message::ClearSeconds(300)]);
+        send(&mut app, [Message::ClearCaptions(true)]);
+        assert_eq!(firsts(&app), [0, 0, 0]);
+        // Restore works on this page during a session.
+        send(&mut app, [Message::Restore(SettingsPage::Appearance)]);
+        assert_eq!(app.settings.clear_seconds, 120);
+        assert_eq!(firsts(&app), [1, 1, 1]);
+    }
+
+    #[test]
+    fn simple_begins_a_page_with_a_confirmed_word() {
+        use crate::domain::captions::Tail;
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        send(&mut app, [Message::CaptionStyle(CaptionStyle::Simple)]);
+        show_captions(&mut app, &[0, 50], 2);
+        let mut snapshot = app.session.as_ref().unwrap().snapshot.clone();
+        for (confirmed, expected) in [("", 0), ("And", 1)] {
+            snapshot.tail = Some(Tail {
+                start: 130 * crate::domain::audio::SAMPLE_RATE,
+                confirmed: confirmed.into(),
+                provisional: "now".into(),
+                gap_before: None,
+            });
+            let message = Message::Snapshot(snapshot.session, snapshot.clone());
+            send(&mut app, [message]);
+            assert_eq!(firsts(&app)[0], expected);
+        }
+    }
+
+    #[test]
+    fn vivid_searches_what_is_on_screen() {
+        let mut app = app();
+        send(&mut app, [Message::StartOrStop]);
+        show_captions(&mut app, &[0, 50, 130], 3);
+        let marks = |app: &App| app.session.as_ref().unwrap().marks.clone();
+        assert!(marks(&app).is_empty());
+        send(&mut app, [Message::CaptionStyle(CaptionStyle::Vivid)]);
+        let found = marks(&app);
+        assert!(!found.contains_key("A goal at 0"));
+        assert_eq!(found["A goal at 130"].len(), 1);
+        assert_eq!(found["골"].len(), 1);
+        send(&mut app, [Message::ClearCaptions(false)]);
+        assert!(marks(&app).contains_key("A goal at 0"));
     }
 
     #[test]

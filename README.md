@@ -10,6 +10,8 @@ Optional name checking corrects misheard player and manager names in a panel of 
 
 An optional Info panel shows the score, match events, lineups and statistics from Highlightly, and live text from the Guardian. It can stay behind the web by up to two minutes, so it does not give goals away. [Match info design](docs/architecture/match-info.md)
 
+Captions can look simple, traditional or vivid, with names and big moments in color. Old captions clear by themselves every two minutes, which you can change or turn off in Settings → Appearance. [Caption design](docs/ux-gui.md#captions)
+
 A Status screen shows response times, transcription speed and recent problems. [Status design](docs/ux-gui.md#status)
 
 The app shows live English captions using oMLX on the same Mac. It can also check player names against the squads, and translate captions into Korean. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)

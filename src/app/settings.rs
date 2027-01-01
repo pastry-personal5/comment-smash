@@ -27,6 +27,8 @@ pub const INTERVAL_SECONDS: [u32; 2] = [1, 2];
 /// Seconds that Info stays behind its source.
 pub const INFO_DELAYS: [u32; 7] = [0, 15, 30, 45, 60, 90, 120];
 pub const CAPTION_SIZES: std::ops::RangeInclusive<u32> = 14..=36;
+/// Seconds of audio before the caption panels clear.
+pub const CLEAR_SECONDS: [u32; 6] = [30, 60, 90, 120, 180, 300];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
@@ -43,6 +45,10 @@ pub struct Settings {
     pub info_item: InfoItem,
     pub caption_size: u32,
     pub show_times: bool,
+    pub caption_style: CaptionStyle,
+    pub name_colors: NameColors,
+    pub clear_captions: bool,
+    pub clear_seconds: u32,
     pub transcription: Transcription,
     pub name_checking: NameChecking,
     pub korean_translation: KoreanMode,
@@ -66,6 +72,10 @@ impl Default for Settings {
             info_item: InfoItem::Lineups,
             caption_size: 18,
             show_times: true,
+            caption_style: CaptionStyle::Traditional,
+            name_colors: NameColors::HomeAndAway,
+            clear_captions: true,
+            clear_seconds: 120,
             transcription: Transcription::default(),
             name_checking: NameChecking::default(),
             korean_translation: KoreanMode::Off,
@@ -83,6 +93,7 @@ impl Settings {
         CAPTION_SIZES.contains(&self.caption_size)
             && self.caption_size.is_multiple_of(2)
             && INFO_DELAYS.contains(&self.info_delay)
+            && CLEAR_SECONDS.contains(&self.clear_seconds)
             && WINDOW_SECONDS.contains(&self.transcription.window_seconds)
             && INTERVAL_SECONDS.contains(&self.transcription.interval_seconds)
             && !self.transcription.model.is_empty()
@@ -90,6 +101,11 @@ impl Settings {
             && self.translation.is_valid()
             && self.omlx.port != 0
             && self.workspace.is_valid()
+    }
+
+    /// Seconds of audio before the caption panels clear, if they do.
+    pub fn clear_every(&self) -> Option<u32> {
+        self.clear_captions.then_some(self.clear_seconds)
     }
 
     pub fn last_clubs(&self) -> Option<(Side, Side)> {
@@ -109,6 +125,25 @@ pub enum Appearance {
     MatchMacos,
     Light,
     Dark,
+}
+
+/// How the caption panels draw their text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptionStyle {
+    /// Only confirmed words, and no gray text.
+    Simple,
+    Traditional,
+    /// Names, big moments and times in color.
+    Vivid,
+}
+
+/// The colors of names in Vivid.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NameColors {
+    HomeAndAway,
+    Club,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — The owner approved the first two tasks of P1-M49: caption styles, and clearing captions every 120 seconds at first. More tasks follow later. [Decisions](milestone-49-gui-polish-overview.md#decisions)
 - 2027-01-01 — The owner accepted the P1-M48 results, and P1-M48 is done. Its checks by hand stay in P1-M64. [Moved checks](milestone-48-ux-finish-overview.md#moved-to-p1-m64)
 - 2027-01-01 — The owner chose “GUI Polish” as the P1-M49 theme and deferred planning. P1-M49 closes only when the owner approves it. The number was free because the Match Trial moved to P1-M64. [Milestones](phase-1.md#milestones)
 - 2027-01-01 — The owner keeps Hy-MT3 after it missed its limit. Football phrases now go with their Korean. The owner exempted a second blind review of this. [Second review](milestone-46-korean-translation-overview.md#second-review)

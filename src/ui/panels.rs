@@ -1,22 +1,32 @@
 //! The panel grid, panel headers and the three caption panels.
 
+use std::ops::Range;
+use std::sync::Arc;
+
+use iced::gradient::Linear;
 use iced::widget::{
     Column, Row, Space, button, center, column, container, mouse_area, responsive, rich_text, row,
     scrollable, span, stack, text, tooltip,
 };
-use iced::{Alignment, Element, Fill, FillPortion, mouse, padding};
+use iced::{
+    Alignment, Background, Color, Element, Fill, FillPortion, Padding, Theme, mouse, padding,
+};
 
+use super::style::Vivid;
 use super::workspace::Panel;
 use super::{App, GRID_ID, Message, Session, caption_id, elapsed, info, list_id, style};
-use crate::app::settings::{KoreanMode, TRANSLATION_MODEL};
+use crate::app::settings::{CaptionStyle, KoreanMode, NameColors, TRANSLATION_MODEL};
 use crate::domain::audio::SAMPLE_RATE;
 use crate::domain::captions::Caption;
-use crate::domain::names::Corrected;
+use crate::domain::clubs::CLUBS;
+use crate::domain::marks::{Kind, Mark};
 use crate::domain::session::{Check, Checks, Translation, Translations};
 
 const GAP: f32 = 4.0;
+const VIVID_LINE_HEIGHT: f32 = 1.5;
 
 type Captions<'a> = Column<'a, Message>;
+type Span<'a> = text::Span<'a, ()>;
 
 pub fn grid(app: &App) -> Element<'_, Message> {
     let layout = app.settings.workspace.layout();
@@ -207,10 +217,11 @@ fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
     };
     let list = Column::new().spacing(6).padding(padding::all(10).right(18));
     let snapshot = &session.snapshot;
+    let look = Look::new(app, session, panel);
     let list = match (panel, &snapshot.checks, &snapshot.translations) {
-        (Panel::Corrected, Some(checks), _) => corrected(app, session, checks, list),
-        (Panel::Korean, _, Some(translations)) => korean(app, session, translations, list),
-        _ => english(app, session, list),
+        (Panel::Corrected, Some(checks), _) => corrected(&look, checks, list),
+        (Panel::Korean, _, Some(translations)) => korean(&look, translations, list),
+        _ => english(&look, list),
     };
 
     let list = scrollable(list.width(Fill))
@@ -237,109 +248,212 @@ fn captions(app: &App, panel: Panel) -> Element<'_, Message> {
     stack![list].push(latest).into()
 }
 
-fn english<'a>(app: &'a App, session: &'a Session, mut list: Captions<'a>) -> Captions<'a> {
-    let snapshot = &session.snapshot;
-    for (index, caption) in snapshot.captions.iter().enumerate() {
-        let content = if caption.confirmed {
-            text(&*caption.text).size(app.settings.caption_size).into()
-        } else {
-            not_confirmed(app, caption)
+/// How one caption panel draws its captions.
+struct Look<'a> {
+    app: &'a App,
+    session: &'a Session,
+    panel: Panel,
+    /// The captions that are not cleared.
+    visible: Range<usize>,
+    /// The colors, if the style is Vivid.
+    vivid: Option<Vivid>,
+}
+
+impl<'a> Look<'a> {
+    fn new(app: &'a App, session: &'a Session, panel: Panel) -> Self {
+        let clubs = match (&session.players, app.settings.name_colors) {
+            (Some(players), NameColors::Club) => players
+                .clubs
+                .each_ref()
+                .map(|club| CLUBS.iter().find(|known| known.name == club.club)),
+            _ => [None; 2],
         };
-        list = list.push(caption.gap_before.map(missing));
-        list = list.push(line(
+        let is_vivid = app.settings.caption_style == CaptionStyle::Vivid;
+        Self {
             app,
-            Panel::English,
-            index,
-            seconds(caption.start),
-            content,
-        ));
+            session,
+            panel,
+            visible: session.pages.visible(panel as usize),
+            vivid: is_vivid.then(|| style::vivid(app.display.mode, clubs)),
+        }
     }
-    if let Some(tail) = &snapshot.tail {
+
+    fn size(&self) -> u32 {
+        self.app.settings.caption_size
+    }
+
+    fn is_simple(&self) -> bool {
+        self.app.settings.caption_style == CaptionStyle::Simple
+    }
+
+    /// Simple has no gray text.
+    fn quiet_style(&self) -> fn(&Theme) -> text::Style {
+        if self.is_simple() {
+            text::default
+        } else {
+            style::muted
+        }
+    }
+
+    fn quiet(&self, words: impl text::IntoFragment<'a>) -> Element<'a, Message> {
+        let words = text(words).size(self.size());
+        words.style(self.quiet_style()).into()
+    }
+
+    fn not_confirmed(&self, caption: &Caption) -> Element<'a, Message> {
+        self.quiet(format!("{} (not confirmed)", caption.text))
+    }
+
+    /// A finished caption. `changed` holds the corrected names in it.
+    fn words(&self, words: &'a Arc<str>, changed: &[Range<usize>]) -> Element<'a, Message> {
+        let spans = match &self.vivid {
+            Some(vivid) => {
+                let marks = self.session.marks.get(words).map_or(&[][..], Vec::as_slice);
+                colored(words, marks, changed, vivid, self.size())
+            }
+            None if changed.is_empty() && self.panel != Panel::Korean => {
+                return text(&**words).size(self.size()).into();
+            }
+            None => underlined(words, changed),
+        };
+        self.rich(spans)
+    }
+
+    fn rich(&self, mut spans: Vec<Span<'a>>) -> Element<'a, Message> {
+        if self.panel == Panel::Korean {
+            join_words(&mut spans);
+        }
+        let words = rich_text(spans).size(self.size());
+        match self.vivid {
+            // Room for the lines under the words.
+            Some(_) => words.line_height(VIVID_LINE_HEIGHT).into(),
+            None => words.into(),
+        }
+    }
+
+    fn gap(&self, millis: u64) -> Element<'a, Message> {
+        let rule = || {
+            container(Space::new())
+                .width(Fill)
+                .height(1)
+                .style(style::line)
+        };
+        let label = format!("{:.1} s of audio missing", millis as f64 / 1000.0);
+        let label = text(label).size(12).style(self.quiet_style());
+        row![rule(), label, rule()]
+            .spacing(10)
+            .align_y(Alignment::Center)
+            .into()
+    }
+
+    /// Adds the caption `index` with its time, and the gap in the audio before it.
+    fn push(
+        &self,
+        list: Captions<'a>,
+        index: usize,
+        (start, gap): (u64, Option<u64>),
+        content: Element<'a, Message>,
+    ) -> Captions<'a> {
+        let size = self.size() as f32;
+        let time = self.app.settings.show_times.then(|| {
+            let time = text(elapsed((start / SAMPLE_RATE) as u32)).size(size * 0.75);
+            match &self.vivid {
+                Some(vivid) => {
+                    let color = vivid.badges[index % vivid.badges.len()];
+                    let time = time.font(style::BOLD).wrapping(text::Wrapping::None);
+                    let badge = container(time)
+                        .padding(padding::vertical(1).horizontal(size * 0.3))
+                        .style(style::badge(color));
+                    // Room for hours, so that the words never move.
+                    container(badge).width(size * 3.6)
+                }
+                None => container(time.style(self.quiet_style())).width(size * 2.4),
+            }
+        });
+        let line = container(row![time, container(content).width(Fill)].align_y(Alignment::Center))
+            .id(caption_id(self.panel, index))
+            .padding([3, 6]);
+        let line = if self.app.highlighted == Some(index) {
+            line.style(match self.vivid {
+                Some(_) => style::vivid_highlighted,
+                None => style::highlighted,
+            })
+        } else {
+            line
+        };
+        let line = mouse_area(line).on_press(Message::Highlight(self.panel, index));
+        list.push(gap.map(|millis| self.gap(millis))).push(line)
+    }
+}
+
+fn english<'a>(look: &Look<'a>, mut list: Captions<'a>) -> Captions<'a> {
+    let snapshot = &look.session.snapshot;
+    let captions = snapshot.captions.iter().enumerate();
+    for (index, caption) in captions.skip(look.visible.start) {
+        let content = if caption.confirmed {
+            look.words(&caption.text, &[])
+        } else {
+            look.not_confirmed(caption)
+        };
+        let place = (caption.start, caption.gap_before);
+        list = look.push(list, index, place, content);
+    }
+    let tail = snapshot.tail.as_ref();
+    // Words that can still change are not shown in Simple.
+    if let Some(tail) = tail.filter(|tail| !look.is_simple() || !tail.confirmed.is_empty()) {
         let space = if tail.confirmed.is_empty() { "" } else { " " };
-        let muted = style::muted(&style::theme(app.display.mode)).color;
-        let content = rich_text![
-            span::<(), _>(&*tail.confirmed),
-            span(format!(
-                "{space}{}…",
-                tail.provisional.trim_end_matches(['.', ','])
-            ))
-            .color_maybe(muted),
-        ]
-        .size(app.settings.caption_size);
-        list = list.push(tail.gap_before.map(missing));
-        list = list.push(line(
-            app,
-            Panel::English,
-            snapshot.captions.len(),
-            seconds(tail.start),
-            content.into(),
-        ));
+        let provisional = tail.provisional.trim_end_matches(['.', ',']);
+        let content = match &look.vivid {
+            Some(vivid) => {
+                let marks = &look.session.tail_marks;
+                let mut spans = colored(&tail.confirmed, marks, &[], vivid, look.size());
+                let live = span(format!("{provisional}…")).color(vivid.live);
+                spans.extend([span(space), live.underline(true)]);
+                look.rich(spans)
+            }
+            None if look.is_simple() => text(&*tail.confirmed).size(look.size()).into(),
+            None => {
+                let muted = style::muted(&style::theme(look.app.display.mode)).color;
+                let live = span(format!("{space}{provisional}…")).color_maybe(muted);
+                look.rich(vec![span(&*tail.confirmed), live])
+            }
+        };
+        let place = (tail.start, tail.gap_before);
+        list = look.push(list, snapshot.captions.len(), place, content);
     }
     list
 }
 
-fn not_confirmed<'a>(app: &App, caption: &Caption) -> Element<'a, Message> {
-    quiet(app, format!("{} (not confirmed)", caption.text))
-}
-
 /// Captions in transcript order, up to the first one whose check is not finished.
-fn corrected<'a>(
-    app: &'a App,
-    session: &'a Session,
-    checks: &'a Checks,
-    mut list: Captions<'a>,
-) -> Captions<'a> {
-    let size = app.settings.caption_size;
+fn corrected<'a>(look: &Look<'a>, checks: &'a Checks, mut list: Captions<'a>) -> Captions<'a> {
     if checks.model_missing {
         let message = "oMLX does not have the name checking model. Choose another in Settings.";
         list = list.push(text(message).size(12).style(text::danger));
     }
-    let captions = session.snapshot.captions.iter().zip(&checks.list);
+    let captions = look.session.snapshot.captions.iter().zip(&checks.list);
     let finished = captions.take_while(|(_, check)| **check != Check::Waiting);
-    for (index, (caption, check)) in finished.enumerate() {
+    for (index, (caption, check)) in finished.enumerate().skip(look.visible.start) {
         let content = match check {
-            Check::Kept | Check::Waiting => text(&*caption.text).size(size).into(),
-            Check::Corrected(corrected) => underlined(corrected).size(size).into(),
-            Check::NotConfirmed => not_confirmed(app, caption),
+            Check::Kept | Check::Waiting => look.words(&caption.text, &[]),
+            Check::Corrected(corrected) => look.words(&corrected.text, &corrected.names),
+            Check::NotConfirmed => look.not_confirmed(caption),
             Check::NotChecked => column![
-                text(&*caption.text).size(size),
+                look.words(&caption.text, &[]),
                 text("Not checked")
-                    .size(size as f32 * 0.75)
-                    .style(style::muted)
+                    .size(look.size() as f32 * 0.75)
+                    .style(look.quiet_style())
             ]
             .into(),
         };
-        list = list.push(caption.gap_before.map(missing));
-        let start = seconds(caption.start);
-        list = list.push(line(app, Panel::Corrected, index, start, content));
+        let place = (caption.start, caption.gap_before);
+        list = look.push(list, index, place, content);
     }
     list
 }
 
-fn underlined(corrected: &Corrected) -> text::Rich<'_, (), Message> {
-    let mut spans = Vec::new();
-    let mut from = 0;
-    for name in &*corrected.names {
-        spans.push(span(&corrected.text[from..name.start]));
-        spans.push(span(&corrected.text[name.clone()]).underline(true));
-        from = name.end;
-    }
-    spans.push(span(&corrected.text[from..]));
-    rich_text(spans)
-}
-
-fn seconds(samples: u64) -> u32 {
-    (samples / SAMPLE_RATE) as u32
-}
-
-fn missing<'a>(millis: u64) -> Element<'a, Message> {
-    gap(format!("{:.1} s of audio missing", millis as f64 / 1000.0))
-}
-
 /// A place for every caption, so that late replies never push text around.
 fn korean<'a>(
-    app: &'a App,
-    session: &'a Session,
+    look: &Look<'a>,
     translations: &'a Translations,
     mut list: Captions<'a>,
 ) -> Captions<'a> {
@@ -347,88 +461,188 @@ fn korean<'a>(
         let message = format!("oMLX does not have the translation model {TRANSLATION_MODEL}.");
         list = list.push(text(message).size(12).style(text::danger));
     }
-    let captions = session.snapshot.captions.iter().zip(&translations.list);
-    for (index, (caption, translation)) in captions.enumerate() {
+    let captions = look
+        .session
+        .snapshot
+        .captions
+        .iter()
+        .zip(&translations.list);
+    let captions = captions.enumerate().take(look.visible.end);
+    for (index, (caption, translation)) in captions.skip(look.visible.start) {
         let content = match translation {
-            Translation::Korean(korean) => text(unbroken_words(korean))
-                .size(app.settings.caption_size)
-                .into(),
-            Translation::Waiting => quiet(app, "Translating…"),
-            Translation::Unavailable => quiet(app, "Translation unavailable"),
-            Translation::NotConfirmed => quiet(app, "(not confirmed)"),
+            Translation::Korean(korean) => look.words(korean, &[]),
+            // As high as one line of text.
+            Translation::Waiting if look.is_simple() => look.quiet(" "),
+            Translation::Waiting => look.quiet("Translating…"),
+            Translation::Unavailable => look.quiet("Translation unavailable"),
+            Translation::NotConfirmed => look.quiet("(not confirmed)"),
         };
-        list = list.push(caption.gap_before.map(missing));
-        let start = seconds(caption.start);
-        list = list.push(line(app, Panel::Korean, index, start, content));
+        let place = (caption.start, caption.gap_before);
+        list = look.push(list, index, place, content);
     }
     list
 }
 
-fn line<'a>(
-    app: &App,
-    panel: Panel,
-    index: usize,
-    start: u32,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let time = app.settings.show_times.then(|| {
-        text(elapsed(start))
-            .size(app.settings.caption_size as f32 * 0.75)
-            .style(style::muted)
-            .width(app.settings.caption_size as f32 * 2.4)
-    });
-    let line = container(row![time, container(content).width(Fill)].align_y(Alignment::Center))
-        .id(caption_id(panel, index))
-        .padding([3, 6]);
-    let line = if app.highlighted == Some(index) {
-        line.style(style::highlighted)
-    } else {
-        line
-    };
-    mouse_area(line)
-        .on_press(Message::Highlight(panel, index))
-        .into()
+fn underlined<'a>(words: &'a str, changed: &[Range<usize>]) -> Vec<Span<'a>> {
+    let mut spans = Vec::new();
+    let mut from = 0;
+    for name in changed {
+        spans.push(span(&words[from..name.start]));
+        spans.push(span(&words[name.clone()]).underline(true));
+        from = name.end;
+    }
+    spans.push(span(&words[from..]));
+    spans
 }
 
-fn quiet<'a>(app: &App, words: impl text::IntoFragment<'a>) -> Element<'a, Message> {
-    text(words)
-        .size(app.settings.caption_size)
-        .style(style::muted)
-        .into()
+/// Each kind has lines of its own, so that nothing depends on color alone: one thick line for
+/// home, two thin ones for away and one thin one for the rest. A changed name has one more.
+fn colored<'a>(
+    words: &'a str,
+    marks: &[Mark],
+    changed: &[Range<usize>],
+    vivid: &Vivid,
+    size: u32,
+) -> Vec<Span<'a>> {
+    let overlap = |a: &Range<usize>, b: &Range<usize>| a.start < b.end && b.start < a.end;
+    let mut parts: Vec<(&Range<usize>, Option<Kind>, bool)> = marks
+        .iter()
+        .map(|mark| {
+            let is_changed = changed.iter().any(|name| overlap(name, &mark.at));
+            (&mark.at, Some(mark.kind), is_changed)
+        })
+        .collect();
+    let unmarked = changed
+        .iter()
+        .filter(|name| !marks.iter().any(|mark| overlap(name, &mark.at)));
+    parts.extend(unmarked.map(|name| (name, None, true)));
+    parts.sort_by_key(|(at, ..)| at.start);
+    let mut spans = Vec::new();
+    let mut from = 0;
+    for (at, kind, is_changed) in parts {
+        spans.push(span(&words[from..at.start]));
+        let part = span(&words[at.clone()]);
+        spans.push(match kind {
+            Some(Kind::Home) => {
+                let line = Background::Color(vivid.home);
+                lined(part.color(vivid.home).underline(is_changed), line, size)
+            }
+            Some(Kind::Away) => {
+                let lines = two_lines(vivid.away);
+                lined(part.color(vivid.away).underline(is_changed), lines, size)
+            }
+            Some(Kind::Moment) => part.color(vivid.moment).underline(true),
+            Some(Kind::Shared) | None => part.underline(true),
+        });
+        from = at.end;
+    }
+    spans.push(span(&words[from..]));
+    spans
 }
 
-fn gap<'a>(label: impl text::IntoFragment<'a>) -> Element<'a, Message> {
-    let rule = || {
-        container(Space::new())
-            .width(Fill)
-            .height(1)
-            .style(style::line)
-    };
-    row![rule(), text(label).size(12).style(style::muted), rule()]
-        .spacing(10)
-        .align_y(Alignment::Center)
-        .into()
+/// Iced draws one thin line under a span. The highlight of the span, moved below that line, draws
+/// the others.
+fn lined(part: Span<'_>, lines: Background, size: u32) -> Span<'_> {
+    let height = (size / 14 * 3) as f32;
+    let size = size as f32;
+    // Iced's own line is at 1.17 of the text size.
+    let top = (size * 1.17).ceil() + 3.0;
+    part.background(lines).padding(Padding {
+        top: -top,
+        bottom: top + height - size * VIVID_LINE_HEIGHT,
+        ..Padding::ZERO
+    })
+}
+
+/// A line, a space and a line of the same height.
+fn two_lines(color: Color) -> Background {
+    let none = color.scale_alpha(0.0);
+    let stops = [
+        (0.0, color),
+        (0.33, color),
+        (0.34, none),
+        (0.66, none),
+        (0.67, color),
+        (1.0, color),
+    ];
+    let lines = stops
+        .into_iter()
+        .fold(Linear::new(0.0), |lines, (at, color)| {
+            lines.add_stop(at, color)
+        });
+    Background::Gradient(lines.into())
+}
+
+/// Joins the letters of each word, also where a span ends within one.
+fn join_words(spans: &mut [Span<'_>]) {
+    let mut last = ' ';
+    for span in spans {
+        let joined = unbroken_words(&span.text, last);
+        last = span.text.chars().last().unwrap_or(last);
+        span.text = joined.into();
+    }
 }
 
 /// Joins the letters of each word, because Unicode lets a line break between Hangul syllables.
-fn unbroken_words(korean: &str) -> String {
+/// `last` is the letter before the text.
+fn unbroken_words(korean: &str, mut last: char) -> String {
     const WORD_JOINER: char = '\u{2060}';
     let mut joined = String::with_capacity(korean.len() * 2);
     for letter in korean.chars() {
-        if !letter.is_whitespace() && joined.ends_with(|last: char| !last.is_whitespace()) {
+        if !letter.is_whitespace() && !last.is_whitespace() {
             joined.push(WORD_JOINER);
         }
         joined.push(letter);
+        last = letter;
     }
     joined
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn colored_parts_keep_the_whole_text() {
+        let words = "Saka beats Munoz to the goal, says Bob";
+        let at = |part: &str| {
+            let start = words.find(part).unwrap();
+            start..start + part.len()
+        };
+        let marks = [
+            (at("Saka"), Kind::Home),
+            (at("Munoz"), Kind::Away),
+            (at("goal"), Kind::Moment),
+        ]
+        .map(|(at, kind)| Mark { at, kind });
+        let vivid = style::vivid(iced::theme::Mode::Light, [None; 2]);
+        // Bob was corrected, but is not in these squads.
+        let changed = [at("Munoz"), at("Bob")];
+        let spans = colored(words, &marks, &changed, &vivid, 18);
+        let text: String = spans.iter().map(|span| &*span.text).collect();
+        assert_eq!(text, words);
+        let look = |part: &str| {
+            let span = spans.iter().find(|span| span.text == part).unwrap();
+            (span.color, span.underline, span.highlight.is_some())
+        };
+        assert_eq!(look("Saka"), (Some(vivid.home), false, true));
+        assert_eq!(look("Munoz"), (Some(vivid.away), true, true));
+        assert_eq!(look("goal"), (Some(vivid.moment), true, false));
+        assert_eq!(look("Bob"), (None, true, false));
+    }
+
+    #[test]
+    fn korean_words_stay_joined_where_a_color_ends() {
+        let mut spans = vec![span("사카"), span("가 골")];
+        join_words(&mut spans);
+        assert_eq!(spans[0].text, "사\u{2060}카");
+        assert_eq!(spans[1].text, "\u{2060}가 골");
+    }
+
     #[test]
     fn korean_words_are_joined_but_not_the_spaces() {
         assert_eq!(
-            super::unbroken_words("공을 잡아"),
+            super::unbroken_words("공을 잡아", ' '),
             "공\u{2060}을 잡\u{2060}아"
         );
     }
