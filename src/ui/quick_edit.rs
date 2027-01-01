@@ -89,6 +89,11 @@ impl Quick {
         self.rows.iter().any(|row| row.is_changed)
     }
 
+    /// The newest pause, for [`App::pause_quick`].
+    pub fn pauses(&self) -> u64 {
+        self.typed
+    }
+
     /// Shows the newest names and entries, and keeps what is not saved.
     fn replace(&mut self, mut rows: Vec<Row>) {
         for old in std::mem::take(&mut self.rows) {
@@ -679,10 +684,6 @@ impl Quick {
 
     pub fn names(&self) -> Vec<&str> {
         self.rows.iter().map(|row| &*row.cells[0].0).collect()
-    }
-
-    pub fn pauses(&self) -> u64 {
-        self.typed
     }
 }
 

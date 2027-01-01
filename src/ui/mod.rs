@@ -1044,6 +1044,8 @@ impl App {
             }
             Message::SheetPicked(None) | Message::Sheet(..) => {}
             Message::Squads(loaded) => {
+                // The rows are built again, and an entry can move to the row of its name.
+                self.pause_quick(self.quick.pauses());
                 self.rosters.loaded(loaded);
                 self.refresh_quick();
             }
@@ -3895,6 +3897,33 @@ pub mod tests {
             app.saved_words(List::Korean, " 부카요  사카 "),
             "Bukayo Saka"
         );
+    }
+
+    #[tokio::test]
+    async fn squads_that_load_late_do_not_lose_what_was_just_typed() {
+        use crate::domain::matches::{Competition, tests::game};
+        let mut app = app_with(Arc::new(Stub::default()));
+        let now = Timestamp::now();
+        let clubs = ["arsenal", "everton"];
+        let game = game("1", Competition::PremierLeague, clubs, now.as_second());
+        let choice = Choice::from_game(&game);
+        app.matches.choose(Some(choice.clone()));
+        let squads = app.rosters.follow(Some(&choice), now).unwrap();
+        let saved = app
+            .corrections
+            .add("Arsenal", List::Korean, "Arsenal 0", "영");
+        assert!(saved.is_ok());
+        let dialogs = [
+            Dialog::Setup,
+            Dialog::Advanced,
+            Dialog::Corrections,
+            Dialog::Quick,
+        ];
+        send(&mut app, dialogs.map(Message::Open));
+        send(&mut app, [Message::QuickShow(0, Some(List::Korean))]);
+        type_into(&mut app, "", 1, "공");
+        send(&mut app, [Message::Squads(squads.await)]);
+        assert_eq!(pairs(&app, "Arsenal", List::Korean), ["Arsenal 0 > 공"]);
     }
 
     #[test]

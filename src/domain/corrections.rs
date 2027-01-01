@@ -158,7 +158,9 @@ impl Rules {
         let replaced = replaced.filter(|entry| is_hangul(&entry.heard));
         let replaced = replaced.map(|entry| (entry.heard.clone(), entry.written.clone()));
         let mut replaced: Vec<_> = replaced.collect();
-        replaced.sort_by_key(|(heard, _)| Reverse(heard.split_whitespace().count()));
+        replaced.sort_by_key(|(heard, _)| {
+            Reverse((heard.split_whitespace().count(), heard.chars().count()))
+        });
         Self {
             english: rules(List::English),
             korean: rules(List::Korean),
@@ -432,6 +434,9 @@ pub mod tests {
                 ("감독 교체", "벤치 변화"),
                 ("프리킥", "자유축구"),
                 ("서울", "잠실"),
+                // “도” is an ending, so both fit “수도”.
+                ("수", "물"),
+                ("수도", "서울"),
                 ("Saka", "싸카"),
             ],
         );
@@ -445,6 +450,7 @@ pub mod tests {
             ("감독이었습니다", "[코치]였습니다"),
             ("멋진 골", "멋진 [득점]"),
             ("서울로 갑니다", "[잠실]로 갑니다"),
+            ("수도는 수를", "[서울]은 [물]을"),
             // Each word once, and the longest entry first.
             ("코치가 감독 교체를", "[감독]이 [벤치 변화]를"),
             // Parts of longer words stay.

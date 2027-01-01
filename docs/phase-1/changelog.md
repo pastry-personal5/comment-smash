@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — The owner reported that captions stalled in a real session and asked for a fix. A few words that two readings disagree on no longer hold back the words after them. [Measurements](milestone-49-gui-polish-overview.md#stalled-captions)
 - 2027-01-01 — The owner added Task 8 to P1-M49: Quick Edit for auto-correction, and replacing Korean words in finished translations. It is built and waits for the owner's review. [Decisions](milestone-49-gui-polish-overview.md#decisions)
 - 2027-01-01 — The owner added Task 7 to P1-M49: Match setup with the two clubs above two columns of cards, and the viewer's own corrections for each team. Only the plan exists. [Decisions](milestone-49-gui-polish-overview.md#decisions)
 - 2027-01-01 — Claude changed what **No match** does, after the live check of P1-M49. It no longer turns After correction off, because the arrow keys now pass over it. A session without a match still runs without Korean in that mode. [Session settings](../ux-gui.md#match-setup)

@@ -133,6 +133,23 @@ Measured on 2027-01-01 in the same way, 30 frames each, with an empty captions v
 
 This leaves out running captions behind the dialog, and the time macOS takes to show a frame.
 
+### Stalled captions
+
+On 2027-01-01 the owner saw captions stop being confirmed for a while in a real session with an auto-correction entry. The entry was not the cause: entries change only confirmed captions, and sessions from before the feature have the same stalls. A name that was read differently in every window held back all words after it for up to 12 seconds, and was then shown as not confirmed, without a name check or Korean. Now the newest reading settles a few disputed words once both readings agree on the words after them. [Rule](../architecture/caption-assembly.md#rolling-agreement)
+
+Both rules were applied to the same readings of 12-second windows from the real model. The rule was chosen on the first four recordings. The last two were not used for that.
+
+| Recording | Words never confirmed, before → after | Stalls of 5 s or more, before → after |
+|---|---|---|
+| epl-0001, 0:00 to 6:40 | 67 → 21 | 11 → 1 |
+| epl-0002, 0:00 to 6:40 | 115 → 30 | 11 → 1 |
+| epl-0003, 0:00 to 6:40 | 63 → 16 | 6 → 3 |
+| epl-highlight-0000, 0:00 to 5:00 | 0 → 0 | 0 → 0 |
+| epl-0006, Hull City and Liverpool, 8:49 | 5 → 2 | 5 → 0 |
+| epl-0002, 6:40 to 16:40 | 229 → 101 | 17 → 5 |
+
+Against the reference transcripts, the word errors of all captions fell or stayed the same in the five recordings that have one: 142 to 135, 236 to 204, 197 to 186, 88 to 88 and 413 to 399. In the app, a replay of the Hull City and Liverpool recording with the same entry confirmed the words after the disputed name by 1:06. They used to wait until 1:13. Some stalls that are left are silence after a phrase, and others are noisy speech that the model reads differently as a whole.
+
 ### Quick Edit
 
 Measured on 2027-01-01 in the same way, 99 frames each, with 36 people in each team and about 70 rows in each dialog. The table has the slower appearance, dark.

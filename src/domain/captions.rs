@@ -1,7 +1,8 @@
 //! Turns overlapping readings of the audio into confirmed captions and a tail that can change.
 //!
 //! Words are confirmed when two readings in a row agree on them, in order, right after the text
-//! that is already confirmed.
+//! that is already confirmed. A hard name can be read differently every time, so a few disputed
+//! words are settled by the newest reading once both agree on the words after them.
 
 use std::sync::Arc;
 
@@ -11,6 +12,11 @@ use super::audio::Interval;
 const MOST_WORDS: usize = 30;
 /// How much confirmed text to compare with. A window holds far fewer words.
 const REMEMBERED: usize = 80;
+
+/// The most words in a row that the newest reading may settle.
+const MOST_DISPUTED: usize = 5;
+/// How many words both readings must share right after the disputed ones.
+const SETTLING: usize = 3;
 
 const MATCH: i32 = 3;
 const MISMATCH: i32 = -1;
@@ -124,13 +130,12 @@ impl Assembly {
                 }
                 self.heard = interval.end;
                 let new = &words[next..];
-                let agreed = self
-                    .tail
-                    .iter()
-                    .zip(new)
-                    .take_while(|(old, new)| old.plain == new.plain)
-                    .count();
-                let agreed = if clear { agreed } else { 0 };
+                let agreed = if clear {
+                    let same = shared(&self.tail, new);
+                    same + settled(&self.tail[same..], &new[same..])
+                } else {
+                    0
+                };
                 self.tail = new[agreed..].to_vec();
                 for word in words.into_iter().skip(next).take(agreed) {
                     self.confirm(word);
@@ -266,6 +271,26 @@ impl Assembly {
     }
 }
 
+/// How many words both begin with.
+fn shared(old: &[Word], new: &[Word]) -> usize {
+    let pairs = old.iter().zip(new);
+    pairs
+        .take_while(|(old, new)| old.plain == new.plain)
+        .count()
+}
+
+/// How many words of the newest reading stand although it begins differently: the disputed ones
+/// and those after them that both share. Takes the shortest dispute.
+fn settled(old: &[Word], new: &[Word]) -> usize {
+    let most = |words: &[Word]| words.len().min(MOST_DISPUTED);
+    let skips = (0..=most(old)).flat_map(|a| (0..=most(new)).map(move |b| (a, b)));
+    skips
+        .map(|(a, b)| (a + b, b + shared(&old[a..], &new[b..]), b))
+        .filter(|(_, end, b)| end - b >= SETTLING)
+        .min_by_key(|(skipped, ..)| *skipped)
+        .map_or(0, |(_, end, _)| end)
+}
+
 enum Place {
     After {
         /// Words of the tail from before the reading begins.
@@ -352,11 +377,39 @@ mod tests {
             shown(&assembly),
             (vec![], "Saka finds".into(), "Rice in space".into())
         );
-        let assembly = read_all(&["Paul passes to Rice", "Hall passes to Rice"]);
+        let assembly = read_all(&["Paul finds Rice", "Hall finds Rice"]);
         assert_eq!(
             shown(&assembly),
-            (vec![], String::new(), "Hall passes to Rice".into())
+            (vec![], String::new(), "Hall finds Rice".into())
         );
+    }
+
+    #[test]
+    fn a_name_that_is_read_differently_each_time_holds_nothing_back() {
+        // From a real recording of Hull City and Liverpool.
+        let readings = [
+            "Sobers lie. And Gamora fires that in",
+            "Sobers lie. Ngamor. Fires that in. Isaac off.",
+            "Sobers lie. Engamoa. Fires that in. Isaac off. How did",
+        ];
+        let assembly = read_all(&readings);
+        let (captions, confirmed, provisional) = shown(&assembly);
+        let expected = ["Sobers lie.", "Ngamor.", "Fires that in.", "Isaac off."];
+        assert_eq!(captions, expected.map(|text| (text, true)));
+        assert_eq!((&*confirmed, &*provisional), ("", "How did"));
+        // Two shared words are not enough, and neither are words after a long dispute.
+        for (old, new) in [
+            ("Paul to Rice", "Hall to Rice"),
+            (
+                "one two three four five six to Rice again",
+                "a b c d e f to Rice again",
+            ),
+        ] {
+            let assembly = read_all(&[old, new]);
+            let (captions, confirmed, _) = shown(&assembly);
+            assert!(captions.iter().all(|(_, confirmed)| !confirmed));
+            assert_eq!(confirmed, "");
+        }
     }
 
     #[test]
@@ -456,14 +509,14 @@ mod tests {
     #[test]
     fn words_that_leave_the_window_unconfirmed_are_kept_and_marked() {
         let assembly = read_all(&[
-            "Paul to Rice and forward again now",
-            "Hall to Rice and forward again now",
-            "Rice and forward again now quickly",
+            "Paul to Rice forward",
+            "Hall to Rice onward",
+            "Rice onward again now",
         ]);
         let (captions, confirmed, provisional) = shown(&assembly);
         assert_eq!(captions, [("Hall to", false)]);
-        assert_eq!(confirmed, "Rice and forward again now");
-        assert_eq!(provisional, "quickly");
+        assert_eq!(confirmed, "Rice onward");
+        assert_eq!(provisional, "again now");
     }
 
     #[test]
