@@ -1,6 +1,6 @@
 # P1-M48 Architecture
 
-Status: Active
+Status: Done
 
 How shortcuts, smooth scrolling and the remaining window fixes fit into the current UI code.
 

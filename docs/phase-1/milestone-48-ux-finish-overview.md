@@ -1,6 +1,6 @@
 # P1-M48 UX Finish
 
-Status: Active
+Status: Done
 
 Settle the shortcuts, make scrolling smooth, and close the window and message gaps left by earlier milestones. [Architecture](milestone-48-ux-finish-architecture.md)
 
@@ -57,7 +57,7 @@ If the first limit fails, new captions keep jumping, and only **Latest** and a c
 - [x] A test shows that one toolbar click sends one message. What the code explains about the double clicks is recorded.
 - [x] A live session on the reference Mac, run by Claude with System audio, covers capture, captions, smooth scrolling, Stop and a restart.
 - [x] `make check` passes, and affected docs are updated.
-- [ ] The owner reviewed the result.
+- [x] The owner reviewed the result.
 
 ## Results
 
