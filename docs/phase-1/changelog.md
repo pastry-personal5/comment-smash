@@ -4,6 +4,7 @@ Status: Active
 
 This log records Phase 1 planning decisions.
 
+- 2027-01-01 — The owner asked for P1-M51, Recordings, which reverses the decision that v1.0.0 does not save or browse sessions. Only the plan exists. [Decisions](milestone-51-recordings-overview.md#decisions)
 - 2027-01-01 — The owner accepted the P1-M50 results, and P1-M50 is done. [Results](milestone-50-sqlite-storage-overview.md#results)
 - 2027-01-01 — The owner approved P1-M50 and `rusqlite`. Settings, auto-correction entries and squads move to SQLite, which replaces the earlier decision that v1.0.0 needs no database. Keys stay in their own files. [Decisions](milestone-50-sqlite-storage-overview.md#decisions)
 - 2027-01-01 — The owner asked to close P1-M49, and it is done. [Results](milestone-49-gui-polish-overview.md#results)
