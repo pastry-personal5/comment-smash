@@ -11,6 +11,7 @@ use tokio::time::{Instant, timeout, timeout_at};
 use tracing::Instrument;
 
 use super::name_checking::{Checker, NameChecking, TextModel};
+use super::recordings::{Recorder, Switch, Tape};
 use super::settings::Transcription;
 use super::status::Reporter;
 use super::translation::{Translating, Translator};
@@ -73,6 +74,7 @@ pub struct Sessions {
     recognizer: Arc<dyn Recognizer>,
     texts: Arc<dyn TextModel>,
     status: Reporter,
+    recorder: Arc<dyn Recorder>,
     started: AtomicU64,
 }
 
@@ -82,6 +84,8 @@ pub struct Session {
     pub snapshots: watch::Receiver<Snapshot>,
     /// Takes newer rosters of the same match for name checking.
     pub rosters: mpsc::UnboundedSender<MatchRoster>,
+    /// Turns recording on and off.
+    pub record: watch::Sender<Switch>,
     /// Does the work. The snapshots end with it.
     pub work: Pending<()>,
 }
@@ -92,12 +96,14 @@ impl Sessions {
         recognizer: Arc<dyn Recognizer>,
         texts: Arc<dyn TextModel>,
         status: Reporter,
+        recorder: Arc<dyn Recorder>,
     ) -> Self {
         Self {
             inputs,
             recognizer,
             texts,
             status,
+            recorder,
             started: AtomicU64::new(0),
         }
     }
@@ -111,10 +117,12 @@ impl Sessions {
         names: Option<NameChecking>,
         korean: Option<Translating>,
         rules: Arc<Rules>,
+        record: Switch,
     ) -> Session {
         let session = self.started.fetch_add(1, Ordering::Relaxed) + 1;
         let (stop, stopped) = oneshot::channel();
         let (rosters, newer_rosters) = mpsc::unbounded_channel();
+        let (record, switch) = watch::channel(record);
         let checks_names = names.is_some();
         let corrects = checks_names || rules.corrects_english();
         let names = corrects.then(|| {
@@ -141,6 +149,7 @@ impl Sessions {
             names,
             korean,
             newer_rosters,
+            tape: Tape::new(self.recorder.clone(), switch, session),
             publisher,
             source,
             settings,
@@ -158,6 +167,7 @@ impl Sessions {
             stop,
             snapshots,
             rosters,
+            record,
             work: Box::pin(running.run(stopped).instrument(span)),
         }
     }
@@ -170,6 +180,7 @@ struct Running {
     names: Option<Checker>,
     korean: Option<Translator>,
     newer_rosters: mpsc::UnboundedReceiver<MatchRoster>,
+    tape: Tape,
     publisher: watch::Sender<Snapshot>,
     source: AudioSource,
     settings: Transcription,
@@ -211,6 +222,7 @@ impl Running {
             Outcome::Stopped | Outcome::Cancelled => tracing::info!("stopped"),
         }
         self.publish(State::Ended(outcome));
+        self.tape.finish(&self.publisher.borrow());
     }
 
     fn open(&self) -> impl Future<Output = Result<AudioInput, Failure>> + use<> {
@@ -270,6 +282,7 @@ impl Running {
                 },
                 event = input.recv(), if audio.is_some() => match event {
                     Some(AudioEvent::Audio(next)) => {
+                        self.tape.audio(&next);
                         // The recognizer always takes audio, even while a request is running.
                         if let Some(audio) = &audio {
                             let _ = audio.send(next).await;
@@ -338,7 +351,7 @@ impl Running {
         }
     }
 
-    fn publish(&self, state: State) {
+    fn publish(&mut self, state: State) {
         self.publisher.send_replace(Snapshot {
             session: self.session,
             state,
@@ -351,6 +364,7 @@ impl Running {
                 .as_ref()
                 .map(|korean| korean.translations().clone()),
         });
+        self.tape.captions(&self.publisher.borrow());
     }
 }
 
@@ -393,6 +407,7 @@ async fn requested(stopped: &mut Option<oneshot::Receiver<()>>) {
 mod tests {
     use super::*;
     use crate::app::name_checking::tests::{Script as Names, checking, haaland};
+    use crate::app::recordings::tests::{Notes, about};
     use crate::app::status::{Status, tests::Silent};
     use crate::app::translation::tests::translating;
     use crate::domain::audio::SAMPLE_RATE;
@@ -409,7 +424,13 @@ mod tests {
         names: Arc<Names>,
     ) -> Sessions {
         let reporter = Status::new(Arc::new(Silent)).1;
-        Sessions::new(inputs, recognizer, names, reporter)
+        Sessions::new(
+            inputs,
+            recognizer,
+            names,
+            reporter,
+            Arc::new(Notes::default()),
+        )
     }
 
     fn second(start: u64) -> Interval {
@@ -555,12 +576,14 @@ mod tests {
             mut snapshots,
             work,
             rosters: _rosters,
+            record: _record,
         } = sessions.start(
             AudioSource::SystemAudio,
             chosen(),
             names,
             korean,
             Arc::default(),
+            None,
         );
         let work = tokio::spawn(work);
         let mut states = vec![snapshots.borrow().state];
@@ -609,6 +632,35 @@ mod tests {
         let sessions = sessions(Arc::new(Input::seconds(1)), script.clone());
         run(&sessions, Some(2)).await;
         assert_eq!(*script.given.lock().unwrap(), [chosen(), chosen()]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_recording_gets_the_last_captions_after_the_audio() {
+        let notes = Arc::new(Notes::default());
+        let mut script = ready(vec![reading(1, "Saka finds")]);
+        script.last = vec![reading(2, "Saka finds Rice")];
+        let sessions = Sessions::new(
+            Arc::new(Input::seconds(2)),
+            Arc::new(script),
+            Arc::new(Names::default()),
+            Status::new(Arc::new(Silent)).1,
+            notes.clone(),
+        );
+        let on = Some(Arc::new(about()));
+        let source = AudioSource::SystemAudio;
+        let session = sessions.start(source, chosen(), None, None, Arc::default(), on);
+        let stop = session.stop;
+        let stopping = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            let _ = stop.send(());
+        });
+        session.work.await;
+        stopping.await.unwrap();
+        let steps = notes.steps.lock().unwrap();
+        assert_eq!(steps[..2], ["begin true", "audio 0"]);
+        // “Saka finds” is confirmed, and “Rice” is not.
+        assert_eq!(steps[steps.len() - 2..], ["captions 2", "close"]);
+        assert!(steps.contains(&"audio 16000".to_owned()));
     }
 
     #[tokio::test(start_paused = true)]

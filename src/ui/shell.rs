@@ -12,8 +12,8 @@ use super::symbols::Symbol;
 use super::workspace::{Layout, Panel};
 use super::{
     App, AudioSource, CAPTION_SIZES, DIALOG_MARGIN, Delay, Dialog, LAYOUT_ID, Message, Popup,
-    Screen, Topic, corrections, elapsed, help_id, panels, quick_edit, set_aside, settings, setup,
-    status, style,
+    Screen, Topic, corrections, elapsed, help_id, panels, quick_edit, recordings, set_aside,
+    settings, setup, status, style,
 };
 use crate::app::settings::{INFO_DELAYS, KoreanMode};
 use crate::domain::session::{Failure, Outcome, State};
@@ -26,8 +26,15 @@ pub const FIXED: &str = "Can change after Stop.";
 
 pub fn view(app: &App) -> Element<'_, Message> {
     let screen = match app.screen {
-        Screen::Transcribe => column![toolbar(app), message_bar(app), panels::grid(app)].into(),
+        Screen::Transcribe => column![
+            toolbar(app),
+            message_bar(app),
+            recording_bar(app),
+            panels::grid(app)
+        ]
+        .into(),
         Screen::Status => status::view(app),
+        Screen::Recordings => recordings::view(app),
     };
     let mut layers = stack![row![
         sidebar(app),
@@ -60,7 +67,10 @@ pub fn view(app: &App) -> Element<'_, Message> {
         layers = layers.push(popup_view(app, popup));
     }
     if app.quit_asked {
-        let question = container(quit(app)).padding(20).width(460);
+        let question = container(quit(app))
+            .padding(20)
+            .width(460)
+            .style(style::dialog);
         layers = layers.push(over(question, Message::CancelQuit, 1.0, 1.0));
     }
     if let Some(notice) = &app.notice {
@@ -90,6 +100,10 @@ fn sidebar(app: &App) -> Element<'_, Message> {
         (
             item(Symbol::Status, "Status", count),
             Message::Show(Screen::Status),
+        ),
+        (
+            item(Symbol::Recordings, "Recordings", None),
+            Message::Show(Screen::Recordings),
         ),
     ];
     let gear = button(center(app.symbols.view(Symbol::Settings, 18.0, "⚙")))
@@ -183,15 +197,23 @@ fn message_bar(app: &App) -> Option<Element<'_, Message>> {
             .style(style::outlined(false))
             .on_press_maybe(message)
     });
-    let bar = container(
-        row![text(message).width(Fill), fix]
-            .spacing(12)
-            .align_y(Alignment::Center),
-    )
-    .padding([8, 12])
-    .width(Fill)
-    .style(style::boxed);
-    Some(container(bar).padding(padding::horizontal(10)).into())
+    Some(bar(row![text(message).width(Fill), fix]
+        .spacing(12)
+        .align_y(Alignment::Center)))
+}
+
+fn bar<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    let bar = container(content)
+        .padding([8, 12])
+        .width(Fill)
+        .style(style::boxed);
+    container(bar).padding(padding::horizontal(10)).into()
+}
+
+/// Why nothing is recorded although **Record** is on.
+fn recording_bar(app: &App) -> Option<Element<'_, Message>> {
+    let trouble = app.recorder.trouble.filter(|_| app.settings.record)?;
+    Some(bar(text(recordings::stopped(trouble))))
 }
 
 /// A button's name, and what it does unless it is disabled.
@@ -319,6 +341,8 @@ fn toolbar(app: &App) -> Element<'_, Message> {
         start,
         state,
         source,
+        text("Record"),
+        record_switch(app),
         button(text(match_name(app)).wrapping(text::Wrapping::None))
             .style(style::outlined(false))
             .on_press_maybe((!running).then_some(Message::Open(Dialog::Setup))),
@@ -388,6 +412,9 @@ fn dialog_view(app: &App, dialog: Dialog) -> Element<'_, Message> {
             .padding(20)
             .width(corrections::EDITOR_SIZE.width)
             .height(corrections::EDITOR_SIZE.height),
+        Dialog::DeleteRecording => container(recordings::delete(app))
+            .padding(20)
+            .width(recordings::DELETE_WIDTH),
         Dialog::Quick => {
             let both = container(quick_edit::view(app));
             return over(both, Message::CloseDialog, place, backdrop);
@@ -505,6 +532,20 @@ pub fn korean_choice(app: &App) -> Element<'_, Message> {
     pick_list(modes.to_vec(), Some(chosen), Message::Korean).into()
 }
 
+/// Can change at any time. The dot is there while audio is recorded.
+pub fn record_switch(app: &App) -> Element<'_, Message> {
+    // Its place stays, so that the switch never moves under the pointer.
+    let dot = app.recorder.folder.is_some();
+    let dot = text(if dot { "●" } else { "" })
+        .size(10)
+        .style(text::danger);
+    let dot = container(dot).width(10);
+    row![dot, toggler(app.settings.record).on_toggle(Message::Record)]
+        .spacing(6)
+        .align_y(Alignment::Center)
+        .into()
+}
+
 pub fn needs_match(app: &App) -> Option<Element<'_, Message>> {
     let note = || text("Choose a match first.").size(12).style(style::muted);
     app.matches.choice.is_none().then(|| note().into())
@@ -515,7 +556,11 @@ fn quit(app: &App) -> Element<'_, Message> {
         text("Stop the session and quit?")
             .size(17)
             .font(style::BOLD),
-        text("Captions are not saved."),
+        text(if app.recorder.folder.is_some() {
+            "The recording is saved up to now."
+        } else {
+            "Captions are not saved."
+        }),
         checkbox(app.skip_next_time)
             .label("Quit without asking next time")
             .on_toggle(Message::SkipNextTime),
@@ -678,6 +723,9 @@ fn help_message(topic: Topic) -> &'static str {
         }
         Topic::AudioSource => {
             "System audio is what this Mac plays, such as a stream in the browser. Microphone is for a TV or radio in the room."
+        }
+        Topic::Record => {
+            "Saves the audio, captions and translations of each session in a folder on this Mac, about 115 MB an hour. You can turn it on and off at any time. Recordings lists them."
         }
         Topic::Highlightly => {
             "The service that lists the matches and sends scores, events and lineups. Its free plan limits the requests in a day. Status shows how many are used."

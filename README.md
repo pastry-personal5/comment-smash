@@ -12,6 +12,8 @@ An optional Info panel shows the score, match events, lineups and statistics fro
 
 Captions can look simple, traditional or vivid, with names and big moments in color. Old captions clear by themselves every two minutes, which you can change or turn off in Settings → Appearance. [Caption design](docs/ux-gui.md#captions)
 
+Turn on Record to save a session’s audio, captions and translations on your Mac. The Recordings screen lists them, and plays the audio next to its captions. [Recordings design](docs/ux-gui.md#recordings)
+
 A Status screen shows response times, transcription speed and recent problems. [Status design](docs/ux-gui.md#status)
 
 The app shows live English captions using oMLX on the same Mac. It can also check player names against the squads, and translate captions into Korean. Run `make run` on a Mac with Rust and Xcode installed. [Setup](docs/contribution-guide.md#setup-and-development)

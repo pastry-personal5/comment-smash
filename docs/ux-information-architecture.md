@@ -18,9 +18,10 @@ Main window
 ├── Main sidebar
 │   ├── Transcribe
 │   ├── Status, with a count of new problems
+│   ├── Recordings
 │   └── Gear at the bottom right, which opens Settings
 ├── Transcribe screen: the captions view
-│   ├── Toolbar: Start/Stop, status, Audio source, Match, panel buttons, Layout, More
+│   ├── Toolbar: Start/Stop, status, Audio source, Record, Match, panel buttons, Layout, More
 │   ├── More dialog (only when opened)
 │   ├── Message bar (only when something needs attention)
 │   └── Panel grid, one to four cells
@@ -37,6 +38,12 @@ Main window
 │   │   ├── Overall
 │   │   └── Problems
 │   └── Cards of the selected page
+├── Recordings screen
+│   ├── Recordings card: the list, and the size of all recordings
+│   ├── Player card: Play or Pause, position
+│   ├── Captions card: a column for each language
+│   └── Details card: models, Show in Finder, Delete
+├── Delete recording dialog (only when opened)
 ├── Match setup dialog (only when opened)
 │   ├── Home and away teams, competition and kickoff
 │   ├── Choose clubs card: Choose clubs, Load match sheet, Last used
@@ -49,7 +56,8 @@ Main window
 │   │       │       Quick Edit auto-correction dialog, side by side
 │   │       └── Show Korean pages
 │   ├── Session settings card:
-│   │   Audio source, Name checking, Korean translation, Match info
+│   │   Audio source, Name checking, Korean translation, Match info,
+│   │   Record
 │   └── Done, Start
 ├── Saved data was damaged dialog (only at launch, over Match setup)
 └── Settings dialog (only when opened)

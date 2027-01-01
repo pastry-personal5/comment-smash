@@ -76,7 +76,7 @@ A Settings dialog holds [choices that rarely change](ux-information-architecture
 
 - Audio, captions and translation text go only to the local oMLX service.
 - The app contacts Wikipedia for rosters, Highlightly for the match list whenever Match setup needs it, and Highlightly and the Guardian for Match info when it is on. It contacts no other external service. Requests never include audio, captions or translations.
-- Captions stay in memory until the next Start or until the app quits.
+- Captions stay in memory until the next Start or until the app quits. Audio, captions and translations are saved on the Mac only while **Record** is on, which is off at first launch. [Recordings](architecture/rosters-and-storage.md#recordings)
 - Match info stays in memory and is fetched again after a relaunch.
 - Status measurements and the problem list stay in memory until the app quits. They hold no captions, player names or scores.
 - Fetched club rosters, the viewer's settings and auto-correction entries are [kept on the Mac](architecture/rosters-and-storage.md#persistent-storage).
@@ -87,7 +87,7 @@ A Settings dialog holds [choices that rarely change](ux-information-architecture
 - Guided setup, installers, notarization and support for other Macs
 - An overlay on the video or an always-on-top caption strip
 - VoiceOver support
-- Saving, exporting or browsing past sessions
+- Exporting, searching or editing recorded sessions
 - A roster editor in the app
 - Commentary in languages other than English, and translation into languages other than Korean
 - Cloud transcription, correction or translation

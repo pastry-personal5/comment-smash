@@ -17,7 +17,7 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 ### Main window
 
 - Opens at 1500 × 900, or at the size and position last used. The viewer can resize it down to 1200 × 700, where the toolbar still fits in one row. A long match name is cut off there, never the buttons after it. Floating panels can be smaller.
-- The main sidebar is on the left, with **Transcribe** and **Status** at the top, each with an icon. A gear at its bottom right opens [Settings](#settings). Transcribe is selected at launch, with [Match setup](#match-setup) open over it.
+- The main sidebar is on the left, with **Transcribe**, **Status** and **Recordings** at the top, each with an icon. A gear at its bottom right opens [Settings](#settings). Transcribe is selected at launch, with [Match setup](#match-setup) open over it.
 - The main sidebar is tinted. The sidebars of Status and Settings are plain, with a thin line beside them, so the two levels look different.
 - Switching screens never affects a running session.
 - Closing the main window quits the app. During a session it asks first: **Stop and quit** or **Cancel**. ⌘Q, Quit in the menu or the Dock, and logging out ask in the same way.
@@ -39,7 +39,8 @@ Designed in [P1-M21](phase-1/milestone-21-ux-design-overview.md), which records 
 │ │ ○ Brighton – Manchester United    │ │ Name checking (i)  [ On ]  │ │
 │ │   21:30       12:30      Finished │ │ Korean translation (i) […] │ │
 │ │ ● Arsenal – Ipswich               │ │ Match info (i)     [ On ]  │ │
-│ │   Sun 00:00   15:00     in 25 min │ └────────────────────────────┘ │
+│ │   Sun 00:00   15:00     in 25 min │ │ Record (i)         [ Off ] │ │
+│ │                                   │ └────────────────────────────┘ │
 │ └───────────────────────────────────┘                                │
 │ Done                                                       [ Start ] │
 └──────────────────────────────────────────────────────────────────────┘
@@ -76,7 +77,7 @@ Match setup is where the viewer picks the match and checks the session settings 
 
 **Session settings**
 
-- Match setup shows Audio source, Name checking, Korean translation and Match info. These are the same settings as in the toolbar and More, so a change in one place shows in the other.
+- Match setup shows Audio source, Name checking, Korean translation, Match info and [Record](#recordings). These are the same settings as in the toolbar and More, so a change in one place shows in the other.
 - Name checking needs a match. With none chosen, its switch is off and says “Choose a match first”. **After correction** needs Name checking and is disabled without it. Turning off Name checking changes After correction to Off. **No match** keeps both choices for the next match, and a session without a match runs without them.
 - At launch, before a match is chosen, the saved choices for both are kept and come back once squads are ready. Starting before then runs without them, and Match setup says so.
 - **Start** works at any time, including while the list or squads load.
@@ -115,7 +116,7 @@ With Name checking off, or when the squads were not ready at Start, Corrected En
 - **+ Add row** adds a row with both sides empty. Entries for other words are shown as such rows.
 - A row says when the other team has the same name or a different entry.
 - A team without a squad says so, and has only **+ Add row**. Names that load later appear without moving the cursor.
-- A cell is saved one second after typing stops, on Return, which goes to the next cell, and whenever the viewer leaves: with a tab, **Done**, Esc, a click outside, ⌘R, ⌘1, ⌘2 or by quitting.
+- A cell is saved one second after typing stops, on Return, which goes to the next cell, and whenever the viewer leaves: with a tab, **Done**, Esc, a click outside, ⌘R, ⌘1, ⌘2, ⌘3 or by quitting.
 - An empty cell deletes its entry. A refused cell says why, and the last good entry stays. **Done**, Esc, a click outside or a tab then stops once, and the next one drops the cell.
 
 ### Toolbar
@@ -125,12 +126,13 @@ One row, in this order:
 1. **Start**, which becomes **Stop** during a session.
 2. Session status: a dot, the state in words and the elapsed time.
 3. **Audio source**: System audio or Microphone.
-4. **Match**: shows the two clubs, the match sheet's name or **Choose match**, and opens [Match setup](#match-setup). During a session it only shows the match.
-5. Four panel buttons: **English**, **Corrected**, **Korean**, **Info**. Each shows or hides its panel.
-6. **Layout**.
-7. **More** (⋯): opens the [More dialog](#more-dialog).
+4. [**Record**](#recordings): a switch, with a red dot while audio is being recorded.
+5. **Match**: shows the two clubs, the match sheet's name or **Choose match**, and opens [Match setup](#match-setup). During a session it only shows the match.
+6. Four panel buttons: **English**, **Corrected**, **Korean**, **Info**. Each shows or hides its panel.
+7. **Layout**.
+8. **More** (⋯): opens the [More dialog](#more-dialog).
 
-Session settings are fixed at Start. During a session, Audio source, Match, Name checking, Korean translation and the Settings pages for transcription, name checking and translation are disabled, with a line saying they can change after Stop. Panels, layout, caption size, times, the Appearance page, Match info and Info delay can change at any time.
+Session settings are fixed at Start. During a session, Audio source, Match, Name checking, Korean translation and the Settings pages for transcription, name checking and translation are disabled, with a line saying they can change after Stop. Panels, layout, caption size, times, the Appearance page, Match info, Info delay and Record can change at any time.
 
 ### More dialog
 
@@ -158,7 +160,7 @@ Match setup and Settings are dialogs inside the main window, with the window dim
 - Each is 1200 × 700 at first. Dragging the bottom right corner resizes it, down to 800 × 500, and the app saves its size. Esc during the drag brings the old size back. The window always leaves 24 points around it, so it is smaller in a small window.
 - **Advanced squad settings**, **Edit auto-correction** and [**Quick Edit**](#quick-edit) open over Match setup at a fixed size, without a corner to drag.
 - Settings can open over Match setup. Closing it shows Match setup again.
-- The captions keep running behind a dialog. Choosing a screen with ⌘1 or ⌘2 closes every dialog.
+- The captions keep running behind a dialog. Choosing a screen with ⌘1, ⌘2 or ⌘3 closes every dialog.
 
 ### Damaged data
 
@@ -391,6 +393,19 @@ The numbers are made up. Cards sit in two columns, and the page scrolls.
 
 The message bar still announces problems that need attention. [How values are measured](architecture/status.md)
 
+### Recordings
+
+**Record**, in the toolbar and in Match setup → Session settings, saves the sessions. It can be switched at any time and is remembered. It is off at first launch. Each time it goes on during a session, a new recording begins with the next audio. A red dot beside the switch shows that audio is being recorded.
+
+If a recording stops because of the disk, a bar under the toolbar says why. Captions carry on, and turning Record off and on tries again.
+
+The **Recordings** screen has four cards:
+
+- **Recordings** on the left lists them, the newest first: match, date, length and size. The heading shows the size of all of them. One in progress says **Recording**, and one whose folder was removed says **Missing**. Without any, the card says how to record.
+- **Player** has Play or Pause and a position slider. It cannot play during a session, because the app would caption the sound. Start and leaving the screen stop the playback.
+- **Captions** has a column for each language the session produced, so Korean and English stay apart. The row being spoken is highlighted and scrolled into view. A click on a row goes to its time. Captions stay readable when only the audio is missing.
+- **Details** shows the audio source and models, with **Show in Finder** and **Delete…**. Delete asks first, then moves the folder to the Trash. For a Missing recording, it only removes the row. A recording can be deleted after its session ends.
+
 ### Settings
 
 Settings is a [large dialog](#large-dialogs). The gear in the main sidebar, ⌘, and the buttons of some messages open it. **Done**, Esc or a click outside closes it. Its controls are in cards, and it has its own sidebar: General, Appearance, Transcribe, Name checking, Translate and Keyboard Shortcuts. [Contents](ux-information-architecture.md#settings-pages)
@@ -494,7 +509,7 @@ Problems that need attention appear in the message bar under the toolbar. It say
 | Shortcut | Action |
 |---|---|
 | ⌘R | Start or Stop |
-| ⌘1, ⌘2 | Open Transcribe, Status |
+| ⌘1, ⌘2, ⌘3 | Open Transcribe, Status, Recordings |
 | ⌥⌘1, ⌥⌘2, ⌥⌘3, ⌥⌘4 | Show or hide English, Corrected English, Korean, Info |
 | ⌘+ and ⌘− | Larger or smaller captions |
 | ⌘, | Open Settings |

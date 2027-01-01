@@ -411,7 +411,7 @@ pub fn failure_message(failure: WebFailure, source: WebSource, what: &str) -> St
     format!("Could not load {what}. {name} {why}")
 }
 
-fn file_name(path: &Path) -> String {
+pub fn file_name(path: &Path) -> String {
     let name = path.file_name().unwrap_or_default();
     name.to_string_lossy().into_owned()
 }
@@ -622,6 +622,7 @@ fn session_settings(app: &App) -> Element<'_, Message> {
             help("Match info", Topic::MatchInfo),
             toggler(app.settings.match_info).on_toggle(Message::MatchInfo),
         ),
+        style::pair(help("Record", Topic::Record), shell::record_switch(app)),
     ]
     .spacing(10)
     .into()

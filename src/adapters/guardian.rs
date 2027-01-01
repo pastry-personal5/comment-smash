@@ -322,7 +322,7 @@ impl LiveSource for Guardian {
 
 /// Every post and article here is made up, because real ones must not be kept.
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::super::web::tests::Stub;
     use super::*;
     use crate::app::status::{Status, tests::Silent};
@@ -446,7 +446,7 @@ mod tests {
     }
 
     #[derive(Clone, Default)]
-    struct Log(Arc<std::sync::Mutex<Vec<u8>>>);
+    pub struct Log(pub Arc<std::sync::Mutex<Vec<u8>>>);
 
     impl std::io::Write for Log {
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {

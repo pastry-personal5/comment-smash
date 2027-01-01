@@ -1,6 +1,6 @@
 # P1-M51 Architecture
 
-Status: Planned
+Status: Active
 
 How a session is recorded without slowing its captions, what the files hold, and how recordings are listed and played.
 
@@ -8,19 +8,17 @@ How a session is recorded without slowing its captions, what the files hold, and
 
 ## Modules
 
-File names for new modules are proposals.
-
 | File | Change |
 |---|---|
 | `src/domain/recording.rs` | New. Which captions belong to a recording, their times, and safe folder names |
 | `src/app/session.rs` | Passes audio, captions and newer snapshots to the recorder while Record is on |
 | `src/app/recordings.rs` | New. Traits for the recorder, the index, playback and the Trash, and the state of the list |
-| `src/app/settings.rs`, `src/adapters/settings_file.rs` | Save the Record switch |
-| `src/adapters/recorder.rs` | New. Writes the folder on its own thread, and reads it back |
+| `src/app/settings.rs` | Saves the Record switch |
+| `src/adapters/recorder.rs` | New. Writes the folder on its own thread |
+| `src/adapters/recordings.rs` | New. Lists the folders and reads their files, shows one in Finder, and moves it to the Trash |
 | `src/adapters/pcm.rs` | Shares its WAV header with the recorder |
 | `src/adapters/database.rs` | The `recordings` table, as a second step in `UPGRADES` |
 | `src/adapters/player.rs` | New. Plays the WAV file |
-| `src/adapters/links.rs` | Shows a recording in Finder, and moves it to the Trash |
 | `src/ui/recordings.rs` | New. The screen and its cards |
 | `src/ui/shell.rs`, `setup.rs`, `shortcuts.rs`, `mod.rs` | The switch, the sidebar item, ⌘3 and the messages |
 | `src/main.rs` | Connects the parts, and finishes the files before quitting |
@@ -52,7 +50,7 @@ Never save keys, Guardian posts or Match info.
 | Where is time zero? | At the first audio after On. System audio sends nothing until something plays, and its first position then counts the wait. No audio means no folder. |
 | Which captions belong to a recording? | Those that start between On and Off. A sentence already being spoken at On is left out. Starts are approximate, and the app knows no end times. |
 | Who records? | The session coordinator passes its audio and captions on, so both share one sample clock. A second capture would drift, and saving only at Stop would lose the match in a crash. |
-| What if the disk is slow or full? | The recorder writes on its own thread behind a bounded queue. A full queue or a failed write stops the recording. The session never waits for it. |
+| What if the disk is slow or full? | The recorder writes on its own thread. At most a minute of audio waits for it. A longer wait or a failed write stops the recording. The session never waits for it. |
 | When is a recording finished? | Its audio ends at Off. Its captions are updated until the session ends, because corrections and translations can come late. So two recordings of one session can be open at once. |
 | What does a crash lose? | The WAV header and captions are saved every 10 seconds. Captions are replaced through a temporary file. Quitting saves what is there, without the unfinished last sentence. |
 | Which squads are saved? | The full ones from Wikipedia or the match sheet, also with Name checking off if they were loaded. Never the matchday lineup, because it comes from Highlightly. Entries are saved apart, so the squads keep their own Korean names. |

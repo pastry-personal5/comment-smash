@@ -10,6 +10,7 @@ pub mod match_info;
 pub mod matches;
 pub mod names;
 pub mod pages;
+pub mod recording;
 pub mod roster;
 pub mod session;
 pub mod status;

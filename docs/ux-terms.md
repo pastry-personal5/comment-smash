@@ -9,7 +9,7 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Proposed UI label or term | Identifier | Meaning |
 |---|---|---|
 | Main window | `main_window` | The window with the main sidebar. |
-| Main sidebar | `main_sidebar` | Switches between Transcribe and Status. Its gear opens Settings. |
+| Main sidebar | `main_sidebar` | Switches between Transcribe, Status and Recordings. Its gear opens Settings. |
 | Transcribe | `transcribe` | The screen for a session and its captions. Also the Settings page for transcription. |
 | Status | `status` | The screen that shows how the app and its services are doing. Call the toolbar's state **session status**. |
 | Settings | `settings` | The dialog for settings that rarely change. The main sidebar shows it as a gear. |
@@ -24,6 +24,18 @@ This is the UX vocabulary for v1.0.0, extended in P1-M21 to P1-M24. Use these la
 | Help button | `help_button` | The bitmap ⓘ that opens a help message. Do not call it **Info**, which is a panel. |
 | Help message | `help_message` | The short text a help button opens. |
 | Message bar | `message_bar` | Appears under the toolbar when something needs attention. |
+
+## Recordings
+
+| Proposed UI label or term | Identifier | Meaning |
+|---|---|---|
+| Recordings | `recordings` | The screen that lists and plays recordings, and the card with the list. |
+| Record | `record` | The switch that saves sessions. Do not call it **Save**. |
+| Recording | `recording` | One saved part of a session. In the list, one that is still being recorded. |
+| Missing | `missing` | A recording whose folder was removed outside the app. |
+| Player | `player` | The card that plays the audio. |
+| Details | `details` | The card with the models of a recording, **Show in Finder** and **Delete…**. |
+| Move to Trash | `delete_recording` | Confirms **Delete…**. **Remove** for a Missing recording. |
 
 ## Status
 

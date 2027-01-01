@@ -35,6 +35,8 @@ pub struct Settings {
     pub ask_before_quitting: bool,
     pub appearance: Appearance,
     pub audio_source: AudioSource,
+    /// Whether sessions are recorded.
+    pub record: bool,
     /// The names of the two clubs used last.
     pub last_match: Option<[String; 2]>,
     /// Where the match sheet used last is, if the clubs came from one.
@@ -64,6 +66,7 @@ impl Default for Settings {
             ask_before_quitting: true,
             appearance: Appearance::MatchMacos,
             audio_source: AudioSource::SystemAudio,
+            record: false,
             last_match: None,
             last_sheet: None,
             match_info: false,

@@ -44,9 +44,19 @@ impl Converter {
     }
 }
 
+/// Bytes before the samples of a WAV file.
+pub const HEADER: usize = 44;
+
 pub fn wav(samples: &[i16]) -> Vec<u8> {
-    let bytes = (samples.len() * 2) as u32;
-    let mut wav = Vec::with_capacity(44 + samples.len() * 2);
+    let mut wav = header((samples.len() * 2) as u32);
+    wav.reserve(samples.len() * 2);
+    wav.extend(samples.iter().flat_map(|sample| sample.to_le_bytes()));
+    wav
+}
+
+/// What comes before `bytes` of samples.
+pub fn header(bytes: u32) -> Vec<u8> {
+    let mut wav = Vec::with_capacity(HEADER);
     wav.extend_from_slice(b"RIFF");
     wav.extend_from_slice(&(36 + bytes).to_le_bytes());
     wav.extend_from_slice(b"WAVEfmt ");
@@ -59,7 +69,6 @@ pub fn wav(samples: &[i16]) -> Vec<u8> {
     wav.extend_from_slice(&16_u16.to_le_bytes());
     wav.extend_from_slice(b"data");
     wav.extend_from_slice(&bytes.to_le_bytes());
-    wav.extend(samples.iter().flat_map(|sample| sample.to_le_bytes()));
     wav
 }
 

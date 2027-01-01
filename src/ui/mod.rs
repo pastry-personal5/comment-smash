@@ -10,6 +10,7 @@ mod motion;
 mod panels;
 mod quick_edit;
 mod quit;
+mod recordings;
 mod set_aside;
 mod settings;
 mod setup;
@@ -23,6 +24,7 @@ mod workspace;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -41,7 +43,7 @@ use iced::{
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::app::connection::{Connection, Key as ServiceKeyText, ServiceKey};
 use crate::app::corrections::{CorrectionStore, Corrections};
@@ -50,11 +52,12 @@ use crate::app::live_text::{self, LiveSource, LiveText};
 use crate::app::match_info::{InfoSource, MatchInfo, Received};
 use crate::app::match_list::{Choice, Loaded, MatchList, MatchSource};
 use crate::app::name_checking::NameChecking;
+use crate::app::recordings::{self as recorded, About, Library, Player, Recorder, Recording};
 use crate::app::rosters::{self, RosterSource, RosterStore, Rosters, Sheet, SheetProblem, Sheets};
 use crate::app::session::{Pending, Sessions};
 use crate::app::settings::{
     Appearance, CAPTION_SIZES, CaptionStyle, Frame, Host, InfoItem, InfoTab, KoreanMode,
-    NameColors, Saver, Settings, Translation, Windows,
+    NameColors, Saver, Settings, TRANSLATION_MODEL, Translation, Windows,
 };
 use crate::app::status::{ServiceStatus, Status};
 use crate::app::storage::SetAside;
@@ -90,6 +93,8 @@ const DIALOG_MARGIN: f32 = 24.0;
 const FLOATING_SIZE: Size = Size::new(640.0, 420.0);
 const FLOATING_MIN_SIZE: Size = Size::new(320.0, 200.0);
 const CHECK_SERVICE_EVERY: Duration = Duration::from_secs(5);
+/// How often the position of a recording that plays is shown.
+const PLAYER_MOVES: Duration = Duration::from_millis(200);
 const DRAG_THRESHOLD: f32 = 10.0;
 /// Gathers the many changes of moving or resizing a window into one write.
 const SAVE_AFTER: Duration = Duration::from_millis(500);
@@ -111,6 +116,11 @@ pub struct Services {
     pub sheets: Arc<dyn Sheets>,
     pub correction_store: Arc<dyn CorrectionStore>,
     pub highlightly_key: Arc<ServiceKey>,
+    pub recorder: Arc<dyn Recorder>,
+    pub library: Arc<dyn Library>,
+    pub player: Rc<dyn Player>,
+    /// Whether sessions get a file instead of live audio.
+    pub is_replay: bool,
     /// Damaged files, to tell the viewer about.
     pub set_aside: Vec<SetAside>,
 }
@@ -148,6 +158,7 @@ pub fn run(
 enum Screen {
     Transcribe,
     Status,
+    Recordings,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -163,6 +174,8 @@ enum Dialog {
     Corrections,
     /// The names of a squad and the quick editor, over the editor.
     Quick,
+    /// The question before it.
+    DeleteRecording,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -220,6 +233,7 @@ enum Topic {
     Squads,
     AutoCorrection,
     AudioSource,
+    Record,
     Highlightly,
     Requests,
     Sampling,
@@ -251,6 +265,10 @@ struct Session {
     checks_names: bool,
     /// Takes the match's players when they become known.
     rosters: mpsc::UnboundedSender<MatchRoster>,
+    /// The switch of its recordings.
+    record: watch::Sender<recorded::Switch>,
+    /// What they say about it.
+    about: Arc<About>,
     korean: KoreanMode,
     pages: Pages,
     /// The people whose names Vivid colors.
@@ -461,6 +479,8 @@ struct App {
     info_scroll: InfoScroll,
     problem_scroll: ProblemScroll,
     status: Status,
+    shelf: recordings::Shelf,
+    recorder: Recording,
     /// The newest answer about the model service.
     service: Option<Result<ServiceStatus, Failure>>,
     checking_service: bool,
@@ -549,6 +569,9 @@ enum Message {
     CopyShown(u64),
     StartOrStop,
     Snapshot(u64, Snapshot),
+    Record(bool),
+    Recorder(Recording),
+    Recordings(recordings::Event),
     AudioSource(AudioSource),
     Toggle(Panel),
     Hide(Panel),
@@ -704,6 +727,8 @@ impl App {
             info_scroll: InfoScroll::default(),
             problem_scroll: ProblemScroll::default(),
             status,
+            shelf: recordings::Shelf::default(),
+            recorder: Recording::default(),
             service: None,
             checking_service: false,
             attempt: 0,
@@ -769,11 +794,17 @@ impl App {
         let ready = open.then(move |id| window::scale_factor(id).map(Message::Scale));
         let panels = app.placed();
         let matches = app.open_matches();
+        let recorder = stream::unfold(app.services.recorder.state(), |mut state| async move {
+            state.changed().await.ok()?;
+            let newest = state.borrow_and_update().clone();
+            Some((newest, state))
+        });
         let tasks = [
             ready,
             iced::system::theme().map(Message::Mode),
             panels,
             matches,
+            Task::run(recorder, Message::Recorder),
         ];
         (app, Task::batch(tasks))
     }
@@ -807,6 +838,10 @@ impl App {
         } else if self.shows_setup() {
             // Keeps the clock and the time left to each kickoff right.
             all.push(time::every(Duration::from_secs(10)).map(|_| Message::Tick));
+        }
+        if self.shelf.is_playing {
+            let moved = |_| Message::Recordings(recordings::Event::Moved);
+            all.push(time::every(PLAYER_MOVES).map(moved));
         }
         if self.shows_service() {
             all.push(time::every(CHECK_SERVICE_EVERY).map(|_| Message::CheckService));
@@ -921,6 +956,14 @@ impl App {
             if has_lineups {
                 let _ = session.rosters.send(roster);
             }
+            let squads = self.rosters.full().map(|full| full.clubs);
+            if session.about.squads != squads {
+                let about = Arc::make_mut(&mut session.about);
+                about.squads = squads;
+                if self.settings.record {
+                    session.record.send_replace(Some(session.about.clone()));
+                }
+            }
         }
         let task = Task::batch([task, self.refresh_captions(has_news)]);
         if self.settings == self.saved {
@@ -979,7 +1022,13 @@ impl App {
                 self.dialogs.clear();
                 self.popup = None;
                 self.note_problems_seen();
-                return Task::batch([self.restore_scroll(), self.opened(entered)]);
+                let recordings = if self.shows_recordings() {
+                    self.list_recordings()
+                } else {
+                    self.pause_recording();
+                    Task::none()
+                };
+                return Task::batch([self.restore_scroll(), self.opened(entered), recordings]);
             }
             Message::Open(
                 Dialog::Setup | Dialog::Advanced | Dialog::Corrections | Dialog::Quick,
@@ -992,9 +1041,11 @@ impl App {
                 self.dialogs.push(dialog);
                 self.popup = None;
                 return match dialog {
-                    Dialog::SetAside | Dialog::More | Dialog::Advanced | Dialog::Quick => {
-                        Task::none()
-                    }
+                    Dialog::SetAside
+                    | Dialog::More
+                    | Dialog::Advanced
+                    | Dialog::Quick
+                    | Dialog::DeleteRecording => Task::none(),
                     Dialog::Corrections => {
                         let choice = self.matches.choice.as_ref();
                         let teams = choice.map(|choice| {
@@ -1186,6 +1237,21 @@ impl App {
             }
             Message::StartOrStop => return self.start_or_stop(),
             Message::Snapshot(id, snapshot) => return self.show_snapshot(id, snapshot),
+            Message::Record(on) => {
+                self.settings.record = on;
+                if let Some(session) = &self.session {
+                    session
+                        .record
+                        .send_replace(on.then(|| session.about.clone()));
+                }
+            }
+            Message::Recorder(state) => {
+                self.recorder = state;
+                if self.shows_recordings() {
+                    return self.list_recordings();
+                }
+            }
+            Message::Recordings(event) => return self.recordings(event),
             Message::AudioSource(source) if !self.is_running() => {
                 self.settings.audio_source = source
             }
@@ -1531,6 +1597,9 @@ impl App {
         ];
         self.dialogs.retain(|dialog| !of_setup.contains(dialog));
         self.matches.note_used();
+        // Otherwise the session would caption it.
+        self.pause_recording();
+        self.recorder.trouble = None;
         let transcription = self.settings.transcription.clone();
         let model = transcription.model.clone();
         let name_checking = self.checks_names();
@@ -1563,9 +1632,41 @@ impl App {
             roster: self.rosters.full().map(|roster| rules.respell(roster)),
             rules: rules.clone(),
         });
-        let sessions = &self.services.sessions;
         let source = self.settings.audio_source;
-        let started = sessions.start(source, transcription, names, translating, rules.clone());
+        let about = Arc::new(About {
+            app_version: env!("CARGO_PKG_VERSION").into(),
+            game: self.matches.choice.as_ref().map(|choice| recorded::Game {
+                home: choice.home.name().into(),
+                away: choice.away.name().into(),
+                sheet: choice.sheet.as_ref().map(|s| setup::file_name(&s.path)),
+            }),
+            audio_source: source,
+            is_replay: self.services.is_replay,
+            transcription: transcription.clone(),
+            name_checking: names.as_ref().map(|names| names.model.clone()),
+            translation: translating.as_ref().map(|_| recorded::Translating {
+                model: TRANSLATION_MODEL.into(),
+                mode: korean,
+                settings: self.settings.translation.clone(),
+            }),
+            squads: self.rosters.full().map(|full| full.clubs),
+            auto_correction: self
+                .matches
+                .choice
+                .iter()
+                .flat_map(|choice| [choice.home.name(), choice.away.name()])
+                .map(|team| (team.to_owned(), self.corrections.of(team)))
+                .collect(),
+        });
+        let record = self.settings.record.then(|| about.clone());
+        let started = self.services.sessions.start(
+            source,
+            transcription,
+            names,
+            translating,
+            rules.clone(),
+            record,
+        );
         let snapshot = started.snapshots.borrow().clone();
         let id = snapshot.session;
         let mut pages = Pages::default();
@@ -1581,6 +1682,8 @@ impl App {
             name_checking,
             checks_names,
             rosters: started.rosters,
+            record: started.record,
+            about,
             korean,
             pages,
             players: self.rosters.roster().map(|roster| rules.respell(roster)),
@@ -2281,7 +2384,14 @@ pub mod tests {
     fn app_with(info: Arc<dyn InfoSource>) -> App {
         let names = Arc::new(crate::app::name_checking::tests::Script::default());
         let reporter = Status::new(Arc::new(Nothing)).1;
-        let sessions = Sessions::new(Arc::new(Nothing), Arc::new(Nothing), names, reporter);
+        let notes = Arc::new(recorded::tests::Notes::default());
+        let sessions = Sessions::new(
+            Arc::new(Nothing),
+            Arc::new(Nothing),
+            names,
+            reporter,
+            notes.clone(),
+        );
         let key = || Arc::new(ServiceKey::new(Arc::new(Memory::default()), None));
         let connection = Connection {
             service: Arc::new(Nothing),
@@ -2300,6 +2410,10 @@ pub mod tests {
             sheets: Arc::new(rosters::tests::Stub::default()),
             correction_store: Arc::new(crate::app::corrections::tests::Memory::default()),
             highlightly_key: key(),
+            recorder: notes,
+            library: Arc::new(recordings::tests::Disk),
+            player: Rc::new(recordings::tests::Deck::default()),
+            is_replay: false,
             set_aside: Vec::new(),
         };
         let status = Status::new(Arc::new(Nothing)).0;
@@ -2892,7 +3006,8 @@ pub mod tests {
         let both = keyboard::Modifiers::COMMAND | keyboard::Modifiers::ALT;
         for (n, screen) in [
             ("2", Screen::Status),
-            ("3", Screen::Status), // ⌘3 does nothing
+            ("3", Screen::Recordings),
+            ("4", Screen::Recordings), // ⌘4 does nothing
             ("1", Screen::Transcribe),
         ] {
             press(&mut app, number(n), keyboard::Modifiers::COMMAND);
@@ -3292,6 +3407,10 @@ pub mod tests {
         assert_eq!(roster.revision, 1);
         assert_eq!(roster.clubs[1].people[10].name, "Everton 10");
         assert!(rosters.try_recv().is_err());
+        // A recording keeps the squads, but nothing from Highlightly.
+        let about = &app.session.as_ref().unwrap().about;
+        let squads = about.squads.as_ref().unwrap();
+        assert!(!squads[1].people.iter().any(|one| one.name == "Everton 10"));
     }
 
     #[tokio::test]

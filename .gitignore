@@ -10,6 +10,9 @@ xcuserdata/
 config/
 !config/global_config.example.yaml
 
+# Recordings made in the app
+/data/recordings/
+
 # Local source recordings
 /data/**/*.[Ww][Aa][Vv]
 /data/**/*.mp4

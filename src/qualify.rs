@@ -172,18 +172,21 @@ async fn replay() {
         recognizer,
         omlx.clone(),
         reporter,
+        Arc::new(crate::app::recordings::tests::Notes::default()),
     );
     let Session {
         stop,
         mut snapshots,
         rosters,
         work,
+        record: _record,
     } = sessions.start(
         AudioSource::SystemAudio,
         settings,
         checks_names,
         translating,
         Arc::default(),
+        None,
     );
     tokio::spawn(work);
     let memory = Arc::new(AtomicU64::new(0));

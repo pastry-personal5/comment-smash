@@ -12,6 +12,7 @@ use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior, params};
 
 use super::{correction_file, roster_files, settings_file};
 use crate::app::corrections::{CorrectionStore, Teams, Unreadable};
+use crate::app::recordings::{Index, Row};
 use crate::app::rosters::RosterStore;
 use crate::app::settings::{Settings, SettingsStore};
 use crate::app::storage::{Lost, SetAside};
@@ -23,7 +24,8 @@ const FILE: &str = "comment-smash.sqlite3";
 
 /// Each step brings a database from the version of its index to the next one. Only add steps,
 /// because a released one has already run on someone's data.
-const UPGRADES: [&str; 1] = ["
+const UPGRADES: [&str; 2] = [
+    "
     CREATE TABLE settings (
         path TEXT PRIMARY KEY,
         value TEXT NOT NULL
@@ -43,7 +45,17 @@ const UPGRADES: [&str; 1] = ["
     CREATE TABLE imports (
         file TEXT PRIMARY KEY
     ) STRICT;
-"];
+",
+    "
+    CREATE TABLE recordings (
+        folder TEXT PRIMARY KEY,
+        started TEXT NOT NULL,
+        home TEXT,
+        away TEXT,
+        length_ms INTEGER
+    ) STRICT;
+",
+];
 
 /// Why a database cannot be used.
 #[derive(Debug)]
@@ -374,6 +386,55 @@ impl RosterStore for Database {
     }
 }
 
+impl Index for Database {
+    fn rows(&self) -> io::Result<Vec<Row>> {
+        let sql = "SELECT folder, started, home, away, length_ms FROM recordings";
+        self.read(|connection| {
+            let mut found = Vec::new();
+            let mut select = connection.prepare(sql)?;
+            let mut rows = select.query([])?;
+            while let Some(row) = rows.next()? {
+                let started: String = row.get(1)?;
+                let Ok(started) = started.parse() else {
+                    tracing::warn!("saved recording unreadable");
+                    continue;
+                };
+                let (home, away): (Option<String>, Option<String>) = (row.get(2)?, row.get(3)?);
+                let length: Option<i64> = row.get(4)?;
+                found.push(Row {
+                    folder: row.get(0)?,
+                    started,
+                    clubs: home.zip(away).map(|(home, away)| [home, away]),
+                    length_ms: length.and_then(|length| u64::try_from(length).ok()),
+                });
+            }
+            Ok(found)
+        })
+    }
+
+    fn put(&self, row: &Row) -> io::Result<()> {
+        let sql = "INSERT OR REPLACE INTO recordings (folder, started, home, away, length_ms)
+                   VALUES (?1, ?2, ?3, ?4, ?5)";
+        let [home, away] = match &row.clubs {
+            Some([home, away]) => [Some(home), Some(away)],
+            None => [None, None],
+        };
+        let started = row.started.to_string();
+        let length = row.length_ms.map(|length| length as i64);
+        self.write(|transaction| {
+            transaction.execute(sql, params![row.folder, started, home, away, length])?;
+            Ok(())
+        })
+    }
+
+    fn remove(&self, folder: &str) -> io::Result<()> {
+        self.write(|transaction| {
+            transaction.execute("DELETE FROM recordings WHERE folder = ?1", [folder])?;
+            Ok(())
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -426,6 +487,7 @@ mod tests {
             ask_before_quitting: false,
             appearance: Appearance::Dark,
             audio_source: AudioSource::Microphone,
+            record: true,
             last_match: Some(["Arsenal".into(), "Real: \"Madrid\"".into()]),
             last_sheet: Some("/a folder/경기: 1.yaml".into()),
             match_info: true,
@@ -530,6 +592,40 @@ mod tests {
         assert_eq!(RosterStore::load(&database, club), Some(arsenal()));
         let mode = fs::metadata(folder.0.join(FILE)).unwrap().permissions();
         assert_eq!(mode.mode() & 0o777, 0o600);
+    }
+
+    #[test]
+    fn an_earlier_database_keeps_its_data_and_takes_recordings() {
+        let folder = Folder::new("upgrade");
+        let earlier = Connection::open(folder.0.join(FILE)).unwrap();
+        earlier.execute_batch(UPGRADES[0]).unwrap();
+        earlier.pragma_update(None, "user_version", 1).unwrap();
+        let entry = "INSERT INTO corrections VALUES ('Arsenal', 'english', 0, 'Sacker', 'Saka')";
+        earlier.execute_batch(entry).unwrap();
+        drop(earlier);
+        let database = folder.open();
+        let entries = CorrectionStore::load(&database).unwrap();
+        assert_eq!(entries["Arsenal"].english[0].written, "Saka");
+
+        let row = |folder: &str, clubs, length_ms| Row {
+            folder: folder.into(),
+            started: "2027-01-01T20:05:00+09:00[Asia/Seoul]".parse().unwrap(),
+            clubs,
+            length_ms,
+        };
+        let first = row("a", Some(["Köln".into(), "O'Neil".into()]), None);
+        let second = row("b", None, Some(90_000));
+        for row in [&first, &second] {
+            Index::put(&database, row).unwrap();
+        }
+        assert_eq!(database.rows().unwrap(), [first.clone(), second.clone()]);
+        let finished = Row {
+            length_ms: Some(1),
+            ..first
+        };
+        Index::put(&database, &finished).unwrap();
+        Index::remove(&database, "b").unwrap();
+        assert_eq!(folder.open().rows().unwrap(), [finished]);
     }
 
     #[test]
@@ -673,7 +769,7 @@ mod tests {
         let path = folder.0.join(FILE);
         let other = Connection::open(&path).unwrap();
         for (change, undo) in [
-            ("PRAGMA user_version = 99", "PRAGMA user_version = 1"),
+            ("PRAGMA user_version = 99", "PRAGMA user_version = 2"),
             ("BEGIN EXCLUSIVE", "ROLLBACK"),
         ] {
             other.execute_batch(change).unwrap();

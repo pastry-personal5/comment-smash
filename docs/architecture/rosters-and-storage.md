@@ -91,17 +91,19 @@ On 2026-12-31, 396 of 595 players and managers of the 20 clubs [had a Korean nam
 | Fetched club rosters | `~/Library/Application Support/Comment Smash/comment-smash.sqlite3` | Until replaced by a newer fetch |
 | Viewer settings | The same database | Until changed |
 | Auto-correction entries | The same database | Until deleted in the app |
+| Index of recordings | The same database | Until deleted in the app |
+| Recordings | `data/recordings/` in the project folder | Until the viewer deletes them |
 | Damaged files | `*.damaged-<time>.*` in the same folder | Until the viewer deletes them |
 | oMLX key | `~/Library/Application Support/Comment Smash/omlx-key` | Until removed in Settings |
 | Highlightly key | `~/Library/Application Support/Comment Smash/highlightly-key` | Until removed in Settings |
 | Match information and live posts | Memory only | Until the match changes, Match info is turned off or the app quits. Live posts last [24 hours at most](match-info.md#live-text). |
 | Status measurements and problem list | Memory only | [15 minutes, and until quit](status.md) |
 | Traces and logs | `~/Library/Logs/Comment Smash/` | [One day](logging.md#rotation-and-retention) |
-| Audio, captions, translations and name checks | Memory only | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
+| Audio, captions, translations and name checks | Memory only, unless **Record** is on | [Until the next Start or quit](../product-spec.md#privacy-and-data) |
 
 ### Database
 
-One SQLite database holds the settings, entries and rosters. [Tables and decisions](../phase-1/milestone-50-sqlite-storage-architecture.md)
+One SQLite database holds the settings, entries, rosters and the index of recordings. [Tables and decisions](../phase-1/milestone-50-sqlite-storage-architecture.md)
 
 - Only this account can read it.
 - Every save is one transaction. An interrupted save leaves the earlier data intact.
@@ -114,18 +116,36 @@ If the database is damaged, rename it and start a new one, and [tell the viewer]
 
 Earlier versions used `settings.yaml`, `auto-correction.yaml` and `rosters/<club-id>.yaml`. At launch the app imports each of them once, and deletes it after its data reads back the same. Settings or entries that cannot be read are renamed like a damaged database.
 
+### Recordings
+
+While **Record** is on, a session is saved in a folder such as `2027-01-01-2005-hull-city-vs-liverpool`. [Files and decisions](../phase-1/milestone-51-recordings-architecture.md)
+
+| File | Holds |
+|---|---|
+| `audio.wav` | What the model hears: 16 kHz mono, about 115 MB an hour. Silence takes the place of missed audio. |
+| `captions.yaml` | Each caption with its start, English, corrected English, Korean and the results of its checks |
+| `metadata.yaml` | The match, models, settings, full squads and auto-correction entries |
+
+- A recorder thread writes the files. The session passes its audio and captions on and never waits. If a write fails or a minute of audio is waiting, that recording stops, and [the viewer is told](../ux-gui.md#recordings).
+- Times count from the first audio of the recording. Turning Record off and on begins another one.
+- The captions of a recording are updated until its session ends, because corrections and translations can come late.
+- The files are saved every 10 seconds and when a recording, session or the app ends.
+- Only this account can read them. Never save keys, Guardian posts, Match info or the matchday lineup, and never log a folder name.
+- The list comes from the index and the folders on disk. A folder that is not in the index is added from its `metadata.yaml`.
+- Deleting moves a folder to the Trash. It must be directly inside `data/recordings/`, not a link, and not in use.
+
 ## Auto-correction entries
 
 The entries of every team are saved under the team's name. Every change saves all of them. A Korean entry whose heard word is in Hangul is [replaced after translation](caption-assembly.md#auto-correction-entries). If the database cannot be used, the app uses no entries and none can be added. Logs get only the number of entries.
 
 ## Saved settings
 
-Save the audio source, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**. The clubs or match sheet are the exception: they are [selected again only if they fit the match list](../ux-gui.md#match-setup), and are otherwise offered as **Last used**.
+Save the audio source, the Record switch, transcription model, two clubs or match-sheet path, name checking setting, Korean translation mode, Match info setting, Info delay, and Info tab and sidebar item when the viewer changes them. Restore them at launch and wait for the viewer to press **Start**. The clubs or match sheet are the exception: they are [selected again only if they fit the match list](../ux-gui.md#match-setup), and are otherwise offered as **Last used**.
 
 Also save whether to [ask before quitting](../ux-gui.md#main-window), the [Settings pages](../ux-information-architecture.md#settings-pages), caption size, Show times, the layout, each panel's place, and the size and position of the main window and floating panels. If a window's display is gone, open it on the main display.
 
 - Save each value in a row of its own in the [database](#database). If nothing is saved, use the first-launch defaults. If one value is invalid, reset only that value.
-- Save choices only, including the oMLX host and port. Never save captions.
+- Save choices only, including the oMLX host and port. Captions are saved only in [recordings](#recordings).
 - Keep the oMLX and Highlightly keys in files of their own that only this account can read, and out of the database. Never edit `config/global_config.yaml`, which holds the other keys.
 - Restored clubs go through the normal [freshness rule](#choosing-a-roster). Read a match sheet again from its path.
 - If a saved source, model, club or file is no longer available, say so and let the viewer choose again. Never switch the audio source silently.

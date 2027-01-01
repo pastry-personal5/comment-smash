@@ -51,11 +51,12 @@ pub const ALL: [Shortcut; 11] = [
         &[(Command("r"), Action::StartOrStop)],
     ),
     shortcut(
-        "⌘1, ⌘2",
-        "Open Transcribe, Status",
+        "⌘1, ⌘2, ⌘3",
+        "Open Transcribe, Status, Recordings",
         &[
             (Command("1"), Action::Show(Screen::Transcribe)),
             (Command("2"), Action::Show(Screen::Status)),
+            (Command("3"), Action::Show(Screen::Recordings)),
         ],
     ),
     shortcut(

@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | `domain` | Caption assembly, session states, roster rules, match info rules, sample intervals and the values passed between components. Plain synchronous code with no I/O. | Any other layer, Tokio, Iced, HTTP, files, device APIs or the system clock |
 | `app` | Session coordinator, name checking, Korean translation, roster library, match info service, match list, status service and the ports they call. | `adapters`, `ui`, or the libraries those layers wrap |
-| `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, the database, configuration and log output. | `ui` |
+| `adapters` | Audio capture, replay, oMLX, Wikipedia, Highlightly, the Guardian, link opening, match-sheet files, the database, recordings and their playback, configuration and log output. | `ui` |
 | `ui` | Iced windows, user intents and the wording of states and errors. | `adapters` |
 
 `main` is the only place that chooses concrete adapters and passes them in.
@@ -78,6 +78,8 @@ The UI passes the chosen match roster to the coordinator with Start. During a se
 | Match info source | `adapters` | Read the day's matches, observations and lineups from Highlightly. [Match info](architecture/match-info.md#components) |
 | Live text source | `adapters` | Read live-blog posts from the Guardian. [Live text](architecture/match-info.md#live-text) |
 | Status service | `app` | Collect response times, speeds, web request use and problems, and publish snapshots for the Status screen. [Status measurements](architecture/status.md) |
+| Recorder | `adapters` | Write the audio and captions of a session on a thread of its own, and never hold it back. [Recordings](architecture/rosters-and-storage.md#recordings) |
+| Recordings library and player | `adapters` | List, read, play, show and delete recordings. |
 | Database | `adapters` | Load and save settings, auto-correction entries and club rosters between launches. [Database](architecture/rosters-and-storage.md#database) |
 | Logging | `adapters` | Write trace and log records to rotating local files and delete them after one day. [Traces and logs](architecture/logging.md) |
 | Iced presentation | `ui` | Send user intents and render ordered snapshots in the docked and floating panels on the UI thread through Iced’s Tokio integration. [Presentation contract](architecture/caption-assembly.md#presentation-contract) |
@@ -100,6 +102,10 @@ A port is a small Rust trait in `app`, named for what the app needs. Add one onl
 | Model service status | oMLX, stub |
 | Settings store | SQLite database, in-memory stub |
 | Auto-correction store | SQLite database, in-memory stub |
+| Recorder | File recorder, in-memory stub |
+| Recordings index | SQLite database, in-memory stub |
+| Recordings library | Folders on disk, empty stub |
+| Player | `AVAudioPlayer`, stub |
 | Link opener | macOS, recording stub |
 
 Ports exchange domain values and typed failures. HTTP statuses, JSON, wikitext, file paths and library errors stay inside the adapter.
