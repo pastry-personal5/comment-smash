@@ -1,6 +1,6 @@
 # P1-M50 SQLite Storage
 
-Status: Active
+Status: Done
 
 Keep settings, auto-correction entries and fetched squads in one SQLite database instead of YAML files, so that storage is safer, tidier and ready for later changes. [Architecture](milestone-50-sqlite-storage-architecture.md)
 
@@ -36,7 +36,7 @@ The owner decided these on 2027-01-01.
 - [x] On the reference Mac, the owner's own files are imported and deleted, and the data is still there after another launch.
 - [x] On the reference Mac, a damaged database shows the dialog.
 - [x] `make check` passes, and affected docs are updated.
-- [ ] The owner reviewed the result.
+- [x] The owner accepted the result on 2027-01-01.
 
 ## Results
 

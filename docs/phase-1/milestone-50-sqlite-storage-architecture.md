@@ -1,6 +1,6 @@
 # P1-M50 Architecture
 
-Status: Active
+Status: Done
 
 How the stores share one SQLite database, and how earlier files move into it.
 
